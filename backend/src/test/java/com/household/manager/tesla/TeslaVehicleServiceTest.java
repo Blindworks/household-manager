@@ -44,7 +44,7 @@ class TeslaVehicleServiceTest {
     void setUp() {
         service = new TeslaVehicleService(properties, settings,
                 List.of(new TessieVehicleSource(client, settings), fleet), new TeslaEntityMapper(),
-                entityStateService, home, audit, clock);
+                entityStateService, home, audit, clock, event -> { });
         when(fleet.kind()).thenReturn(TeslaSource.FLEET);
         when(settings.current()).thenReturn(new TeslaSettings("token", null, 5));
         when(client.listVehicles("token")).thenReturn(List.of(new TeslaVehicleSummary(VIN, "Blitz")));

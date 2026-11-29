@@ -41,7 +41,7 @@ import java.util.Optional;
 @Slf4j
 public class RainRadarPollingService {
 
-    static final String RAINING_ENTITY_ID = "binary_sensor.rain_radar_raining";
+    public static final String RAINING_ENTITY_ID = "binary_sensor.rain_radar_raining";
     static final String SOON_ENTITY_ID = "binary_sensor.rain_radar_soon";
     static final String INTENSITY_ENTITY_ID = "sensor.rain_radar_intensity";
     private static final List<String> ENTITY_IDS = List.of(RAINING_ENTITY_ID, SOON_ENTITY_ID, INTENSITY_ENTITY_ID);

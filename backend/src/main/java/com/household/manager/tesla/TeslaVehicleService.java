@@ -10,6 +10,7 @@ import com.household.manager.tractive.TractiveHomeSettings;
 import com.household.manager.tractive.TractiveHomeSettingsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -45,6 +46,7 @@ public class TeslaVehicleService {
     private final TractiveHomeSettingsService homeSettingsService;
     private final AuditService auditService;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
     private TeslaVehicleSnapshot vehicle;
     private Boolean atHome;
@@ -126,6 +128,7 @@ public class TeslaVehicleService {
             polledAt = clock.instant();
             lastError = null;
             reportEntities(snapshot, home);
+            publishRefreshed(snapshot, home);
         } catch (TeslaVehicleAsleepException ex) {
             onAsleep();
         } catch (RuntimeException ex) {
@@ -240,6 +243,14 @@ public class TeslaVehicleService {
             lastUpdates = List.copyOf(updates);
         } catch (Exception ex) {
             log.warn("Tesla-Entitäten nicht gemeldet: {}", ex.getMessage());
+        }
+    }
+
+    private void publishRefreshed(TeslaVehicleSnapshot snapshot, Boolean home) {
+        try {
+            eventPublisher.publishEvent(new TeslaVehicleRefreshedEvent(snapshot, home));
+        } catch (Exception ex) {
+            log.warn("Tesla refresh listener failed: {}", ex.getMessage());
         }
     }
 
