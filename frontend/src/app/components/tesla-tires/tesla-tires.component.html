@@ -1,0 +1,81 @@
+@if (visible) {
+  <article class="tesla-tires" [class.tesla-tires--low]="anyLow">
+    <header class="tesla-tires__head">
+      <span class="tesla-tires__title">
+        <span class="material-symbols-outlined" aria-hidden="true">tire_repair</span>
+        Reifendruck
+      </span>
+      @if (staleLabel) {
+        <span class="tesla-tires__stale">{{ staleLabel }}</span>
+      }
+    </header>
+
+    <div class="tesla-tires__layout">
+      @for (pos of ['FL', 'RL']; track pos) {
+        @if (view(pos); as tire) {
+          <div [class]="'tesla-tires__value tesla-tires__value--' + pos.toLowerCase() + (tire.low ? ' tesla-tires__value--low' : '')"
+               [attr.data-tire]="pos">
+            <small>{{ tire.label }}</small>
+            <strong>{{ tire.value }}</strong>
+          </div>
+        }
+      }
+
+      <svg class="tesla-tires__car" viewBox="0 0 100 200" aria-hidden="true">
+        <rect x="22" y="10" width="56" height="180" rx="26" class="tesla-tires__body" />
+        <rect x="30" y="52" width="40" height="34" rx="8" class="tesla-tires__glass" />
+        <rect x="30" y="120" width="40" height="26" rx="8" class="tesla-tires__glass" />
+        <rect x="10" y="34" width="12" height="30" rx="4" class="tesla-tires__wheel"
+              [class.tesla-tires__wheel--low]="view('FL')?.low" />
+        <rect x="78" y="34" width="12" height="30" rx="4" class="tesla-tires__wheel"
+              [class.tesla-tires__wheel--low]="view('FR')?.low" />
+        <rect x="10" y="136" width="12" height="30" rx="4" class="tesla-tires__wheel"
+              [class.tesla-tires__wheel--low]="view('RL')?.low" />
+        <rect x="78" y="136" width="12" height="30" rx="4" class="tesla-tires__wheel"
+              [class.tesla-tires__wheel--low]="view('RR')?.low" />
+      </svg>
+
+      @for (pos of ['FR', 'RR']; track pos) {
+        @if (view(pos); as tire) {
+          <div [class]="'tesla-tires__value tesla-tires__value--' + pos.toLowerCase() + (tire.low ? ' tesla-tires__value--low' : '')"
+               [attr.data-tire]="pos">
+            <small>{{ tire.label }}</small>
+            <strong>{{ tire.value }}</strong>
+          </div>
+        }
+      }
+    </div>
+
+    <p class="tesla-tires__meta">
+      @if (recommended) {
+        <span>{{ recommended }}</span>
+      }
+      <span>{{ thresholdLabel }}</span>
+    </p>
+
+    <button type="button" class="tesla-tires__btn" (click)="toggleHistory()" [attr.aria-expanded]="historyOpen">
+      <span class="material-symbols-outlined" aria-hidden="true">show_chart</span>
+      {{ historyOpen ? 'Verlauf ausblenden' : 'Verlauf' }}
+    </button>
+
+    @if (historyOpen) {
+      <section class="tesla-tires__history">
+        <div class="tesla-tires__ranges" role="group" aria-label="Zeitraum">
+          @for (days of rangeOptions; track days) {
+            <button type="button" class="tesla-tires__btn" [class.tesla-tires__btn--active]="days === historyDays"
+                    (click)="setDays(days)">{{ days }} Tage</button>
+          }
+        </div>
+        @if (historyError) {
+          <p class="tesla-tires__error">{{ historyError }}</p>
+        } @else if (historyLoading && !history) {
+          <p class="tesla-tires__empty">Lade Verlauf …</p>
+        } @else if (!hasHistoryPoints) {
+          <p class="tesla-tires__empty">Noch kein Verlauf – er füllt sich mit jedem Abruf.</p>
+        } @else if (chartOptions) {
+          <div class="tesla-tires__chart" echarts [options]="chartOptions" [autoResize]="true"></div>
+        }
+      </section>
+    }
+  </article>
+}

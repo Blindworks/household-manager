@@ -45,7 +45,7 @@ class TeslaVehicleServiceTest {
     void setUp() {
         service = new TeslaVehicleService(properties, settings,
                 List.of(new TessieVehicleSource(client, settings), fleet), new TeslaEntityMapper(),
-                entityStateService, home, audit, clock, event -> { });
+                entityStateService, home, audit, mock(com.household.manager.tesla.tires.TeslaTirePressureService.class), clock, event -> { });
         when(fleet.kind()).thenReturn(TeslaSource.FLEET);
         when(settings.current()).thenReturn(new TeslaSettings("token", null, 5));
         when(client.listVehicles("token")).thenReturn(List.of(new TeslaVehicleSummary(VIN, "Blitz")));
@@ -204,6 +204,6 @@ class TeslaVehicleServiceTest {
     private static TeslaVehicleSnapshot snapshot(boolean locked) {
         return new TeslaVehicleSnapshot(VIN, "Blitz", "online", 55, 275.7, 80, "Charging", true, 11.0, 95,
                 false, null, true, locked, false, false, 6.5, 2.0, 50.1801, 8.7301, null, "model3",
-                "PearlWhite", null, null, Instant.parse("2026-11-27T07:59:00Z"), null);
+                "PearlWhite", null, null, Instant.parse("2026-11-27T07:59:00Z"), null, null);
     }
 }

@@ -1,0 +1,22 @@
+<section class="tire-settings">
+  <h2>Reifendruck</h2>
+  <p class="tire-settings__hint">
+    Liegt ein Reifen unter dieser Schwelle (oder meldet das Auto selbst eine Warnung), wird er in der
+    Tesla-Ansicht rot und <code>binary_sensor.tesla_&lt;vin&gt;_tire_pressure_low</code> geht auf „an“.
+    Die Werte kommen aus dem normalen Abruf, es entstehen keine zusätzlichen Tesla-Kosten.
+  </p>
+  @if (settings) {
+    <form class="tire-settings__row" (ngSubmit)="save()">
+      <label class="tire-settings__field">
+        <span>Warnschwelle Reifendruck (bar)</span>
+        <input type="number" name="lowPressureBar" step="0.1"
+               [min]="settings.minLowPressureBar" [max]="settings.maxLowPressureBar" [(ngModel)]="threshold">
+      </label>
+      <button type="submit" [disabled]="!canSave">Speichern</button>
+    </form>
+    <p class="tire-settings__hint tire-settings__hint--small">Erlaubt: {{ settings.minLowPressureBar }} bis {{ settings.maxLowPressureBar }} bar.</p>
+  }
+  @if (message) {
+    <p class="tire-settings__message" [class.tire-settings__message--error]="messageIsError" role="status">{{ message }}</p>
+  }
+</section>

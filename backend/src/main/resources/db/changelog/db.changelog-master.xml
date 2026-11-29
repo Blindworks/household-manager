@@ -233,5 +233,7 @@
     <include file="db/changelog/changes/20261125-0120-unique-blaulicht-event-external-id.xml"/>
     <include file="db/changelog/changes/20261125-0121-index-blaulicht-event-published-at.xml"/>
     <include file="db/changelog/changes/20261129-0122-widen-application-settings-value.xml"/>
+    <include file="db/changelog/changes/20261129-0130-create-tesla-tire-pressure-reading.xml"/>
+    <include file="db/changelog/changes/20261129-0131-index-tesla-tire-pressure-reading.xml"/>
 
 </databaseChangeLog>

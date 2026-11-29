@@ -1,0 +1,158 @@
+// Colours only via lumina tokens (inherited from the .lumina root of the tablet shell).
+:host {
+  display: block;
+}
+
+.tesla-tires {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+
+  &--low {
+    border-color: rgba(var(--error-rgb, 255, 180, 171), 0.6);
+  }
+}
+
+.tesla-tires__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tesla-tires__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.tesla-tires__stale {
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+
+.tesla-tires__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    'fl car fr'
+    'rl car rr';
+  align-items: center;
+  gap: 1.5rem 1rem;
+}
+
+.tesla-tires__car {
+  grid-area: car;
+  width: 100%;
+  height: auto;
+}
+
+.tesla-tires__body {
+  fill: rgba(var(--tint-rgb, 255, 255, 255), 0.08);
+  stroke: rgba(var(--tint-rgb, 255, 255, 255), 0.3);
+}
+
+.tesla-tires__glass {
+  fill: rgba(var(--tint-rgb, 255, 255, 255), 0.12);
+}
+
+.tesla-tires__wheel {
+  fill: var(--on-surface-variant);
+
+  &--low {
+    fill: var(--error);
+  }
+}
+
+.tesla-tires__value {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  small {
+    color: var(--on-surface-variant);
+  }
+
+  strong {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--text-strong);
+    white-space: nowrap;
+  }
+
+  &--fl { grid-area: fl; text-align: right; align-items: flex-end; }
+  &--rl { grid-area: rl; text-align: right; align-items: flex-end; }
+  &--fr { grid-area: fr; }
+  &--rr { grid-area: rr; }
+
+  &--low strong {
+    color: var(--error);
+  }
+}
+
+.tesla-tires__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--on-surface-variant);
+}
+
+.tesla-tires__btn {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--btn-border, var(--card-border));
+  background: var(--btn-bg, var(--surface-control));
+  color: var(--btn-text, var(--on-surface));
+  font: inherit;
+  cursor: pointer;
+
+  &--active {
+    background: var(--primary);
+    color: var(--btn-text-active, #0b1220);
+  }
+}
+
+.tesla-tires__history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tesla-tires__ranges {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.tesla-tires__chart {
+  width: 100%;
+  height: 16rem;
+}
+
+.tesla-tires__empty,
+.tesla-tires__error {
+  margin: 0;
+  text-align: center;
+  color: var(--on-surface-variant);
+}
+
+.tesla-tires__error {
+  color: var(--error);
+}

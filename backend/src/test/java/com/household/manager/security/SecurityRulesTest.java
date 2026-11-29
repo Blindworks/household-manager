@@ -106,7 +106,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.grocery.GroceryRunController.class,
         com.household.manager.blaulicht.settings.BlaulichtAdminController.class,
         com.household.manager.tesla.TeslaController.class,
-        com.household.manager.tesla.TeslaAdminController.class},
+        com.household.manager.tesla.TeslaAdminController.class,
+        com.household.manager.tesla.tires.TeslaTiresController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.household.manager.exception.GlobalExceptionHandler.class))
 @Import({SecurityConfig.class, ServiceTokenAuthFilter.class, DisabledUserSessionFilter.class,
@@ -173,6 +174,10 @@ class SecurityRulesTest {
     private com.household.manager.tesla.TeslaVehicleService teslaVehicleService;
     @MockitoBean
     private com.household.manager.tesla.TeslaVehicleImageService teslaVehicleImageService;
+    @MockitoBean
+    private com.household.manager.tesla.tires.TeslaTirePressureService teslaTirePressureService;
+    @MockitoBean
+    private com.household.manager.tesla.tires.TeslaTireSettingsService teslaTireSettingsService;
 
     @MockitoBean
     private com.household.manager.blaulicht.settings.BlaulichtSettingsService blaulichtSettingsService;
@@ -496,6 +501,32 @@ class SecurityRulesTest {
         when(teslaSettingsService.current())
                 .thenReturn(new com.household.manager.tesla.TeslaSettings(null, null, 5));
         mockMvc.perform(get("/v1/tesla/settings")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaReifendruckIstFuerKioskLesbar() throws Exception {
+        mockMvc.perform(get("/v1/tesla/vehicle/tires")).andExpect(status().isOk());
+        mockMvc.perform(get("/v1/tesla/vehicle/tires/history")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaReifendruckSchwelleIstFuerMemberVerboten() throws Exception {
+        mockMvc.perform(get("/v1/tesla/settings/tires")).andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/tesla/settings/tires").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"lowPressureBar\":2.5}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void teslaReifendruckSchwelleIstFuerAdminErlaubt() throws Exception {
+        when(teslaTireSettingsService.update(2.5)).thenReturn(2.5);
+        mockMvc.perform(get("/v1/tesla/settings/tires")).andExpect(status().isOk());
+        mockMvc.perform(put("/v1/tesla/settings/tires").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"lowPressureBar\":2.5}"))
+                .andExpect(status().isOk());
     }
 
     @Test
