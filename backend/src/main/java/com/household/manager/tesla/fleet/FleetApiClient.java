@@ -50,22 +50,25 @@ public class FleetApiClient {
     private final ObjectMapper objectMapper;
     private final HttpClient publicClient;
     private final TeslaKeyMaterial keyMaterial;
+    private final TeslaFleetUsageService usageService;
     private HttpClient proxyClient;
     private X509Certificate proxyClientCertificate;
 
     @Autowired
-    public FleetApiClient(TeslaFleetProperties properties, ObjectMapper objectMapper, TeslaKeyMaterial keyMaterial) {
-        this(properties, objectMapper, keyMaterial, HttpClient.newBuilder()
+    public FleetApiClient(TeslaFleetProperties properties, ObjectMapper objectMapper, TeslaKeyMaterial keyMaterial,
+                          TeslaFleetUsageService usageService) {
+        this(properties, objectMapper, keyMaterial, usageService, HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(10))
                 .build());
     }
 
     FleetApiClient(TeslaFleetProperties properties, ObjectMapper objectMapper, TeslaKeyMaterial keyMaterial,
-                   HttpClient publicClient) {
+                   TeslaFleetUsageService usageService, HttpClient publicClient) {
         this.properties = properties;
         this.objectMapper = objectMapper;
         this.keyMaterial = keyMaterial;
+        this.usageService = usageService;
         this.publicClient = publicClient;
     }
 
@@ -97,12 +100,12 @@ public class FleetApiClient {
     public void registerPartner(TeslaFleetRegion region, String partnerToken, String domain) {
         String body = objectMapper.createObjectNode().put("domain", domain).toString();
         checked(publicClient, request(region.getBaseUrl() + "/api/1/partner_accounts", partnerToken,
-                properties.getReadTimeoutMs()).POST(HttpRequest.BodyPublishers.ofString(body)).build());
+                properties.getReadTimeoutMs()).POST(HttpRequest.BodyPublishers.ofString(body)).build(), null);
     }
 
     public List<TeslaVehicleSummary> listVehicles(TeslaFleetRegion region, String token) {
         JsonNode body = checked(publicClient, request(region.getBaseUrl() + "/api/1/vehicles", token,
-                properties.getReadTimeoutMs()).GET().build());
+                properties.getReadTimeoutMs()).GET().build(), FleetBillingCategory.DATA);
         List<TeslaVehicleSummary> vehicles = new ArrayList<>();
         for (JsonNode item : body.path("response")) {
             String vin = item.path("vin").asText(null);
@@ -122,26 +125,26 @@ public class FleetApiClient {
      */
     public JsonNode vehicleData(TeslaFleetRegion region, String token, String vin) {
         String url = vehicleUrl(region, vin) + "/vehicle_data?endpoints=" + encode(VEHICLE_DATA_ENDPOINTS);
-        return checked(publicClient, request(url, token, properties.getReadTimeoutMs()).GET().build())
-                .path("response");
+        return checked(publicClient, request(url, token, properties.getReadTimeoutMs()).GET().build(),
+                FleetBillingCategory.DATA).path("response");
     }
 
     /** Online state of the car ({@code online}, {@code asleep}, {@code offline}); does not wake it. */
     public String vehicleState(TeslaFleetRegion region, String token, String vin) {
         JsonNode body = checked(publicClient, request(vehicleUrl(region, vin), token,
-                properties.getReadTimeoutMs()).GET().build());
+                properties.getReadTimeoutMs()).GET().build(), FleetBillingCategory.DATA);
         return body.path("response").path("state").asText(null);
     }
 
     /** Asks the car to wake up (billed as a wake, the most expensive call). */
     public void wakeUp(TeslaFleetRegion region, String token, String vin) {
         checked(publicClient, request(vehicleUrl(region, vin) + "/wake_up", token, properties.getReadTimeoutMs())
-                .POST(HttpRequest.BodyPublishers.noBody()).build());
+                .POST(HttpRequest.BodyPublishers.noBody()).build(), FleetBillingCategory.WAKE);
     }
 
     public JsonNode telemetryConfig(TeslaFleetRegion region, String token, String vin) {
         return checked(publicClient, request(vehicleUrl(region, vin) + "/fleet_telemetry_config", token,
-                properties.getReadTimeoutMs()).GET().build()).path("response");
+                properties.getReadTimeoutMs()).GET().build(), FleetBillingCategory.DATA).path("response");
     }
 
     // ---- through the signing proxy ----
@@ -155,14 +158,15 @@ public class FleetApiClient {
         String url = properties.getProxyUrl() + "/api/1/vehicles/" + encode(vin) + "/command/" + name;
         String json = body == null ? "{}" : toJson(body);
         return checked(proxyClient(), request(url, token, properties.getCommandTimeoutMs())
-                .POST(HttpRequest.BodyPublishers.ofString(json)).build()).path("response");
+                .POST(HttpRequest.BodyPublishers.ofString(json)).build(), FleetBillingCategory.COMMAND).path("response");
     }
 
     /** Sends a telemetry configuration; the proxy signs it with the fleet key (JWS). */
     public JsonNode createTelemetryConfig(String token, Map<String, Object> body) {
         String url = properties.getProxyUrl() + "/api/1/vehicles/fleet_telemetry_config";
         return checked(proxyClient(), request(url, token, properties.getReadTimeoutMs())
-                .POST(HttpRequest.BodyPublishers.ofString(toJson(body))).build()).path("response");
+                .POST(HttpRequest.BodyPublishers.ofString(toJson(body))).build(), FleetBillingCategory.DATA)
+                .path("response");
     }
 
     // ---- plumbing ----
@@ -175,9 +179,13 @@ public class FleetApiClient {
                 .header("Accept", "application/json");
     }
 
-    private JsonNode checked(HttpClient client, HttpRequest request) {
+    /** Sends the request and counts it as billed in {@code category} ({@code null} = free) unless Tesla answers 5xx. */
+    private JsonNode checked(HttpClient client, HttpRequest request, FleetBillingCategory category) {
         HttpResponse<String> response = send(client, request, "Tesla");
         int status = response.statusCode();
+        if (category != null && status < 500) {
+            usageService.record(category);
+        }
         if (status >= 200 && status < 300) {
             return parse(response.body());
         }

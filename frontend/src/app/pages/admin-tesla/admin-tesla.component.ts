@@ -6,6 +6,7 @@ import { TeslaService } from '../../services/tesla.service';
 import {
   TeslaFleetRegion,
   TeslaFleetStatus,
+  TeslaFleetUsage,
   TeslaSettings,
   TeslaSource,
   TeslaStatus,
@@ -52,6 +53,8 @@ export class AdminTeslaComponent implements OnInit {
   fleetAppDomain = '';
   fleetTelemetryHost = '';
   fleetTelemetryPort = 443;
+  /** Cost of the direct connection this month; null when not loadable. */
+  usage: TeslaFleetUsage | null = null;
 
   ngOnInit(): void {
     const result = this.route.snapshot.queryParamMap.get('fleet');
@@ -81,6 +84,22 @@ export class AdminTeslaComponent implements OnInit {
       next: status => this.adoptFleet(status),
       error: () => this.fleet = null
     });
+    this.loadUsage();
+  }
+
+  loadUsage(): void {
+    this.api.getFleetUsage().subscribe({
+      next: usage => this.usage = usage,
+      error: () => this.usage = null
+    });
+  }
+
+  /** US dollars with two decimals, prices per request with up to three. */
+  usd(value: number | null | undefined, digits = 2): string {
+    if (value === null || value === undefined) {
+      return '–';
+    }
+    return value.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: 3 }) + ' $';
   }
 
   /** Whether "Jetzt abrufen" can do anything with the chosen source. */
@@ -186,6 +205,7 @@ export class AdminTeslaComponent implements OnInit {
   testNow(): void {
     this.run(() => this.api.refresh(), status => {
       this.testResult = status;
+      this.loadUsage();
       this.notify(status.vehicle ? 'Abruf erfolgreich.' : (status.error ?? 'Keine Daten.'),
         status.vehicle ? 'success' : 'error');
     });

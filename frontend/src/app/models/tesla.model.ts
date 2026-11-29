@@ -108,3 +108,25 @@ export interface TeslaFleetSettingsUpdate {
   telemetryHostname: string | null;
   telemetryPort: number | null;
 }
+
+export type TeslaFleetBillingCategory = 'DATA' | 'COMMAND' | 'WAKE';
+
+/** Billed Fleet API requests of the current month (GET /v1/tesla/settings/fleet/usage), amounts in USD. */
+export interface TeslaFleetUsage {
+  month: string;
+  items: {
+    category: TeslaFleetBillingCategory;
+    label: string;
+    count: number;
+    pricePerRequestUsd: number;
+    costUsd: number;
+  }[];
+  totalUsd: number;
+  monthlyCreditUsd: number;
+  /** null in the first hours of a month */
+  projectedUsd: number | null;
+  readsPerMonth: number;
+  pollingEstimateUsd: number;
+  previousMonth: string;
+  previousTotalUsd: number;
+}

@@ -3,7 +3,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AdminTeslaComponent } from './admin-tesla.component';
 import { TeslaService } from '../../services/tesla.service';
-import { TeslaFleetStatus, TeslaSettings } from '../../models/tesla.model';
+import { TeslaFleetStatus, TeslaFleetUsage, TeslaSettings } from '../../models/tesla.model';
 
 describe('AdminTeslaComponent', () => {
   let fixture: ComponentFixture<AdminTeslaComponent>;
@@ -24,6 +24,17 @@ describe('AdminTeslaComponent', () => {
     telemetryRestartHint: false, lastTelemetryAt: null
   };
 
+  const usage: TeslaFleetUsage = {
+    month: '2026-11',
+    items: [
+      { category: 'DATA', label: 'Datenabrufe', count: 10, pricePerRequestUsd: 0.002, costUsd: 0.02 },
+      { category: 'COMMAND', label: 'Befehle', count: 1, pricePerRequestUsd: 0.001, costUsd: 0 },
+      { category: 'WAKE', label: 'Aufwecken', count: 0, pricePerRequestUsd: 0.02, costUsd: 0 }
+    ],
+    totalUsd: 0.02, monthlyCreditUsd: 10, projectedUsd: 0.1, readsPerMonth: 2880,
+    pollingEstimateUsd: 5.76, previousMonth: '2026-10', previousTotalUsd: 0
+  };
+
   function create(query: Record<string, string> = {}): void {
     TestBed.configureTestingModule({
       imports: [AdminTeslaComponent],
@@ -40,9 +51,25 @@ describe('AdminTeslaComponent', () => {
   beforeEach(() => {
     service = jasmine.createSpyObj<TeslaService>('TeslaService',
       ['getSettings', 'saveSettings', 'listVehicles', 'refresh', 'getFleetStatus', 'saveFleetSettings',
-        'registerFleet', 'startFleetOauth', 'disconnectFleet', 'configureTelemetry']);
+        'registerFleet', 'startFleetOauth', 'disconnectFleet', 'configureTelemetry', 'getFleetUsage']);
     service.getSettings.and.returnValue(of(settings));
     service.getFleetStatus.and.returnValue(of(fleet));
+    service.getFleetUsage.and.returnValue(of(usage));
+  });
+
+  it('zeigt die Kosten von Tesla direkt und warnt über dem Freibetrag', () => {
+    service.getFleetUsage.and.returnValue(of({ ...usage, projectedUsd: 12.5 }));
+    create();
+    const text: string = fixture.nativeElement.textContent;
+    expect(text).toContain('Kosten Tesla direkt');
+    expect(text).toContain('2880 Datenabrufe im Monat = 5,76 $');
+    expect(text).toContain('über dem kostenlosen Betrag');
+  });
+
+  it('zeigt einen Hinweis, wenn die Kosten nicht ladbar sind', () => {
+    service.getFleetUsage.and.returnValue(throwError(() => new Error('weg')));
+    create();
+    expect(fixture.nativeElement.textContent).toContain('Die Kosten konnten nicht geladen werden.');
   });
 
   it('zeigt, dass ein Token hinterlegt ist', () => {

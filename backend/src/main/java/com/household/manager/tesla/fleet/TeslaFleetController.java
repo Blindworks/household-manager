@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.household.manager.tesla.TeslaVehicleService;
 import com.household.manager.tesla.fleet.dto.TeslaFleetSettingsRequest;
 import com.household.manager.tesla.fleet.dto.TeslaFleetStatusResponse;
+import com.household.manager.tesla.fleet.dto.TeslaFleetUsageResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -37,7 +38,14 @@ public class TeslaFleetController {
     private final TeslaKeyMaterial keyMaterial;
     private final TeslaTelemetryService telemetryService;
     private final TeslaVehicleService vehicleService;
+    private final TeslaFleetUsageService usageService;
     private final Clock clock;
+
+    /** Billed Fleet API requests of this month and what they cost. */
+    @GetMapping("/usage")
+    public TeslaFleetUsageResponse usage() {
+        return usageService.usage(vehicleService.fleetPollInterval());
+    }
 
     @GetMapping
     public TeslaFleetStatusResponse status() {
