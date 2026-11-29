@@ -226,25 +226,6 @@ services:
     networks:
       - app_net
 
-  fleet-telemetry:
-    # Receives the live stream of the car (mTLS) and publishes it to Mosquitto.
-    # Cloudflare cannot tunnel this: the telemetry host name needs a DNS-only
-    # record and a router forward of its port to host port 8444. After changing
-    # the telemetry host name on the admin page, restart this container (it reads
-    # its certificate only at start).
-    image: tesla/fleet-telemetry:v0.10.0
-    restart: unless-stopped
-    entrypoint: ["/fleet-telemetry", "-config", "/etc/fleet-telemetry/fleet-telemetry.json"]
-    volumes:
-      - tesla_fleet_data:/etc/fleet-telemetry:ro
-    ports:
-      - "${TESLA_TELEMETRY_HOST_PORT:-8444}:8443"
-    depends_on:
-      - mosquitto
-      - backend
-    networks:
-      - app_net
-
   mosquitto:
     image: eclipse-mosquitto:2
     restart: unless-stopped
