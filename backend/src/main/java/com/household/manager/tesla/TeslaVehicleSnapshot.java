@@ -13,6 +13,7 @@ import java.time.Instant;
  *                          {@code Disconnected}, {@code Stopped}, {@code Starting}, {@code NoPower})
  * @param scheduledChargeAt Beginn des geplanten Ladens, nur wenn eines ansteht
  * @param latitude          letzte bekannte Position (für „Zuhause“)
+ * @param sentryMode        Sentry mode on ({@code vehicle_state.sentry_mode}); only fresh while the car is awake
  * @param optionCodes       Tesla-Ausstattungscodes wie geliefert (z. B. {@code "MDL3,PPSW,W40B"}), für das Fahrzeugbild
  * @param measuredAt        Zeitpunkt des Ladezustands in der Tessie-Antwort
  * @param charge            charging details (current, voltage, schedule), {@code null} if unknown
@@ -36,6 +37,7 @@ public record TeslaVehicleSnapshot(
         Instant scheduledChargeAt,
         Boolean chargePortOpen,
         Boolean locked,
+        Boolean sentryMode,
         Boolean climateOn,
         Boolean defrostOn,
         Double insideTemp,

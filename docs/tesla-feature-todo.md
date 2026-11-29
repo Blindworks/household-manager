@@ -98,7 +98,9 @@ be checked against Tesla's current documentation when the item is implemented
   - [ ] Sunroof vent/close (`sun_roof_control`, only if equipped)
   - [ ] Tonneau open/close (Cybertruck only — skip unless needed)
   - [ ] Door/window/trunk state shown on the vehicle image
-- [ ] **Sentry mode** — HHM: ❌ · Needs: CMD `set_sentry_mode` + API `SentryMode` · Effort: S
+- [x] **Sentry mode** — HHM: ✅ · Needs: CMD `set_sentry_mode` + API `SentryMode` · Effort: S
+  Button „Wächter“ in the Tesla view (off asks first), `vehicle_state.sentry_mode` from the
+  regular poll (no extra requests), entity `binary_sensor.tesla_<vin>_sentry`.
 - [ ] **Flash lights / honk** — HHM: ❌ · Needs: CMD `flash_lights`, `honk_horn` · Effort: S
 - [x] **Map with live location** — HHM: ✅ (map in `/tablet/tesla`, from the regular poll) · Needs: API `Location`, `GpsHeading` · Effort: M
   Reuse Leaflet (`shared/leaflet-icons.util.ts`), heading arrow, "parked since".

@@ -13,7 +13,7 @@ export interface TeslaButton {
   icon: string;
   /** Zustand „an“ (Klima läuft, Klappe offen, Auto offen): Knopf hervorgehoben */
   active: boolean;
-  /** Vor dem Senden nachfragen (nur Entriegeln) */
+  /** Ask before sending (unlock, sentry mode off) */
   confirm: boolean;
 }
 
@@ -102,8 +102,9 @@ function chargingLabel(vehicle: TeslaVehicle): TeslaStatusItem | null {
 }
 
 /**
- * Die vier Knöpfe der Kachel. Jeder schaltet in die Gegenrichtung des bekannten Zustands;
+ * Die Knöpfe der Kachel. Jeder schaltet in die Gegenrichtung des bekannten Zustands;
  * ist der Schlosszustand unbekannt, wird Verriegeln angeboten (nie ein ungefragtes Entriegeln).
+ * Same rule for sentry mode: unknown offers switching it on, switching it off asks first.
  */
 export function teslaButtons(vehicle: TeslaVehicle): TeslaButton[] {
   const locked = vehicle.locked === true;
@@ -119,8 +120,18 @@ export function teslaButtons(vehicle: TeslaVehicle): TeslaButton[] {
       : { command: 'START_CLIMATE', label: 'Klima', icon: 'mode_fan', active: false, confirm: false },
     vehicle.defrostOn
       ? { command: 'STOP_DEFROST', label: 'Enteisen aus', icon: 'ac_unit', active: true, confirm: false }
-      : { command: 'START_DEFROST', label: 'Enteisen', icon: 'ac_unit', active: false, confirm: false }
+      : { command: 'START_DEFROST', label: 'Enteisen', icon: 'ac_unit', active: false, confirm: false },
+    vehicle.sentryMode === true
+      ? { command: 'DISABLE_SENTRY', label: 'Wächter aus', icon: 'shield', active: true, confirm: true }
+      : { command: 'ENABLE_SENTRY', label: 'Wächter', icon: 'shield', active: false, confirm: false }
   ];
+}
+
+/** Question and confirm label for a button that asks before sending. */
+export function teslaConfirmation(command: TeslaCommand): { question: string; action: string } {
+  return command === 'DISABLE_SENTRY'
+    ? { question: 'Wächtermodus wirklich ausschalten?', action: 'Ausschalten' }
+    : { question: 'Auto wirklich entriegeln?', action: 'Entriegeln' };
 }
 
 /** Gilt der Befehl im aktuellen Stand noch? (Regel confirmToggle: nie in die Gegenrichtung schalten.) */

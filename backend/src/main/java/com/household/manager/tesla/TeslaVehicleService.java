@@ -301,7 +301,7 @@ public class TeslaVehicleService {
         return new TeslaVehicleView(v.vin(), v.displayName(), v.vehicleState(), v.batteryLevel(), v.rangeKm(),
                 v.chargeLimit(), v.chargingState(), v.chargingState() == null ? null : v.isCharging(),
                 v.pluggedIn(), v.chargerPowerKw(), v.minutesToFullCharge(), v.scheduledChargingPending(),
-                local(v.scheduledChargeAt()), v.chargePortOpen(), v.locked(), v.climateOn(), v.defrostOn(),
+                local(v.scheduledChargeAt()), v.chargePortOpen(), v.locked(), v.sentryMode(), v.climateOn(), v.defrostOn(),
                 v.insideTemp(), v.outsideTemp(), home, v.shiftState(), v.carType(), v.exteriorColor(),
                 local(v.measuredAt()), v.charge(), v.latitude(), v.longitude(), v.heading(), local(v.positionAt()),
                 local(parking.parkedSince()), parking.isMinimum() ? Boolean.TRUE : null);

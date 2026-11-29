@@ -32,6 +32,7 @@ class TessieStateParserTest {
         assertThat(snapshot.pluggedIn()).isTrue();
         assertThat(snapshot.chargePortOpen()).isTrue();
         assertThat(snapshot.locked()).isTrue();
+        assertThat(snapshot.sentryMode()).isTrue();
         assertThat(snapshot.climateOn()).isFalse();
         assertThat(snapshot.defrostOn()).isFalse();
         assertThat(snapshot.shiftState()).isNull();
@@ -89,6 +90,7 @@ class TessieStateParserTest {
         assertThat(snapshot.rangeKm()).isNull();
         assertThat(snapshot.pluggedIn()).isNull();
         assertThat(snapshot.defrostOn()).isNull();
+        assertThat(snapshot.sentryMode()).isNull();
         assertThat(snapshot.scheduledChargeAt()).isNull();
         assertThat(snapshot.charge()).isNull();
     }

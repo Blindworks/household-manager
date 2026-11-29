@@ -29,7 +29,9 @@ public enum TeslaCommand {
     SET_CHARGING_AMPS("set_charging_amps", "Ladestrom setzen", 1, 48),
     /** Value: start of scheduled charging, minutes after midnight. */
     SET_SCHEDULED_CHARGING("set_scheduled_charging", "Geplantes Laden setzen", 0, 1439),
-    CANCEL_SCHEDULED_CHARGING("set_scheduled_charging", "Geplantes Laden aus");
+    CANCEL_SCHEDULED_CHARGING("set_scheduled_charging", "Geplantes Laden aus"),
+    ENABLE_SENTRY("enable_sentry", "Wächtermodus an"),
+    DISABLE_SENTRY("disable_sentry", "Wächtermodus aus");
 
     private final String path;
     private final String label;

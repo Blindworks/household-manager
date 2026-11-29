@@ -49,6 +49,7 @@ public final class TessieStateParser {
                         ? Instant.ofEpochSecond(scheduledStart) : null,
                 bool(charge, "charge_port_door_open"),
                 bool(vehicle, "locked"),
+                bool(vehicle, "sentry_mode"),
                 bool(climate, "is_climate_on"),
                 defrost(climate),
                 number(climate, "inside_temp"),

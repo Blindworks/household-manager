@@ -17,7 +17,8 @@ import java.util.Map;
  * Tesla-App ist für Flows gefahrlos):
  * {@code sensor.tesla_<vin>_battery} (%), {@code sensor.tesla_<vin>_range} (km),
  * {@code sensor.tesla_<vin>_charging} (Ladezustand klein geschrieben, z. B. {@code charging},
- * {@code complete}, {@code disconnected}) und {@code lock.tesla_<vin>} ({@code locked}/{@code unlocked}).
+ * {@code complete}, {@code disconnected}), {@code lock.tesla_<vin>} ({@code locked}/{@code unlocked}) und
+ * {@code binary_sensor.tesla_<vin>_sentry} (sentry mode, {@code on}/{@code off}).
  * Bewusst kein {@code deviceClass} (siehe Blink). Ohne bekannten Wert wird die Entität nicht gemeldet.
  */
 @Component
@@ -44,6 +45,10 @@ public class TeslaEntityMapper {
         if (vehicle.locked() != null) {
             updates.add(update(EntityDomain.LOCK, ref, null, name,
                     vehicle.locked() ? "locked" : "unlocked", attributes));
+        }
+        if (vehicle.sentryMode() != null) {
+            updates.add(update(EntityDomain.BINARY_SENSOR, ref, "sentry", name + " Wächtermodus",
+                    vehicle.sentryMode() ? "on" : "off", attributes));
         }
         return updates;
     }
@@ -73,6 +78,7 @@ public class TeslaEntityMapper {
         putIfPresent(attributes, "pluggedIn", vehicle.pluggedIn());
         putIfPresent(attributes, "chargePortOpen", vehicle.chargePortOpen());
         putIfPresent(attributes, "climateOn", vehicle.climateOn());
+        putIfPresent(attributes, "sentryMode", vehicle.sentryMode());
         putIfPresent(attributes, "insideTemp", vehicle.insideTemp());
         putIfPresent(attributes, "atHome", atHome);
         putIfPresent(attributes, "vehicleState", vehicle.vehicleState());

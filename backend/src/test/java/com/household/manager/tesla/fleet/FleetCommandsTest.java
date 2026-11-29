@@ -35,4 +35,12 @@ class FleetCommandsTest {
         assertThat(FleetCommands.of(TeslaCommand.CANCEL_SCHEDULED_CHARGING).body())
                 .isEqualTo(Map.of("enable", false, "time", 0));
     }
+
+    @Test
+    void sentryModeSendsTheSwitch() {
+        assertThat(FleetCommands.of(TeslaCommand.ENABLE_SENTRY))
+                .isEqualTo(new FleetCommands.FleetCommand("set_sentry_mode", Map.of("on", true)));
+        assertThat(FleetCommands.of(TeslaCommand.DISABLE_SENTRY))
+                .isEqualTo(new FleetCommands.FleetCommand("set_sentry_mode", Map.of("on", false)));
+    }
 }

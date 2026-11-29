@@ -17,6 +17,8 @@ export interface TeslaVehicle {
   scheduledChargeAt?: string;
   chargePortOpen?: boolean;
   locked?: boolean;
+  /** Sentry mode on (only fresh while the car is awake) */
+  sentryMode?: boolean;
   climateOn?: boolean;
   defrostOn?: boolean;
   insideTemp?: number;
@@ -73,7 +75,8 @@ export type TeslaCommand =
   | 'START_DEFROST' | 'STOP_DEFROST'
   | 'START_CHARGING' | 'STOP_CHARGING'
   | 'SET_CHARGE_LIMIT' | 'SET_CHARGING_AMPS'
-  | 'SET_SCHEDULED_CHARGING' | 'CANCEL_SCHEDULED_CHARGING';
+  | 'SET_SCHEDULED_CHARGING' | 'CANCEL_SCHEDULED_CHARGING'
+  | 'ENABLE_SENTRY' | 'DISABLE_SENTRY';
 
 /** Where the car data comes from: Tessie or Tesla's Fleet API directly. */
 export type TeslaSource = 'TESSIE' | 'FLEET';

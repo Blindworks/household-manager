@@ -60,12 +60,12 @@
     </div>
 
     @if (vehicle) {
-      @if (confirming) {
-        <div class="tesla-card__confirm" role="alertdialog" aria-label="Entriegeln bestätigen">
-          <span>Auto wirklich entriegeln?</span>
+      @if (confirmation; as c) {
+        <div class="tesla-card__confirm" role="alertdialog" [attr.aria-label]="c.action + ' bestätigen'">
+          <span>{{ c.question }}</span>
           <button type="button" class="tesla-card__btn" (click)="cancelConfirm()">Abbrechen</button>
-          <button type="button" class="tesla-card__btn tesla-card__btn--danger" (click)="confirmUnlock()">
-            Entriegeln
+          <button type="button" class="tesla-card__btn tesla-card__btn--danger" (click)="confirmPending()">
+            {{ c.action }}
           </button>
         </div>
       } @else {

@@ -29,6 +29,7 @@
   },
   "vehicle_state": {
     "locked": true,
+    "sentry_mode": true,
     "odometer": 14096.48
   },
   "drive_state": {

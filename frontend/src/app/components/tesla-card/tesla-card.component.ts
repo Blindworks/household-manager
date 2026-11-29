@@ -9,6 +9,7 @@ import {
   teslaBatteryTone,
   teslaButtons,
   teslaCommandStillApplies,
+  teslaConfirmation,
   teslaPaint,
   teslaRangeLabel,
   teslaStaleLabel,
@@ -42,8 +43,8 @@ export class TeslaCardComponent implements OnInit {
   status: TeslaStatus | null = null;
   /** Befehl, der gerade läuft (Tessie wartet, bis das Auto ihn ausgeführt hat). */
   busyCommand: TeslaCommand | null = null;
-  /** Entriegeln wartet auf die Bestätigung. */
-  confirming = false;
+  /** Command waiting for confirmation (unlock, sentry mode off). */
+  confirming: TeslaCommand | null = null;
   commandError: string | null = null;
   now = new Date();
   /** Bildversion, die nicht geladen werden konnte — dann bleibt es bei der Zeichnung. */
@@ -84,6 +85,10 @@ export class TeslaCardComponent implements OnInit {
 
   get buttons(): TeslaButton[] {
     return this.vehicle ? teslaButtons(this.vehicle) : [];
+  }
+
+  get confirmation(): { question: string; action: string } | null {
+    return this.confirming ? teslaConfirmation(this.confirming) : null;
   }
 
   get staleLabel(): string | null {
@@ -127,29 +132,33 @@ export class TeslaCardComponent implements OnInit {
     }
     this.commandError = null;
     if (button.confirm) {
-      this.confirming = true;
+      this.confirming = button.command;
       return;
     }
     this.send(button.command);
   }
 
   cancelConfirm(): void {
-    this.confirming = false;
+    this.confirming = null;
   }
 
-  /** Entriegeln erst nach frischem Abruf: ist das Auto inzwischen offen, wird nichts gesendet. */
-  confirmUnlock(): void {
-    if (this.busyCommand) {
+  /**
+   * Sends the confirmed command only after a fresh read: if the car is already unlocked
+   * (or sentry mode already off), nothing is sent.
+   */
+  confirmPending(): void {
+    const command = this.confirming;
+    if (this.busyCommand || !command) {
       return;
     }
-    this.confirming = false;
-    this.busyCommand = 'UNLOCK';
+    this.confirming = null;
+    this.busyCommand = command;
     this.service.getStatus().subscribe({
       next: status => {
         this.adopt(status);
-        if (teslaCommandStillApplies(this.vehicle, 'UNLOCK')) {
+        if (teslaCommandStillApplies(this.vehicle, command)) {
           this.busyCommand = null;
-          this.send('UNLOCK');
+          this.send(command);
         } else {
           this.busyCommand = null;
         }

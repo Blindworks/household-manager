@@ -92,6 +92,25 @@ describe('TeslaCardComponent', () => {
     expect(service.sendCommand).not.toHaveBeenCalled();
   });
 
+  it('asks before switching sentry mode off and re-checks first', () => {
+    const guarded: TeslaStatus = { configured: true, vehicle: { ...locked.vehicle!, sentryMode: true } };
+    create(guarded);
+    service.sendCommand.and.returnValue(of(guarded));
+    button('DISABLE_SENTRY').click();
+    fixture.detectChanges();
+    expect(service.sendCommand).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Wächtermodus wirklich ausschalten?');
+    (fixture.nativeElement.querySelector('.tesla-card__btn--danger') as HTMLButtonElement).click();
+    expect(service.sendCommand).toHaveBeenCalledWith('DISABLE_SENTRY');
+  });
+
+  it('switches sentry mode on directly', () => {
+    create(locked);
+    service.sendCommand.and.returnValue(of(locked));
+    button('ENABLE_SENTRY').click();
+    expect(service.sendCommand).toHaveBeenCalledWith('ENABLE_SENTRY');
+  });
+
   it('zeigt einen Befehlsfehler', () => {
     create(locked);
     service.sendCommand.and.returnValue(throwError(() => new Error('Auto schläft')));
