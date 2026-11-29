@@ -30,7 +30,17 @@
   "vehicle_state": {
     "locked": true,
     "sentry_mode": true,
-    "odometer": 14096.48
+    "odometer": 14096.48,
+    "df": 0,
+    "dr": 0,
+    "pf": 1,
+    "pr": 0,
+    "ft": 0,
+    "rt": 1,
+    "fd_window": 0,
+    "fp_window": 0,
+    "rd_window": 2,
+    "rp_window": 0
   },
   "drive_state": {
     "latitude": 50.18,

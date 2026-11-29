@@ -42,6 +42,25 @@ class TessieStateParserTest {
     }
 
     @Test
+    void readsDoorsTrunksAndWindows() throws Exception {
+        TeslaOpenings openings = TessieStateParser.parse(fixture(), "FALLBACK").openings();
+
+        assertThat(openings.driverFrontDoor()).isFalse();
+        assertThat(openings.passengerFrontDoor()).isTrue();
+        assertThat(openings.frunk()).isFalse();
+        assertThat(openings.trunk()).isTrue();
+        assertThat(openings.driverRearWindow()).isTrue();
+        assertThat(openings.driverFrontWindow()).isFalse();
+        assertThat(openings.anyDoorOpen()).isTrue();
+        assertThat(openings.anyWindowOpen()).isTrue();
+    }
+
+    @Test
+    void noOpeningsWithoutVehicleState() throws Exception {
+        assertThat(TessieStateParser.parse(mapper.readTree("{}"), "VIN1").openings()).isNull();
+    }
+
+    @Test
     void geplantesLadenNurWennEsAnsteht() throws Exception {
         JsonNode state = fixture();
         ((com.fasterxml.jackson.databind.node.ObjectNode) state.path("charge_state"))

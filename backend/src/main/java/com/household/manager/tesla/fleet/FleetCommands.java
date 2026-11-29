@@ -1,6 +1,7 @@
 package com.household.manager.tesla.fleet;
 
 import com.household.manager.tesla.TeslaCommand;
+import com.household.manager.tesla.TeslaException;
 
 import java.util.Map;
 
@@ -14,11 +15,25 @@ final class FleetCommands {
     }
 
     static FleetCommand of(TeslaCommand command) {
-        return of(command, null);
+        return build(command, null, null, null);
     }
 
     /** {@code value} is the already validated value of commands that take one (limit %, amps, minutes). */
     static FleetCommand of(TeslaCommand command, Integer value) {
+        return build(command, value, null, null);
+    }
+
+    /**
+     * Closing windows needs the position of the car ({@code lat}/{@code lon}, Tesla checks the user is
+     * near it); venting accepts 0/0.
+     *
+     * @throws TeslaException for {@link TeslaCommand#CLOSE_WINDOWS} without a known position
+     */
+    static FleetCommand of(TeslaCommand command, Double latitude, Double longitude) {
+        return build(command, null, latitude, longitude);
+    }
+
+    private static FleetCommand build(TeslaCommand command, Integer value, Double latitude, Double longitude) {
         return switch (command) {
             case LOCK -> new FleetCommand("door_lock", null);
             case UNLOCK -> new FleetCommand("door_unlock", null);
@@ -38,6 +53,16 @@ final class FleetCommands {
                     Map.of("enable", false, "time", 0));
             case ENABLE_SENTRY -> new FleetCommand("set_sentry_mode", Map.of("on", true));
             case DISABLE_SENTRY -> new FleetCommand("set_sentry_mode", Map.of("on", false));
+            case OPEN_FRUNK -> new FleetCommand("actuate_trunk", Map.of("which_trunk", "front"));
+            case TOGGLE_TRUNK -> new FleetCommand("actuate_trunk", Map.of("which_trunk", "rear"));
+            case VENT_WINDOWS -> new FleetCommand("window_control", Map.of("command", "vent", "lat", 0, "lon", 0));
+            case CLOSE_WINDOWS -> {
+                if (latitude == null || longitude == null) {
+                    throw new TeslaException("Position des Autos unbekannt – Fenster lassen sich nicht schließen.");
+                }
+                yield new FleetCommand("window_control",
+                        Map.of("command", "close", "lat", latitude, "lon", longitude));
+            }
         };
     }
 

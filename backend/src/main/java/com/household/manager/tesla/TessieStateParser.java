@@ -65,7 +65,8 @@ public final class TessieStateParser {
                 chargeDetails(charge),
                 TeslaTirePressure.parse(vehicle),
                 heading(drive),
-                epochSeconds(drive, "gps_as_of"));
+                epochSeconds(drive, "gps_as_of"),
+                openings(vehicle));
     }
 
     private static Integer heading(JsonNode drive) {
@@ -97,6 +98,35 @@ public final class TessieStateParser {
                 .scheduledChargingMode(text(charge, "scheduled_charging_mode"))
                 .scheduledChargingMinutes(integer(charge, "scheduled_charging_start_time_app"))
                 .build();
+    }
+
+    /**
+     * Doors ({@code df}, {@code dr}, {@code pf}, {@code pr}), frunk ({@code ft}), trunk ({@code rt}) and
+     * windows ({@code fd_window} …): 0 = closed, anything else = open (windows: vented or open).
+     */
+    static TeslaOpenings openings(JsonNode vehicle) {
+        TeslaOpenings openings = TeslaOpenings.builder()
+                .driverFrontDoor(open(vehicle, "df"))
+                .driverRearDoor(open(vehicle, "dr"))
+                .passengerFrontDoor(open(vehicle, "pf"))
+                .passengerRearDoor(open(vehicle, "pr"))
+                .frunk(open(vehicle, "ft"))
+                .trunk(open(vehicle, "rt"))
+                .driverFrontWindow(open(vehicle, "fd_window"))
+                .driverRearWindow(open(vehicle, "rd_window"))
+                .passengerFrontWindow(open(vehicle, "fp_window"))
+                .passengerRearWindow(open(vehicle, "rp_window"))
+                .build();
+        return openings.isEmpty() ? null : openings;
+    }
+
+    private static Boolean open(JsonNode node, String field) {
+        JsonNode value = node.get(field);
+        if (value != null && value.isBoolean()) {
+            return value.asBoolean();
+        }
+        Double number = number(node, field);
+        return number == null ? null : number != 0;
     }
 
     /** Enteisen gilt als an, wenn der Max-Defrost-Modus läuft oder die Frontscheibenheizung an ist. */

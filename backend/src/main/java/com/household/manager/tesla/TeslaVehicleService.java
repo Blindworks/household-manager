@@ -68,6 +68,10 @@ public class TeslaVehicleService {
     static final Duration TELEMETRY_LIVE_WINDOW = Duration.ofHours(24);
     /** Lower bound for Fleet API polling without telemetry; keeps the bill below Tesla's monthly credit. */
     static final Duration FLEET_MIN_POLL_INTERVAL = Duration.ofMinutes(15);
+    /** Commands that open or close parts of the car; refused while the last known state is driving. */
+    static final java.util.Set<TeslaCommand> OPENING_COMMANDS = java.util.EnumSet.of(
+            TeslaCommand.OPEN_FRUNK, TeslaCommand.TOGGLE_TRUNK, TeslaCommand.VENT_WINDOWS,
+            TeslaCommand.CLOSE_WINDOWS);
 
     public boolean isConfigured() {
         return properties.isEnabled() && source().isConfigured();
@@ -180,6 +184,9 @@ public class TeslaVehicleService {
         synchronized (this) {
             vin = vinFor(settings, source);
             known = vehicle != null && vin.equalsIgnoreCase(vehicle.vin()) ? vehicle : null;
+            if (OPENING_COMMANDS.contains(command) && vehicle != null && vehicle.isDriving()) {
+                throw new IllegalStateException("Während der Fahrt geht das nicht.");
+            }
         }
         command.validate(value, known == null ? null : known.charge());
         log.info("Tesla-Befehl {} ({}) für {} über {}", command, value, vin, source.kind());
@@ -304,7 +311,7 @@ public class TeslaVehicleService {
                 local(v.scheduledChargeAt()), v.chargePortOpen(), v.locked(), v.sentryMode(), v.climateOn(), v.defrostOn(),
                 v.insideTemp(), v.outsideTemp(), home, v.shiftState(), v.carType(), v.exteriorColor(),
                 local(v.measuredAt()), v.charge(), v.latitude(), v.longitude(), v.heading(), local(v.positionAt()),
-                local(parking.parkedSince()), parking.isMinimum() ? Boolean.TRUE : null);
+                local(parking.parkedSince()), parking.isMinimum() ? Boolean.TRUE : null, v.openings());
     }
 
     private LocalDateTime local(Instant instant) {

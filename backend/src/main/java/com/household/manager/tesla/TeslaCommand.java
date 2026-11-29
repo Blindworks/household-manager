@@ -9,6 +9,9 @@ import lombok.RequiredArgsConstructor;
  *
  * <p>Commands with a value (charge limit, amps, schedule time) carry its allowed range;
  * {@link #validate} is the only check of that value.
+ *
+ * <p> * {@link #TOGGLE_TRUNK} opens or closes the rear trunk (closing needs a power liftgate);
+ * the frunk can only be opened remotely.
  */
 @Getter
 @RequiredArgsConstructor
@@ -31,7 +34,11 @@ public enum TeslaCommand {
     SET_SCHEDULED_CHARGING("set_scheduled_charging", "Geplantes Laden setzen", 0, 1439),
     CANCEL_SCHEDULED_CHARGING("set_scheduled_charging", "Geplantes Laden aus"),
     ENABLE_SENTRY("enable_sentry", "Wächtermodus an"),
-    DISABLE_SENTRY("disable_sentry", "Wächtermodus aus");
+    DISABLE_SENTRY("disable_sentry", "Wächtermodus aus"),
+    OPEN_FRUNK("activate_front_trunk", "Frunk öffnen"),
+    TOGGLE_TRUNK("activate_rear_trunk", "Kofferraum öffnen/schließen"),
+    VENT_WINDOWS("vent_windows", "Fenster lüften"),
+    CLOSE_WINDOWS("close_windows", "Fenster schließen");
 
     private final String path;
     private final String label;

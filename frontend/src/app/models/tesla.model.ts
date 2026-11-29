@@ -40,6 +40,8 @@ export interface TeslaVehicle {
   parkedSince?: string;
   /** true: already parked at the first poll after a backend restart, the real start is earlier */
   parkedSinceMinimum?: boolean;
+  /** Doors, frunk, trunk and windows; missing when the car sent none */
+  openings?: TeslaOpenings;
 }
 
 /** Charging details from the car (A, V, kWh, km); minutes are after midnight in car time. */
@@ -59,6 +61,20 @@ export interface TeslaChargeDetails {
   scheduledChargingMinutes?: number;
 }
 
+/** true = open (a vented window counts as open); a missing value is unknown, never "closed". */
+export interface TeslaOpenings {
+  driverFrontDoor?: boolean;
+  driverRearDoor?: boolean;
+  passengerFrontDoor?: boolean;
+  passengerRearDoor?: boolean;
+  frunk?: boolean;
+  trunk?: boolean;
+  driverFrontWindow?: boolean;
+  driverRearWindow?: boolean;
+  passengerFrontWindow?: boolean;
+  passengerRearWindow?: boolean;
+}
+
 export interface TeslaStatus {
   configured: boolean;
   vehicle?: TeslaVehicle;
@@ -76,7 +92,9 @@ export type TeslaCommand =
   | 'START_CHARGING' | 'STOP_CHARGING'
   | 'SET_CHARGE_LIMIT' | 'SET_CHARGING_AMPS'
   | 'SET_SCHEDULED_CHARGING' | 'CANCEL_SCHEDULED_CHARGING'
-  | 'ENABLE_SENTRY' | 'DISABLE_SENTRY';
+  | 'ENABLE_SENTRY' | 'DISABLE_SENTRY'
+  | 'OPEN_FRUNK' | 'TOGGLE_TRUNK'
+  | 'VENT_WINDOWS' | 'CLOSE_WINDOWS';
 
 /** Where the car data comes from: Tessie or Tesla's Fleet API directly. */
 export type TeslaSource = 'TESSIE' | 'FLEET';

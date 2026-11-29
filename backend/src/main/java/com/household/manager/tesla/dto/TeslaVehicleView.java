@@ -1,6 +1,7 @@
 package com.household.manager.tesla.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.household.manager.tesla.TeslaOpenings;
 
 import com.household.manager.tesla.TeslaChargeDetails;
 
@@ -46,6 +47,7 @@ public record TeslaVehicleView(
         Integer heading,
         LocalDateTime positionAt,
         LocalDateTime parkedSince,
-        Boolean parkedSinceMinimum
+        Boolean parkedSinceMinimum,
+        TeslaOpenings openings
 ) {
 }

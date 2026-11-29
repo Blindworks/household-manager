@@ -92,12 +92,12 @@ be checked against Tesla's current documentation when the item is implemented
   - [x] Set charging amps (`set_charging_amps`; `charge_state.charge_current_request`)
   - [x] Voltage / current / phases while charging (`charger_voltage`, `charger_actual_current`, `charger_phases`)
   - [x] Scheduled charging start time on/off (`set_scheduled_charging`, legacy command — newer firmware may want `add_charge_schedule`; not verified against the car)
-- [ ] **Openings** — HHM: ❌ · Needs: CMD + API · Effort: M
-  - [ ] Frunk / trunk (`actuate_trunk` front/rear; API `DoorState`)
-  - [ ] Vent / close windows (`window_control` vent/close, needs location for close; API `FdWindow`, `FpWindow`, `RdWindow`, `RpWindow`)
+- [x] **Openings** — HHM: ✅ (2026-11-29, panel "Türen und Fenster" in `/tablet/tesla`) · Needs: CMD + API · Effort: M
+  - [x] Frunk / trunk (`actuate_trunk` front/rear; API `DoorState`)
+  - [x] Vent / close windows (`window_control` vent/close, needs location for close; API `FdWindow`, `FpWindow`, `RdWindow`, `RpWindow`)
   - [ ] Sunroof vent/close (`sun_roof_control`, only if equipped)
   - [ ] Tonneau open/close (Cybertruck only — skip unless needed)
-  - [ ] Door/window/trunk state shown on the vehicle image
+  - [x] Door/window/trunk state shown on a top view of the car (not on the photo)
 - [x] **Sentry mode** — HHM: ✅ · Needs: CMD `set_sentry_mode` + API `SentryMode` · Effort: S
   Button „Wächter“ in the Tesla view (off asks first), `vehicle_state.sentry_mode` from the
   regular poll (no extra requests), entity `binary_sensor.tesla_<vin>_sentry`.

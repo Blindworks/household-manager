@@ -195,6 +195,16 @@ class TeslaVehicleServiceTest {
         assertThat(service.currentVehicle()).isNull();
     }
 
+    @Test
+    void openingCommandsAreRefusedWhileDriving() {
+        when(client.getState("token", VIN)).thenReturn(snapshot(true).toBuilder().shiftState("D").build());
+        service.refresh();
+
+        assertThatThrownBy(() -> service.execute(TeslaCommand.OPEN_FRUNK))
+                .isInstanceOf(IllegalStateException.class);
+        verify(client, never()).sendCommand(any(), any(), eq(TeslaCommand.OPEN_FRUNK), any());
+    }
+
     private void useFleet() {
         when(settings.current()).thenReturn(new TeslaSettings(null, null, 5, null, TeslaSource.FLEET));
         when(fleet.isConfigured()).thenReturn(true);

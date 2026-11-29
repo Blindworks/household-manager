@@ -6,12 +6,14 @@ import com.household.manager.tesla.TeslaException;
 import com.household.manager.tesla.TeslaRawStateStore;
 import com.household.manager.tesla.TeslaSource;
 import com.household.manager.tesla.TeslaVehicleAsleepException;
+import com.household.manager.tesla.TeslaVehicleService;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 import com.household.manager.tesla.TeslaVehicleSource;
 import com.household.manager.tesla.TeslaVehicleSummary;
 import com.household.manager.tesla.TessieStateParser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -35,6 +37,8 @@ public class FleetVehicleSource implements TeslaVehicleSource {
     private final TeslaFleetProperties properties;
     private final Clock clock;
     private final TeslaRawStateStore rawStateStore;
+    /** Last known position for closing windows; a provider because the service depends on all sources. */
+    private final ObjectProvider<TeslaVehicleService> vehicleService;
 
     @Override
     public TeslaSource kind() {
@@ -61,7 +65,8 @@ public class FleetVehicleSource implements TeslaVehicleSource {
 
     @Override
     public void sendCommand(String vin, TeslaCommand command, Integer value) {
-        FleetCommands.FleetCommand fleetCommand = FleetCommands.of(command, value);
+        FleetCommands.FleetCommand fleetCommand = command == TeslaCommand.CLOSE_WINDOWS
+                ? closeWindows() : FleetCommands.of(command, value);
         JsonNode response;
         try {
             response = client.command(authService.accessToken(), vin, fleetCommand.name(), fleetCommand.body());
@@ -74,6 +79,13 @@ public class FleetVehicleSource implements TeslaVehicleSource {
             throw new TeslaException("Das Auto hat „" + command.getLabel() + "“ nicht ausgeführt"
                     + (reason.isBlank() ? "." : ": " + reason));
         }
+    }
+
+    private FleetCommands.FleetCommand closeWindows() {
+        TeslaVehicleService service = vehicleService.getIfAvailable();
+        TeslaVehicleSnapshot vehicle = service == null ? null : service.currentVehicle();
+        return FleetCommands.of(TeslaCommand.CLOSE_WINDOWS,
+                vehicle == null ? null : vehicle.latitude(), vehicle == null ? null : vehicle.longitude());
     }
 
     /** Wakes the car and waits until it reports {@code online} (at most {@code wake-timeout-ms}). */

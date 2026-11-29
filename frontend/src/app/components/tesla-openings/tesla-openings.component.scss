@@ -1,0 +1,192 @@
+// Colours only via lumina tokens (inherited from the .lumina root), so the panel works in
+// light and dark. Buttons are the light standard buttons (--btn-*), like the Tesla card.
+:host {
+  display: block;
+}
+
+.tesla-openings {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-areas:
+    'car info'
+    'actions actions'
+    'error error';
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+}
+
+.tesla-openings__car {
+  grid-area: car;
+  width: 100%;
+  height: auto;
+}
+
+.tesla-openings__body {
+  fill: rgba(var(--tint-rgb, 255, 255, 255), 0.06);
+  stroke: rgba(var(--tint-rgb, 255, 255, 255), 0.3);
+  stroke-width: 1.5;
+}
+
+.tesla-openings__roof {
+  fill: rgba(var(--tint-rgb, 255, 255, 255), 0.1);
+}
+
+.tesla-openings__part {
+  fill: rgba(var(--tint-rgb, 255, 255, 255), 0.12);
+  stroke: rgba(var(--tint-rgb, 255, 255, 255), 0.3);
+  stroke-width: 1;
+}
+
+.tesla-openings__part--open {
+  fill: var(--error);
+  stroke: var(--error);
+}
+
+.tesla-openings__window {
+  stroke: rgba(var(--tint-rgb, 255, 255, 255), 0.25);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.tesla-openings__window--open {
+  stroke: var(--warning);
+}
+
+.tesla-openings__info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.tesla-openings__title {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.tesla-openings__summary {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.tesla-openings__summary--unknown {
+  font-weight: 400;
+  color: var(--on-surface-variant);
+}
+
+.tesla-openings__lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--on-surface-variant);
+
+  .material-symbols-outlined {
+    font-size: 1.1rem;
+  }
+}
+
+.tesla-openings__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tertiary);
+}
+
+.tesla-openings__actions,
+.tesla-openings__confirm {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.tesla-openings__confirm {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  color: var(--text-strong);
+}
+
+.tesla-openings__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: var(--btn-padding, 4px 12px);
+  border-radius: var(--radius-btn, 4px);
+  border: 1px solid var(--btn-border, #d0d1d2);
+  background: var(--btn-bg, #f4f4f4);
+  color: var(--btn-fg, #393c41);
+  font: var(--btn-font, 500 14px/20px -apple-system, Arial, sans-serif);
+  cursor: pointer;
+
+  .material-symbols-outlined {
+    font-size: 1.2rem;
+  }
+
+  &:hover:not(:disabled) {
+    background: #ffffff;
+  }
+
+  &:disabled {
+    color: var(--btn-fg-muted, rgba(57, 60, 65, 0.72));
+    cursor: default;
+  }
+}
+
+.tesla-openings__btn--active {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.tesla-openings__btn--strong {
+  font-weight: 700;
+}
+
+.tesla-openings__spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: tesla-openings-spin 0.8s linear infinite;
+}
+
+@keyframes tesla-openings-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tesla-openings__error {
+  grid-area: error;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--error);
+}
+
+@media (max-width: 600px) {
+  .tesla-openings__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tesla-openings__confirm {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+    span {
+      grid-column: 1 / -1;
+    }
+  }
+}

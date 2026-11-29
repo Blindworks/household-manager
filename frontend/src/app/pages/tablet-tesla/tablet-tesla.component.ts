@@ -4,6 +4,7 @@ import { TeslaCardComponent } from '../../components/tesla-card/tesla-card.compo
 import { TeslaChargingPanelComponent } from '../../components/tesla-charging-panel/tesla-charging-panel.component';
 import { TeslaTiresComponent } from '../../components/tesla-tires/tesla-tires.component';
 import { TeslaMapComponent } from '../../components/tesla-map/tesla-map.component';
+import { TeslaOpeningsComponent } from '../../components/tesla-openings/tesla-openings.component';
 
 /**
  * Tesla view for the wall tablet. The tile lives here instead of on the dashboard,
@@ -12,7 +13,7 @@ import { TeslaMapComponent } from '../../components/tesla-map/tesla-map.componen
 @Component({
   selector: 'app-tablet-tesla',
   standalone: true,
-  imports: [TabletShellComponent, TeslaCardComponent, TeslaChargingPanelComponent, TeslaTiresComponent, TeslaMapComponent],
+  imports: [TabletShellComponent, TeslaCardComponent, TeslaChargingPanelComponent, TeslaTiresComponent, TeslaMapComponent, TeslaOpeningsComponent],
   templateUrl: './tablet-tesla.component.html',
   styleUrl: './tablet-tesla.component.scss'
 })

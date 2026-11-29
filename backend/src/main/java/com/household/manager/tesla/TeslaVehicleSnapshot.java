@@ -20,6 +20,7 @@ import java.time.Instant;
  * @param tirePressure      tire pressures in bar, {@code null} when the answer had none
  * @param heading           compass heading in degrees (0 = north, clockwise), {@code null} if unknown
  * @param positionAt        time of the GPS fix ({@code drive_state.gps_as_of}), {@code null} if unknown
+ * @param openings          doors, frunk, trunk and windows, {@code null} when the source sends none
  */
 @Builder(toBuilder = true)
 public record TeslaVehicleSnapshot(
@@ -53,8 +54,24 @@ public record TeslaVehicleSnapshot(
         TeslaChargeDetails charge,
         TeslaTirePressure tirePressure,
         Integer heading,
-        Instant positionAt
+        Instant positionAt,
+        TeslaOpenings openings
 ) {
+
+    /** Snapshot without openings (sources and tests that do not know them). */
+    public TeslaVehicleSnapshot(String vin, String displayName, String vehicleState, Integer batteryLevel,
+                                Double rangeKm, Integer chargeLimit, String chargingState, Boolean pluggedIn,
+                                Double chargerPowerKw, Integer minutesToFullCharge, Boolean scheduledChargingPending,
+                                Instant scheduledChargeAt, Boolean chargePortOpen, Boolean locked, Boolean sentryMode, Boolean climateOn,
+                                Boolean defrostOn, Double insideTemp, Double outsideTemp, Double latitude,
+                                Double longitude, String shiftState, String carType, String exteriorColor,
+                                String wheelType, String optionCodes, Instant measuredAt, TeslaChargeDetails charge,
+                                TeslaTirePressure tirePressure, Integer heading, Instant positionAt) {
+        this(vin, displayName, vehicleState, batteryLevel, rangeKm, chargeLimit, chargingState, pluggedIn,
+                chargerPowerKw, minutesToFullCharge, scheduledChargingPending, scheduledChargeAt, chargePortOpen,
+                locked, sentryMode, climateOn, defrostOn, insideTemp, outsideTemp, latitude, longitude, shiftState, carType,
+                exteriorColor, wheelType, optionCodes, measuredAt, charge, tirePressure, heading, positionAt, null);
+    }
 
     public boolean isCharging() {
         return "Charging".equalsIgnoreCase(chargingState) || "Starting".equalsIgnoreCase(chargingState);
