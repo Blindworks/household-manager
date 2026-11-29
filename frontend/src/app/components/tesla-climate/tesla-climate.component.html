@@ -1,0 +1,165 @@
+@if (climate; as c) {
+  <section class="tesla-climate" [class.tesla-climate--busy]="busy !== null" aria-label="Klima">
+    <h2 class="tesla-climate__title">Klima</h2>
+
+    @if (shownTemp !== undefined) {
+      <div class="tesla-climate__temp">
+        <button type="button" class="tesla-climate__btn tesla-climate__btn--round" aria-label="Kälter"
+                data-control="temp-down" [disabled]="busy !== null" (click)="stepTemp(-1)">
+          <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+        </button>
+        <div class="tesla-climate__temp-value">
+          <span class="tesla-climate__temp-number" [class.tesla-climate__temp-number--pending]="pendingTemp !== null">
+            @if (busy === 'temp') {
+              <span class="tesla-climate__spinner" aria-hidden="true"></span>
+            }
+            {{ temperatureLabel(shownTemp) }}
+          </span>
+          @if (insideTemp !== undefined) {
+            <span class="tesla-climate__muted">innen {{ temperatureLabel(insideTemp) }}</span>
+          }
+        </div>
+        <button type="button" class="tesla-climate__btn tesla-climate__btn--round" aria-label="Wärmer"
+                data-control="temp-up" [disabled]="busy !== null" (click)="stepTemp(1)">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        </button>
+      </div>
+    }
+
+    @if (frontSeats.length > 0) {
+      <div class="tesla-climate__group">
+        <span class="tesla-climate__label">Sitzheizung</span>
+        <div class="tesla-climate__seats">
+          @for (seat of frontSeats; track seat.seat) {
+            <ng-container *ngTemplateOutlet="seatButton; context: { seat, kind: 'heater' }"></ng-container>
+          }
+          @if (c.steeringWheelHeater !== undefined) {
+            <button type="button" class="tesla-climate__btn tesla-climate__seat"
+                    [class.tesla-climate__btn--active]="c.steeringWheelHeater"
+                    data-control="wheel" [disabled]="busy !== null" (click)="toggleSteeringWheel()">
+              @if (busy === 'wheel') {
+                <span class="tesla-climate__spinner" aria-hidden="true"></span>
+              } @else {
+                <span class="material-symbols-outlined" aria-hidden="true">trip_origin</span>
+              }
+              <span>Lenkrad</span>
+              <small>{{ c.steeringWheelHeater ? 'An' : 'Aus' }}</small>
+            </button>
+          }
+        </div>
+        @if (rearSeats.length > 0) {
+          <div class="tesla-climate__seats">
+            @for (seat of rearSeats; track seat.seat) {
+              <ng-container *ngTemplateOutlet="seatButton; context: { seat, kind: 'heater' }"></ng-container>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (coolers.length > 0) {
+      <div class="tesla-climate__group">
+        <span class="tesla-climate__label">Sitzbelüftung</span>
+        <div class="tesla-climate__seats">
+          @for (seat of coolers; track seat.seat) {
+            <ng-container *ngTemplateOutlet="seatButton; context: { seat, kind: 'cooler' }"></ng-container>
+          }
+        </div>
+      </div>
+    }
+
+    @if (c.climateKeeperMode !== undefined) {
+      <div class="tesla-climate__group">
+        <span class="tesla-climate__label">Klima-Modus</span>
+        @if (confirmKeeper) {
+          <div class="tesla-climate__confirm" role="alertdialog" aria-label="Hundemodus beenden">
+            <span>Hundemodus wirklich beenden?</span>
+            <button type="button" class="tesla-climate__btn" (click)="cancelKeeper()">Abbrechen</button>
+            <button type="button" class="tesla-climate__btn tesla-climate__btn--danger" (click)="confirmLeaveDog()">
+              Beenden
+            </button>
+          </div>
+        } @else {
+          <div class="tesla-climate__segments">
+            @for (option of keeperOptions; track option.value) {
+              <button type="button" class="tesla-climate__btn"
+                      [class.tesla-climate__btn--active]="c.climateKeeperMode === option.value"
+                      [attr.data-control]="'keeper-' + option.value"
+                      [disabled]="busy !== null" (click)="selectKeeper(option.value)">
+                @if (busy === 'keeper' && c.climateKeeperMode !== option.value) {
+                  <span class="tesla-climate__spinner" aria-hidden="true"></span>
+                }
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (c.cabinOverheatProtection !== undefined) {
+      <div class="tesla-climate__group">
+        <span class="tesla-climate__label">Überhitzungsschutz</span>
+        <div class="tesla-climate__segments">
+          @for (option of overheatOptions; track option.value) {
+            <button type="button" class="tesla-climate__btn"
+                    [class.tesla-climate__btn--active]="c.cabinOverheatProtection === option.value"
+                    [attr.data-control]="'overheat-' + option.value"
+                    [disabled]="busy !== null" (click)="selectOverheat(option.value)">
+              {{ option.label }}
+            </button>
+          }
+        </div>
+        @if (c.copTemperature !== undefined && c.cabinOverheatProtection !== 'OFF') {
+          <div class="tesla-climate__segments">
+            @for (option of copOptions; track option.value) {
+              <button type="button" class="tesla-climate__btn"
+                      [class.tesla-climate__btn--active]="c.copTemperature === option.value"
+                      [attr.data-control]="'cop-' + option.value"
+                      [disabled]="busy !== null" (click)="selectCopTemperature(option.value)">
+                ab {{ option.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (c.bioweaponMode !== undefined) {
+      <div class="tesla-climate__group">
+        <button type="button" class="tesla-climate__btn"
+                [class.tesla-climate__btn--active]="c.bioweaponMode"
+                data-control="bioweapon" [disabled]="busy !== null" (click)="toggleBioweapon()">
+          <span class="material-symbols-outlined" aria-hidden="true">masks</span>
+          Bioweapon-Defense {{ c.bioweaponMode ? 'an' : 'aus' }}
+        </button>
+      </div>
+    }
+
+    @if (error) {
+      <p class="tesla-climate__error">{{ error }}</p>
+    }
+  </section>
+}
+
+<ng-template #seatButton let-seat="seat" let-kind="kind">
+  <button type="button" class="tesla-climate__btn tesla-climate__seat"
+          [class.tesla-climate__btn--active]="seat.level > 0"
+          [attr.data-control]="kind + '-' + seat.seat"
+          [disabled]="busy !== null"
+          (click)="kind === 'heater' ? tapSeatHeater(seat) : tapSeatCooler(seat)">
+    @if (busy === kind + '-' + seat.seat) {
+      <span class="tesla-climate__spinner" aria-hidden="true"></span>
+    } @else {
+      <span class="material-symbols-outlined" aria-hidden="true">{{ kind === 'heater' ? 'airline_seat_recline_normal' : 'mode_fan' }}</span>
+    }
+    <span>{{ seat.label }}</span>
+    <span class="tesla-climate__levels" aria-hidden="true">
+      @for (step of [1, 2, 3]; track step) {
+        <span class="tesla-climate__level" [class.tesla-climate__level--on]="seat.level >= step"
+              [class.tesla-climate__level--cool]="kind === 'cooler'"></span>
+      }
+    </span>
+    <small>{{ seatLevelLabel(seat.level) }}</small>
+  </button>
+</ng-template>

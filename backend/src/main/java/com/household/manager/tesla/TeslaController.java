@@ -1,5 +1,6 @@
 package com.household.manager.tesla;
 
+import com.household.manager.tesla.climate.TeslaClimateCommand;
 import com.household.manager.tesla.dto.TeslaCommandRequest;
 import com.household.manager.tesla.dto.TeslaStatusResponse;
 import jakarta.validation.Valid;
@@ -51,6 +52,12 @@ public class TeslaController {
     @PostMapping("/commands")
     public TeslaStatusResponse command(@Valid @RequestBody TeslaCommandRequest request) {
         return withImage(vehicleService.execute(request.command(), request.value()));
+    }
+
+    /** One climate setting (Fleet API only); 400 when incomplete or out of range. */
+    @PostMapping("/climate")
+    public TeslaStatusResponse climate(@Valid @RequestBody TeslaClimateCommand command) {
+        return withImage(vehicleService.executeClimate(command));
     }
 
     private TeslaStatusResponse withImage(TeslaStatusResponse status) {

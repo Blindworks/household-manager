@@ -1,5 +1,7 @@
 package com.household.manager.tesla;
 
+import com.household.manager.tesla.climate.TeslaClimateCommand;
+
 import java.util.List;
 
 /**
@@ -29,4 +31,12 @@ public interface TeslaVehicleSource {
      * @param value already validated value for commands that take one ({@link TeslaCommand#takesValue()}), else {@code null}
      */
     void sendCommand(String vin, TeslaCommand command, Integer value);
+
+    /**
+     * Changes one climate setting (validated {@link TeslaClimateCommand}); wakes the car if needed.
+     * Only the Fleet API supports it.
+     */
+    default void sendClimateCommand(String vin, TeslaClimateCommand command) {
+        throw new IllegalStateException("Klima-Einstellungen gibt es nur mit der Quelle „Tesla direkt“.");
+    }
 }

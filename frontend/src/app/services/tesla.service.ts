@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, ReplaySubject, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import {
+  TeslaClimateCommand,
   TeslaCommand,
   TeslaFleetSettingsUpdate,
   TeslaFleetStatus,
@@ -37,6 +38,12 @@ export class TeslaService {
     const body = value === undefined ? { command } : { command, value };
     return this.http.post<TeslaStatus>(`${this.baseUrl}/vehicle/commands`, body)
       .pipe(tap(status => this.statusUpdates.next(status)), catchError(toError));
+  }
+
+  /** Changes one climate setting (Fleet API only) and returns the reloaded state. */
+  sendClimate(command: TeslaClimateCommand): Observable<TeslaStatus> {
+    return this.http.post<TeslaStatus>(`${this.baseUrl}/vehicle/climate`, command)
+      .pipe(catchError(toError));
   }
 
   getSettings(): Observable<TeslaSettings> {

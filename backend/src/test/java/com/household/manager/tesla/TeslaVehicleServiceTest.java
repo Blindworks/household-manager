@@ -1,6 +1,9 @@
 package com.household.manager.tesla;
 
 import com.household.manager.audit.AuditService;
+import com.household.manager.tesla.climate.TeslaClimateAction;
+import com.household.manager.tesla.climate.TeslaClimateCommand;
+import com.household.manager.tesla.climate.TeslaSeat;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.entitystate.EntityStateUpdate;
 import com.household.manager.tesla.dto.TeslaStatusResponse;
@@ -203,6 +206,39 @@ class TeslaVehicleServiceTest {
         assertThatThrownBy(() -> service.execute(TeslaCommand.OPEN_FRUNK))
                 .isInstanceOf(IllegalStateException.class);
         verify(client, never()).sendCommand(any(), any(), eq(TeslaCommand.OPEN_FRUNK), any());
+    }
+
+    @Test
+    void klimaBefehlGehtValidiertAnDieFleetQuelle() {
+        useFleet();
+        when(fleet.fetchState(VIN)).thenReturn(snapshot(true));
+
+        service.executeClimate(new TeslaClimateCommand(TeslaClimateAction.SET_TEMPERATURE,
+                null, null, 21.3, null, null, null));
+
+        ArgumentCaptor<TeslaClimateCommand> captor = ArgumentCaptor.forClass(TeslaClimateCommand.class);
+        verify(fleet).sendClimateCommand(eq(VIN), captor.capture());
+        assertThat(captor.getValue().driverTemp()).isEqualTo(21.5);
+        assertThat(captor.getValue().passengerTemp()).isEqualTo(21.5);
+        verify(audit).record(eq("tesla.climate"), any());
+    }
+
+    @Test
+    void klimaBefehlMitTessieWirdAbgelehnt() {
+        assertThatThrownBy(() -> service.executeClimate(new TeslaClimateCommand(
+                TeslaClimateAction.STEERING_WHEEL_HEATER, null, null, null, null, true, null)))
+                .isInstanceOf(IllegalStateException.class);
+        verify(audit, org.mockito.Mockito.never()).record(any(), any());
+    }
+
+    @Test
+    void ungueltigerKlimaBefehlSendetNichts() {
+        useFleet();
+
+        assertThatThrownBy(() -> service.executeClimate(new TeslaClimateCommand(
+                TeslaClimateAction.SEAT_HEATER, TeslaSeat.FRONT_LEFT, 4, null, null, null, null)))
+                .isInstanceOf(IllegalArgumentException.class);
+        verify(fleet, org.mockito.Mockito.never()).sendClimateCommand(any(), any());
     }
 
     private void useFleet() {

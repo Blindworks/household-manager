@@ -11,6 +11,7 @@ import com.household.manager.tesla.TeslaVehicleSnapshot;
 import com.household.manager.tesla.TeslaVehicleSource;
 import com.household.manager.tesla.TeslaVehicleSummary;
 import com.household.manager.tesla.TessieStateParser;
+import com.household.manager.tesla.climate.TeslaClimateCommand;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -67,6 +68,16 @@ public class FleetVehicleSource implements TeslaVehicleSource {
     public void sendCommand(String vin, TeslaCommand command, Integer value) {
         FleetCommands.FleetCommand fleetCommand = command == TeslaCommand.CLOSE_WINDOWS
                 ? closeWindows() : FleetCommands.of(command, value);
+        send(vin, fleetCommand, command.getLabel());
+    }
+
+    @Override
+    public void sendClimateCommand(String vin, TeslaClimateCommand command) {
+        send(vin, FleetClimateCommands.of(command), command.action().getLabel());
+    }
+
+    /** Sends a command, wakes the car once if it sleeps and fails when the car refuses it. */
+    private void send(String vin, FleetCommands.FleetCommand fleetCommand, String label) {
         JsonNode response;
         try {
             response = client.command(authService.accessToken(), vin, fleetCommand.name(), fleetCommand.body());
@@ -76,7 +87,7 @@ public class FleetVehicleSource implements TeslaVehicleSource {
         }
         if (!response.path("result").asBoolean(false)) {
             String reason = response.path("reason").asText("");
-            throw new TeslaException("Das Auto hat „" + command.getLabel() + "“ nicht ausgeführt"
+            throw new TeslaException("Das Auto hat „" + label + "“ nicht ausgeführt"
                     + (reason.isBlank() ? "." : ": " + reason));
         }
     }

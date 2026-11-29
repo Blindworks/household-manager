@@ -42,6 +42,52 @@ export interface TeslaVehicle {
   parkedSinceMinimum?: boolean;
   /** Doors, frunk, trunk and windows; missing when the car sent none */
   openings?: TeslaOpenings;
+  /** Climate settings; missing on Tessie answers without climate_state */
+  climate?: TeslaClimateState;
+}
+
+export type TeslaKeeperMode = 'OFF' | 'ON' | 'DOG' | 'CAMP';
+export type TeslaOverheatProtection = 'OFF' | 'ON' | 'FAN_ONLY';
+export type TeslaCopTemperature = 'LOW' | 'MEDIUM' | 'HIGH';
+export type TeslaSeat = 'FRONT_LEFT' | 'FRONT_RIGHT' | 'REAR_LEFT' | 'REAR_CENTER' | 'REAR_RIGHT';
+
+/** Climate settings of the car (GET /v1/tesla/vehicle → vehicle.climate). Missing = unknown or not equipped. */
+export interface TeslaClimateState {
+  driverTemp?: number;
+  passengerTemp?: number;
+  minTemp?: number;
+  maxTemp?: number;
+  /** 0 (off) to 3 */
+  seatHeaterFrontLeft?: number;
+  seatHeaterFrontRight?: number;
+  seatHeaterRearLeft?: number;
+  seatHeaterRearCenter?: number;
+  seatHeaterRearRight?: number;
+  /** 0 (off) to 3, ventilated seats only */
+  seatCoolerFrontLeft?: number;
+  seatCoolerFrontRight?: number;
+  steeringWheelHeater?: boolean;
+  climateKeeperMode?: TeslaKeeperMode;
+  cabinOverheatProtection?: TeslaOverheatProtection;
+  copTemperature?: TeslaCopTemperature;
+  bioweaponMode?: boolean;
+  hasRearSeatHeaters?: boolean;
+  hasSeatCooling?: boolean;
+}
+
+export type TeslaClimateAction =
+  | 'SET_TEMPERATURE' | 'SEAT_HEATER' | 'SEAT_COOLER' | 'STEERING_WHEEL_HEATER'
+  | 'CLIMATE_KEEPER' | 'CABIN_OVERHEAT_PROTECTION' | 'COP_TEMPERATURE' | 'BIOWEAPON_MODE';
+
+/** Body of POST /v1/tesla/vehicle/climate; which fields matter depends on the action. */
+export interface TeslaClimateCommand {
+  action: TeslaClimateAction;
+  seat?: TeslaSeat;
+  level?: number;
+  driverTemp?: number;
+  passengerTemp?: number;
+  on?: boolean;
+  mode?: TeslaKeeperMode | TeslaOverheatProtection | TeslaCopTemperature;
 }
 
 /** Charging details from the car (A, V, kWh, km); minutes are after midnight in car time. */

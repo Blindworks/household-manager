@@ -1,6 +1,7 @@
 package com.household.manager.tesla;
 
 import com.household.manager.tesla.tires.TeslaTirePressure;
+import com.household.manager.tesla.climate.TeslaClimateState;
 import lombok.Builder;
 
 import java.time.Instant;
@@ -21,6 +22,7 @@ import java.time.Instant;
  * @param heading           compass heading in degrees (0 = north, clockwise), {@code null} if unknown
  * @param positionAt        time of the GPS fix ({@code drive_state.gps_as_of}), {@code null} if unknown
  * @param openings          doors, frunk, trunk and windows, {@code null} when the source sends none
+ * @param climate           climate settings (target temperatures, seat heaters, keeper mode …)
  */
 @Builder(toBuilder = true)
 public record TeslaVehicleSnapshot(
@@ -55,10 +57,11 @@ public record TeslaVehicleSnapshot(
         TeslaTirePressure tirePressure,
         Integer heading,
         Instant positionAt,
-        TeslaOpenings openings
+        TeslaOpenings openings,
+        TeslaClimateState climate
 ) {
 
-    /** Snapshot without openings (sources and tests that do not know them). */
+    /** Snapshot without openings and climate (sources and tests that do not know them). */
     public TeslaVehicleSnapshot(String vin, String displayName, String vehicleState, Integer batteryLevel,
                                 Double rangeKm, Integer chargeLimit, String chargingState, Boolean pluggedIn,
                                 Double chargerPowerKw, Integer minutesToFullCharge, Boolean scheduledChargingPending,
@@ -70,7 +73,7 @@ public record TeslaVehicleSnapshot(
         this(vin, displayName, vehicleState, batteryLevel, rangeKm, chargeLimit, chargingState, pluggedIn,
                 chargerPowerKw, minutesToFullCharge, scheduledChargingPending, scheduledChargeAt, chargePortOpen,
                 locked, sentryMode, climateOn, defrostOn, insideTemp, outsideTemp, latitude, longitude, shiftState, carType,
-                exteriorColor, wheelType, optionCodes, measuredAt, charge, tirePressure, heading, positionAt, null);
+                exteriorColor, wheelType, optionCodes, measuredAt, charge, tirePressure, heading, positionAt, null, null);
     }
 
     public boolean isCharging() {
