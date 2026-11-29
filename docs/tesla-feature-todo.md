@@ -10,9 +10,9 @@ Status: inventory as of 2026-11-29. Sources:
 - Tessie API reference (`developer.tessie.com/reference`, full endpoint list)
 - Tessie help center, categories *Features* and *Integrations*
 - Tessie pricing page (feature matrix Tessie / Tessie Pro / Fleet)
-- The logged-in web dashboard (`dash.tessie.com`) was **not** walked through yet
-  (not signed in during the inventory). Items only visible there should be added
-  in a follow-up pass — see "Open questions" at the end.
+- Walkthrough of the logged-in web dashboard (`dash.tessie.com`, version 16.2,
+  one Model 3): every page in the side menu was opened. What the dashboard shows
+  is listed per item under "Tessie dashboard:"; a full page map is at the end.
 
 Fleet API / Telemetry names below are the names we expect to use; every one must
 be checked against Tesla's current documentation when the item is implemented
@@ -51,11 +51,20 @@ be checked against Tesla's current documentation when the item is implemented
   Telemetry stream as the primary source for the view and entities; REST
   `vehicle_data` only as fallback/initial load. Depends on the Fleet Telemetry
   thread. Show "asleep / online / offline" (API `vehicles/{id}` `state`).
+  Tessie dashboard: status line "asleep" with a wake button, battery %, range
+  with the real-world range in brackets, "last seen" time.
 - [ ] **Wake up** — HHM: ❌ · Needs: API `wake_up` · Effort: S
   Button + automatic wake before commands when the car sleeps.
+- [ ] **Configurable quick actions** — HHM: 🟡 (four fixed buttons) · Needs: HHM · Effort: M
+  Tessie dashboard: a grid of command buttons the user picks and orders
+  (lock, climate, charge port, frunk, trunk, vent windows, sentry, flash, honk,
+  defrost, valet …). Store the selection per view on an admin page.
 - [ ] **Full climate control** — HHM: 🟡 (on/off only) · Needs: CMD · Effort: M
+  Tessie dashboard: climate page with target temperature (±), car outline with
+  five seat heater buttons (front L/R, rear L/M/R), steering wheel heater,
+  defrost, climate keeper (Keep/Dog/Camp), cabin overheat protection.
   - [ ] Target temperature driver/passenger (`set_temps`; TEL `HvacLeftTemperatureRequest`/`Right…`)
-  - [ ] Seat heating per seat, levels 0–3 (`remote_seat_heater_request`; TEL `SeatHeaterLeft` …)
+  - [ ] Seat heating per seat, levels 0–3 (`remote_seat_heater_request`; TEL `SeatHeaterLeft` …), incl. three rear seats
   - [ ] Seat cooling (ventilated seats, `remote_seat_cooler_request`)
   - [ ] Steering wheel heater (`remote_steering_wheel_heater_request`; TEL `HvacSteeringWheelHeatLevel`)
   - [ ] Climate keeper: Keep / Dog / Camp (`set_climate_keeper_mode`; TEL `ClimateKeeperMode`)
@@ -76,86 +85,161 @@ be checked against Tesla's current documentation when the item is implemented
 - [ ] **Flash lights / honk** — HHM: ❌ · Needs: CMD `flash_lights`, `honk_horn` · Effort: S
 - [ ] **Map with live location** — HHM: ❌ (only home/away) · Needs: TEL `Location`, `GpsHeading` · Effort: M
   Reuse Leaflet (`shared/leaflet-icons.util.ts`), heading arrow, "parked since".
-- [ ] **Tire pressure (TPMS)** — HHM: ❌ · Needs: TEL `TpmsPressureFl/Fr/Rl/Rr` · Effort: S
-  Four values on a car outline, warning below a threshold (threshold on an admin page).
+- [ ] **Tire pressure (TPMS)** — HHM: ❌ · Needs: TEL `TpmsPressureFl/Fr/Rl/Rr` + HHM history · Effort: M
+  Tessie dashboard: four values on a car outline, 30-day history chart per
+  tire with the recommended pressure and a tolerance band, CSV export.
+  Warning threshold on an admin page.
 - [ ] **Odometer, software version, gear, speed** — HHM: ❌ · Needs: TEL `Odometer`, `Version`, `Gear`, `VehicleSpeed` · Effort: S
 - [ ] **Alerts / notifications** (via our Web Push + Telegram, configurable per alert on an admin page) — HHM: ❌ · Needs: TEL + HHM · Effort: L
-  Tessie's list, to rebuild as entity triggers / built-in alerts:
-  - [ ] Left unlocked (after N minutes)
-  - [ ] Window/door/trunk open while rain is detected (combine with our rain radar `binary_sensor.rain_radar_raining`)
-  - [ ] Climate safety: dog/climate mode on and cabin temp above set value
-  - [ ] Sentry motion / sentry alarm
-  - [ ] Drive start / drive end, speed above X
-  - [ ] Arrive at / leave a place (geofence)
-  - [ ] Charging started / finished / power reduced / no power
-  - [ ] Battery below X %
-  - [ ] Not plugged in at home (e.g. evening check)
-  - [ ] Low tire pressure
-  - [ ] Software update available
-  - [ ] Firmware (hardware/service) alerts
-  - [ ] Maintenance reminders: tire rotation, brake fluid, cabin air filter, HEPA filter, A/C desiccant bag (date/mileage based, HHM only)
-- [ ] **Command result feedback** — HHM: 🟡 · Needs: CMD responses · Effort: S
-  Map Vehicle Command Protocol errors (asleep, key missing, not allowed) to clear UI text; never 401 (auth interceptor).
+  Tessie dashboard: one settings page with switches, split into General,
+  Driving, Charging, Maintenance. Rebuild each as a built-in alert with its own
+  switch and parameter:
+  - General
+    - [ ] Software update available
+    - [ ] Weather warning: rain while a window, door or trunk is open (combine with our rain radar `binary_sensor.rain_radar_raining`)
+    - [ ] Left unlocked (option "except at home")
+    - [ ] Climate safety: dog/climate mode on and cabin temp above a set value (option "climate only")
+    - [ ] Sentry motion detected
+    - [ ] Sentry alarm triggered
+    - [ ] Firmware (hardware/service) alerts
+  - Driving
+    - [ ] Drive start / drive end
+    - [ ] Speed above a set value
+    - [ ] Odometer above a set value
+    - [ ] Arrive at / leave a place (per saved place)
+  - Charging
+    - [ ] Charging started / finished
+    - [ ] Charging power reduced / charger delivers no power
+    - [ ] Battery below (or above) a set %
+    - [ ] Not plugged in at a place (per saved place, e.g. home in the evening)
+  - Maintenance (date/mileage based, HHM only, each with "last done" date)
+    - [ ] Low tire pressure (threshold in bar)
+    - [ ] Tire rotation (every 10 000 km)
+    - [ ] Brake fluid check (every 4 years)
+    - [ ] Brake caliper cleaning (yearly, winter regions)
+    - [ ] Cabin air filter (every 2 years)
+    - [ ] A/C desiccant bag (every 6 years)
+- [ ] **Command result feedback and command log** — HHM: 🟡 · Needs: CMD responses + HHM · Effort: M
+  Map Vehicle Command Protocol errors (asleep, key missing, not allowed) to clear
+  UI text; never 401 (auth interceptor). Tessie dashboard ("Activity → Commands"):
+  table of every command with time, command, source (app, automation, schedule,
+  integration) and result. Our audit log already records the actor; add a
+  Tesla-filtered view with result.
 
 ## P2 — history and analytics
 
 - [ ] **Drive tracking** — HHM: ❌ · Needs: TEL + HHM tables · Effort: XL
   Detect drives from `Gear`/`VehicleSpeed`/`Location`; store start/end time,
   place (reverse geocoding), distance, duration, energy used, efficiency
-  (Wh/km), average/max speed, temperature; route path per drive on the map.
-  - [ ] Drive list with map and stats
+  (Wh/km), average/max speed, temperature; route path per drive.
+  - [ ] Drive list: date range picker, filters, multi-select, paging, sort
+  - [ ] Drive detail: map with route and a replay slider, electricity cost vs.
+    fuel cost of a comparable combustion car, energy and Wh/km, charts over the
+    drive for battery, speed (avg/max), elevation, range efficiency, odometer,
+    inside/outside temperature
+  - [ ] Drive map: all routes of the selected period on one map
   - [ ] Tag drives (business/private) — Tessie `set_drive_tag`
   - [ ] CSV export (and import)
-  - [ ] Analytics: km and energy per week/month/year
+  - [ ] Drive analytics per day/week/month: distance, FSD distance, energy,
+    electricity cost and cost per km (price from our utility prices), fuel cost
+    (configurable fuel price and consumption, admin page), duration, speed,
+    number of drives, efficiency, efficiency by speed and by outside temperature
 - [ ] **Charge tracking** — HHM: ❌ · Needs: TEL + HHM · Effort: L
   Each session: place, start/end, energy added (kWh), SOC from/to, max power,
   AC/DC (`FastChargerPresent`/`FastChargerType`), cost.
-  - [ ] Cost per session: home price from our utility prices (`MeterCostCalculator`), manual cost entry for public chargers (Tessie `set_charge_cost`)
+  - [ ] Charge list: date range, filters, select, sort; card with place, cost, SOC from → to with times, kWh, duration, small map
+  - [ ] Charge detail: map, SOC from/to, electricity cost and saved fuel cost,
+    odometer, km since last charge, duration; energy used from the grid vs.
+    added to the battery and charging efficiency (%); charts over the session for
+    battery %, range added, power (avg/peak kW), current (avg/peak A), voltage
+    (avg/peak V), inside and outside temperature
+  - [ ] Charge map: all charging places of the period
+  - [ ] Charge analytics per day/week/month: range added, energy added, energy
+    used, electricity cost (total and per kWh), saved fuel cost, charging
+    efficiency, duration, number of charges
+  - [ ] Cost per session from the price of the saved place (see "Saved places"); home price from our utility prices (`MeterCostCalculator`); manual cost entry for public chargers (Tessie `set_charge_cost`); "recalculate history" after a price change
   - [ ] Supercharger invoices (Fleet API charging history/invoices endpoints — verify availability)
-  - [ ] Charging curve per session (power over SOC)
-  - [ ] CSV export, monthly analytics (kWh, €, home vs. public)
+  - [ ] CSV export
 - [ ] **Idle tracking / phantom drain** — HHM: ❌ · Needs: TEL + HHM · Effort: M
-  Periods neither driving nor charging; % and km lost per hour, sentry share.
+  Periods neither driving nor charging ("Parkvorgänge"). Tessie dashboard:
+  list like drives (place, SOC from/to, duration, kWh lost); detail with map,
+  duration, cost of the lost energy, share of time asleep (%), battery kWh lost,
+  charger kWh, charts for battery, range, power; idle map and idle analytics.
+- [ ] **Activity timeline** — HHM: ❌ · Needs: HHM time series · Effort: M
+  Tessie dashboard ("Aktivität"): range picker (last 24 h …), a coloured
+  timeline bar with time totals for driving, charging, parked, offline; charts
+  for battery, range, energy, odometer, inside/outside temperature and power;
+  CSV export. Same data as "Historical states" below.
 - [ ] **Sentry tracking** — HHM: ❌ · Needs: TEL `SentryMode` + alerts · Effort: M
-  History of sentry events (when, where), ties into alerts above.
+  Tessie dashboard ("Activity → Sentry", paid tier): map and timeline of all
+  security events detected by the car.
 - [ ] **Battery health** — HHM: ❌ · Needs: TEL `EnergyRemaining`, `PackVoltage`, `RatedRange`… + HHM · Effort: L
-  Degradation: current full range/capacity vs. new (after each charge > 5 kWh),
-  charge cycle count, manual "original capacity" and "battery replaced on"
-  settings (admin page), trend chart.
+  Tessie dashboard: health % and degradation % with a bar against the fleet,
+  capacity original vs. current (kWh) with a chart over odometer and the fleet
+  average, max range (after each charge > 5 kWh), charge cycles, lifetime energy
+  used and lifetime energy charged (kWh) as charts; hint "charge to 100 % once
+  for better values"; "set battery date" (replaced on), CSV export. Settings on
+  an admin page.
 - [ ] **Real-world range** — HHM: ❌ · Needs: drive history · Effort: M
   Range from own observed consumption (basis selectable: all time / last N km).
 - [ ] **Consumption** — HHM: ❌ · Needs: drive history · Effort: M
   Wh/km over time and against outside temperature.
 - [ ] **Software history and release notes** — HHM: ❌ · Needs: TEL `Version`, API `release_notes` · Effort: S
-  Installed versions with dates; release notes of the current version.
+  Tessie dashboard: installed versions with dates; release notes; separate
+  "software tracker" with the rollout of versions across the fleet.
 - [ ] **Firmware alerts** — HHM: ❌ · Needs: TEL alerts stream / API `recent_alerts` · Effort: M
-  List of hardware/service alerts with time.
+  List of hardware/service alerts with time; raw-data viewer (JSON) for one alert.
 - [ ] **Self-driving (FSD) statistics** — HHM: ❌ · Needs: TEL autopilot/FSD fields (verify names) · Effort: L
   Share of km driven by FSD per drive and over time; colored route segments.
 - [ ] **Historical states** — HHM: ❌ · Needs: HHM time series · Effort: M
   Generic history of key values (battery, range, temps) for charts in the view.
+- [ ] **Cost forecast and savings tips** — HHM: ❌ · Needs: charge + idle history · Effort: M
+  Tessie dashboard ("Kostenprognosen"): expected charging cost per month, year
+  and 5 years, split into home / Supercharger / other, from the last 30 days.
+  Plus recommendations with a yearly saving: idle efficiency, charging schedule
+  (off-peak), energy tariff, sentry usage, tire pressure, wheel size.
 
 ## P3 — comfort, schedules and settings
 
 - [ ] **Automations** — HHM: ❌ as Tesla-specific · Needs: flow nodes · Effort: M
   Do **not** build a second automation engine: add a flow node `tesla-command`
-  (all commands above) and Tesla entities/events as triggers. Tessie's trigger
-  types map to existing flow triggers:
+  and Tesla entities/events as triggers. Tessie's trigger types map to existing
+  flow triggers:
   - [ ] Repeating at time/days, optionally only at a location (`schedule-trigger` + location condition)
   - [ ] One-off at date/time
   - [ ] On arrival / on departure at a place (location entity change)
   - [ ] On plugged in
   - [ ] On sentry motion / sentry alarm
-  - [ ] Flow examples: climate on weekday mornings when home, sentry off on arrival home, close windows when plugged in
+  - [ ] Option "show notification when it ran" (flow: add a `push-send` branch)
+  - [ ] Automation history (Tessie "Verlauf") — covered by our system log
+  Actions offered by Tessie's automations (the `tesla-command` node needs all of
+  them): start/stop climate, set temperature, all seat heaters on/off, single
+  seat heater on/off, steering wheel heater on/off, defrost on/off, start/stop
+  charging, set charge limit, set charging amps, lock, unlock, open frunk,
+  open/close trunk, open/unlatch and close charge port, vent and close windows,
+  sentry on/off, valet on/off, camp/keep/dog mode on/off, keep accessory power
+  on/off, low power mode on/off, cabin overheat protection and its temperature,
+  flash lights, honk, fart, navigate to place, trigger HomeLink, remote start.
+  Flow examples: climate on weekday mornings when home, sentry off on arrival
+  home, close windows when plugged in.
 - [ ] **Vehicle schedules (car-side)** — HHM: 🟡 (display only) · Needs: CMD · Effort: M
+  Tessie dashboard: two lists (preconditioning, charging), each entry with time,
+  days or one-off, location, on/off toggle.
   - [ ] Scheduled charging (`set_scheduled_charging`)
   - [ ] Scheduled departure / preconditioning (`set_scheduled_departure`)
   - [ ] Newer schedule lists: add/remove charge schedule, add/remove precondition schedule (`add_charge_schedule`, `remove_charge_schedule`, `add_precondition_schedule`, `remove_precondition_schedule`)
 - [ ] **Low power mode** — HHM: ❌ · Needs: CMD (verify Fleet API name) · Effort: S
 - [ ] **Keep accessory power** — HHM: ❌ · Needs: CMD (verify name) · Effort: S
+  Tessie dashboard: both as buttons on the battery panel, next to drain rate
+  (%/h) and energy remaining (kWh).
 - [ ] **Software update** schedule / cancel — HHM: ❌ · Needs: CMD `schedule_software_update`, `cancel_software_update`; TEL `SoftwareUpdateVersion`, `SoftwareUpdateDownloadPercentComplete` · Effort: S
+- [ ] **Saved places** — HHM: 🟡 (one home for the dog tracker, own one for charging) · Needs: HHM · Effort: M
+  Tessie dashboard: list with filter, "add place"; per place: name, map with a
+  radius slider, "set as home", "send to car" (navigation), charging price per
+  kWh, per minute and per session, time-of-use price plans, "recalculate charge
+  history". Places feed arrive/leave alerts, automations and charge costs.
 - [ ] **Navigation: send destination** — HHM: ❌ · Needs: CMD `share` / `navigation_request` · Effort: S
-  E.g. from a calendar entry or a favorite charging station.
+  E.g. from a saved place, a calendar entry or a favorite charging station.
 - [ ] **HomeLink** — HHM: ❌ · Needs: CMD `trigger_homelink` (requires location) · Effort: S
 - [ ] **Keyless driving** (remote start) — HHM: ❌ · Needs: CMD `remote_start_drive` · Effort: S — confirm dialog, MEMBER only
 - [ ] **Valet mode** on/off — HHM: ❌ · Needs: CMD `set_valet_mode` · Effort: S
@@ -166,24 +250,35 @@ be checked against Tesla's current documentation when the item is implemented
 - [ ] **Nearby charging** — HHM: 🟡 (own charging module) · Needs: API `nearby_charging_sites` · Effort: S
   Show Supercharger availability from Tesla next to our EnBW/supercharge.info data.
 - [ ] **Weather at the car** — HHM: 🟡 (home weather only) · Effort: S — reuse our DWD client for the car location.
+- [ ] **Settings** (admin page "Tesla") — HHM: 🟡 (token, VIN, interval) · Effort: S
+  Tessie settings worth copying: units and display, electricity cost (default
+  price per kWh), fuel cost (price and consumption of a comparable car for the
+  savings figures), Tesla account connection status, data export (raw data
+  CSV/JSON).
 
 ## P4 — niche / later
 
 - [ ] **Range map** (reachable area on a map, topography/traffic aware) — Effort: XL
-- [ ] **Profiler** (live OBD-level data profiles: drivetrain, charging, climate, body, safety, navigation) — Needs: TEL high-frequency config · Effort: L
+- [ ] **Profiler** (live data dashboards streamed at high frequency) — Needs: TEL high-frequency config · Effort: L
+  Tessie dashboard: pick one profile — performance and handling, charging
+  (charger, battery, energy flow), climate (HVAC), body and lighting (doors,
+  windows, lights), safety and protection, navigation and infotainment, vehicle
+  info (model, software, settings), "turbo" (all signals). Tessie warns it
+  reconfigures the car's telemetry and is resource-intensive.
 - [ ] **Firmware inspector** (raw latest firmware values) — Needs: TEL · Effort: M
-- [ ] **Boombox** (`remote_boombox`) — Effort: S
+- [ ] **Boombox / fart** (`remote_boombox`) — Effort: S
 - [ ] **Multiple vehicles** (Tessie: up to 5) — today HHM handles one VIN · Effort: M
 - [ ] **Voice control** — partly covered by Communicator (reads the REST API automatically) and Telegram tools; add Telegram tool `tesla_*` later · Effort: S each
 - [ ] **Phone/watch key** (Bluetooth unlock, walk-away lock) — not feasible in a web app, **out of scope**
 - [ ] **Live activities / smartwatch apps / widgets** — out of scope (native apps); PWA push covers notifications
-- [ ] **Third-party integrations** (IFTTT, Shortcuts, Alexa, Google, TeslaMate import …) — out of scope; HHM itself is the integration hub. Possibly: import of historical drives/charges from Tessie CSV export before cancelling Tessie (Effort: M, do this early to keep history)
+- [ ] **Third-party integrations** — out of scope; HHM itself is the integration hub. Tessie lists Alexa, Apple Watch, ChatGPT, Claude, Flic, Gemini, Google Assistant, Grok, Home Assistant, Homey, HomeKit, IFTTT, Nikola (data import), Raycast and more. Possibly: import of historical drives/charges from the Tessie CSV export before cancelling Tessie (Effort: M, do this early to keep history)
+- [ ] **News, fleet software tracker, system status** (Tessie "Mehr") — out of scope
 - [ ] **Fleet features** (fleet dashboard, T4B, invoices management) — out of scope
 
 ## Cross-cutting rules for the implementation
 
 - Each user-facing threshold/setting (alert thresholds, places, maintenance
-  intervals, battery capacity) lives on an admin page in the DB
+  intervals, battery capacity, fuel price) lives on an admin page in the DB
   (`application_settings` or own table), never in `application.properties`.
 - Commands keep the UI guard pattern: re-read state right before sending,
   confirm dangerous ones (unlock, open trunk, keyless drive, valet/speed PIN).
@@ -194,11 +289,32 @@ be checked against Tesla's current documentation when the item is implemented
 - Telemetry config: keep the subscribed field list in one place and document
   the interval per field (data cost vs. freshness).
 - History tables: changeset per DDL (MariaDB autocommit), retention job per table.
+- List pages (drives, charges, idles) share one pattern: date range picker,
+  filters, paging, card with small map, detail page with charts, map page,
+  analytics page per day/week/month, CSV export. Build it once.
+
+## Tessie dashboard page map (reference)
+
+| Menu | Content |
+|---|---|
+| Dashboard | Status, battery/range, wake, quick actions, climate, tires, schedules, software, firmware |
+| Fahrten (drives) | List · Karte (map) · Analysen (analytics) |
+| Ladevorgänge (charges) | List · Karte · Analysen |
+| Parkvorgänge (idles) | List · Karte · Analysen |
+| Aktivität | Timeline + charts · Befehle (command log) · Wächter (sentry events) |
+| Batteriezustand | Battery health |
+| Automatisierung | One-off, repeating, on arrival, on departure, plugged in, sentry motion, sentry alarm; time zone; history |
+| Benachrichtigungen | General · Fahrt · Aufladen · Wartung |
+| Profiler | Live telemetry profiles |
+| Gespeicherte Orte | Places with radius and charging prices |
+| Kostenprognosen | Cost forecast + savings tips |
+| Integrationen | Third-party integrations |
+| Mehr | News, recommendations, software tracker, system status |
+| Einstellungen | Account, billing, security, display, electricity cost, fuel cost, connectivity, developer, import, export |
 
 ## Open questions
 
-1. Walk through the logged-in Tessie dashboard (`dash.tessie.com`) and add
-   anything not covered by the docs (e.g. exact analytics views, settings pages).
-2. Import Tessie history (drives/charges CSV) before the subscription ends?
-3. Which alerts should be on by default?
-4. One vehicle or several?
+1. Import Tessie history (drives/charges CSV) before the subscription ends?
+2. Which alerts should be on by default?
+3. One vehicle or several?
+4. Order of implementation after P1: drives first, or charges/costs first?
