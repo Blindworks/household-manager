@@ -75,17 +75,17 @@ be checked against Tesla's current documentation when the item is implemented
   Tessie dashboard: a grid of command buttons the user picks and orders
   (lock, climate, charge port, frunk, trunk, vent windows, sentry, flash, honk,
   defrost, valet …). Store the selection per view on an admin page.
-- [ ] **Full climate control** — HHM: 🟡 (on/off only) · Needs: CMD · Effort: M
+- [x] **Full climate control** — HHM: ✅ (Fleet source only, `/tablet/tesla`) · Needs: CMD · Effort: M
   Tessie dashboard: climate page with target temperature (±), car outline with
   five seat heater buttons (front L/R, rear L/M/R), steering wheel heater,
   defrost, climate keeper (Keep/Dog/Camp), cabin overheat protection.
-  - [ ] Target temperature driver/passenger (`set_temps`; API `HvacLeftTemperatureRequest`/`Right…`)
-  - [ ] Seat heating per seat, levels 0–3 (`remote_seat_heater_request`; API `SeatHeaterLeft` …), incl. three rear seats
-  - [ ] Seat cooling (ventilated seats, `remote_seat_cooler_request`)
-  - [ ] Steering wheel heater (`remote_steering_wheel_heater_request`; API `HvacSteeringWheelHeatLevel`)
-  - [ ] Climate keeper: Keep / Dog / Camp (`set_climate_keeper_mode`; API `ClimateKeeperMode`)
-  - [ ] Cabin overheat protection on/off/fan-only + temperature (`set_cabin_overheat_protection`, `set_cop_temp`)
-  - [ ] Bioweapon defense mode (`set_bioweapon_mode`, only if equipped)
+  - [x] Target temperature driver/passenger (`set_temps`; API `HvacLeftTemperatureRequest`/`Right…`)
+  - [x] Seat heating per seat, levels 0–3 (`remote_seat_heater_request`; API `SeatHeaterLeft` …), incl. three rear seats
+  - [x] Seat cooling (ventilated seats, `remote_seat_cooler_request`)
+  - [x] Steering wheel heater (`remote_steering_wheel_heater_request`; API `HvacSteeringWheelHeatLevel`)
+  - [x] Climate keeper: Keep / Dog / Camp (`set_climate_keeper_mode`; API `ClimateKeeperMode`)
+  - [x] Cabin overheat protection on/off/fan-only + temperature (`set_cabin_overheat_protection`, `set_cop_temp`)
+  - [x] Bioweapon defense mode (`set_bioweapon_mode`, only if equipped)
 - [x] **Full charging control** — HHM: ✅ (charging panel in `/tablet/tesla`) · Needs: CMD · Effort: M
   - [x] Start / stop charging (`charge_start` / `charge_stop`)
   - [x] Set charge limit (slider, `set_charge_limit`)

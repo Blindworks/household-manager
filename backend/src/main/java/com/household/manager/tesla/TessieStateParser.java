@@ -2,6 +2,7 @@ package com.household.manager.tesla;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.household.manager.tesla.tires.TeslaTirePressure;
+import com.household.manager.tesla.climate.TeslaClimateParser;
 
 import java.time.Instant;
 
@@ -66,7 +67,8 @@ public final class TessieStateParser {
                 TeslaTirePressure.parse(vehicle),
                 heading(drive),
                 epochSeconds(drive, "gps_as_of"),
-                openings(vehicle));
+                openings(vehicle),
+                TeslaClimateParser.parse(state));
     }
 
     private static Integer heading(JsonNode drive) {

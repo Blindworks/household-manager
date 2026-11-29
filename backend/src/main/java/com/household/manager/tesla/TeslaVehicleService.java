@@ -3,6 +3,7 @@ package com.household.manager.tesla;
 import com.household.manager.audit.AuditService;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.entitystate.EntityStateUpdate;
+import com.household.manager.tesla.climate.TeslaClimateCommand;
 import com.household.manager.tesla.dto.TeslaStatusResponse;
 import com.household.manager.tesla.dto.TeslaVehicleView;
 import com.household.manager.tesla.tires.TeslaTirePressureService;
@@ -174,6 +175,31 @@ public class TeslaVehicleService {
      * The value is checked against the command's range and the car's last known bounds.
      */
     public TeslaStatusResponse execute(TeslaCommand command, Integer value) {
+        return run("tesla.command", OPENING_COMMANDS.contains(command), command.name().toLowerCase(java.util.Locale.ROOT)
+                        + (value == null ? "" : "=" + value),
+                known -> command.validate(value, known == null ? null : known.charge()),
+                (source, vin) -> source.sendCommand(vin, command, value));
+    }
+
+    /**
+     * Changes one climate setting (target temperature, seat or steering wheel heater, keeper mode,
+     * overheat protection …) and reloads the state like {@link #execute}.
+     *
+     * @throws IllegalArgumentException when the command is incomplete or out of range
+     */
+    public TeslaStatusResponse executeClimate(TeslaClimateCommand command) {
+        TeslaClimateCommand validated = command.validate();
+        return run("tesla.climate", false, validated.auditDetail(), known -> { },
+                (source, vin) -> source.sendClimateCommand(vin, validated));
+    }
+
+    /**
+     * Shared command path: checks the setup (and refuses opening commands while driving), validates against the last known state, sends,
+     * audits after success and reloads. A failed reload does not fail the command.
+     */
+    private TeslaStatusResponse run(String auditAction, boolean refusedWhileDriving, String detail,
+                                    java.util.function.Consumer<TeslaVehicleSnapshot> validator,
+                                    java.util.function.BiConsumer<TeslaVehicleSource, String> sender) {
         TeslaSettings settings = settingsService.current();
         TeslaVehicleSource source = source();
         if (!properties.isEnabled() || !source.isConfigured()) {
@@ -184,19 +210,18 @@ public class TeslaVehicleService {
         synchronized (this) {
             vin = vinFor(settings, source);
             known = vehicle != null && vin.equalsIgnoreCase(vehicle.vin()) ? vehicle : null;
-            if (OPENING_COMMANDS.contains(command) && vehicle != null && vehicle.isDriving()) {
+            if (refusedWhileDriving && vehicle != null && vehicle.isDriving()) {
                 throw new IllegalStateException("Während der Fahrt geht das nicht.");
             }
         }
-        command.validate(value, known == null ? null : known.charge());
-        log.info("Tesla-Befehl {} ({}) für {} über {}", command, value, vin, source.kind());
-        source.sendCommand(vin, command, value);
-        auditService.record("tesla.command", command.name().toLowerCase(java.util.Locale.ROOT)
-                + (value == null ? "" : "=" + value) + " " + vin + " via " + source.kind());
+        validator.accept(known);
+        log.info("Tesla-Befehl {} für {} über {}", detail, vin, source.kind());
+        sender.accept(source, vin);
+        auditService.record(auditAction, detail + " " + vin + " via " + source.kind());
         try {
             refresh();
         } catch (RuntimeException ex) {
-            log.warn("Tesla-Stand nach Befehl {} nicht nachgeladen: {}", command, ex.getMessage());
+            log.warn("Tesla-Stand nach Befehl {} nicht nachgeladen: {}", detail, ex.getMessage());
         }
         return status();
     }
@@ -311,7 +336,7 @@ public class TeslaVehicleService {
                 local(v.scheduledChargeAt()), v.chargePortOpen(), v.locked(), v.sentryMode(), v.climateOn(), v.defrostOn(),
                 v.insideTemp(), v.outsideTemp(), home, v.shiftState(), v.carType(), v.exteriorColor(),
                 local(v.measuredAt()), v.charge(), v.latitude(), v.longitude(), v.heading(), local(v.positionAt()),
-                local(parking.parkedSince()), parking.isMinimum() ? Boolean.TRUE : null, v.openings());
+                local(parking.parkedSince()), parking.isMinimum() ? Boolean.TRUE : null, v.openings(), v.climate());
     }
 
     private LocalDateTime local(Instant instant) {
