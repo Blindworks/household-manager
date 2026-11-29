@@ -48,7 +48,17 @@ describe('tesla-view.util', () => {
   it('schaltet Klima, Klappe und Enteisen in die Gegenrichtung', () => {
     const commands = teslaButtons({ ...base, chargePortOpen: true, climateOn: true, defrostOn: true })
       .map(b => b.command);
-    expect(commands).toEqual(['LOCK', 'CLOSE_CHARGE_PORT', 'STOP_CLIMATE', 'STOP_DEFROST']);
+    expect(commands).toEqual(['LOCK', 'CLOSE_CHARGE_PORT', 'STOP_CLIMATE', 'STOP_DEFROST', 'ENABLE_SENTRY']);
+  });
+
+  it('offers sentry mode on when unknown or off, and asks before switching it off', () => {
+    const sentry = (v: TeslaVehicle) => teslaButtons(v).find(b => b.command.endsWith('_SENTRY'))!;
+    expect(sentry({ ...base }).command).toBe('ENABLE_SENTRY');
+    expect(sentry({ ...base, sentryMode: false }).confirm).toBeFalse();
+    const off = sentry({ ...base, sentryMode: true });
+    expect(off.command).toBe('DISABLE_SENTRY');
+    expect(off.active).toBeTrue();
+    expect(off.confirm).toBeTrue();
   });
 
   it('erkennt, dass ein Befehl nicht mehr passt', () => {

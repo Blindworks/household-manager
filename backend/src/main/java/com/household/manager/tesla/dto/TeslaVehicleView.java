@@ -30,6 +30,7 @@ public record TeslaVehicleView(
         LocalDateTime scheduledChargeAt,
         Boolean chargePortOpen,
         Boolean locked,
+        Boolean sentryMode,
         Boolean climateOn,
         Boolean defrostOn,
         Double insideTemp,

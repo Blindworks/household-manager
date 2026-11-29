@@ -36,6 +36,8 @@ final class FleetCommands {
                     Map.of("enable", true, "time", required(value)));
             case CANCEL_SCHEDULED_CHARGING -> new FleetCommand("set_scheduled_charging",
                     Map.of("enable", false, "time", 0));
+            case ENABLE_SENTRY -> new FleetCommand("set_sentry_mode", Map.of("on", true));
+            case DISABLE_SENTRY -> new FleetCommand("set_sentry_mode", Map.of("on", false));
         };
     }
 
