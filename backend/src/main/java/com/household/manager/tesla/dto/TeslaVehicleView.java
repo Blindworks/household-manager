@@ -2,6 +2,8 @@ package com.household.manager.tesla.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import com.household.manager.tesla.TeslaChargeDetails;
+
 import java.time.LocalDateTime;
 
 /** Fahrzeug für die Dashboard-Kachel. Zeiten in Haushaltszeit. */
@@ -30,6 +32,7 @@ public record TeslaVehicleView(
         String shiftState,
         String carType,
         String exteriorColor,
-        LocalDateTime measuredAt
+        LocalDateTime measuredAt,
+        TeslaChargeDetails charge
 ) {
 }

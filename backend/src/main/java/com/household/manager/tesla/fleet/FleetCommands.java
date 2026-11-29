@@ -14,6 +14,11 @@ final class FleetCommands {
     }
 
     static FleetCommand of(TeslaCommand command) {
+        return of(command, null);
+    }
+
+    /** {@code value} is the already validated value of commands that take one (limit %, amps, minutes). */
+    static FleetCommand of(TeslaCommand command, Integer value) {
         return switch (command) {
             case LOCK -> new FleetCommand("door_lock", null);
             case UNLOCK -> new FleetCommand("door_unlock", null);
@@ -23,6 +28,21 @@ final class FleetCommands {
             case STOP_CLIMATE -> new FleetCommand("auto_conditioning_stop", null);
             case START_DEFROST -> new FleetCommand("set_preconditioning_max", Map.of("on", true));
             case STOP_DEFROST -> new FleetCommand("set_preconditioning_max", Map.of("on", false));
+            case START_CHARGING -> new FleetCommand("charge_start", null);
+            case STOP_CHARGING -> new FleetCommand("charge_stop", null);
+            case SET_CHARGE_LIMIT -> new FleetCommand("set_charge_limit", Map.of("percent", required(value)));
+            case SET_CHARGING_AMPS -> new FleetCommand("set_charging_amps", Map.of("charging_amps", required(value)));
+            case SET_SCHEDULED_CHARGING -> new FleetCommand("set_scheduled_charging",
+                    Map.of("enable", true, "time", required(value)));
+            case CANCEL_SCHEDULED_CHARGING -> new FleetCommand("set_scheduled_charging",
+                    Map.of("enable", false, "time", 0));
         };
+    }
+
+    private static int required(Integer value) {
+        if (value == null) {
+            throw new IllegalArgumentException("Command value missing");
+        }
+        return value;
     }
 }

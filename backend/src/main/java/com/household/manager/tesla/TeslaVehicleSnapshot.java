@@ -14,6 +14,7 @@ import java.time.Instant;
  * @param latitude          letzte bekannte Position (für „Zuhause“)
  * @param optionCodes       Tesla-Ausstattungscodes wie geliefert (z. B. {@code "MDL3,PPSW,W40B"}), für das Fahrzeugbild
  * @param measuredAt        Zeitpunkt des Ladezustands in der Tessie-Antwort
+ * @param charge            charging details (current, voltage, schedule), {@code null} if unknown
  */
 @Builder(toBuilder = true)
 public record TeslaVehicleSnapshot(
@@ -42,7 +43,8 @@ public record TeslaVehicleSnapshot(
         String exteriorColor,
         String wheelType,
         String optionCodes,
-        Instant measuredAt
+        Instant measuredAt,
+        TeslaChargeDetails charge
 ) {
 
     public boolean isCharging() {

@@ -59,7 +59,29 @@ public final class TessieStateParser {
                 text(config, "exterior_color"),
                 text(config, "wheel_type"),
                 text(state, "option_codes"),
-                timestamp(charge));
+                timestamp(charge),
+                chargeDetails(charge));
+    }
+
+    private static TeslaChargeDetails chargeDetails(JsonNode charge) {
+        if (charge.isMissingNode() || charge.isNull()) {
+            return null;
+        }
+        Double rangeAddedMiles = number(charge, "charge_miles_added_rated");
+        return TeslaChargeDetails.builder()
+                .chargeCurrentRequest(integer(charge, "charge_current_request"))
+                .chargeCurrentRequestMax(integer(charge, "charge_current_request_max"))
+                .chargerVoltage(integer(charge, "charger_voltage"))
+                .chargerActualCurrent(integer(charge, "charger_actual_current"))
+                .chargerPhases(integer(charge, "charger_phases"))
+                .energyAddedKwh(number(charge, "charge_energy_added"))
+                .rangeAddedKm(rangeAddedMiles == null ? null : round1(rangeAddedMiles * KM_PER_MILE))
+                .fastChargerPresent(bool(charge, "fast_charger_present"))
+                .chargeLimitMin(integer(charge, "charge_limit_soc_min"))
+                .chargeLimitMax(integer(charge, "charge_limit_soc_max"))
+                .scheduledChargingMode(text(charge, "scheduled_charging_mode"))
+                .scheduledChargingMinutes(integer(charge, "scheduled_charging_start_time_app"))
+                .build();
     }
 
     /** Enteisen gilt als an, wenn der Max-Defrost-Modus läuft oder die Frontscheibenheizung an ist. */

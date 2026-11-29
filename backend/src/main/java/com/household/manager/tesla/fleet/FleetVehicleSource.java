@@ -56,8 +56,8 @@ public class FleetVehicleSource implements TeslaVehicleSource {
     }
 
     @Override
-    public void sendCommand(String vin, TeslaCommand command) {
-        FleetCommands.FleetCommand fleetCommand = FleetCommands.of(command);
+    public void sendCommand(String vin, TeslaCommand command, Integer value) {
+        FleetCommands.FleetCommand fleetCommand = FleetCommands.of(command, value);
         JsonNode response;
         try {
             response = client.command(authService.accessToken(), vin, fleetCommand.name(), fleetCommand.body());

@@ -115,6 +115,10 @@ export class TeslaCardComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(status => this.adopt(status));
+    // Answers to commands sent by other parts of the view (e.g. the charging panel)
+    this.service.statusUpdates$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(status => this.adopt(status));
   }
 
   press(button: TeslaButton): void {

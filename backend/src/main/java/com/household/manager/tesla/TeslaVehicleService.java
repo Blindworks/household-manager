@@ -154,19 +154,30 @@ public class TeslaVehicleService {
      * gilt der Befehl trotzdem als ausgeführt.
      */
     public TeslaStatusResponse execute(TeslaCommand command) {
+        return execute(command, null);
+    }
+
+    /**
+     * Like {@link #execute(TeslaCommand)} for commands with a value (charge limit, amps, schedule).
+     * The value is checked against the command's range and the car's last known bounds.
+     */
+    public TeslaStatusResponse execute(TeslaCommand command, Integer value) {
         TeslaSettings settings = settingsService.current();
         TeslaVehicleSource source = source();
         if (!properties.isEnabled() || !source.isConfigured()) {
             throw new IllegalStateException("Tesla ist nicht eingerichtet (Admin → Tesla).");
         }
         String vin;
+        TeslaVehicleSnapshot known;
         synchronized (this) {
             vin = vinFor(settings, source);
+            known = vehicle != null && vin.equalsIgnoreCase(vehicle.vin()) ? vehicle : null;
         }
-        log.info("Tesla-Befehl {} für {} über {}", command, vin, source.kind());
-        source.sendCommand(vin, command);
-        auditService.record("tesla.command", command.name().toLowerCase(java.util.Locale.ROOT) + " " + vin
-                + " via " + source.kind());
+        command.validate(value, known == null ? null : known.charge());
+        log.info("Tesla-Befehl {} ({}) für {} über {}", command, value, vin, source.kind());
+        source.sendCommand(vin, command, value);
+        auditService.record("tesla.command", command.name().toLowerCase(java.util.Locale.ROOT)
+                + (value == null ? "" : "=" + value) + " " + vin + " via " + source.kind());
         try {
             refresh();
         } catch (RuntimeException ex) {
@@ -275,7 +286,7 @@ public class TeslaVehicleService {
                 v.pluggedIn(), v.chargerPowerKw(), v.minutesToFullCharge(), v.scheduledChargingPending(),
                 local(v.scheduledChargeAt()), v.chargePortOpen(), v.locked(), v.climateOn(), v.defrostOn(),
                 v.insideTemp(), v.outsideTemp(), home, v.shiftState(), v.carType(), v.exteriorColor(),
-                local(v.measuredAt()));
+                local(v.measuredAt()), v.charge());
     }
 
     private LocalDateTime local(Instant instant) {

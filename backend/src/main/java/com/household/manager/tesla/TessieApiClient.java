@@ -70,9 +70,9 @@ public class TessieApiClient {
     }
 
     /** Führt einen Befehl aus und wartet, bis das Auto ihn bestätigt (weckt es bei Bedarf). */
-    public void sendCommand(String token, String vin, TeslaCommand command) {
+    public void sendCommand(String token, String vin, TeslaCommand command, Integer value) {
         URI uri = URI.create(properties.getBaseUrl() + "/" + encode(vin) + "/command/" + command.getPath()
-                + "?wait_for_completion=true");
+                + "?wait_for_completion=true" + commandParameters(command, value));
         HttpRequest request = authorized(token, uri, properties.getCommandTimeoutMs())
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build();
@@ -82,6 +82,17 @@ public class TessieApiClient {
             throw new TeslaException("Das Auto hat „" + command.getLabel() + "“ nicht ausgeführt"
                     + (reason.isBlank() ? "." : ": " + reason));
         }
+    }
+
+    /** Query parameters of Tessie's value commands (names from Tessie's API reference, not verified live). */
+    static String commandParameters(TeslaCommand command, Integer value) {
+        return switch (command) {
+            case SET_CHARGE_LIMIT -> "&percent=" + value;
+            case SET_CHARGING_AMPS -> "&amps=" + value;
+            case SET_SCHEDULED_CHARGING -> "&enable=true&time=" + value;
+            case CANCEL_SCHEDULED_CHARGING -> "&enable=false&time=0";
+            default -> "";
+        };
     }
 
     private JsonNode get(String token, String path) {

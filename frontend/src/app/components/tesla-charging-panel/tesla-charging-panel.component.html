@@ -1,0 +1,95 @@
+@if (vehicle; as v) {
+  <section class="tesla-charging" [class.tesla-charging--busy]="busyCommand !== null" aria-label="Laden">
+    <div class="tesla-charging__head">
+      <h2 class="tesla-charging__title">
+        <span class="material-symbols-outlined" aria-hidden="true">ev_charger</span>
+        Laden
+      </h2>
+      @if (canStop) {
+        <button type="button" class="tesla-charging__btn tesla-charging__btn--active" data-action="stop"
+                [disabled]="busyCommand !== null" (click)="stopCharging()">
+          @if (busyCommand === 'STOP_CHARGING') {
+            <span class="tesla-charging__spinner" aria-hidden="true"></span>
+          } @else {
+            <span class="material-symbols-outlined" aria-hidden="true">stop_circle</span>
+          }
+          Laden stoppen
+        </button>
+      } @else if (canStart) {
+        <button type="button" class="tesla-charging__btn" data-action="start"
+                [disabled]="busyCommand !== null" (click)="startCharging()">
+          @if (busyCommand === 'START_CHARGING') {
+            <span class="tesla-charging__spinner" aria-hidden="true"></span>
+          } @else {
+            <span class="material-symbols-outlined" aria-hidden="true">play_circle</span>
+          }
+          Laden starten
+        </button>
+      } @else if (notPluggedIn) {
+        <span class="tesla-charging__muted">Nicht eingesteckt</span>
+      }
+    </div>
+
+    @if (powerLine) {
+      <p class="tesla-charging__line">{{ powerLine }}</p>
+    }
+    @if (addedLine) {
+      <p class="tesla-charging__line tesla-charging__line--muted">Diese Ladung: {{ addedLine }}</p>
+    }
+
+    <label class="tesla-charging__row">
+      <span class="tesla-charging__label">Ladelimit</span>
+      <input type="range" class="tesla-charging__slider" data-control="limit"
+             [min]="limitRange.min" [max]="limitRange.max" step="1"
+             [value]="limit ?? limitRange.max" [disabled]="busyCommand !== null"
+             (change)="onLimitChange($event)" />
+      <span class="tesla-charging__value">
+        @if (busyCommand === 'SET_CHARGE_LIMIT') {
+          <span class="tesla-charging__spinner" aria-hidden="true"></span>
+        }
+        {{ limit ?? '–' }} %
+      </span>
+    </label>
+
+    <label class="tesla-charging__row">
+      <span class="tesla-charging__label">Ladestrom</span>
+      <input type="range" class="tesla-charging__slider" data-control="amps"
+             [min]="ampsRange.min" [max]="ampsRange.max" step="1"
+             [value]="amps ?? ampsRange.max" [disabled]="busyCommand !== null"
+             (change)="onAmpsChange($event)" />
+      <span class="tesla-charging__value">
+        @if (busyCommand === 'SET_CHARGING_AMPS') {
+          <span class="tesla-charging__spinner" aria-hidden="true"></span>
+        }
+        {{ amps ?? '–' }} A
+      </span>
+    </label>
+
+    <div class="tesla-charging__row tesla-charging__row--schedule">
+      <span class="tesla-charging__label">{{ scheduleLabel }}</span>
+      <input type="time" class="tesla-charging__time" step="900" aria-label="Startzeit geplantes Laden"
+             [ngModel]="scheduleTime" (ngModelChange)="onScheduleTimeInput($event)"
+             [disabled]="busyCommand !== null" />
+      <button type="button" class="tesla-charging__btn" data-action="schedule"
+              [disabled]="busyCommand !== null || !scheduleTime" (click)="saveSchedule()">
+        @if (busyCommand === 'SET_SCHEDULED_CHARGING') {
+          <span class="tesla-charging__spinner" aria-hidden="true"></span>
+        }
+        {{ scheduleActive ? 'Ändern' : 'Planen' }}
+      </button>
+      @if (scheduleActive) {
+        <button type="button" class="tesla-charging__btn" data-action="cancel-schedule"
+                [disabled]="busyCommand !== null" (click)="cancelSchedule()">
+          @if (busyCommand === 'CANCEL_SCHEDULED_CHARGING') {
+            <span class="tesla-charging__spinner" aria-hidden="true"></span>
+          }
+          Aus
+        </button>
+      }
+    </div>
+
+    @if (commandError) {
+      <p class="tesla-charging__error">{{ commandError }}</p>
+    }
+  </section>
+}

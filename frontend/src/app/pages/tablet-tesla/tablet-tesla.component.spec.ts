@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TabletTeslaComponent } from './tablet-tesla.component';
 import { TeslaService } from '../../services/tesla.service';
 import { TeslaStatus } from '../../models/tesla.model';
@@ -14,7 +14,7 @@ describe('TabletTeslaComponent', () => {
   let tesla: jasmine.SpyObj<TeslaService>;
 
   beforeEach(async () => {
-    tesla = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus']);
+    tesla = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus'], { statusUpdates$: EMPTY });
     tesla.getStatus.and.returnValue(of({ configured: false } as TeslaStatus));
     await TestBed.configureTestingModule({
       imports: [TabletTeslaComponent],
