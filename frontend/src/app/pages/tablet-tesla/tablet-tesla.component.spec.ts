@@ -15,7 +15,7 @@ describe('TabletTeslaComponent', () => {
   let tesla: jasmine.SpyObj<TeslaService>;
 
   beforeEach(async () => {
-    tesla = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus'], { statusUpdates$: EMPTY });
+    tesla = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'imageUrl'], { statusUpdates$: EMPTY });
     tesla.getStatus.and.returnValue(of({ configured: false } as TeslaStatus));
     await TestBed.configureTestingModule({
       imports: [TabletTeslaComponent],
@@ -41,5 +41,10 @@ describe('TabletTeslaComponent', () => {
   it('shows the setup hint when no Tesla is configured', () => {
     const hint = fixture.nativeElement.querySelector('.tesla-card__hint');
     expect(hint?.textContent).toContain('Kein Tesla eingerichtet');
+  });
+
+  it('hides the map when no Tesla is configured', () => {
+    const map = fixture.nativeElement.querySelector('app-tesla-map') as HTMLElement;
+    expect(map.hidden).toBeTrue();
   });
 });

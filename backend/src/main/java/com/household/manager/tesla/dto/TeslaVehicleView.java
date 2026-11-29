@@ -6,7 +6,13 @@ import com.household.manager.tesla.TeslaChargeDetails;
 
 import java.time.LocalDateTime;
 
-/** Fahrzeug für die Dashboard-Kachel. Zeiten in Haushaltszeit. */
+/**
+ * Fahrzeug für die Dashboard-Kachel. Zeiten in Haushaltszeit.
+ *
+ * @param parkedSince        start of the current parking period, missing while driving or without a position
+ * @param parkedSinceMinimum {@code true} when the car was already parked at the first poll after a restart,
+ *                           so the real start is earlier ("parked since at least")
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record TeslaVehicleView(
         String vin,
@@ -33,6 +39,12 @@ public record TeslaVehicleView(
         String carType,
         String exteriorColor,
         LocalDateTime measuredAt,
-        TeslaChargeDetails charge
+        TeslaChargeDetails charge,
+        Double latitude,
+        Double longitude,
+        Integer heading,
+        LocalDateTime positionAt,
+        LocalDateTime parkedSince,
+        Boolean parkedSinceMinimum
 ) {
 }

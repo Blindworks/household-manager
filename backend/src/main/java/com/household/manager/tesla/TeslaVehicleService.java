@@ -52,6 +52,7 @@ public class TeslaVehicleService {
 
     private TeslaVehicleSnapshot vehicle;
     private Boolean atHome;
+    private final TeslaParkingTracker parking = new TeslaParkingTracker();
     private Instant polledAt;
     private Instant lastAttemptAt;
     private String lastError;
@@ -128,6 +129,7 @@ public class TeslaVehicleService {
             vehicle = snapshot;
             atHome = home;
             polledAt = clock.instant();
+            parking.update(snapshot, polledAt);
             lastError = null;
             reportEntities(snapshot, home);
             publishRefreshed(snapshot, home);
@@ -301,7 +303,8 @@ public class TeslaVehicleService {
                 v.pluggedIn(), v.chargerPowerKw(), v.minutesToFullCharge(), v.scheduledChargingPending(),
                 local(v.scheduledChargeAt()), v.chargePortOpen(), v.locked(), v.climateOn(), v.defrostOn(),
                 v.insideTemp(), v.outsideTemp(), home, v.shiftState(), v.carType(), v.exteriorColor(),
-                local(v.measuredAt()), v.charge());
+                local(v.measuredAt()), v.charge(), v.latitude(), v.longitude(), v.heading(), local(v.positionAt()),
+                local(parking.parkedSince()), parking.isMinimum() ? Boolean.TRUE : null);
     }
 
     private LocalDateTime local(Instant instant) {
@@ -343,6 +346,7 @@ public class TeslaVehicleService {
         vehicle = merged;
         atHome = home;
         polledAt = clock.instant();
+        parking.update(merged, polledAt);
         lastTelemetryAt = clock.instant();
         lastError = null;
         reportEntities(merged, home);

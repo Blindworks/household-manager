@@ -62,7 +62,19 @@ public final class TessieStateParser {
                 text(state, "option_codes"),
                 timestamp(charge),
                 chargeDetails(charge),
-                TeslaTirePressure.parse(vehicle));
+                TeslaTirePressure.parse(vehicle),
+                heading(drive),
+                epochSeconds(drive, "gps_as_of"));
+    }
+
+    private static Integer heading(JsonNode drive) {
+        Integer value = integer(drive, "heading");
+        return value == null || value < 0 || value > 360 ? null : value % 360;
+    }
+
+    private static Instant epochSeconds(JsonNode node, String field) {
+        Long value = longValue(node, field);
+        return value == null || value <= 0 ? null : Instant.ofEpochSecond(value);
     }
 
     private static TeslaChargeDetails chargeDetails(JsonNode charge) {

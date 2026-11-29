@@ -17,6 +17,8 @@ import java.time.Instant;
  * @param measuredAt        Zeitpunkt des Ladezustands in der Tessie-Antwort
  * @param charge            charging details (current, voltage, schedule), {@code null} if unknown
  * @param tirePressure      tire pressures in bar, {@code null} when the answer had none
+ * @param heading           compass heading in degrees (0 = north, clockwise), {@code null} if unknown
+ * @param positionAt        time of the GPS fix ({@code drive_state.gps_as_of}), {@code null} if unknown
  */
 @Builder(toBuilder = true)
 public record TeslaVehicleSnapshot(
@@ -47,10 +49,18 @@ public record TeslaVehicleSnapshot(
         String optionCodes,
         Instant measuredAt,
         TeslaChargeDetails charge,
-        TeslaTirePressure tirePressure
+        TeslaTirePressure tirePressure,
+        Integer heading,
+        Instant positionAt
 ) {
 
     public boolean isCharging() {
         return "Charging".equalsIgnoreCase(chargingState) || "Starting".equalsIgnoreCase(chargingState);
+    }
+
+    /** In gear D, R or N; {@code P} and an unknown gear (sleeping car) count as parked. */
+    public boolean isDriving() {
+        return "D".equalsIgnoreCase(shiftState) || "R".equalsIgnoreCase(shiftState)
+                || "N".equalsIgnoreCase(shiftState);
     }
 }
