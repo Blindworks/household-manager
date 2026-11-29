@@ -20,7 +20,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Einzige Stelle mit dem Fahrzeugstand: holt ihn bei Tessie, hält den letzten Erfolg im
+ * Einzige Stelle mit dem Fahrzeugstand: holt ihn bei der eingestellten Quelle (Tessie oder Fleet API,
+ * dort zusätzlich live über Fleet Telemetry), hält den letzten Erfolg im
  * Speicher (nach einem Neustart leer bis zum ersten Abruf), meldet die Entitäten und führt
  * Befehle aus. Ein gescheiterter Abruf lässt den letzten Stand stehen, die Entitäten werden
  * {@code unavailable} mit erhaltenen Attributen.
@@ -38,7 +39,7 @@ public class TeslaVehicleService {
 
     private final TeslaProperties properties;
     private final TeslaSettingsService settingsService;
-    private final TessieApiClient apiClient;
+    private final List<TeslaVehicleSource> sources;
     private final TeslaEntityMapper entityMapper;
     private final EntityStateService entityStateService;
     private final TractiveHomeSettingsService homeSettingsService;
@@ -53,9 +54,25 @@ public class TeslaVehicleService {
     /** VIN, die ohne Auswahl im Admin automatisch genommen wurde (erstes Fahrzeug des Kontos). */
     private String resolvedVin;
     private List<EntityStateUpdate> lastUpdates = List.of();
+    /** Last Fleet Telemetry message; while it streams, full reads are only a rare safety net. */
+    private Instant lastTelemetryAt;
+
+    /** With live telemetry the Fleet API is read only this often (each read is billed). */
+    static final Duration TELEMETRY_SAFETY_INTERVAL = Duration.ofHours(6);
+    /** Telemetry counts as live when a message came within this window (the car sleeps at night). */
+    static final Duration TELEMETRY_LIVE_WINDOW = Duration.ofHours(24);
+    /** Lower bound for Fleet API polling without telemetry; keeps the bill below Tesla's monthly credit. */
+    static final Duration FLEET_MIN_POLL_INTERVAL = Duration.ofMinutes(15);
 
     public boolean isConfigured() {
-        return properties.isEnabled() && settingsService.current().hasToken();
+        return properties.isEnabled() && source().isConfigured();
+    }
+
+    /** The source chosen on the admin page (Tessie or the Fleet API). */
+    TeslaVehicleSource source() {
+        TeslaSource wanted = settingsService.current().source();
+        return sources.stream().filter(s -> s.kind() == wanted).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Tesla source " + wanted + " not available"));
     }
 
     /** True, wenn seit dem letzten Versuch das eingestellte Intervall vergangen ist. */
@@ -63,32 +80,48 @@ public class TeslaVehicleService {
         if (lastAttemptAt == null) {
             return true;
         }
-        Duration interval = Duration.ofMinutes(settingsService.current().pollIntervalMinutes());
+        Duration interval = effectiveInterval();
         // 5 s Spielraum, damit ein 60-s-Takt ein 1-Minuten-Intervall nicht jedes zweite Mal verpasst
         return !clock.instant().isBefore(lastAttemptAt.plus(interval).minusSeconds(5));
     }
 
+    private Duration effectiveInterval() {
+        TeslaSettings settings = settingsService.current();
+        Duration configured = Duration.ofMinutes(settings.pollIntervalMinutes());
+        if (settings.source() != TeslaSource.FLEET) {
+            return configured;
+        }
+        if (lastTelemetryAt != null && clock.instant().isBefore(lastTelemetryAt.plus(TELEMETRY_LIVE_WINDOW))) {
+            return TELEMETRY_SAFETY_INTERVAL;
+        }
+        return configured.compareTo(FLEET_MIN_POLL_INTERVAL) < 0 ? FLEET_MIN_POLL_INTERVAL : configured;
+    }
+
     /**
-     * Holt den Stand bei Tessie und meldet die Entitäten.
+     * Holt den Stand bei der eingestellten Quelle und meldet die Entitäten. Schläft das Auto
+     * (nur Fleet API), bleibt der letzte Stand gültig und nichts wird {@code unavailable}.
      *
      * @throws TeslaException        wenn Tessie nicht antwortet
      * @throws IllegalStateException wenn nichts konfiguriert ist
      */
     public synchronized void refresh() {
         TeslaSettings settings = settingsService.current();
-        if (!properties.isEnabled() || !settings.hasToken()) {
+        TeslaVehicleSource source = source();
+        if (!properties.isEnabled() || !source.isConfigured()) {
             throw new IllegalStateException("Tesla ist nicht eingerichtet (Admin → Tesla).");
         }
         lastAttemptAt = clock.instant();
         try {
-            String vin = vinFor(settings);
-            TeslaVehicleSnapshot snapshot = apiClient.getState(settings.apiToken(), vin);
+            String vin = vinFor(settings, source);
+            TeslaVehicleSnapshot snapshot = source.fetchState(vin);
             Boolean home = atHome(snapshot);
             vehicle = snapshot;
             atHome = home;
             polledAt = clock.instant();
             lastError = null;
             reportEntities(snapshot, home);
+        } catch (TeslaVehicleAsleepException ex) {
+            onAsleep();
         } catch (RuntimeException ex) {
             lastError = ex.getMessage();
             markUnavailable();
@@ -98,7 +131,7 @@ public class TeslaVehicleService {
 
     public synchronized TeslaStatusResponse status() {
         TeslaSettings settings = settingsService.current();
-        boolean configured = properties.isEnabled() && settings.hasToken();
+        boolean configured = properties.isEnabled() && source().isConfigured();
         if (!configured) {
             return new TeslaStatusResponse(false, null, null, null);
         }
@@ -116,15 +149,16 @@ public class TeslaVehicleService {
      */
     public TeslaStatusResponse execute(TeslaCommand command) {
         TeslaSettings settings = settingsService.current();
-        if (!properties.isEnabled() || !settings.hasToken()) {
+        TeslaVehicleSource source = source();
+        if (!properties.isEnabled() || !source.isConfigured()) {
             throw new IllegalStateException("Tesla ist nicht eingerichtet (Admin → Tesla).");
         }
         String vin;
         synchronized (this) {
-            vin = vinFor(settings);
+            vin = vinFor(settings, source);
         }
-        log.info("Tesla-Befehl {} für {}", command, vin);
-        apiClient.sendCommand(settings.apiToken(), vin, command);
+        log.info("Tesla-Befehl {} für {} über {}", command, vin, source.kind());
+        source.sendCommand(vin, command);
         auditService.record("tesla.command", command.name().toLowerCase(java.util.Locale.ROOT) + " " + vin);
         try {
             refresh();
@@ -134,23 +168,39 @@ public class TeslaVehicleService {
         return status();
     }
 
-    /** Fahrzeugliste des Kontos für die Admin-Seite (mit dem gespeicherten oder einem neuen Token). */
-    public List<TessieVehicle> listVehicles(String token) {
-        String effective = token != null && !token.isBlank() ? token.trim() : settingsService.current().apiToken();
-        if (effective == null || effective.isBlank()) {
-            throw new IllegalStateException("Bitte zuerst einen Tessie-Token eintragen.");
+    /**
+     * Fahrzeugliste des Kontos für die Admin-Seite. Bei Tessie lässt sich ein neuer, noch nicht
+     * gespeicherter Token prüfen; bei der Fleet API gilt immer das verbundene Konto.
+     */
+    public List<TeslaVehicleSummary> listVehicles(String token) {
+        TeslaVehicleSource source = source();
+        if (source instanceof TessieVehicleSource tessie) {
+            String effective = token != null && !token.isBlank()
+                    ? token.trim() : settingsService.current().apiToken();
+            if (effective == null || effective.isBlank()) {
+                throw new IllegalStateException("Bitte zuerst einen Tessie-Token eintragen.");
+            }
+            return tessie.listVehicles(effective);
         }
-        return apiClient.listVehicles(effective);
+        if (!source.isConfigured()) {
+            throw new IllegalStateException("Bitte zuerst mit Tesla verbinden.");
+        }
+        return source.listVehicles();
     }
 
-    private String vinFor(TeslaSettings settings) {
+    /** VIN of the chosen car (from the settings or the first car of the account). */
+    public synchronized String targetVin() {
+        return vinFor(settingsService.current(), source());
+    }
+
+    private String vinFor(TeslaSettings settings, TeslaVehicleSource source) {
         if (settings.vin() != null) {
             return settings.vin();
         }
         if (resolvedVin == null) {
-            List<TessieVehicle> vehicles = apiClient.listVehicles(settings.apiToken());
+            List<TeslaVehicleSummary> vehicles = source.listVehicles();
             if (vehicles.isEmpty()) {
-                throw new TeslaException("Im Tessie-Konto ist kein Fahrzeug.");
+                throw new TeslaException("Im verbundenen Konto ist kein Fahrzeug.");
             }
             resolvedVin = vehicles.get(0).vin();
         }
@@ -234,7 +284,56 @@ public class TeslaVehicleService {
         return vehicle;
     }
 
-    /** Wird beim Speichern der Einstellungen gerufen: neuer Token oder anderes Fahrzeug. */
+    /**
+     * Applies Fleet Telemetry signals of one car (merged by {@code TeslaTelemetryListener}).
+     * Ignored unless the Fleet API is the chosen source and the VIN is the chosen car.
+     */
+    public synchronized void applyTelemetry(String vin, java.util.function.UnaryOperator<TeslaVehicleSnapshot> update) {
+        TeslaSettings settings = settingsService.current();
+        if (!properties.isEnabled() || settings.source() != TeslaSource.FLEET || vin == null) {
+            return;
+        }
+        String wanted = settings.vin() != null ? settings.vin() : resolvedVin;
+        if (wanted == null && vehicle != null) {
+            wanted = vehicle.vin();
+        }
+        if (wanted != null && !wanted.equalsIgnoreCase(vin)) {
+            return;
+        }
+        if (wanted == null) {
+            resolvedVin = vin;
+        }
+        TeslaVehicleSnapshot base = vehicle != null && vehicle.vin().equalsIgnoreCase(vin)
+                ? vehicle : TeslaVehicleSnapshot.builder().vin(vin).build();
+        TeslaVehicleSnapshot merged = update.apply(base);
+        Boolean home = atHome(merged);
+        vehicle = merged;
+        atHome = home;
+        polledAt = clock.instant();
+        lastTelemetryAt = clock.instant();
+        lastError = null;
+        reportEntities(merged, home);
+    }
+
+    /** Time of the last Fleet Telemetry message, {@code null} if none since startup. */
+    public synchronized Instant lastTelemetryAt() {
+        return lastTelemetryAt;
+    }
+
+    /** Sleeping car: keep the last state, show it as asleep, no error and no {@code unavailable}. */
+    private void onAsleep() {
+        if (vehicle == null) {
+            lastError = "Das Auto schläft – Daten kommen, sobald es aufwacht.";
+            return;
+        }
+        lastError = null;
+        if (!"asleep".equals(vehicle.vehicleState())) {
+            vehicle = vehicle.toBuilder().vehicleState("asleep").build();
+            reportEntities(vehicle, atHome);
+        }
+    }
+
+    /** Wird beim Speichern der Einstellungen gerufen: neuer Token, andere Quelle oder anderes Fahrzeug. */
     public synchronized void onSettingsChanged() {
         resolvedVin = null;
         lastAttemptAt = null;

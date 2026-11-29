@@ -74,6 +74,30 @@
     gap: var(--spacing-md);
   }
 
+  &__facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px var(--spacing-md);
+    margin: var(--spacing-md) 0;
+    font-size: 0.9rem;
+
+    dt {
+      color: var(--color-gray);
+    }
+
+    dd {
+      margin: 0;
+      word-break: break-word;
+    }
+  }
+
+  &__warning {
+    padding: var(--spacing-sm);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: var(--radius-sm, 6px);
+    background: rgba(245, 158, 11, 0.1);
+  }
+
   &__message {
     color: var(--color-gray);
     font-size: 0.85rem;

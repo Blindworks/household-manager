@@ -47,16 +47,16 @@ public class TessieApiClient {
     }
 
     /** Fahrzeuge des Kontos, je mit dem zuletzt bekannten Zustand. */
-    public List<TessieVehicle> listVehicles(String token) {
+    public List<TeslaVehicleSummary> listVehicles(String token) {
         JsonNode body = get(token, "/vehicles");
-        List<TessieVehicle> vehicles = new ArrayList<>();
+        List<TeslaVehicleSummary> vehicles = new ArrayList<>();
         for (JsonNode item : body.path("results")) {
             String vin = item.path("vin").asText(null);
             if (vin == null || vin.isBlank()) {
                 continue;
             }
             String name = item.path("last_state").path("display_name").asText(null);
-            vehicles.add(new TessieVehicle(vin, name == null || name.isBlank() ? null : name));
+            vehicles.add(new TeslaVehicleSummary(vin, name == null || name.isBlank() ? null : name));
         }
         return vehicles;
     }

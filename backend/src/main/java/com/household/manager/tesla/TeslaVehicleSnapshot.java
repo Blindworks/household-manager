@@ -1,9 +1,11 @@
 package com.household.manager.tesla;
 
+import lombok.Builder;
+
 import java.time.Instant;
 
 /**
- * Zustand eines Fahrzeugs aus der Tessie-Antwort, in Haushaltseinheiten (km, °C, kW).
+ * Zustand eines Fahrzeugs aus der Tessie- bzw. Fleet-API-Antwort (ergänzt um Fleet-Telemetrie), in Haushaltseinheiten (km, °C, kW).
  * Felder, die Tessie nicht liefert, sind {@code null}, nie 0.
  *
  * @param chargingState     Tesla-Ladezustand wie geliefert ({@code Charging}, {@code Complete},
@@ -13,6 +15,7 @@ import java.time.Instant;
  * @param optionCodes       Tesla-Ausstattungscodes wie geliefert (z. B. {@code "MDL3,PPSW,W40B"}), für das Fahrzeugbild
  * @param measuredAt        Zeitpunkt des Ladezustands in der Tessie-Antwort
  */
+@Builder(toBuilder = true)
 public record TeslaVehicleSnapshot(
         String vin,
         String displayName,

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
-/** Admin-Seite „Tesla“: Token, Fahrzeug, Intervall, Bildadresse. ADMIN, auch Lesen ({@code SecurityConfig}). */
+/** Admin-Seite „Tesla“: Quelle, Token, Fahrzeug, Intervall, Bildadresse. ADMIN, auch Lesen ({@code SecurityConfig}). */
 @RestController
 @RequestMapping("/v1/tesla/settings")
 @RequiredArgsConstructor
@@ -35,14 +35,14 @@ public class TeslaAdminController {
         int interval = request.pollIntervalMinutes() != null
                 ? request.pollIntervalMinutes() : TeslaSettingsService.DEFAULT_INTERVAL_MINUTES;
         TeslaSettings saved = settingsService.update(request.apiToken(), request.vin(), interval,
-                request.imageUrl());
+                request.imageUrl(), request.source());
         vehicleService.onSettingsChanged();
         return toResponse(saved);
     }
 
     /** Fahrzeuge des Kontos; mit {@code token} im Body vor dem Speichern prüfbar. */
     @PostMapping("/vehicles")
-    public List<TessieVehicle> vehicles(@RequestBody(required = false) Map<String, String> body) {
+    public List<TeslaVehicleSummary> vehicles(@RequestBody(required = false) Map<String, String> body) {
         return vehicleService.listVehicles(body == null ? null : body.get("apiToken"));
     }
 
@@ -56,6 +56,6 @@ public class TeslaAdminController {
     private static TeslaSettingsResponse toResponse(TeslaSettings settings) {
         return new TeslaSettingsResponse(settings.hasToken(), settings.vin(), settings.pollIntervalMinutes(),
                 TeslaSettingsService.MIN_INTERVAL_MINUTES, TeslaSettingsService.MAX_INTERVAL_MINUTES,
-                settings.imageUrl());
+                settings.imageUrl(), settings.source());
     }
 }
