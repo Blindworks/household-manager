@@ -1,6 +1,7 @@
 package com.household.manager.tesla;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.household.manager.tesla.tires.TeslaTirePressure;
 
 import java.time.Instant;
 
@@ -60,7 +61,8 @@ public final class TessieStateParser {
                 text(config, "wheel_type"),
                 text(state, "option_codes"),
                 timestamp(charge),
-                chargeDetails(charge));
+                chargeDetails(charge),
+                TeslaTirePressure.parse(vehicle));
     }
 
     private static TeslaChargeDetails chargeDetails(JsonNode charge) {

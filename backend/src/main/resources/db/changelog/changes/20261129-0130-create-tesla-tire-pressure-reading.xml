@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261129-0130-create-tesla-tire-pressure-reading" author="claude">
+        <comment>Tire pressure history of the Tesla (bar), one DDL per changeset (MariaDB autocommit).</comment>
+        <createTable tableName="tesla_tire_pressure_reading">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="vin" type="VARCHAR(17)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="recorded_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="front_left" type="DOUBLE"/>
+            <column name="front_right" type="DOUBLE"/>
+            <column name="rear_left" type="DOUBLE"/>
+            <column name="rear_right" type="DOUBLE"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="tesla_tire_pressure_reading"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

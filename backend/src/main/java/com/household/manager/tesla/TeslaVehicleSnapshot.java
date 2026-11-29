@@ -1,5 +1,6 @@
 package com.household.manager.tesla;
 
+import com.household.manager.tesla.tires.TeslaTirePressure;
 import lombok.Builder;
 
 import java.time.Instant;
@@ -15,6 +16,7 @@ import java.time.Instant;
  * @param optionCodes       Tesla-Ausstattungscodes wie geliefert (z. B. {@code "MDL3,PPSW,W40B"}), für das Fahrzeugbild
  * @param measuredAt        Zeitpunkt des Ladezustands in der Tessie-Antwort
  * @param charge            charging details (current, voltage, schedule), {@code null} if unknown
+ * @param tirePressure      tire pressures in bar, {@code null} when the answer had none
  */
 @Builder(toBuilder = true)
 public record TeslaVehicleSnapshot(
@@ -44,7 +46,8 @@ public record TeslaVehicleSnapshot(
         String wheelType,
         String optionCodes,
         Instant measuredAt,
-        TeslaChargeDetails charge
+        TeslaChargeDetails charge,
+        TeslaTirePressure tirePressure
 ) {
 
     public boolean isCharging() {

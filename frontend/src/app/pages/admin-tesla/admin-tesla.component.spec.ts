@@ -4,6 +4,7 @@ import { of, throwError } from 'rxjs';
 import { AdminTeslaComponent } from './admin-tesla.component';
 import { TeslaService } from '../../services/tesla.service';
 import { TeslaAlertService } from '../../services/tesla-alert.service';
+import { TeslaTiresService } from '../../services/tesla-tires.service';
 import { TeslaFleetStatus, TeslaFleetUsage, TeslaSettings } from '../../models/tesla.model';
 
 describe('AdminTeslaComponent', () => {
@@ -42,6 +43,12 @@ describe('AdminTeslaComponent', () => {
       providers: [
         { provide: TeslaService, useValue: service },
         { provide: TeslaAlertService, useValue: { get: () => of({ pushEnabled: true, telegramEnabled: true, lastOdometerKm: null, rules: [] }) } },
+        {
+          provide: TeslaTiresService,
+          useValue: jasmine.createSpyObj('TeslaTiresService', {
+            getSettings: of({ lowPressureBar: 2.6, minLowPressureBar: 1.5, maxLowPressureBar: 4 })
+          })
+        },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } }
       ]
     });

@@ -5,6 +5,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { EMPTY, of } from 'rxjs';
 import { TabletTeslaComponent } from './tablet-tesla.component';
 import { TeslaService } from '../../services/tesla.service';
+import { TeslaTiresService } from '../../services/tesla-tires.service';
 import { TeslaStatus } from '../../models/tesla.model';
 import { WeatherService } from '../../services/weather.service';
 import { AppearanceService } from '../../services/appearance.service';
@@ -23,6 +24,12 @@ describe('TabletTeslaComponent', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: TeslaService, useValue: tesla },
+        {
+          provide: TeslaTiresService,
+          useValue: jasmine.createSpyObj('TeslaTiresService', {
+            getTires: of({ configured: false, lowPressureBar: 2.6, lowTires: [] })
+          })
+        },
         { provide: WeatherService, useValue: jasmine.createSpyObj('WeatherService', { getOverview: of(null) }) },
         { provide: AppearanceService, useValue: { isLight$: of(false) } }
       ]

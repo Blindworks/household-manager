@@ -5,6 +5,7 @@ import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.entitystate.EntityStateUpdate;
 import com.household.manager.tesla.dto.TeslaStatusResponse;
 import com.household.manager.tesla.dto.TeslaVehicleView;
+import com.household.manager.tesla.tires.TeslaTirePressureService;
 import com.household.manager.tractive.GeoZone;
 import com.household.manager.tractive.TractiveHomeSettings;
 import com.household.manager.tractive.TractiveHomeSettingsService;
@@ -45,6 +46,7 @@ public class TeslaVehicleService {
     private final EntityStateService entityStateService;
     private final TractiveHomeSettingsService homeSettingsService;
     private final AuditService auditService;
+    private final TeslaTirePressureService tirePressureService;
     private final Clock clock;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -129,6 +131,7 @@ public class TeslaVehicleService {
             lastError = null;
             reportEntities(snapshot, home);
             publishRefreshed(snapshot, home);
+            tirePressureService.record(snapshot.vin(), snapshot.tirePressure());
         } catch (TeslaVehicleAsleepException ex) {
             onAsleep();
         } catch (RuntimeException ex) {
@@ -249,7 +252,8 @@ public class TeslaVehicleService {
 
     private void reportEntities(TeslaVehicleSnapshot snapshot, Boolean home) {
         try {
-            List<EntityStateUpdate> updates = entityMapper.map(snapshot, home);
+            List<EntityStateUpdate> updates = new java.util.ArrayList<>(entityMapper.map(snapshot, home));
+            updates.addAll(tirePressureService.entities(snapshot));
             updates.forEach(entityStateService::reportState);
             lastUpdates = List.copyOf(updates);
         } catch (Exception ex) {
