@@ -1,13 +1,22 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { TeslaService } from '../../services/tesla.service';
-import { TeslaSettings, TeslaStatus, TessieVehicle } from '../../models/tesla.model';
+import {
+  TeslaFleetRegion,
+  TeslaFleetStatus,
+  TeslaSettings,
+  TeslaSource,
+  TeslaStatus,
+  TessieVehicle
+} from '../../models/tesla.model';
 import { teslaRangeLabel } from '../../shared/tesla-view.util';
 
 /**
- * Admin-Seite „Tesla“: Tessie-Token, Fahrzeug und Abrufintervall. Das Token wird nie
- * angezeigt; ein leeres Feld lässt es unverändert, „Token entfernen“ löscht es.
+ * Admin-Seite „Tesla“: Quelle (Tessie oder Tesla direkt), Tessie-Token, Fleet-API-Zugang,
+ * Fahrzeug und Abrufintervall. Token und Client-Secret werden nie angezeigt; ein leeres Feld
+ * lässt sie unverändert, „Token entfernen“ löscht das Tessie-Token.
  */
 @Component({
   selector: 'app-admin-tesla',
@@ -18,6 +27,7 @@ import { teslaRangeLabel } from '../../shared/tesla-view.util';
 })
 export class AdminTeslaComponent implements OnInit {
   private readonly api = inject(TeslaService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly loading = signal(true);
   readonly loadFailed = signal(false);
@@ -33,8 +43,23 @@ export class AdminTeslaComponent implements OnInit {
   imageUrl = '';
   vehicles: TessieVehicle[] = [];
   testResult: TeslaStatus | null = null;
+  source: TeslaSource = 'TESSIE';
+
+  fleet: TeslaFleetStatus | null = null;
+  fleetClientId = '';
+  fleetSecretInput = '';
+  fleetRegion: TeslaFleetRegion = 'EU';
+  fleetAppDomain = '';
+  fleetTelemetryHost = '';
+  fleetTelemetryPort = 443;
 
   ngOnInit(): void {
+    const result = this.route.snapshot.queryParamMap.get('fleet');
+    if (result === 'connected') {
+      this.notify('Mit Tesla verbunden.', 'success');
+    } else if (result === 'error') {
+      this.notify('Die Anmeldung bei Tesla ist fehlgeschlagen. Bitte erneut verbinden.', 'error');
+    }
     this.load();
   }
 
@@ -51,11 +76,80 @@ export class AdminTeslaComponent implements OnInit {
         this.loadFailed.set(true);
       }
     });
+    // the Fleet section stays empty when this fails; the Tessie part keeps working
+    this.api.getFleetStatus().subscribe({
+      next: status => this.adoptFleet(status),
+      error: () => this.fleet = null
+    });
   }
 
-  /** Fahrzeuge des Kontos: mit dem eingegebenen Token, sonst dem gespeicherten. */
+  /** Whether "Jetzt abrufen" can do anything with the chosen source. */
+  canPoll(): boolean {
+    if (!this.settings) {
+      return false;
+    }
+    return this.source === 'FLEET' ? this.fleet?.connected === true : this.settings.tokenConfigured;
+  }
+
+  saveFleet(): void {
+    this.run(() => this.api.saveFleetSettings({
+      clientId: this.fleetClientId.trim() || null,
+      clientSecret: this.fleetSecretInput.trim() || null,
+      region: this.fleetRegion,
+      appDomain: this.fleetAppDomain.trim() || null,
+      telemetryHostname: this.fleetTelemetryHost.trim() || null,
+      telemetryPort: this.fleetTelemetryPort || null
+    }), status => {
+      this.adoptFleet(status);
+      this.notify('Tesla-Zugang gespeichert.', 'success');
+    });
+  }
+
+  registerFleet(): void {
+    this.run(() => this.api.registerFleet(), status => {
+      this.adoptFleet(status);
+      this.notify('Domain bei Tesla registriert.', 'success');
+    });
+  }
+
+  /** Leaves the page for Tesla's login; Tesla sends the browser back to the callback. */
+  connectFleet(): void {
+    this.run(() => this.api.startFleetOauth(), response => this.navigateTo(response.url));
+  }
+
+  disconnectFleet(): void {
+    this.run(() => this.api.disconnectFleet(), status => {
+      this.adoptFleet(status);
+      this.notify('Verbindung zu Tesla getrennt.', 'success');
+    });
+  }
+
+  configureTelemetry(): void {
+    this.run(() => this.api.configureTelemetry(), status => {
+      this.adoptFleet(status);
+      this.notify('Telemetrie am Auto eingerichtet.', 'success');
+    });
+  }
+
+  dateTimeLabel(value: string | null): string {
+    if (!value) {
+      return '–';
+    }
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('de-DE', {
+      day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  /** Separate method so tests can replace the page navigation. */
+  navigateTo(url: string): void {
+    window.location.href = url;
+  }
+
+  /** Fahrzeuge des Kontos: bei Tessie mit dem eingegebenen Token, sonst dem gespeicherten. */
   loadVehicles(): void {
-    this.run(() => this.api.listVehicles(this.tokenInput.trim() || undefined), vehicles => {
+    const token = this.source === 'TESSIE' ? this.tokenInput.trim() || undefined : undefined;
+    this.run(() => this.api.listVehicles(token), vehicles => {
       this.vehicles = vehicles;
       this.notify(vehicles.length ? `${vehicles.length} Fahrzeug(e) gefunden.` : 'Keine Fahrzeuge im Konto.', 'success');
     });
@@ -65,6 +159,7 @@ export class AdminTeslaComponent implements OnInit {
     const token = this.tokenInput.trim();
     this.run(() => this.api.saveSettings({
       apiToken: token || null,
+      source: this.source,
       vin: this.vin || null,
       pollIntervalMinutes: this.pollIntervalMinutes,
       imageUrl: this.imageUrl.trim() || null
@@ -77,6 +172,7 @@ export class AdminTeslaComponent implements OnInit {
   removeToken(): void {
     this.run(() => this.api.saveSettings({
       apiToken: '',
+      source: this.source,
       vin: this.vin || null,
       pollIntervalMinutes: this.pollIntervalMinutes,
       imageUrl: this.imageUrl.trim() || null
@@ -105,10 +201,21 @@ export class AdminTeslaComponent implements OnInit {
 
   private adopt(settings: TeslaSettings): void {
     this.settings = settings;
+    this.source = settings.source ?? 'TESSIE';
     this.tokenInput = '';
     this.vin = settings.vin ?? '';
     this.pollIntervalMinutes = settings.pollIntervalMinutes;
     this.imageUrl = settings.imageUrl ?? '';
+  }
+
+  private adoptFleet(status: TeslaFleetStatus): void {
+    this.fleet = status;
+    this.fleetClientId = status.clientId ?? '';
+    this.fleetSecretInput = '';
+    this.fleetRegion = status.region ?? 'EU';
+    this.fleetAppDomain = status.appDomain ?? '';
+    this.fleetTelemetryHost = status.telemetryHostname ?? '';
+    this.fleetTelemetryPort = status.telemetryPort || 443;
   }
 
   private run<T>(request: () => Observable<T>, onSuccess: (value: T) => void): void {

@@ -43,7 +43,11 @@ export type TeslaCommand =
   | 'START_CLIMATE' | 'STOP_CLIMATE'
   | 'START_DEFROST' | 'STOP_DEFROST';
 
+/** Where the car data comes from: Tessie or Tesla's Fleet API directly. */
+export type TeslaSource = 'TESSIE' | 'FLEET';
+
 export interface TeslaSettings {
+  source: TeslaSource;
   tokenConfigured: boolean;
   vin: string | null;
   pollIntervalMinutes: number;
@@ -54,6 +58,8 @@ export interface TeslaSettings {
 }
 
 export interface TeslaSettingsUpdate {
+  /** undefined/null = unverändert */
+  source?: TeslaSource | null;
   /** undefined/null = unverändert, '' = entfernen */
   apiToken?: string | null;
   vin: string | null;
@@ -65,4 +71,40 @@ export interface TeslaSettingsUpdate {
 export interface TessieVehicle {
   vin: string;
   displayName: string | null;
+}
+
+export type TeslaFleetRegion = 'EU' | 'NA';
+
+/** State of the direct Tesla connection (GET /v1/tesla/settings/fleet). Secrets are never sent. */
+export interface TeslaFleetStatus {
+  clientId: string | null;
+  clientSecretConfigured: boolean;
+  region: TeslaFleetRegion;
+  appDomain: string | null;
+  telemetryHostname: string | null;
+  telemetryPort: number;
+  redirectUri: string | null;
+  publicKeyUrl: string | null;
+  pairingUrl: string | null;
+  keyMaterialReady: boolean;
+  keyMaterialError: string | null;
+  registeredDomain: string | null;
+  registeredAt: string | null;
+  connected: boolean;
+  telemetryCertHost: string | null;
+  telemetryVin: string | null;
+  telemetryTarget: string | null;
+  telemetryExpiresAt: string | null;
+  telemetryRestartHint: boolean;
+  lastTelemetryAt: string | null;
+}
+
+export interface TeslaFleetSettingsUpdate {
+  clientId: string | null;
+  /** null/'' = unverändert */
+  clientSecret: string | null;
+  region: TeslaFleetRegion;
+  appDomain: string | null;
+  telemetryHostname: string | null;
+  telemetryPort: number | null;
 }

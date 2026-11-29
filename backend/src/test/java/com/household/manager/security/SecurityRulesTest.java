@@ -451,6 +451,20 @@ class SecurityRulesTest {
     }
 
     @Test
+    void anonymDarfTeslaPublicKeyLesen() throws Exception {
+        // No TeslaPublicKeyController in the slice: 404 instead of 401 proves the path is public
+        mockMvc.perform(get("/v1/tesla/fleet/public-key.pem")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaFleetEinstellungenSindFuerMemberVerboten() throws Exception {
+        mockMvc.perform(get("/v1/tesla/settings/fleet")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/v1/tesla/settings/fleet/oauth/start").with(csrf())).andExpect(status().isForbidden());
+        mockMvc.perform(get("/v1/tesla/settings/fleet/oauth/callback")).andExpect(status().isForbidden());
+    }
+
+    @Test
     @WithMockUser(roles = "KIOSK")
     void teslaBefehlIstFuerKioskVerboten() throws Exception {
         mockMvc.perform(post("/v1/tesla/vehicle/commands").with(csrf())

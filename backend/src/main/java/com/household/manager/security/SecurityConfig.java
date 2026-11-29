@@ -137,6 +137,8 @@ public class SecurityConfig {
                         .requestMatchers("/management/**").permitAll()
                         // Dokumentierter oeffentlicher Monitoring-Endpunkt, siehe backend/README
                         .requestMatchers("/v1/health/**").permitAll()
+                        // Public half of the Tesla fleet key; Tesla and the car fetch it without login
+                        .requestMatchers(HttpMethod.GET, "/v1/tesla/fleet/public-key.pem").permitAll()
                         // Maschinen-Endpunkte: beliebiger gueltiger Service-Token
                         .requestMatchers(HttpMethod.POST,
                                 "/v1/vision/recognitions", "/v1/vision/heartbeat",

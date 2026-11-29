@@ -25,6 +25,7 @@ public class TeslaSettingsService {
     static final String KEY_VIN = "vin";
     static final String KEY_INTERVAL = "poll_interval_minutes";
     static final String KEY_IMAGE_URL = "image_url";
+    static final String KEY_SOURCE = "source";
     static final int MAX_IMAGE_URL_LENGTH = 2000;
 
     public static final int DEFAULT_INTERVAL_MINUTES = 5;
@@ -46,7 +47,8 @@ public class TeslaSettingsService {
         }
         String token = blankToNull(raw.get(KEY_TOKEN));
         String vin = blankToNull(raw.get(KEY_VIN));
-        return new TeslaSettings(token, vin, parseInterval(raw.get(KEY_INTERVAL)), parseImageUrl(raw.get(KEY_IMAGE_URL)));
+        return new TeslaSettings(token, vin, parseInterval(raw.get(KEY_INTERVAL)), parseImageUrl(raw.get(KEY_IMAGE_URL)),
+                parseSource(raw.get(KEY_SOURCE)));
     }
 
     /**
@@ -56,6 +58,16 @@ public class TeslaSettingsService {
      * @param imageUrl leer = Bild automatisch aus Teslas Konfigurator
      */
     public TeslaSettings update(String apiToken, String vin, int pollIntervalMinutes, String imageUrl) {
+        return update(apiToken, vin, pollIntervalMinutes, imageUrl, null);
+    }
+
+    /**
+     * Saves the settings.
+     *
+     * @param source {@code null} = keep the current source
+     */
+    public TeslaSettings update(String apiToken, String vin, int pollIntervalMinutes, String imageUrl,
+                                TeslaSource source) {
         if (pollIntervalMinutes < MIN_INTERVAL_MINUTES || pollIntervalMinutes > MAX_INTERVAL_MINUTES) {
             throw new IllegalArgumentException("Das Abrufintervall muss zwischen " + MIN_INTERVAL_MINUTES
                     + " und " + MAX_INTERVAL_MINUTES + " Minuten liegen.");
@@ -85,8 +97,12 @@ public class TeslaSettingsService {
             values.put(KEY_TOKEN, trimmed);
             tokenChange = trimmed.isEmpty() ? "entfernt" : "neu";
         }
+        if (source != null) {
+            values.put(KEY_SOURCE, source.name());
+        }
         applicationSettings.saveSettings(CATEGORY, values);
-        auditService.record("tesla.settings.update", "vin=" + (normalizedVin == null ? "auto" : normalizedVin)
+        auditService.record("tesla.settings.update", (source == null ? "" : "quelle=" + source.name() + ", ")
+                + "vin=" + (normalizedVin == null ? "auto" : normalizedVin)
                 + ", intervall=" + pollIntervalMinutes + " min, token=" + tokenChange
                 + ", bild=" + (normalizedImageUrl == null ? "auto" : "eigene Adresse"));
         return current();
@@ -106,6 +122,18 @@ public class TeslaSettingsService {
         }
         log.warn("Ungültiges Tesla-Abrufintervall '{}', nutze {}", raw, DEFAULT_INTERVAL_MINUTES);
         return DEFAULT_INTERVAL_MINUTES;
+    }
+
+    private static TeslaSource parseSource(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return TeslaSource.TESSIE;
+        }
+        try {
+            return TeslaSource.valueOf(raw.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            log.warn("Unknown Tesla source '{}', using Tessie", raw);
+            return TeslaSource.TESSIE;
+        }
     }
 
     private static String parseImageUrl(String raw) {

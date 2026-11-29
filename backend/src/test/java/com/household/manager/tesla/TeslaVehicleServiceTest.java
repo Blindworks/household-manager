@@ -32,6 +32,7 @@ class TeslaVehicleServiceTest {
     private final TeslaProperties properties = new TeslaProperties();
     private final TeslaSettingsService settings = mock(TeslaSettingsService.class);
     private final TessieApiClient client = mock(TessieApiClient.class);
+    private final TeslaVehicleSource fleet = mock(TeslaVehicleSource.class);
     private final EntityStateService entityStateService = mock(EntityStateService.class);
     private final TractiveHomeSettingsService home = mock(TractiveHomeSettingsService.class);
     private final AuditService audit = mock(AuditService.class);
@@ -41,10 +42,12 @@ class TeslaVehicleServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TeslaVehicleService(properties, settings, client, new TeslaEntityMapper(),
+        service = new TeslaVehicleService(properties, settings,
+                List.of(new TessieVehicleSource(client, settings), fleet), new TeslaEntityMapper(),
                 entityStateService, home, audit, clock);
+        when(fleet.kind()).thenReturn(TeslaSource.FLEET);
         when(settings.current()).thenReturn(new TeslaSettings("token", null, 5));
-        when(client.listVehicles("token")).thenReturn(List.of(new TessieVehicle(VIN, "Blitz")));
+        when(client.listVehicles("token")).thenReturn(List.of(new TeslaVehicleSummary(VIN, "Blitz")));
         when(home.getSettings()).thenReturn(new TractiveHomeSettings(50.18, 8.73, 50, 300, 60, 40, "Zuhause"));
     }
 
@@ -122,6 +125,61 @@ class TeslaVehicleServiceTest {
         service.refresh();
 
         assertThat(service.isDue()).isFalse();
+    }
+
+    @Test
+    void fleetSchlafendesAutoBehaeltStandOhneUnavailable() {
+        useFleet();
+        when(fleet.fetchState(VIN)).thenReturn(snapshot(true))
+                .thenThrow(new TeslaVehicleAsleepException("schläft"));
+        service.refresh();
+
+        service.refresh();
+
+        TeslaStatusResponse status = service.status();
+        assertThat(status.error()).isNull();
+        assertThat(status.vehicle().vehicleState()).isEqualTo("asleep");
+        assertThat(status.vehicle().batteryLevel()).isEqualTo(55);
+        ArgumentCaptor<EntityStateUpdate> captor = ArgumentCaptor.forClass(EntityStateUpdate.class);
+        verify(entityStateService, atLeastOnce()).reportState(captor.capture());
+        assertThat(captor.getAllValues()).noneMatch(u -> "unavailable".equals(u.state()));
+    }
+
+    @Test
+    void fleetFragtHoechstensViertelstuendlichOhneTelemetrie() {
+        useFleet();
+        when(settings.current()).thenReturn(new TeslaSettings(null, null, 1, null, TeslaSource.FLEET));
+        when(fleet.fetchState(VIN)).thenReturn(snapshot(true));
+        service.refresh();
+
+        assertThat(service.isDue()).isFalse();
+    }
+
+    @Test
+    void telemetrieWirdNurFuerDasGewaehlteAutoUebernommen() {
+        useFleet();
+        when(settings.current()).thenReturn(new TeslaSettings(null, VIN, 5, null, TeslaSource.FLEET));
+
+        service.applyTelemetry("OTHERVIN000000000", s -> s.toBuilder().batteryLevel(10).build());
+        assertThat(service.currentVehicle()).isNull();
+
+        service.applyTelemetry(VIN, s -> s.toBuilder().batteryLevel(42).locked(true).build());
+
+        assertThat(service.currentVehicle().batteryLevel()).isEqualTo(42);
+        assertThat(service.lastTelemetryAt()).isEqualTo(clock.instant());
+    }
+
+    @Test
+    void telemetrieWirdBeiTessieIgnoriert() {
+        service.applyTelemetry(VIN, s -> s.toBuilder().batteryLevel(42).build());
+
+        assertThat(service.currentVehicle()).isNull();
+    }
+
+    private void useFleet() {
+        when(settings.current()).thenReturn(new TeslaSettings(null, null, 5, null, TeslaSource.FLEET));
+        when(fleet.isConfigured()).thenReturn(true);
+        when(fleet.listVehicles()).thenReturn(List.of(new TeslaVehicleSummary(VIN, "Blitz")));
     }
 
     private static TeslaVehicleSnapshot snapshot(boolean locked) {

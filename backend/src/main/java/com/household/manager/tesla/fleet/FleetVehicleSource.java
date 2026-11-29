@@ -1,0 +1,102 @@
+package com.household.manager.tesla.fleet;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.household.manager.tesla.TeslaCommand;
+import com.household.manager.tesla.TeslaException;
+import com.household.manager.tesla.TeslaSource;
+import com.household.manager.tesla.TeslaVehicleAsleepException;
+import com.household.manager.tesla.TeslaVehicleSnapshot;
+import com.household.manager.tesla.TeslaVehicleSource;
+import com.household.manager.tesla.TeslaVehicleSummary;
+import com.household.manager.tesla.TessieStateParser;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Tesla Fleet API as vehicle source. Reading never wakes the car (a sleeping car answers
+ * 408 and keeps its last state); commands wake it once if needed and retry.
+ */
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class FleetVehicleSource implements TeslaVehicleSource {
+
+    static final long WAKE_POLL_MS = 2000;
+
+    private final TeslaFleetSettingsService settingsService;
+    private final TeslaFleetAuthService authService;
+    private final FleetApiClient client;
+    private final TeslaFleetProperties properties;
+    private final Clock clock;
+
+    @Override
+    public TeslaSource kind() {
+        return TeslaSource.FLEET;
+    }
+
+    @Override
+    public boolean isConfigured() {
+        return settingsService.current().hasCredentials() && authService.isConnected();
+    }
+
+    @Override
+    public List<TeslaVehicleSummary> listVehicles() {
+        return client.listVehicles(region(), authService.accessToken());
+    }
+
+    @Override
+    public TeslaVehicleSnapshot fetchState(String vin) {
+        JsonNode response = client.vehicleData(region(), authService.accessToken(), vin);
+        return TessieStateParser.parse(response, vin);
+    }
+
+    @Override
+    public void sendCommand(String vin, TeslaCommand command) {
+        FleetCommands.FleetCommand fleetCommand = FleetCommands.of(command);
+        JsonNode response;
+        try {
+            response = client.command(authService.accessToken(), vin, fleetCommand.name(), fleetCommand.body());
+        } catch (TeslaVehicleAsleepException ex) {
+            wake(vin);
+            response = client.command(authService.accessToken(), vin, fleetCommand.name(), fleetCommand.body());
+        }
+        if (!response.path("result").asBoolean(false)) {
+            String reason = response.path("reason").asText("");
+            throw new TeslaException("Das Auto hat „" + command.getLabel() + "“ nicht ausgeführt"
+                    + (reason.isBlank() ? "." : ": " + reason));
+        }
+    }
+
+    /** Wakes the car and waits until it reports {@code online} (at most {@code wake-timeout-ms}). */
+    void wake(String vin) {
+        log.info("Waking Tesla {} for a command", vin);
+        TeslaFleetRegion region = region();
+        client.wakeUp(region, authService.accessToken(), vin);
+        Instant deadline = clock.instant().plusMillis(properties.getWakeTimeoutMs());
+        while (clock.instant().isBefore(deadline)) {
+            sleep();
+            if ("online".equalsIgnoreCase(client.vehicleState(region, authService.accessToken(), vin))) {
+                return;
+            }
+        }
+        throw new TeslaException("Das Auto ist nicht rechtzeitig aufgewacht.");
+    }
+
+    void sleep() {
+        try {
+            Thread.sleep(WAKE_POLL_MS);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new TeslaException("Aufwecken unterbrochen", ex);
+        }
+    }
+
+    private TeslaFleetRegion region() {
+        return settingsService.current().region();
+    }
+}

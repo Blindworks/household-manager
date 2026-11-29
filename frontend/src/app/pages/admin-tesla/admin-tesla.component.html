@@ -1,9 +1,9 @@
 <div class="admin-tesla">
   <h1>Tesla</h1>
   <p class="admin-tesla__hint">
-    Der Household Manager liest das Auto über <strong>Tessie</strong> (tessie.com). Das API-Token findest du in der
-    Tessie-Web-App unter Settings → API. Der Abruf nutzt Tessies Zwischenstand und weckt das Auto nicht; nur ein
-    Befehl aus der Kachel weckt es.
+    Der Household Manager liest das Auto entweder über <strong>Tessie</strong> (tessie.com, API-Token unter
+    Settings → API) oder <strong>direkt bei Tesla</strong> (Fleet API mit eigenem Schlüssel und eigenem
+    Telemetrie-Server). Der Abruf weckt das Auto nicht; nur ein Befehl aus der Kachel weckt es.
   </p>
 
   @if (loading()) {
@@ -16,7 +16,23 @@
   } @else {
     <form (ngSubmit)="save()">
       <section class="admin-tesla__section">
-        <h2>Zugang</h2>
+        <h2>Quelle</h2>
+        <div class="admin-tesla__fields">
+          <label class="admin-tesla__toggle">
+            <input type="radio" name="source" value="TESSIE" [(ngModel)]="source"> Tessie
+          </label>
+          <label class="admin-tesla__toggle">
+            <input type="radio" name="source" value="FLEET" [(ngModel)]="source"> Tesla direkt
+          </label>
+        </div>
+        @if (source === 'FLEET' && !fleet?.connected) {
+          <p class="admin-tesla__status">Tesla direkt ist noch nicht verbunden, siehe Abschnitt „Tesla direkt“ unten.</p>
+        }
+        <p class="admin-tesla__hint admin-tesla__hint--small">Wirkt nach „Speichern“.</p>
+      </section>
+
+      <section class="admin-tesla__section">
+        <h2>Tessie</h2>
         <p class="admin-tesla__status">
           @if (settings.tokenConfigured) {
             Token hinterlegt. Ein neues Token im Feld ersetzt es.
@@ -57,6 +73,11 @@
             <input type="number" name="pollIntervalMinutes" required
                    [min]="settings.minPollIntervalMinutes" [max]="settings.maxPollIntervalMinutes"
                    [(ngModel)]="pollIntervalMinutes">
+            @if (source === 'FLEET') {
+              <small class="admin-tesla__hint admin-tesla__hint--small">
+                Bei Tesla direkt höchstens alle 15 Minuten (jeder Abruf kostet); läuft die Telemetrie, nur alle 6 Stunden.
+              </small>
+            }
           </label>
           <label class="admin-tesla__field admin-tesla__field--wide">
             <span>Eigene Bildadresse (optional)</span>
@@ -69,13 +90,14 @@
             </small>
           </label>
         </div>
-        <button type="button" class="ghost" [disabled]="busy() || (!settings.tokenConfigured && !tokenInput.trim())"
+        <button type="button" class="ghost"
+                [disabled]="busy() || (source === 'FLEET' ? !fleet?.connected : (!settings.tokenConfigured && !tokenInput.trim()))"
                 (click)="loadVehicles()">Fahrzeuge laden</button>
       </section>
 
       <div class="admin-tesla__actions">
         <button type="submit" [disabled]="busy()">Speichern</button>
-        <button type="button" class="ghost" [disabled]="busy() || !settings.tokenConfigured" (click)="testNow()">
+        <button type="button" class="ghost" [disabled]="busy() || !canPoll()" (click)="testNow()">
           Jetzt abrufen
         </button>
         @if (message()) {
@@ -91,5 +113,107 @@
         </p>
       }
     </form>
+
+    <section class="admin-tesla__section admin-tesla__fleet">
+      <h2>Tesla direkt</h2>
+      @if (!fleet) {
+        <p class="admin-tesla__status">Der Stand der direkten Verbindung konnte nicht geladen werden.</p>
+      } @else {
+        <p class="admin-tesla__hint">
+          Lege unter developer.tesla.com eine App an und trage dort als Redirect-URI
+          <code>{{ fleet.redirectUri || 'erst nach dem Speichern der Domain' }}</code> ein.
+          Client-ID und Secret kommen hierher; das Secret wird nie angezeigt.
+        </p>
+        <form (ngSubmit)="saveFleet()">
+          <div class="admin-tesla__fields">
+            <label class="admin-tesla__field admin-tesla__field--wide">
+              <span>Client-ID</span>
+              <input type="text" name="fleetClientId" autocomplete="off" [(ngModel)]="fleetClientId">
+            </label>
+            <label class="admin-tesla__field admin-tesla__field--wide">
+              <span>Client-Secret</span>
+              <input type="password" name="fleetClientSecret" autocomplete="off" [(ngModel)]="fleetSecretInput"
+                     [placeholder]="fleet.clientSecretConfigured ? 'unverändert' : 'Secret einfügen'">
+            </label>
+            <label class="admin-tesla__field">
+              <span>Region</span>
+              <select name="fleetRegion" [(ngModel)]="fleetRegion">
+                <option value="EU">Europa</option>
+                <option value="NA">Nordamerika</option>
+              </select>
+            </label>
+            <label class="admin-tesla__field admin-tesla__field--wide">
+              <span>Öffentliche Domain</span>
+              <input type="text" name="fleetAppDomain" [(ngModel)]="fleetAppDomain" placeholder="home.example.org">
+            </label>
+            <label class="admin-tesla__field admin-tesla__field--wide">
+              <span>Telemetrie-Hostname (nur DNS, nicht über Cloudflare)</span>
+              <input type="text" name="fleetTelemetryHost" [(ngModel)]="fleetTelemetryHost"
+                     placeholder="tesla-telemetry.example.org">
+            </label>
+            <label class="admin-tesla__field">
+              <span>Telemetrie-Port</span>
+              <input type="number" name="fleetTelemetryPort" min="1" max="65535" [(ngModel)]="fleetTelemetryPort">
+            </label>
+          </div>
+          <div class="admin-tesla__actions">
+            <button type="submit" [disabled]="busy()">Zugang speichern</button>
+          </div>
+        </form>
+
+        <dl class="admin-tesla__facts">
+          <dt>Schlüssel</dt>
+          <dd>
+            @if (fleet.keyMaterialReady) {
+              bereit
+              @if (fleet.publicKeyUrl) { · <a [href]="fleet.publicKeyUrl" target="_blank" rel="noopener">öffentlicher Schlüssel</a> }
+            } @else {
+              {{ fleet.keyMaterialError || 'entsteht beim Speichern' }}
+            }
+          </dd>
+          <dt>Domain bei Tesla</dt>
+          <dd>{{ fleet.registeredDomain ? fleet.registeredDomain + ' (' + dateTimeLabel(fleet.registeredAt) + ')' : 'noch nicht registriert' }}</dd>
+          <dt>Konto</dt>
+          <dd>{{ fleet.connected ? 'verbunden' : 'nicht verbunden' }}</dd>
+          <dt>Telemetrie</dt>
+          <dd>
+            @if (fleet.telemetryTarget) {
+              {{ fleet.telemetryVin }} → {{ fleet.telemetryTarget }}, gültig bis {{ dateTimeLabel(fleet.telemetryExpiresAt) }}
+            } @else {
+              nicht eingerichtet
+            }
+          </dd>
+          <dt>Letzte Telemetrie</dt>
+          <dd>{{ dateTimeLabel(fleet.lastTelemetryAt) }}</dd>
+        </dl>
+
+        @if (fleet.telemetryRestartHint) {
+          <p class="admin-tesla__warning" role="status">
+            Der Telemetrie-Hostname hat sich geändert: bitte den Container <code>fleet-telemetry</code> neu starten
+            und danach „Telemetrie am Auto einrichten“ erneut drücken.
+          </p>
+        }
+
+        <div class="admin-tesla__actions">
+          <button type="button" class="ghost" [disabled]="busy() || !fleet.keyMaterialReady || !fleet.clientSecretConfigured"
+                  (click)="registerFleet()">Domain registrieren</button>
+          @if (fleet.connected) {
+            <button type="button" class="danger" [disabled]="busy()" (click)="disconnectFleet()">Trennen</button>
+          } @else {
+            <button type="button" [disabled]="busy() || !fleet.registeredDomain" (click)="connectFleet()">Mit Tesla verbinden</button>
+          }
+          <button type="button" class="ghost" [disabled]="busy() || !fleet.connected || !fleet.telemetryHostname"
+                  (click)="configureTelemetry()">Telemetrie am Auto einrichten</button>
+        </div>
+
+        @if (fleet.pairingUrl) {
+          <p class="admin-tesla__hint admin-tesla__hint--small">
+            Schlüssel im Auto koppeln: <a [href]="fleet.pairingUrl" target="_blank" rel="noopener">{{ fleet.pairingUrl }}</a>
+            auf dem Handy mit der Tesla-App öffnen und bestätigen (Schlüsselkarte am Auto bereithalten).
+            Ohne gekoppelten Schlüssel lehnt das Auto Befehle und die Telemetrie ab.
+          </p>
+        }
+      }
+    </section>
   }
 </div>

@@ -4,6 +4,8 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import {
   TeslaCommand,
+  TeslaFleetSettingsUpdate,
+  TeslaFleetStatus,
   TeslaSettings,
   TeslaSettingsUpdate,
   TeslaStatus,
@@ -15,6 +17,7 @@ import {
 export class TeslaService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/v1/tesla';
+  private readonly fleetUrl = '/api/v1/tesla/settings/fleet';
 
   getStatus(): Observable<TeslaStatus> {
     return this.http.get<TeslaStatus>(`${this.baseUrl}/vehicle`).pipe(catchError(toError));
@@ -40,6 +43,33 @@ export class TeslaService {
 
   refresh(): Observable<TeslaStatus> {
     return this.http.post<TeslaStatus>(`${this.baseUrl}/settings/refresh`, {}).pipe(catchError(toError));
+  }
+
+  getFleetStatus(): Observable<TeslaFleetStatus> {
+    return this.http.get<TeslaFleetStatus>(`${this.fleetUrl}`).pipe(catchError(toError));
+  }
+
+  saveFleetSettings(update: TeslaFleetSettingsUpdate): Observable<TeslaFleetStatus> {
+    return this.http.put<TeslaFleetStatus>(`${this.fleetUrl}`, update).pipe(catchError(toError));
+  }
+
+  /** Registers the domain (and with it the public key) with Tesla. */
+  registerFleet(): Observable<TeslaFleetStatus> {
+    return this.http.post<TeslaFleetStatus>(`${this.fleetUrl}/register`, {}).pipe(catchError(toError));
+  }
+
+  /** Returns Tesla's login address; the browser goes there and comes back via the callback. */
+  startFleetOauth(): Observable<{ url: string }> {
+    return this.http.post<{ url: string }>(`${this.fleetUrl}/oauth/start`, {}).pipe(catchError(toError));
+  }
+
+  disconnectFleet(): Observable<TeslaFleetStatus> {
+    return this.http.post<TeslaFleetStatus>(`${this.fleetUrl}/disconnect`, {}).pipe(catchError(toError));
+  }
+
+  /** Tells the car to stream telemetry to our own server. */
+  configureTelemetry(): Observable<TeslaFleetStatus> {
+    return this.http.post<TeslaFleetStatus>(`${this.fleetUrl}/telemetry`, {}).pipe(catchError(toError));
   }
 
   /** Fahrzeugbild über das Backend (zwischengespeichert); die Version erzwingt bei neuer Adresse ein Neuladen. */
