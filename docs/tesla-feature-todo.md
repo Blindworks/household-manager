@@ -107,35 +107,35 @@ be checked against Tesla's current documentation when the item is implemented
   tire with the recommended pressure and a tolerance band, CSV export.
   Warning threshold on an admin page.
 - [ ] **Odometer, software version, gear, speed** — HHM: ❌ · Needs: API `Odometer`, `Version`, `Gear`, `VehicleSpeed` · Effort: S
-- [ ] **Alerts / notifications** (via our Web Push + Telegram, configurable per alert on an admin page) — HHM: ❌ · Needs: API + HHM · Effort: L
+- [x] **Alerts / notifications** (via our Web Push + Telegram, configurable per alert on an admin page) — HHM: 🟡 (built 2026-11-29, Admin → Tesla → Warnungen; open items below) · Needs: API + HHM · Effort: L
   Tessie dashboard: one settings page with switches, split into General,
   Driving, Charging, Maintenance. Rebuild each as a built-in alert with its own
   switch and parameter:
   - General
-    - [ ] Software update available
-    - [ ] Weather warning: rain while a window, door or trunk is open (combine with our rain radar `binary_sensor.rain_radar_raining`)
-    - [ ] Left unlocked (option "except at home")
-    - [ ] Climate safety: dog/climate mode on and cabin temp above a set value (option "climate only")
-    - [ ] Sentry motion detected
-    - [ ] Sentry alarm triggered
-    - [ ] Firmware (hardware/service) alerts
+    - [x] Software update available
+    - [x] Weather warning: rain while a window, door or trunk is open (combine with our rain radar `binary_sensor.rain_radar_raining`)
+    - [x] Left unlocked (option "except at home")
+    - [x] Climate safety: dog/climate mode on and cabin temp above a set value (option "climate only")
+    - [ ] Sentry motion detected (needs telemetry, not possible with polling)
+    - [ ] Sentry alarm triggered (needs telemetry, not possible with polling)
+    - [ ] Firmware (hardware/service) alerts (needs extra billed `recent_alerts` calls)
   - Driving
-    - [ ] Drive start / drive end
-    - [ ] Speed above a set value
-    - [ ] Odometer above a set value
-    - [ ] Arrive at / leave a place (per saved place)
+    - [x] Drive start / drive end
+    - [x] Speed above a set value
+    - [x] Odometer above a set value
+    - [x] Arrive at / leave a place (home only until saved places exist)
   - Charging
-    - [ ] Charging started / finished
-    - [ ] Charging power reduced / charger delivers no power
-    - [ ] Battery below (or above) a set %
-    - [ ] Not plugged in at a place (per saved place, e.g. home in the evening)
+    - [x] Charging started / finished
+    - [ ] Charging power reduced (open) / [x] charger delivers no power
+    - [x] Battery below (or above) a set %
+    - [x] Not plugged in at a place (home only, from a set time)
   - Maintenance (date/mileage based, HHM only, each with "last done" date)
-    - [ ] Low tire pressure (threshold in bar)
-    - [ ] Tire rotation (every 10 000 km)
-    - [ ] Brake fluid check (every 4 years)
-    - [ ] Brake caliper cleaning (yearly, winter regions)
-    - [ ] Cabin air filter (every 2 years)
-    - [ ] A/C desiccant bag (every 6 years)
+    - [x] Low tire pressure (threshold in bar)
+    - [x] Tire rotation (every 10 000 km)
+    - [x] Brake fluid check (every 4 years)
+    - [x] Brake caliper cleaning (yearly, winter regions)
+    - [x] Cabin air filter (every 2 years)
+    - [x] A/C desiccant bag (every 6 years)
 - [ ] **Command result feedback and command log** — HHM: 🟡 · Needs: CMD responses + HHM · Effort: M
   Map Vehicle Command Protocol errors (asleep, key missing, not allowed) to clear
   UI text; never 401 (auth interceptor). Tessie dashboard ("Activity → Commands"):

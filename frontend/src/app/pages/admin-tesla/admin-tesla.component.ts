@@ -13,6 +13,7 @@ import {
   TessieVehicle
 } from '../../models/tesla.model';
 import { teslaRangeLabel } from '../../shared/tesla-view.util';
+import { TeslaAlertSettingsComponent } from '../../components/tesla-alert-settings/tesla-alert-settings.component';
 
 /**
  * Admin-Seite „Tesla“: Quelle (Tessie oder Tesla direkt), Tessie-Token, Fleet-API-Zugang,
@@ -22,7 +23,7 @@ import { teslaRangeLabel } from '../../shared/tesla-view.util';
 @Component({
   selector: 'app-admin-tesla',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TeslaAlertSettingsComponent],
   templateUrl: './admin-tesla.component.html',
   styleUrl: './admin-tesla.component.scss'
 })

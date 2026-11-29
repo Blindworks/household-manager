@@ -1,0 +1,73 @@
+<section class="tesla-alerts">
+  <h2>Warnungen</h2>
+  <p class="tesla-alerts__hint">
+    Geprüft wird bei jedem Abruf des Autos, ohne zusätzliche Abfragen bei Tesla. Eine Warnung kommt
+    deshalb höchstens ein Abrufintervall später, kurze Ereignisse dazwischen können fehlen. Jede Warnung
+    löst außerdem <code>event.tesla_&lt;vin&gt;_alert</code> aus (z. B. für Alexa-Ansagen per Flow).
+  </p>
+
+  @if (loadFailed) {
+    <p class="tesla-alerts__hint">Die Warnungen konnten nicht geladen werden.</p>
+  } @else if (settings) {
+    <div class="tesla-alerts__channels">
+      <label><input type="checkbox" [(ngModel)]="settings.pushEnabled" name="alertPush"> Push</label>
+      <label><input type="checkbox" [(ngModel)]="settings.telegramEnabled" name="alertTelegram"> Telegram</label>
+    </div>
+
+    @for (section of sections; track section.group) {
+      <h3>{{ section.title }}</h3>
+      <ul class="tesla-alerts__list">
+        @for (rule of section.rules; track rule.type) {
+          <li class="tesla-alerts__rule" [class.tesla-alerts__rule--off]="!rule.enabled">
+            <label class="tesla-alerts__label">
+              <input type="checkbox" [(ngModel)]="rule.enabled" [name]="'enabled-' + rule.type">
+              {{ rule.label }}
+            </label>
+            @if (rule.thresholdUnit) {
+              <span class="tesla-alerts__param">
+                <input type="number" [(ngModel)]="rule.threshold" [name]="'threshold-' + rule.type"
+                       [min]="rule.thresholdMin" [max]="rule.thresholdMax" [step]="rule.thresholdStep">
+                {{ rule.thresholdUnit }}
+              </span>
+            }
+            @if (rule.hasTime) {
+              <span class="tesla-alerts__param">
+                ab <input type="time" [(ngModel)]="rule.time" [name]="'time-' + rule.type">
+              </span>
+            }
+            @if (rule.optionLabel) {
+              <label class="tesla-alerts__param">
+                <input type="checkbox" [(ngModel)]="rule.option" [name]="'option-' + rule.type">
+                {{ rule.optionLabel }}
+              </label>
+            }
+            @if (rule.maintenance) {
+              <span class="tesla-alerts__param">
+                zuletzt
+                <input type="date" [(ngModel)]="rule.lastDoneDate" [name]="'done-' + rule.type">
+                @if (rule.maintenanceByKm) {
+                  bei <input type="number" min="0" step="1" [(ngModel)]="rule.lastDoneKm"
+                             [name]="'doneKm-' + rule.type"> km
+                }
+                <button type="button" class="ghost" (click)="markDone(rule)">Heute erledigt</button>
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    }
+    <p class="tesla-alerts__hint tesla-alerts__hint--small">
+      Wartung meldet sich erst, wenn „zuletzt“ eingetragen ist. Wächter-Alarme und Fahrzeugmeldungen
+      sind ohne Fleet Telemetry nicht verfügbar.
+    </p>
+
+    <div class="tesla-alerts__actions">
+      <button type="button" (click)="save()" [disabled]="busy()">Speichern</button>
+      <button type="button" class="ghost" (click)="sendTest()" [disabled]="busy()">Testnachricht</button>
+      @if (message()) {
+        <span class="tesla-alerts__message" [class.tesla-alerts__message--success]="messageType() === 'success'"
+              [class.tesla-alerts__message--error]="messageType() === 'error'">{{ message() }}</span>
+      }
+    </div>
+  }
+</section>

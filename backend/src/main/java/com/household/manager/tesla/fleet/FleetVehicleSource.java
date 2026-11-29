@@ -3,6 +3,7 @@ package com.household.manager.tesla.fleet;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.household.manager.tesla.TeslaCommand;
 import com.household.manager.tesla.TeslaException;
+import com.household.manager.tesla.TeslaRawStateStore;
 import com.household.manager.tesla.TeslaSource;
 import com.household.manager.tesla.TeslaVehicleAsleepException;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
@@ -33,6 +34,7 @@ public class FleetVehicleSource implements TeslaVehicleSource {
     private final FleetApiClient client;
     private final TeslaFleetProperties properties;
     private final Clock clock;
+    private final TeslaRawStateStore rawStateStore;
 
     @Override
     public TeslaSource kind() {
@@ -52,7 +54,9 @@ public class FleetVehicleSource implements TeslaVehicleSource {
     @Override
     public TeslaVehicleSnapshot fetchState(String vin) {
         JsonNode response = client.vehicleData(region(), authService.accessToken(), vin);
-        return TessieStateParser.parse(response, vin);
+        TeslaVehicleSnapshot snapshot = TessieStateParser.parse(response, vin);
+        rawStateStore.record(snapshot.vin(), response);
+        return snapshot;
     }
 
     @Override
