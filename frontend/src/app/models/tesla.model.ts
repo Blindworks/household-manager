@@ -26,6 +26,25 @@ export interface TeslaVehicle {
   carType?: string;
   exteriorColor?: string;
   measuredAt?: string;
+  /** Charging details; missing values are absent */
+  charge?: TeslaChargeDetails;
+}
+
+/** Charging details from the car (A, V, kWh, km); minutes are after midnight in car time. */
+export interface TeslaChargeDetails {
+  chargeCurrentRequest?: number;
+  chargeCurrentRequestMax?: number;
+  chargerVoltage?: number;
+  chargerActualCurrent?: number;
+  chargerPhases?: number;
+  energyAddedKwh?: number;
+  rangeAddedKm?: number;
+  fastChargerPresent?: boolean;
+  chargeLimitMin?: number;
+  chargeLimitMax?: number;
+  /** Off, StartAt or DepartBy */
+  scheduledChargingMode?: string;
+  scheduledChargingMinutes?: number;
 }
 
 export interface TeslaStatus {
@@ -41,7 +60,10 @@ export type TeslaCommand =
   | 'LOCK' | 'UNLOCK'
   | 'OPEN_CHARGE_PORT' | 'CLOSE_CHARGE_PORT'
   | 'START_CLIMATE' | 'STOP_CLIMATE'
-  | 'START_DEFROST' | 'STOP_DEFROST';
+  | 'START_DEFROST' | 'STOP_DEFROST'
+  | 'START_CHARGING' | 'STOP_CHARGING'
+  | 'SET_CHARGE_LIMIT' | 'SET_CHARGING_AMPS'
+  | 'SET_SCHEDULED_CHARGING' | 'CANCEL_SCHEDULED_CHARGING';
 
 /** Where the car data comes from: Tessie or Tesla's Fleet API directly. */
 export type TeslaSource = 'TESSIE' | 'FLEET';

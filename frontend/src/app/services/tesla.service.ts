@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, ReplaySubject, throwError } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
 import {
   TeslaCommand,
   TeslaFleetSettingsUpdate,
@@ -19,14 +19,24 @@ export class TeslaService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/v1/tesla';
   private readonly fleetUrl = '/api/v1/tesla/settings/fleet';
+  private readonly statusUpdates = new ReplaySubject<TeslaStatus>(1);
+
+  /**
+   * Every status this service received (reads and command answers), so the parts of the
+   * Tesla view stay in step after a command sent by another part.
+   */
+  readonly statusUpdates$: Observable<TeslaStatus> = this.statusUpdates.asObservable();
 
   getStatus(): Observable<TeslaStatus> {
-    return this.http.get<TeslaStatus>(`${this.baseUrl}/vehicle`).pipe(catchError(toError));
+    return this.http.get<TeslaStatus>(`${this.baseUrl}/vehicle`)
+      .pipe(tap(status => this.statusUpdates.next(status)), catchError(toError));
   }
 
-  sendCommand(command: TeslaCommand): Observable<TeslaStatus> {
-    return this.http.post<TeslaStatus>(`${this.baseUrl}/vehicle/commands`, { command })
-      .pipe(catchError(toError));
+  /** {@code value}: charge limit %, amps or schedule minutes after midnight for commands that take one. */
+  sendCommand(command: TeslaCommand, value?: number): Observable<TeslaStatus> {
+    const body = value === undefined ? { command } : { command, value };
+    return this.http.post<TeslaStatus>(`${this.baseUrl}/vehicle/commands`, body)
+      .pipe(tap(status => this.statusUpdates.next(status)), catchError(toError));
   }
 
   getSettings(): Observable<TeslaSettings> {

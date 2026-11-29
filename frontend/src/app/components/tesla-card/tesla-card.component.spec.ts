@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { TeslaCardComponent } from './tesla-card.component';
 import { TeslaService } from '../../services/tesla.service';
 import { TeslaStatus } from '../../models/tesla.model';
@@ -24,7 +24,8 @@ describe('TeslaCardComponent', () => {
   }
 
   beforeEach(() => {
-    service = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'sendCommand', 'imageUrl']);
+    service = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'sendCommand', 'imageUrl'],
+      { statusUpdates$: EMPTY });
     service.imageUrl.and.callFake((v: string) => `/api/v1/tesla/vehicle/image?v=${v}`);
     TestBed.configureTestingModule({
       imports: [TeslaCardComponent],

@@ -23,6 +23,10 @@ public interface TeslaVehicleSource {
      */
     TeslaVehicleSnapshot fetchState(String vin);
 
-    /** Runs the command in the car (wakes it if needed) and returns once it is confirmed. */
-    void sendCommand(String vin, TeslaCommand command);
+    /**
+     * Runs the command in the car (wakes it if needed) and returns once it is confirmed.
+     *
+     * @param value already validated value for commands that take one ({@link TeslaCommand#takesValue()}), else {@code null}
+     */
+    void sendCommand(String vin, TeslaCommand command, Integer value);
 }

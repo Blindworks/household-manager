@@ -86,6 +86,6 @@ class TeslaCompositorImageTest {
     private static TeslaVehicleSnapshot vehicle(String carType, String color, String options, String wheelType) {
         return new TeslaVehicleSnapshot("VIN", "Blitz", "online", 55, 275.7, 80, "Charging", true, 11.0, 95,
                 false, null, true, true, false, false, 6.5, 2.0, null, null, null, carType, color, wheelType,
-                options, Instant.parse("2026-11-27T07:59:00Z"));
+                options, Instant.parse("2026-11-27T07:59:00Z"), null);
     }
 }

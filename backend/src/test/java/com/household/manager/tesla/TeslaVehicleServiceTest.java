@@ -22,6 +22,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -102,9 +103,27 @@ class TeslaVehicleServiceTest {
         service.execute(TeslaCommand.UNLOCK);
 
         var order = inOrder(client, audit);
-        order.verify(client).sendCommand("token", VIN, TeslaCommand.UNLOCK);
+        order.verify(client).sendCommand("token", VIN, TeslaCommand.UNLOCK, null);
         order.verify(audit).record(eq("tesla.command"), any());
         order.verify(client).getState("token", VIN);
+    }
+
+    @Test
+    void ladelimitWirdMitWertGesendetUndAuditiert() {
+        when(client.getState("token", VIN)).thenReturn(snapshot(false));
+
+        service.execute(TeslaCommand.SET_CHARGE_LIMIT, 90);
+
+        verify(client).sendCommand("token", VIN, TeslaCommand.SET_CHARGE_LIMIT, 90);
+        verify(audit).record(eq("tesla.command"), eq("set_charge_limit=90 " + VIN + " via TESSIE"));
+    }
+
+    @Test
+    void ungueltigerWertWirdNichtGesendet() {
+        assertThatThrownBy(() -> service.execute(TeslaCommand.SET_CHARGING_AMPS, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        verify(client, never()).sendCommand(any(), any(), any(), any());
     }
 
     @Test
@@ -185,6 +204,6 @@ class TeslaVehicleServiceTest {
     private static TeslaVehicleSnapshot snapshot(boolean locked) {
         return new TeslaVehicleSnapshot(VIN, "Blitz", "online", 55, 275.7, 80, "Charging", true, 11.0, 95,
                 false, null, true, locked, false, false, 6.5, 2.0, 50.1801, 8.7301, null, "model3",
-                "PearlWhite", null, null, Instant.parse("2026-11-27T07:59:00Z"));
+                "PearlWhite", null, null, Instant.parse("2026-11-27T07:59:00Z"), null);
     }
 }

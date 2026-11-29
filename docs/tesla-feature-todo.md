@@ -86,11 +86,12 @@ be checked against Tesla's current documentation when the item is implemented
   - [ ] Climate keeper: Keep / Dog / Camp (`set_climate_keeper_mode`; API `ClimateKeeperMode`)
   - [ ] Cabin overheat protection on/off/fan-only + temperature (`set_cabin_overheat_protection`, `set_cop_temp`)
   - [ ] Bioweapon defense mode (`set_bioweapon_mode`, only if equipped)
-- [ ] **Full charging control** — HHM: 🟡 (display only) · Needs: CMD · Effort: M
-  - [ ] Start / stop charging (`charge_start` / `charge_stop`)
-  - [ ] Set charge limit (slider, `set_charge_limit`)
-  - [ ] Set charging amps (`set_charging_amps`; API `ChargeCurrentRequest`)
-  - [ ] Voltage / current / phases while charging (API `ChargerVoltage`, `ChargeAmps`, `ChargerPhases`)
+- [x] **Full charging control** — HHM: ✅ (charging panel in `/tablet/tesla`) · Needs: CMD · Effort: M
+  - [x] Start / stop charging (`charge_start` / `charge_stop`)
+  - [x] Set charge limit (slider, `set_charge_limit`)
+  - [x] Set charging amps (`set_charging_amps`; `charge_state.charge_current_request`)
+  - [x] Voltage / current / phases while charging (`charger_voltage`, `charger_actual_current`, `charger_phases`)
+  - [x] Scheduled charging start time on/off (`set_scheduled_charging`, legacy command — newer firmware may want `add_charge_schedule`; not verified against the car)
 - [ ] **Openings** — HHM: ❌ · Needs: CMD + API · Effort: M
   - [ ] Frunk / trunk (`actuate_trunk` front/rear; API `DoorState`)
   - [ ] Vent / close windows (`window_control` vent/close, needs location for close; API `FdWindow`, `FpWindow`, `RdWindow`, `RpWindow`)

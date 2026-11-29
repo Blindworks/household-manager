@@ -39,8 +39,8 @@ public class TessieVehicleSource implements TeslaVehicleSource {
     }
 
     @Override
-    public void sendCommand(String vin, TeslaCommand command) {
-        apiClient.sendCommand(requireToken(), vin, command);
+    public void sendCommand(String vin, TeslaCommand command, Integer value) {
+        apiClient.sendCommand(requireToken(), vin, command, value);
     }
 
     private String requireToken() {

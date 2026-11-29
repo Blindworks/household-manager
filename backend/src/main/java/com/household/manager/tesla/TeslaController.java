@@ -50,7 +50,7 @@ public class TeslaController {
 
     @PostMapping("/commands")
     public TeslaStatusResponse command(@Valid @RequestBody TeslaCommandRequest request) {
-        return withImage(vehicleService.execute(request.command()));
+        return withImage(vehicleService.execute(request.command(), request.value()));
     }
 
     private TeslaStatusResponse withImage(TeslaStatusResponse status) {

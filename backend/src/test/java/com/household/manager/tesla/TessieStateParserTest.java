@@ -51,6 +51,34 @@ class TessieStateParserTest {
     }
 
     @Test
+    void liestLadedetails() throws Exception {
+        JsonNode state = fixture();
+        ((com.fasterxml.jackson.databind.node.ObjectNode) state.path("charge_state"))
+                .put("charge_current_request", 16)
+                .put("charge_current_request_max", 16)
+                .put("charger_voltage", 229)
+                .put("charger_actual_current", 16)
+                .put("charger_phases", 3)
+                .put("charge_energy_added", 12.34)
+                .put("charge_miles_added_rated", 50.0)
+                .put("fast_charger_present", false)
+                .put("charge_limit_soc_min", 50)
+                .put("charge_limit_soc_max", 100)
+                .put("scheduled_charging_start_time_app", 120);
+
+        TeslaChargeDetails charge = TessieStateParser.parse(state, "X").charge();
+
+        assertThat(charge.chargeCurrentRequest()).isEqualTo(16);
+        assertThat(charge.chargerVoltage()).isEqualTo(229);
+        assertThat(charge.chargerPhases()).isEqualTo(3);
+        assertThat(charge.energyAddedKwh()).isEqualTo(12.34);
+        assertThat(charge.rangeAddedKm()).isEqualTo(80.5);
+        assertThat(charge.fastChargerPresent()).isFalse();
+        assertThat(charge.scheduledChargingMode()).isEqualTo("Off");
+        assertThat(charge.scheduledChargingMinutes()).isEqualTo(120);
+    }
+
+    @Test
     void fehlendeFelderBleibenNullStattNull() throws Exception {
         TeslaVehicleSnapshot snapshot = TessieStateParser.parse(mapper.readTree("{}"), "VIN1");
 
@@ -60,6 +88,7 @@ class TessieStateParserTest {
         assertThat(snapshot.pluggedIn()).isNull();
         assertThat(snapshot.defrostOn()).isNull();
         assertThat(snapshot.scheduledChargeAt()).isNull();
+        assertThat(snapshot.charge()).isNull();
     }
 
     @Test
