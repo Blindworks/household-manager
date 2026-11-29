@@ -36,6 +36,8 @@ class TessieStateParserTest {
         assertThat(snapshot.defrostOn()).isFalse();
         assertThat(snapshot.shiftState()).isNull();
         assertThat(snapshot.measuredAt()).isEqualTo(Instant.ofEpochMilli(1764228000000L));
+        assertThat(snapshot.heading()).isEqualTo(274);
+        assertThat(snapshot.positionAt()).isEqualTo(Instant.ofEpochSecond(1764230340L));
     }
 
     @Test

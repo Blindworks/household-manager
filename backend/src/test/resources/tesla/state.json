@@ -34,6 +34,8 @@
   "drive_state": {
     "latitude": 50.18,
     "longitude": 8.73,
+    "heading": 274,
+    "gps_as_of": 1764230340,
     "shift_state": null
   },
   "option_codes": "AD15,MDL3,PPSW,W40B",

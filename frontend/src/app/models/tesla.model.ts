@@ -28,6 +28,16 @@ export interface TeslaVehicle {
   measuredAt?: string;
   /** Charging details; missing values are absent */
   charge?: TeslaChargeDetails;
+  latitude?: number;
+  longitude?: number;
+  /** compass heading in degrees, 0 = north, clockwise */
+  heading?: number;
+  /** time of the GPS fix, household time, ISO without zone */
+  positionAt?: string;
+  /** start of the current parking period; missing while driving */
+  parkedSince?: string;
+  /** true: already parked at the first poll after a backend restart, the real start is earlier */
+  parkedSinceMinimum?: boolean;
 }
 
 /** Charging details from the car (A, V, kWh, km); minutes are after midnight in car time. */

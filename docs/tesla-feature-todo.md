@@ -100,7 +100,7 @@ be checked against Tesla's current documentation when the item is implemented
   - [ ] Door/window/trunk state shown on the vehicle image
 - [ ] **Sentry mode** — HHM: ❌ · Needs: CMD `set_sentry_mode` + API `SentryMode` · Effort: S
 - [ ] **Flash lights / honk** — HHM: ❌ · Needs: CMD `flash_lights`, `honk_horn` · Effort: S
-- [ ] **Map with live location** — HHM: ❌ (only home/away) · Needs: API `Location`, `GpsHeading` · Effort: M
+- [x] **Map with live location** — HHM: ✅ (map in `/tablet/tesla`, from the regular poll) · Needs: API `Location`, `GpsHeading` · Effort: M
   Reuse Leaflet (`shared/leaflet-icons.util.ts`), heading arrow, "parked since".
 - [ ] **Tire pressure (TPMS)** — HHM: ❌ · Needs: API `TpmsPressureFl/Fr/Rl/Rr` + HHM history · Effort: M
   Tessie dashboard: four values on a car outline, 30-day history chart per

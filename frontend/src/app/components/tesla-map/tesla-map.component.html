@@ -1,0 +1,18 @@
+<article class="tesla-map">
+  <div class="tesla-map__head">
+    <span class="material-symbols-outlined" aria-hidden="true">map</span>
+    <span class="tesla-map__title">Standort</span>
+    @if (parkingLabel) {
+      <span class="tesla-map__parking">{{ parkingLabel }}</span>
+    }
+    @if (positionAgeLabel) {
+      <span class="tesla-map__age">{{ positionAgeLabel }}</span>
+    }
+  </div>
+  <div class="tesla-map__area">
+    <div #mapContainer class="tesla-map__map"></div>
+    @if (!position) {
+      <p class="tesla-map__empty">Keine Position bekannt.</p>
+    }
+  </div>
+</article>
