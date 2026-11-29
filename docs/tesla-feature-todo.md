@@ -1,9 +1,25 @@
 # Tesla feature backlog (Tessie parity)
 
 Goal: rebuild Tessie's functionality inside Household Manager's own Tesla view
-(`/tablet/tesla`, `components/tesla-card/`, backend module `tesla/`) once the
-direct Tesla Fleet API + Fleet Telemetry integration replaces Tessie. We rebuild
-**functionality**, not Tessie's branding or design.
+(`/tablet/tesla`, `components/tesla-card/`, backend module `tesla/`) on top of the
+direct Tesla Fleet API (live since PR #38, source "Tesla direkt", virtual key
+paired). We rebuild **functionality**, not Tessie's branding or design.
+
+**Data source: polling only.** Fleet Telemetry is not used: the home connection
+is DS-Lite without public IPv4, so the car cannot stream to us. All state comes
+from REST `vehicle_data` polling. Consequences for every item below:
+
+- Polling a sleeping car must not wake it: check `vehicles/{id}` `state` first
+  and only call `vehicle_data` when it is `online`. A car that sleeps has no
+  fresh data; that is expected, not an error.
+- Polling an awake car keeps it from falling asleep (phantom drain). Poll fast
+  while driving/charging, slow while parked, and back off so the car can sleep.
+- Interval(s) are an admin setting (Admin → Tesla), not a property.
+- Drives, charges and idle periods are reconstructed from polled snapshots, so
+  their resolution equals the poll interval (route paths and charge curves are
+  coarse; short events can be missed).
+- Field names marked `API` below are reference names; map each one to the
+  actual `vehicle_data` key (e.g. `charge_state.battery_level`) when building it.
 
 Status: inventory as of 2026-11-29. Sources:
 
@@ -14,7 +30,7 @@ Status: inventory as of 2026-11-29. Sources:
   one Model 3): every page in the side menu was opened. What the dashboard shows
   is listed per item under "Tessie dashboard:"; a full page map is at the end.
 
-Fleet API / Telemetry names below are the names we expect to use; every one must
+Fleet API names below are the names we expect to use; every one must
 be checked against Tesla's current documentation when the item is implemented
 (fields and commands change with firmware).
 
@@ -23,34 +39,34 @@ be checked against Tesla's current documentation when the item is implemented
 - **HHM today**: ✅ already in the Tesla view · 🟡 partly · ❌ missing
 - **Effort**: S (≤ ½ day) · M (1–2 days) · L (several days) · XL (own project)
 - **Needs**: `API` = Fleet API REST (vehicle_data / endpoints), `CMD` = signed
-  vehicle command (virtual key, Vehicle Command Protocol), `TEL` = Fleet
-  Telemetry stream, `HHM` = our own storage/logic (DB, flows, push)
+  vehicle command (virtual key, Vehicle Command Protocol), `HHM` = our own storage/logic (DB, flows, push)
 - Priorities: **P1** foundation and daily use, **P2** history/analytics,
   **P3** comfort and settings, **P4** niche
 
 ## Already in HHM (baseline, keep working after the switch)
 
-| Feature | Today (Tessie) | Fleet API / Telemetry replacement |
+| Feature | Before (Tessie) | Fleet API replacement (polling) |
 |---|---|---|
-| Battery %, range (km) | `/state` | TEL `BatteryLevel`/`Soc`, `EstBatteryRange`/`RatedRange` |
-| Charge limit (display) | `/state` | TEL `ChargeLimitSoc` |
-| Charging state, kW, time to full, plugged in | `/state` | TEL `DetailedChargeState`, `ACChargingPower`/`DCChargingPower`, `TimeToFullCharge`, `ChargePortLatch`/`ChargingCableType` |
-| Scheduled charging (display) | `/state` | TEL `ScheduledChargingPending`, `ScheduledChargingStartTime` |
-| Lock / unlock (unlock confirmed in UI) | `command/lock`/`unlock` | CMD `door_lock` / `door_unlock`; TEL `Locked` |
-| Charge port open / close | `command/open_charge_port` … | CMD `charge_port_door_open` / `_close`; TEL `ChargePortDoorOpen` |
-| Climate on / off | `command/start_climate` … | CMD `auto_conditioning_start` / `_stop`; TEL `HvacPower` |
-| Max defrost on / off | `command/start_max_defrost` … | CMD `set_preconditioning_max`; TEL `DefrostMode` |
-| Inside / outside temp | `/state` | TEL `InsideTemp`, `OutsideTemp` |
-| At home / driving | `/state` + Tractive home | TEL `Location`, `Gear`, `LocatedAtHome` |
+| Battery %, range (km) | `/state` | API `BatteryLevel`/`Soc`, `EstBatteryRange`/`RatedRange` |
+| Charge limit (display) | `/state` | API `ChargeLimitSoc` |
+| Charging state, kW, time to full, plugged in | `/state` | API `DetailedChargeState`, `ACChargingPower`/`DCChargingPower`, `TimeToFullCharge`, `ChargePortLatch`/`ChargingCableType` |
+| Scheduled charging (display) | `/state` | API `ScheduledChargingPending`, `ScheduledChargingStartTime` |
+| Lock / unlock (unlock confirmed in UI) | `command/lock`/`unlock` | CMD `door_lock` / `door_unlock`; API `Locked` |
+| Charge port open / close | `command/open_charge_port` … | CMD `charge_port_door_open` / `_close`; API `ChargePortDoorOpen` |
+| Climate on / off | `command/start_climate` … | CMD `auto_conditioning_start` / `_stop`; API `HvacPower` |
+| Max defrost on / off | `command/start_max_defrost` … | CMD `set_preconditioning_max`; API `DefrostMode` |
+| Inside / outside temp | `/state` | API `InsideTemp`, `OutsideTemp` |
+| At home / driving | `/state` + Tractive home | API `Location`, `Gear`, `LocatedAtHome` |
 | Vehicle image | Tesla compositor / own URL | unchanged (option codes from API `vehicle_data` / `options`) |
-| Entities `sensor.tesla_<vin>_*`, `lock.tesla_<vin>` | polling | push-driven from telemetry (state changes in seconds, no polling) |
+| Entities `sensor.tesla_<vin>_*`, `lock.tesla_<vin>` | polling | still polling (`vehicle_data`), interval from the admin page |
 
 ## P1 — foundation and daily use
 
-- [ ] **Live state without waking the car** — HHM: 🟡 (5-min polling) · Needs: TEL · Effort: L
-  Telemetry stream as the primary source for the view and entities; REST
-  `vehicle_data` only as fallback/initial load. Depends on the Fleet Telemetry
-  thread. Show "asleep / online / offline" (API `vehicles/{id}` `state`).
+- [ ] **Live state without waking the car** — HHM: 🟡 (5-min polling) · Needs: API · Effort: M
+  Adaptive `vehicle_data` polling: check `vehicles/{id}` `state` first, never
+  wake by polling; short interval while driving/charging, long while parked,
+  pause after N minutes parked so the car can sleep. Intervals on Admin → Tesla.
+  Show "asleep / online / offline" and the age of the last snapshot.
   Tessie dashboard: status line "asleep" with a wake button, battery %, range
   with the real-world range in brackets, "last seen" time.
 - [ ] **Wake up** — HHM: ❌ · Needs: API `wake_up` · Effort: S
@@ -63,34 +79,34 @@ be checked against Tesla's current documentation when the item is implemented
   Tessie dashboard: climate page with target temperature (±), car outline with
   five seat heater buttons (front L/R, rear L/M/R), steering wheel heater,
   defrost, climate keeper (Keep/Dog/Camp), cabin overheat protection.
-  - [ ] Target temperature driver/passenger (`set_temps`; TEL `HvacLeftTemperatureRequest`/`Right…`)
-  - [ ] Seat heating per seat, levels 0–3 (`remote_seat_heater_request`; TEL `SeatHeaterLeft` …), incl. three rear seats
+  - [ ] Target temperature driver/passenger (`set_temps`; API `HvacLeftTemperatureRequest`/`Right…`)
+  - [ ] Seat heating per seat, levels 0–3 (`remote_seat_heater_request`; API `SeatHeaterLeft` …), incl. three rear seats
   - [ ] Seat cooling (ventilated seats, `remote_seat_cooler_request`)
-  - [ ] Steering wheel heater (`remote_steering_wheel_heater_request`; TEL `HvacSteeringWheelHeatLevel`)
-  - [ ] Climate keeper: Keep / Dog / Camp (`set_climate_keeper_mode`; TEL `ClimateKeeperMode`)
+  - [ ] Steering wheel heater (`remote_steering_wheel_heater_request`; API `HvacSteeringWheelHeatLevel`)
+  - [ ] Climate keeper: Keep / Dog / Camp (`set_climate_keeper_mode`; API `ClimateKeeperMode`)
   - [ ] Cabin overheat protection on/off/fan-only + temperature (`set_cabin_overheat_protection`, `set_cop_temp`)
   - [ ] Bioweapon defense mode (`set_bioweapon_mode`, only if equipped)
 - [ ] **Full charging control** — HHM: 🟡 (display only) · Needs: CMD · Effort: M
   - [ ] Start / stop charging (`charge_start` / `charge_stop`)
   - [ ] Set charge limit (slider, `set_charge_limit`)
-  - [ ] Set charging amps (`set_charging_amps`; TEL `ChargeCurrentRequest`)
-  - [ ] Voltage / current / phases while charging (TEL `ChargerVoltage`, `ChargeAmps`, `ChargerPhases`)
-- [ ] **Openings** — HHM: ❌ · Needs: CMD + TEL · Effort: M
-  - [ ] Frunk / trunk (`actuate_trunk` front/rear; TEL `DoorState`)
-  - [ ] Vent / close windows (`window_control` vent/close, needs location for close; TEL `FdWindow`, `FpWindow`, `RdWindow`, `RpWindow`)
+  - [ ] Set charging amps (`set_charging_amps`; API `ChargeCurrentRequest`)
+  - [ ] Voltage / current / phases while charging (API `ChargerVoltage`, `ChargeAmps`, `ChargerPhases`)
+- [ ] **Openings** — HHM: ❌ · Needs: CMD + API · Effort: M
+  - [ ] Frunk / trunk (`actuate_trunk` front/rear; API `DoorState`)
+  - [ ] Vent / close windows (`window_control` vent/close, needs location for close; API `FdWindow`, `FpWindow`, `RdWindow`, `RpWindow`)
   - [ ] Sunroof vent/close (`sun_roof_control`, only if equipped)
   - [ ] Tonneau open/close (Cybertruck only — skip unless needed)
   - [ ] Door/window/trunk state shown on the vehicle image
-- [ ] **Sentry mode** — HHM: ❌ · Needs: CMD `set_sentry_mode` + TEL `SentryMode` · Effort: S
+- [ ] **Sentry mode** — HHM: ❌ · Needs: CMD `set_sentry_mode` + API `SentryMode` · Effort: S
 - [ ] **Flash lights / honk** — HHM: ❌ · Needs: CMD `flash_lights`, `honk_horn` · Effort: S
-- [ ] **Map with live location** — HHM: ❌ (only home/away) · Needs: TEL `Location`, `GpsHeading` · Effort: M
+- [ ] **Map with live location** — HHM: ❌ (only home/away) · Needs: API `Location`, `GpsHeading` · Effort: M
   Reuse Leaflet (`shared/leaflet-icons.util.ts`), heading arrow, "parked since".
-- [ ] **Tire pressure (TPMS)** — HHM: ❌ · Needs: TEL `TpmsPressureFl/Fr/Rl/Rr` + HHM history · Effort: M
+- [ ] **Tire pressure (TPMS)** — HHM: ❌ · Needs: API `TpmsPressureFl/Fr/Rl/Rr` + HHM history · Effort: M
   Tessie dashboard: four values on a car outline, 30-day history chart per
   tire with the recommended pressure and a tolerance band, CSV export.
   Warning threshold on an admin page.
-- [ ] **Odometer, software version, gear, speed** — HHM: ❌ · Needs: TEL `Odometer`, `Version`, `Gear`, `VehicleSpeed` · Effort: S
-- [ ] **Alerts / notifications** (via our Web Push + Telegram, configurable per alert on an admin page) — HHM: ❌ · Needs: TEL + HHM · Effort: L
+- [ ] **Odometer, software version, gear, speed** — HHM: ❌ · Needs: API `Odometer`, `Version`, `Gear`, `VehicleSpeed` · Effort: S
+- [ ] **Alerts / notifications** (via our Web Push + Telegram, configurable per alert on an admin page) — HHM: ❌ · Needs: API + HHM · Effort: L
   Tessie dashboard: one settings page with switches, split into General,
   Driving, Charging, Maintenance. Rebuild each as a built-in alert with its own
   switch and parameter:
@@ -128,7 +144,7 @@ be checked against Tesla's current documentation when the item is implemented
 
 ## P2 — history and analytics
 
-- [ ] **Drive tracking** — HHM: ❌ · Needs: TEL + HHM tables · Effort: XL
+- [ ] **Drive tracking** — HHM: ❌ · Needs: API + HHM tables · Effort: XL
   Detect drives from `Gear`/`VehicleSpeed`/`Location`; store start/end time,
   place (reverse geocoding), distance, duration, energy used, efficiency
   (Wh/km), average/max speed, temperature; route path per drive.
@@ -144,7 +160,7 @@ be checked against Tesla's current documentation when the item is implemented
     electricity cost and cost per km (price from our utility prices), fuel cost
     (configurable fuel price and consumption, admin page), duration, speed,
     number of drives, efficiency, efficiency by speed and by outside temperature
-- [ ] **Charge tracking** — HHM: ❌ · Needs: TEL + HHM · Effort: L
+- [ ] **Charge tracking** — HHM: ❌ · Needs: API + HHM · Effort: L
   Each session: place, start/end, energy added (kWh), SOC from/to, max power,
   AC/DC (`FastChargerPresent`/`FastChargerType`), cost.
   - [ ] Charge list: date range, filters, select, sort; card with place, cost, SOC from → to with times, kWh, duration, small map
@@ -160,7 +176,7 @@ be checked against Tesla's current documentation when the item is implemented
   - [ ] Cost per session from the price of the saved place (see "Saved places"); home price from our utility prices (`MeterCostCalculator`); manual cost entry for public chargers (Tessie `set_charge_cost`); "recalculate history" after a price change
   - [ ] Supercharger invoices (Fleet API charging history/invoices endpoints — verify availability)
   - [ ] CSV export
-- [ ] **Idle tracking / phantom drain** — HHM: ❌ · Needs: TEL + HHM · Effort: M
+- [ ] **Idle tracking / phantom drain** — HHM: ❌ · Needs: API + HHM · Effort: M
   Periods neither driving nor charging ("Parkvorgänge"). Tessie dashboard:
   list like drives (place, SOC from/to, duration, kWh lost); detail with map,
   duration, cost of the lost energy, share of time asleep (%), battery kWh lost,
@@ -170,10 +186,10 @@ be checked against Tesla's current documentation when the item is implemented
   timeline bar with time totals for driving, charging, parked, offline; charts
   for battery, range, energy, odometer, inside/outside temperature and power;
   CSV export. Same data as "Historical states" below.
-- [ ] **Sentry tracking** — HHM: ❌ · Needs: TEL `SentryMode` + alerts · Effort: M
+- [ ] **Sentry tracking** — HHM: ❌ · Needs: API `SentryMode` + alerts · Effort: M
   Tessie dashboard ("Activity → Sentry", paid tier): map and timeline of all
   security events detected by the car.
-- [ ] **Battery health** — HHM: ❌ · Needs: TEL `EnergyRemaining`, `PackVoltage`, `RatedRange`… + HHM · Effort: L
+- [ ] **Battery health** — HHM: ❌ · Needs: API `EnergyRemaining`, `PackVoltage`, `RatedRange`… + HHM · Effort: L
   Tessie dashboard: health % and degradation % with a bar against the fleet,
   capacity original vs. current (kWh) with a chart over odometer and the fleet
   average, max range (after each charge > 5 kWh), charge cycles, lifetime energy
@@ -184,13 +200,15 @@ be checked against Tesla's current documentation when the item is implemented
   Range from own observed consumption (basis selectable: all time / last N km).
 - [ ] **Consumption** — HHM: ❌ · Needs: drive history · Effort: M
   Wh/km over time and against outside temperature.
-- [ ] **Software history and release notes** — HHM: ❌ · Needs: TEL `Version`, API `release_notes` · Effort: S
+- [ ] **Software history and release notes** — HHM: ❌ · Needs: API `Version`, API `release_notes` · Effort: S
   Tessie dashboard: installed versions with dates; release notes; separate
   "software tracker" with the rollout of versions across the fleet.
-- [ ] **Firmware alerts** — HHM: ❌ · Needs: TEL alerts stream / API `recent_alerts` · Effort: M
+- [ ] **Firmware alerts** — HHM: ❌ · Needs: API `recent_alerts` · Effort: M
   List of hardware/service alerts with time; raw-data viewer (JSON) for one alert.
-- [ ] **Self-driving (FSD) statistics** — HHM: ❌ · Needs: TEL autopilot/FSD fields (verify names) · Effort: L
+- [ ] **Self-driving (FSD) statistics** — HHM: ❌ · Needs: API autopilot fields (verify names) · Effort: L
   Share of km driven by FSD per drive and over time; colored route segments.
+  **Probably not feasible:** without telemetry only coarse snapshots exist;
+  check whether `vehicle_data` exposes an autopilot state at all.
 - [ ] **Historical states** — HHM: ❌ · Needs: HHM time series · Effort: M
   Generic history of key values (battery, range, temps) for charts in the view.
 - [ ] **Cost forecast and savings tips** — HHM: ❌ · Needs: charge + idle history · Effort: M
@@ -232,7 +250,7 @@ be checked against Tesla's current documentation when the item is implemented
 - [ ] **Keep accessory power** — HHM: ❌ · Needs: CMD (verify name) · Effort: S
   Tessie dashboard: both as buttons on the battery panel, next to drain rate
   (%/h) and energy remaining (kWh).
-- [ ] **Software update** schedule / cancel — HHM: ❌ · Needs: CMD `schedule_software_update`, `cancel_software_update`; TEL `SoftwareUpdateVersion`, `SoftwareUpdateDownloadPercentComplete` · Effort: S
+- [ ] **Software update** schedule / cancel — HHM: ❌ · Needs: CMD `schedule_software_update`, `cancel_software_update`; API `SoftwareUpdateVersion`, `SoftwareUpdateDownloadPercentComplete` · Effort: S
 - [ ] **Saved places** — HHM: 🟡 (one home for the dog tracker, own one for charging) · Needs: HHM · Effort: M
   Tessie dashboard: list with filter, "add place"; per place: name, map with a
   radius slider, "set as home", "send to car" (navigation), charging price per
@@ -259,13 +277,13 @@ be checked against Tesla's current documentation when the item is implemented
 ## P4 — niche / later
 
 - [ ] **Range map** (reachable area on a map, topography/traffic aware) — Effort: XL
-- [ ] **Profiler** (live data dashboards streamed at high frequency) — Needs: TEL high-frequency config · Effort: L
+- [ ] **Profiler** (live data dashboards streamed at high frequency) — **not feasible** (needs Fleet Telemetry, which we don't use) · Effort: –
   Tessie dashboard: pick one profile — performance and handling, charging
   (charger, battery, energy flow), climate (HVAC), body and lighting (doors,
   windows, lights), safety and protection, navigation and infotainment, vehicle
   info (model, software, settings), "turbo" (all signals). Tessie warns it
   reconfigures the car's telemetry and is resource-intensive.
-- [ ] **Firmware inspector** (raw latest firmware values) — Needs: TEL · Effort: M
+- [ ] **Firmware inspector** (raw latest `vehicle_data` JSON as a debug view) — Needs: API · Effort: S
 - [ ] **Boombox / fart** (`remote_boombox`) — Effort: S
 - [ ] **Multiple vehicles** (Tessie: up to 5) — today HHM handles one VIN · Effort: M
 - [ ] **Voice control** — partly covered by Communicator (reads the REST API automatically) and Telegram tools; add Telegram tool `tesla_*` later · Effort: S each
@@ -286,8 +304,10 @@ be checked against Tesla's current documentation when the item is implemented
 - Entities: extend `TeslaEntityMapper` (single id definition), no `deviceClass`
   except where a consumer exists (e.g. `door` only if it should count in the
   window check — probably not).
-- Telemetry config: keep the subscribed field list in one place and document
-  the interval per field (data cost vs. freshness).
+- Polling: one poller owns all `vehicle_data` calls (no second caller); it
+  decides the interval from the car state and never wakes a sleeping car.
+  Count Fleet API calls per day (Tesla bills per request) and show it on
+  Admin → Tesla.
 - History tables: changeset per DDL (MariaDB autocommit), retention job per table.
 - List pages (drives, charges, idles) share one pattern: date range picker,
   filters, paging, card with small map, detail page with charts, map page,
