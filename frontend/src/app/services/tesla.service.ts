@@ -6,6 +6,7 @@ import {
   TeslaCommand,
   TeslaFleetSettingsUpdate,
   TeslaFleetStatus,
+  TeslaFleetUsage,
   TeslaSettings,
   TeslaSettingsUpdate,
   TeslaStatus,
@@ -65,6 +66,11 @@ export class TeslaService {
 
   disconnectFleet(): Observable<TeslaFleetStatus> {
     return this.http.post<TeslaFleetStatus>(`${this.fleetUrl}/disconnect`, {}).pipe(catchError(toError));
+  }
+
+  /** Billed Fleet API requests of this month and their cost. */
+  getFleetUsage(): Observable<TeslaFleetUsage> {
+    return this.http.get<TeslaFleetUsage>(`${this.fleetUrl}/usage`).pipe(catchError(toError));
   }
 
   /** Tells the car to stream telemetry to our own server. */

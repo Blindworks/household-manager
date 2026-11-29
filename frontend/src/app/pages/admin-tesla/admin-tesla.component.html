@@ -215,5 +215,44 @@
         }
       }
     </section>
+
+    <section class="admin-tesla__section">
+      <h2>Kosten Tesla direkt</h2>
+      @if (!usage) {
+        <p class="admin-tesla__status">Die Kosten konnten nicht geladen werden.</p>
+      } @else {
+        <table class="admin-tesla__usage">
+          <thead>
+            <tr><th>{{ usage.month }}</th><th>Anzahl</th><th>Preis je Anfrage</th><th>Kosten</th></tr>
+          </thead>
+          <tbody>
+            @for (item of usage.items; track item.category) {
+              <tr>
+                <td>{{ item.label }}</td>
+                <td>{{ item.count }}</td>
+                <td>{{ usd(item.pricePerRequestUsd, 3) }}</td>
+                <td>{{ usd(item.costUsd) }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr><td colspan="3">Summe bisher</td><td>{{ usd(usage.totalUsd) }}</td></tr>
+            <tr><td colspan="3">Hochgerechnet aufs Monatsende</td><td>{{ usd(usage.projectedUsd) }}</td></tr>
+            <tr><td colspan="3">Kostenlos von Tesla je Monat</td><td>{{ usd(usage.monthlyCreditUsd) }}</td></tr>
+            <tr><td colspan="3">Vormonat ({{ usage.previousMonth }})</td><td>{{ usd(usage.previousTotalUsd) }}</td></tr>
+          </tfoot>
+        </table>
+        <p class="admin-tesla__hint admin-tesla__hint--small">
+          Allein der regelmäßige Abruf: {{ usage.readsPerMonth }} Datenabrufe im Monat = {{ usd(usage.pollingEstimateUsd) }}.
+          Gezählt wird ab diesem Update, nur was der Household Manager selbst an Tesla schickt.
+          Maßgeblich ist die Abrechnung auf developer.tesla.com.
+        </p>
+        @if ((usage.projectedUsd ?? 0) > usage.monthlyCreditUsd) {
+          <p class="admin-tesla__warning" role="status">
+            Hochgerechnet liegt dieser Monat über dem kostenlosen Betrag von Tesla.
+          </p>
+        }
+      }
+    </section>
   }
 </div>

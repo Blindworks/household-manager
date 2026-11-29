@@ -121,3 +121,25 @@
 .admin-tesla__result {
   margin-top: var(--spacing-md);
 }
+
+.admin-tesla__usage {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 36rem;
+
+  th,
+  td {
+    padding: 0.35rem 0.5rem;
+    text-align: right;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+  }
+
+  tfoot td {
+    font-weight: 600;
+  }
+}

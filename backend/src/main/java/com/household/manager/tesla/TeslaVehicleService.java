@@ -94,6 +94,12 @@ public class TeslaVehicleService {
         if (lastTelemetryAt != null && clock.instant().isBefore(lastTelemetryAt.plus(TELEMETRY_LIVE_WINDOW))) {
             return TELEMETRY_SAFETY_INTERVAL;
         }
+        return fleetPollInterval();
+    }
+
+    /** Interval of the regular Fleet API reads without live telemetry (at least {@link #FLEET_MIN_POLL_INTERVAL}). */
+    public Duration fleetPollInterval() {
+        Duration configured = Duration.ofMinutes(settingsService.current().pollIntervalMinutes());
         return configured.compareTo(FLEET_MIN_POLL_INTERVAL) < 0 ? FLEET_MIN_POLL_INTERVAL : configured;
     }
 
@@ -159,7 +165,8 @@ public class TeslaVehicleService {
         }
         log.info("Tesla-Befehl {} für {} über {}", command, vin, source.kind());
         source.sendCommand(vin, command);
-        auditService.record("tesla.command", command.name().toLowerCase(java.util.Locale.ROOT) + " " + vin);
+        auditService.record("tesla.command", command.name().toLowerCase(java.util.Locale.ROOT) + " " + vin
+                + " via " + source.kind());
         try {
             refresh();
         } catch (RuntimeException ex) {
