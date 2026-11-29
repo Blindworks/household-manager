@@ -1,0 +1,75 @@
+@if (vehicle) {
+  <article class="tesla-openings" [class.tesla-openings--busy]="busy !== null">
+    <svg class="tesla-openings__car" viewBox="0 0 120 220" role="img" [attr.aria-label]="summary">
+      <rect x="20" y="10" width="80" height="200" rx="30" class="tesla-openings__body" />
+      <path d="M28 28 Q60 8 92 28 L92 56 L28 56 Z" class="tesla-openings__part"
+            [class.tesla-openings__part--open]="openings.frunk" data-part="frunk" />
+      <path d="M28 168 L92 168 L92 190 Q60 212 28 190 Z" class="tesla-openings__part"
+            [class.tesla-openings__part--open]="openings.trunk" data-part="trunk" />
+      <rect x="34" y="70" width="52" height="84" rx="10" class="tesla-openings__roof" />
+      <rect x="12" y="66" width="12" height="44" rx="3" class="tesla-openings__part"
+            [class.tesla-openings__part--open]="openings.driverFrontDoor" data-part="driverFrontDoor" />
+      <rect x="12" y="114" width="12" height="44" rx="3" class="tesla-openings__part"
+            [class.tesla-openings__part--open]="openings.driverRearDoor" data-part="driverRearDoor" />
+      <rect x="96" y="66" width="12" height="44" rx="3" class="tesla-openings__part"
+            [class.tesla-openings__part--open]="openings.passengerFrontDoor" data-part="passengerFrontDoor" />
+      <rect x="96" y="114" width="12" height="44" rx="3" class="tesla-openings__part"
+            [class.tesla-openings__part--open]="openings.passengerRearDoor" data-part="passengerRearDoor" />
+      <line x1="30" y1="72" x2="30" y2="106" class="tesla-openings__window"
+            [class.tesla-openings__window--open]="openings.driverFrontWindow" data-part="driverFrontWindow" />
+      <line x1="30" y1="118" x2="30" y2="152" class="tesla-openings__window"
+            [class.tesla-openings__window--open]="openings.driverRearWindow" data-part="driverRearWindow" />
+      <line x1="90" y1="72" x2="90" y2="106" class="tesla-openings__window"
+            [class.tesla-openings__window--open]="openings.passengerFrontWindow" data-part="passengerFrontWindow" />
+      <line x1="90" y1="118" x2="90" y2="152" class="tesla-openings__window"
+            [class.tesla-openings__window--open]="openings.passengerRearWindow" data-part="passengerRearWindow" />
+    </svg>
+
+    <div class="tesla-openings__info">
+      <span class="tesla-openings__title">Türen und Fenster</span>
+      <p class="tesla-openings__summary" [class.tesla-openings__summary--unknown]="!known">{{ summary }}</p>
+      @if (lockLabel) {
+        <p class="tesla-openings__lock">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ vehicle.locked ? 'lock' : 'lock_open' }}</span>
+          {{ lockLabel }}
+        </p>
+      }
+      @if (driving) {
+        <p class="tesla-openings__hint">Während der Fahrt nicht bedienbar.</p>
+      }
+    </div>
+
+    @if (confirming) {
+      <div class="tesla-openings__confirm" role="alertdialog" [attr.aria-label]="confirming.label">
+        <span>{{ confirming.question }}</span>
+        <button type="button" class="tesla-openings__btn" (click)="cancelConfirm()">Abbrechen</button>
+        <button type="button" class="tesla-openings__btn tesla-openings__btn--strong" (click)="confirm()">
+          {{ confirming.label }}
+        </button>
+      </div>
+    } @else {
+      <div class="tesla-openings__actions">
+        @for (button of buttons; track button.command) {
+          <button
+            type="button"
+            class="tesla-openings__btn"
+            [class.tesla-openings__btn--active]="button.active"
+            [disabled]="busy !== null || driving"
+            [attr.data-command]="button.command"
+            (click)="press(button)"
+          >
+            @if (busy?.command === button.command) {
+              <span class="tesla-openings__spinner" aria-hidden="true"></span>
+            } @else {
+              <span class="material-symbols-outlined" aria-hidden="true">{{ button.icon }}</span>
+            }
+            <span>{{ button.label }}</span>
+          </button>
+        }
+      </div>
+    }
+    @if (commandError) {
+      <p class="tesla-openings__error">{{ commandError }}</p>
+    }
+  </article>
+}

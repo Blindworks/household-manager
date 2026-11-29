@@ -82,6 +82,13 @@ public class TeslaEntityMapper {
         putIfPresent(attributes, "insideTemp", vehicle.insideTemp());
         putIfPresent(attributes, "atHome", atHome);
         putIfPresent(attributes, "vehicleState", vehicle.vehicleState());
+        TeslaOpenings openings = vehicle.openings();
+        if (openings != null) {
+            putIfPresent(attributes, "doorsOpen", openings.anyDoorOpen());
+            putIfPresent(attributes, "windowsOpen", openings.anyWindowOpen());
+            putIfPresent(attributes, "frunkOpen", openings.frunk());
+            putIfPresent(attributes, "trunkOpen", openings.trunk());
+        }
         return attributes;
     }
 

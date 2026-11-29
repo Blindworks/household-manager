@@ -1,18 +1,22 @@
 package com.household.manager.tesla.fleet;
 
 import com.household.manager.tesla.TeslaCommand;
+import com.household.manager.tesla.TeslaException;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class FleetCommandsTest {
 
     @Test
     void jederBefehlHatEinenFleetNamen() {
         for (TeslaCommand command : TeslaCommand.values()) {
-            assertThat(FleetCommands.of(command, command.takesValue() ? 60 : null).name()).isNotBlank();
+            assertThat(command == TeslaCommand.CLOSE_WINDOWS
+                    ? FleetCommands.of(command, 50.1, 8.7).name()
+                    : FleetCommands.of(command, command.takesValue() ? 60 : null).name()).isNotBlank();
         }
     }
 
@@ -42,5 +46,21 @@ class FleetCommandsTest {
                 .isEqualTo(new FleetCommands.FleetCommand("set_sentry_mode", Map.of("on", true)));
         assertThat(FleetCommands.of(TeslaCommand.DISABLE_SENTRY))
                 .isEqualTo(new FleetCommands.FleetCommand("set_sentry_mode", Map.of("on", false)));
+    }
+
+    @Test
+    void trunksAndWindowsUseTheirFleetBodies() {
+        assertThat(FleetCommands.of(TeslaCommand.OPEN_FRUNK).body()).isEqualTo(Map.of("which_trunk", "front"));
+        assertThat(FleetCommands.of(TeslaCommand.TOGGLE_TRUNK).body()).isEqualTo(Map.of("which_trunk", "rear"));
+        assertThat(FleetCommands.of(TeslaCommand.VENT_WINDOWS).body())
+                .isEqualTo(Map.of("command", "vent", "lat", 0, "lon", 0));
+        assertThat(FleetCommands.of(TeslaCommand.CLOSE_WINDOWS, 50.18, 8.73).body())
+                .isEqualTo(Map.of("command", "close", "lat", 50.18, "lon", 8.73));
+    }
+
+    @Test
+    void closingWindowsNeedsThePosition() {
+        assertThatThrownBy(() -> FleetCommands.of(TeslaCommand.CLOSE_WINDOWS))
+                .isInstanceOf(TeslaException.class);
     }
 }
