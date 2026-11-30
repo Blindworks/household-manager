@@ -1,0 +1,157 @@
+// Own styles, colours only via lumina tokens.
+:host {
+  display: block;
+}
+
+.tesla-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+}
+
+.tesla-activity__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tesla-activity__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.tesla-activity__ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tesla-activity__range {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-control);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &--active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+}
+
+.tesla-activity__bar {
+  display: flex;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+.tesla-activity__piece {
+  flex-basis: 0;
+  min-width: 2px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+
+  &--selected {
+    outline: 2px solid var(--text-strong);
+    outline-offset: -2px;
+  }
+}
+
+.tesla-activity__piece--driving,
+.tesla-activity__swatch--driving {
+  background: var(--primary);
+}
+
+.tesla-activity__piece--charging,
+.tesla-activity__swatch--charging {
+  background: var(--success);
+}
+
+.tesla-activity__piece--parked,
+.tesla-activity__swatch--parked {
+  background: rgba(var(--on-surface-variant-rgb), 0.45);
+}
+
+.tesla-activity__piece--unknown,
+.tesla-activity__swatch--unknown {
+  background: repeating-linear-gradient(135deg, rgba(var(--tint-rgb), 0.08) 0 6px, rgba(var(--tint-rgb), 0.18) 6px 12px);
+}
+
+.tesla-activity__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+
+  small {
+    color: var(--on-surface-variant);
+  }
+}
+
+.tesla-activity__totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tesla-activity__total {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.9rem;
+  background: var(--surface-raised);
+
+  strong {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  small {
+    color: var(--on-surface-variant);
+  }
+}
+
+.tesla-activity__swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.2rem;
+}
+
+.tesla-activity__summary,
+.tesla-activity__empty,
+.tesla-activity__note {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.tesla-activity__note {
+  font-size: 0.8rem;
+}
+
+.tesla-activity__chart {
+  height: 12rem;
+}

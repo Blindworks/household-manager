@@ -18,6 +18,12 @@ public interface TeslaDriveRepository extends JpaRepository<TeslaDrive, Long> {
 
     List<TeslaDrive> findByStartedAtGreaterThanEqualOrderByStartedAtDesc(LocalDateTime from);
 
+    /** Rows overlapping the window {@code from … to}, oldest first (activity timeline). */
+    List<TeslaDrive> findByVinAndStartedAtLessThanAndEndedAtGreaterThanOrderByStartedAtAsc(String vin, LocalDateTime to,
+                                                                                     LocalDateTime from);
+
+    List<TeslaDrive> findByStartedAtLessThanAndEndedAtGreaterThanOrderByStartedAtAsc(LocalDateTime to, LocalDateTime from);
+
     /** Retention as bulk DML with its own transaction (derived deletes bring none). */
     @Transactional
     @Modifying

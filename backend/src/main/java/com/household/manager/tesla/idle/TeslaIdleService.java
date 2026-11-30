@@ -105,7 +105,7 @@ public class TeslaIdleService {
         int battery = idles.stream().mapToInt(i -> i.batteryLost() == null ? 0 : i.batteryLost()).sum();
         double range = Math.round(idles.stream()
                 .mapToDouble(i -> i.rangeLostKm() == null ? 0 : i.rangeLostKm()).sum() * 10) / 10.0;
-        return new TeslaIdlesResponse(days, idles.size(), minutes, battery, range, current(vin), idles);
+        return new TeslaIdlesResponse(days, idles.size(), minutes, battery, range, running(vin).orElse(null), idles);
     }
 
     /** Deletes periods older than {@link #RETENTION}; returns the number of deleted rows. */
@@ -113,7 +113,8 @@ public class TeslaIdleService {
         return repository.deleteByStartedAtBefore(local(clock.instant().minus(RETENTION)));
     }
 
-    private TeslaIdlesResponse.Idle current(String vin) {
+    /** The parking period still running for this VIN (any VIN when {@code null}), from memory. */
+    public Optional<TeslaIdlesResponse.Idle> running(String vin) {
         Optional<TeslaDetectedIdle> running;
         synchronized (detector) {
             running = detector.current();
@@ -129,8 +130,7 @@ public class TeslaIdleService {
                             start.batteryLevel(), end.batteryLevel(), start.rangeKm(), end.rangeKm(),
                             idle.asleepSeconds() / 60, idle.pluggedIn(), idle.sentryUsed(), idle.climateUsed(),
                             start.outsideTemp() != null ? start.outsideTemp() : end.outsideTemp(), idle.polls());
-                })
-                .orElse(null);
+                });
     }
 
     private TeslaIdlesResponse.Idle toDto(TeslaIdle i) {

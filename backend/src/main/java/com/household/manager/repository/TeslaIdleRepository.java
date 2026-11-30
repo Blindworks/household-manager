@@ -18,6 +18,12 @@ public interface TeslaIdleRepository extends JpaRepository<TeslaIdle, Long> {
 
     List<TeslaIdle> findByStartedAtGreaterThanEqualOrderByStartedAtDesc(LocalDateTime from);
 
+    /** Rows overlapping the window {@code from … to}, oldest first (activity timeline). */
+    List<TeslaIdle> findByVinAndStartedAtLessThanAndEndedAtGreaterThanOrderByStartedAtAsc(String vin, LocalDateTime to,
+                                                                                     LocalDateTime from);
+
+    List<TeslaIdle> findByStartedAtLessThanAndEndedAtGreaterThanOrderByStartedAtAsc(LocalDateTime to, LocalDateTime from);
+
     /** Retention as bulk DML with its own transaction (derived deletes bring none). */
     @Transactional
     @Modifying

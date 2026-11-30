@@ -22,6 +22,12 @@ public interface TeslaChargeRepository extends JpaRepository<TeslaCharge, Long> 
     /** The last session before the period, for "km since the last charge" of its oldest session. */
     Optional<TeslaCharge> findFirstByVinAndStartedAtBeforeOrderByStartedAtDesc(String vin, LocalDateTime before);
 
+    /** Rows overlapping the window {@code from … to}, oldest first (activity timeline). */
+    List<TeslaCharge> findByVinAndStartedAtLessThanAndEndedAtGreaterThanOrderByStartedAtAsc(String vin, LocalDateTime to,
+                                                                                     LocalDateTime from);
+
+    List<TeslaCharge> findByStartedAtLessThanAndEndedAtGreaterThanOrderByStartedAtAsc(LocalDateTime to, LocalDateTime from);
+
     /** Retention as bulk DML with its own transaction (derived deletes bring none). */
     @Transactional
     @Modifying
