@@ -82,8 +82,10 @@ public class FleetVehicleSource implements TeslaVehicleSource {
         send(vin, FleetCommands.navigation(destination, clock.millis()), "Ziel senden");
     }
 
-    /** Wakes the car once if it sleeps: the user asked for the list, like the Tesla app does. */
-    @Override
+    /**
+     * Charging sites near the car (Tesla {@code nearby_charging_sites}, raw answer). Only called on
+     * a user action, never by a poll. Wakes the car once if it sleeps, like the Tesla app does.
+     */
     public JsonNode nearbyChargingSites(String vin) {
         try {
             return client.nearbyChargingSites(region(), authService.accessToken(), vin);

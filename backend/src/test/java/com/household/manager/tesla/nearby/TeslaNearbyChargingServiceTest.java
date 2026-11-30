@@ -1,9 +1,8 @@
 package com.household.manager.tesla.nearby;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.household.manager.tesla.TeslaSource;
 import com.household.manager.tesla.TeslaVehicleService;
-import com.household.manager.tesla.TeslaVehicleSource;
+import com.household.manager.tesla.fleet.FleetVehicleSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,19 +21,18 @@ import static org.mockito.Mockito.when;
 class TeslaNearbyChargingServiceTest {
 
     private final TeslaVehicleService vehicleService = mock(TeslaVehicleService.class);
-    private final TeslaVehicleSource source = mock(TeslaVehicleSource.class);
+    private final FleetVehicleSource source = mock(FleetVehicleSource.class);
     private final MutableClock clock = new MutableClock(Instant.parse("2026-11-30T17:00:00Z"));
     private TeslaNearbyChargingService service;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() throws Exception {
-        when(source.kind()).thenReturn(TeslaSource.FLEET);
         when(source.nearbyChargingSites("VIN1")).thenReturn(new ObjectMapper().readTree("""
                 {"response":{"superchargers":[{"location":{"lat":50,"long":8},"name":"SC",
                 "distance_miles":1,"available_stalls":3,"total_stalls":8}]}}"""));
-        when(vehicleService.readFromCar(any())).thenAnswer(invocation ->
-                ((BiFunction<TeslaVehicleSource, String, Object>) invocation.getArgument(0)).apply(source, "VIN1"));
+        when(vehicleService.readFromFleet(any())).thenAnswer(invocation ->
+                ((BiFunction<FleetVehicleSource, String, Object>) invocation.getArgument(0)).apply(source, "VIN1"));
         service = new TeslaNearbyChargingService(vehicleService, clock);
     }
 

@@ -48,11 +48,6 @@ public class TessieVehicleSource implements TeslaVehicleSource {
         apiClient.share(requireToken(), vin, destination);
     }
 
-    @Override
-    public com.fasterxml.jackson.databind.JsonNode nearbyChargingSites(String vin) {
-        return apiClient.nearbyChargingSites(requireToken(), vin);
-    }
-
     private String requireToken() {
         String token = settingsService.current().apiToken();
         if (token == null || token.isBlank()) {

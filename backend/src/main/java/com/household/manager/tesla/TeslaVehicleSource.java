@@ -1,6 +1,5 @@
 package com.household.manager.tesla;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.household.manager.tesla.climate.TeslaClimateCommand;
 
 import java.util.List;
@@ -43,10 +42,4 @@ public interface TeslaVehicleSource {
 
     /** Sends a navigation destination to the car's screen; wakes the car if needed. */
     void sendDestination(String vin, TeslaDestination destination);
-
-    /**
-     * Charging sites near the car (Tesla {@code nearby_charging_sites}, raw answer). Needs an awake
-     * car; a sleeping car is woken. Only called on a user action, never by a poll.
-     */
-    JsonNode nearbyChargingSites(String vin);
 }
