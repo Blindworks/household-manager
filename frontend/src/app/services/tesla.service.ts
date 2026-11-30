@@ -121,10 +121,20 @@ export class TeslaService {
   }
 }
 
-/** Fehlertext des Backends (400/502) weiterreichen, sonst ein allgemeiner. */
+/** Fehlertext des Backends (400/502) weiterreichen, sonst ein allgemeiner mit HTTP-Status. */
 function toError(error: HttpErrorResponse): Observable<never> {
   const message = typeof error.error?.message === 'string' && error.error.message
     ? error.error.message
-    : error.status === 403 ? 'Dafür fehlt die Berechtigung.' : 'Tesla-Anfrage fehlgeschlagen.';
+    : fallbackMessage(error.status);
   return throwError(() => new Error(message));
+}
+
+function fallbackMessage(status: number): string {
+  if (status === 403) {
+    return 'Dafür fehlt die Berechtigung.';
+  }
+  if (status === 504) {
+    return 'Das Auto hat nicht rechtzeitig geantwortet (Zeitüberschreitung).';
+  }
+  return status > 0 ? `Tesla-Anfrage fehlgeschlagen (HTTP ${status}).` : 'Tesla-Anfrage fehlgeschlagen.';
 }
