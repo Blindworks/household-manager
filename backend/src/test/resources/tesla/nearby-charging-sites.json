@@ -1,0 +1,41 @@
+{
+  "response": {
+    "congestion_sync_time_utc_secs": 1732986000,
+    "destination_charging": [
+      {
+        "location": { "lat": 50.1872, "long": 8.7381 },
+        "name": "Hotel am Kurpark",
+        "type": "destination",
+        "distance_miles": 1.2,
+        "amenities": "restrooms"
+      },
+      {
+        "name": "No position",
+        "type": "destination",
+        "distance_miles": 0.5
+      }
+    ],
+    "superchargers": [
+      {
+        "location": { "lat": 50.2101, "long": 8.7012 },
+        "name": "Bad Vilbel, Germany",
+        "type": "supercharger",
+        "distance_miles": 3.0,
+        "available_stalls": 7,
+        "total_stalls": 12,
+        "site_closed": false,
+        "amenities": "restrooms,wifi"
+      },
+      {
+        "location": { "lat": 50.0905, "long": 8.6301 },
+        "name": "Frankfurt am Main - Westhafen",
+        "type": "supercharger",
+        "distance_miles": 7.5,
+        "available_stalls": 0,
+        "total_stalls": 8,
+        "site_closed": true
+      }
+    ],
+    "timestamp": 1732986012345
+  }
+}

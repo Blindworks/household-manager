@@ -238,5 +238,27 @@ export interface TeslaDestinationPlace {
   name: string;
 }
 
-/** Destination to send to the car: a free-text address or the id of a saved place. */
-export type TeslaNavigationRequest = { address: string } | { placeId: number };
+/** Destination to send to the car: a free-text address, the id of a saved place or coordinates. */
+export type TeslaNavigationRequest =
+  | { address: string }
+  | { placeId: number }
+  | { latitude: number; longitude: number; name: string };
+
+/** One charging site near the car as Tesla reports it; stall counts only for Superchargers. */
+export interface TeslaChargingSite {
+  kind: 'SUPERCHARGER' | 'DESTINATION';
+  name: string;
+  latitude: number;
+  longitude: number;
+  distanceKm: number | null;
+  availableStalls: number | null;
+  totalStalls: number | null;
+  closed: boolean;
+}
+
+/** Charging sites near the car, nearest first; {@code cached} when a request under a minute ago was reused. */
+export interface TeslaNearbyCharging {
+  fetchedAt: string;
+  cached: boolean;
+  sites: TeslaChargingSite[];
+}

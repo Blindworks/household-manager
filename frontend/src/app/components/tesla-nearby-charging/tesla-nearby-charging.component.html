@@ -1,0 +1,53 @@
+@if (configured) {
+  <article class="tesla-nearby">
+    <header class="tesla-nearby__head">
+      <span class="tesla-nearby__title">
+        <span class="material-symbols-outlined" aria-hidden="true">ev_station</span>
+        Laden in der Nähe
+      </span>
+      @if (fetchedLabel) {
+        <span class="tesla-nearby__stamp">{{ fetchedLabel }}</span>
+      }
+      <button type="button" class="tesla-nearby__search" [disabled]="loading" (click)="search()">
+        {{ result ? 'Aktualisieren' : 'Suchen' }}
+      </button>
+    </header>
+
+    @if (loading) {
+      <p class="tesla-nearby__status">Frage das Auto …</p>
+    } @else if (loadError) {
+      <p class="tesla-nearby__error">{{ loadError }}</p>
+    } @else if (!result) {
+      <p class="tesla-nearby__status">Supercharger und Ziel-Lader rund um das Auto, mit freien Plätzen. Antippen sendet das Ziel ans Auto.</p>
+    } @else if (result.sites.length === 0) {
+      <p class="tesla-nearby__status">Tesla meldet keine Ladestationen in der Nähe.</p>
+    } @else {
+      <ul class="tesla-nearby__list">
+        @for (site of result.sites; track key(site)) {
+          <li>
+            <button type="button" class="tesla-nearby__site" [disabled]="sendingKey !== null"
+                    (click)="navigate(site)" [attr.aria-label]="'Ziel senden: ' + site.name">
+              <span class="material-symbols-outlined tesla-nearby__icon" aria-hidden="true">
+                {{ site.kind === 'SUPERCHARGER' ? 'bolt' : 'ev_charger' }}
+              </span>
+              <span class="tesla-nearby__name">{{ site.name }}</span>
+              <span class="tesla-nearby__distance">{{ distance(site.distanceKm) }}</span>
+              <span class="tesla-nearby__badge" [class]="'tesla-nearby__badge tesla-nearby__badge--' + tone(site)">
+                {{ availability(site) }}
+              </span>
+              <span class="material-symbols-outlined tesla-nearby__go" aria-hidden="true">
+                {{ sendingKey === key(site) ? 'hourglass_top' : 'near_me' }}
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (sendError) {
+      <p class="tesla-nearby__error">{{ sendError }}</p>
+    } @else if (sent) {
+      <p class="tesla-nearby__status">„{{ sent }}“ an das Auto gesendet.</p>
+    }
+  </article>
+}

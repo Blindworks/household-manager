@@ -308,8 +308,12 @@ into the existing flow system as entities; P3 keeps only the four features below
   `navigate` in the `tesla-command` node (place name, else address). Tessie `share`,
   Fleet `navigation_gps_request` (places) / `navigation_request` (addresses); never run
   against the real car. Not built: from a calendar entry or a charging station.
-- [ ] **Nearby charging** — HHM: 🟡 (own charging module) · Needs: API `nearby_charging_sites` · Effort: S
-  Show Supercharger availability from Tesla next to our EnBW/supercharge.info data.
+- [x] **Nearby charging** — HHM: ✅ (2026-11-30) · Needs: API `nearby_charging_sites` · Effort: S
+  Built: card "Laden in der Nähe" on `/tesla`: Superchargers (free/total stalls, closed) and
+  destination chargers near the car with distance, fetched only on a tap (one billed request,
+  wakes the car; a repeat within a minute reuses the answer); tapping a site sends it as
+  navigation destination. No entities (on demand only), no settings. Field names and the Tessie
+  path never run against the real car. Not built: merging with our EnBW/supercharge.info data.
 - [ ] **Weather at the car** — HHM: 🟡 (home weather only) · Effort: S — reuse our DWD client for the car location.
 
 Dropped from P3 (2026-11-30, not planned): Tesla-specific automation triggers

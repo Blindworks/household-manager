@@ -63,10 +63,11 @@ public class TeslaController {
         return withImage(vehicleService.executeClimate(command));
     }
 
-    /** Sends a destination (address or saved place) to the car's navigation; 400 when invalid. */
+    /** Sends a destination (address, saved place or coordinates) to the car's navigation; 400 when invalid. */
     @PostMapping("/navigation")
     public TeslaStatusResponse navigate(@RequestBody TeslaNavigationRequest request) {
-        return withImage(navigationService.send(request.address(), request.placeId()));
+        return withImage(navigationService.send(request.address(), request.placeId(),
+                request.latitude(), request.longitude(), request.name()));
     }
 
     private TeslaStatusResponse withImage(TeslaStatusResponse status) {
