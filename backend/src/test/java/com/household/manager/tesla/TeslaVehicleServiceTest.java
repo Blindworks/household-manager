@@ -36,7 +36,8 @@ class TeslaVehicleServiceTest {
     private final TeslaProperties properties = new TeslaProperties();
     private final TeslaSettingsService settings = mock(TeslaSettingsService.class);
     private final TessieApiClient client = mock(TessieApiClient.class);
-    private final TeslaVehicleSource fleet = mock(TeslaVehicleSource.class);
+    private final com.household.manager.tesla.fleet.FleetVehicleSource fleet =
+            mock(com.household.manager.tesla.fleet.FleetVehicleSource.class);
     private final EntityStateService entityStateService = mock(EntityStateService.class);
     private final TractiveHomeSettingsService home = mock(TractiveHomeSettingsService.class);
     private final AuditService audit = mock(AuditService.class);
@@ -255,4 +256,26 @@ class TeslaVehicleServiceTest {
                 false, null, true, locked, null, false, false, 6.5, 2.0, 50.1801, 8.7301, null, "model3",
                 "PearlWhite", null, null, Instant.parse("2026-11-27T07:59:00Z"), null, null, null, null);
     }
+
+    @Test
+    void readFromFleetUsesTheFleetApiEvenWhileTessieIsTheActiveSource() {
+        when(settings.current()).thenReturn(new TeslaSettings("token", null, 5));
+        when(fleet.isConfigured()).thenReturn(true);
+        when(fleet.listVehicles()).thenReturn(List.of(new TeslaVehicleSummary(VIN, "Model 3")));
+
+        String result = service.readFromFleet((source, vin) -> source == fleet ? vin : "wrong");
+
+        assertThat(result).isEqualTo(VIN);
+        verify(client, never()).listVehicles(any());
+    }
+
+    @Test
+    void readFromFleetRefusesWhenTheFleetApiIsNotConnected() {
+        when(settings.current()).thenReturn(new TeslaSettings("token", VIN, 5));
+        when(fleet.isConfigured()).thenReturn(false);
+
+        assertThatThrownBy(() -> service.readFromFleet((source, vin) -> vin))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("Tesla direkt");
+    }
+
 }

@@ -5,6 +5,7 @@ import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.entitystate.EntityStateUpdate;
 import com.household.manager.tesla.climate.TeslaClimateCommand;
 import com.household.manager.tesla.dto.TeslaStatusResponse;
+import com.household.manager.tesla.fleet.FleetVehicleSource;
 import com.household.manager.tesla.dto.TeslaVehicleView;
 import com.household.manager.tesla.place.TeslaPlaceService;
 import com.household.manager.tesla.tires.TeslaTirePressureService;
@@ -61,6 +62,8 @@ public class TeslaVehicleService {
     private String lastError;
     /** VIN, die ohne Auswahl im Admin automatisch genommen wurde (erstes Fahrzeug des Kontos). */
     private String resolvedVin;
+    /** First car of the Fleet account, for Fleet-only reads while Tessie is the active source. */
+    private String fleetVin;
     private List<EntityStateUpdate> lastUpdates = List.of();
     /** Last Fleet Telemetry message; while it streams, full reads are only a rare safety net. */
     private Instant lastTelemetryAt;
@@ -241,22 +244,39 @@ public class TeslaVehicleService {
     }
 
     /**
-     * Reads something from the car on a user action (not a command: no audit, no reload) with the
-     * active source and the chosen VIN.
+     * Reads something from the car on a user action (not a command: no audit, no reload) always
+     * through the Fleet API, whatever source is chosen for polling and commands. Uses the chosen
+     * VIN, else the first car of the Fleet account.
      *
-     * @throws IllegalStateException when Tesla is not set up (400)
+     * @throws IllegalStateException when the Fleet API is not connected (400)
      */
-    public <T> T readFromCar(java.util.function.BiFunction<TeslaVehicleSource, String, T> reader) {
-        TeslaSettings settings = settingsService.current();
-        TeslaVehicleSource source = source();
-        if (!properties.isEnabled() || !source.isConfigured()) {
-            throw new IllegalStateException("Tesla ist nicht eingerichtet (Admin → Tesla).");
+    public <T> T readFromFleet(java.util.function.BiFunction<FleetVehicleSource, String, T> reader) {
+        FleetVehicleSource fleet = sources.stream()
+                .filter(FleetVehicleSource.class::isInstance).map(FleetVehicleSource.class::cast)
+                .findFirst().orElse(null);
+        if (!properties.isEnabled() || fleet == null || !fleet.isConfigured()) {
+            throw new IllegalStateException(
+                    "Dafür muss „Tesla direkt“ verbunden sein (Admin → Tesla, „Mit Tesla verbinden“).");
         }
+        TeslaSettings settings = settingsService.current();
         String vin;
         synchronized (this) {
-            vin = vinFor(settings, source);
+            if (settings.vin() != null) {
+                vin = settings.vin();
+            } else if (settings.source() == TeslaSource.FLEET) {
+                vin = vinFor(settings, fleet);
+            } else {
+                if (fleetVin == null) {
+                    List<TeslaVehicleSummary> vehicles = fleet.listVehicles();
+                    if (vehicles.isEmpty()) {
+                        throw new TeslaException("Im verbundenen Tesla-Konto ist kein Fahrzeug.");
+                    }
+                    fleetVin = vehicles.get(0).vin();
+                }
+                vin = fleetVin;
+            }
         }
-        return reader.apply(source, vin);
+        return reader.apply(fleet, vin);
     }
 
     /**
@@ -460,6 +480,7 @@ public class TeslaVehicleService {
     /** Wird beim Speichern der Einstellungen gerufen: neuer Token, andere Quelle oder anderes Fahrzeug. */
     public synchronized void onSettingsChanged() {
         resolvedVin = null;
+        fleetVin = null;
         lastAttemptAt = null;
         if (!Objects.equals(settingsService.current().vin(), vehicle == null ? null : vehicle.vin())) {
             lastError = null;

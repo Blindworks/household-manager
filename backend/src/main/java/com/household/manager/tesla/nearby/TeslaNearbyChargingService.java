@@ -12,7 +12,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Superchargers and destination chargers near the car, straight from Tesla. Asked only when a
+ * Superchargers and destination chargers near the car, always from the Tesla Fleet API (never
+ * Tessie, whatever source is chosen). Asked only when a
  * user taps the button on {@code /tesla}: one billed request (and a wake when the car sleeps).
  * No polling, no entities, no history. A second tap within {@link #REUSE_WINDOW} gets the
  * previous answer instead of a new billed request.
@@ -37,14 +38,14 @@ public class TeslaNearbyChargingService {
      * @throws com.household.manager.tesla.TeslaException when Tesla cannot be reached (502)
      */
     public synchronized TeslaNearbyChargingResponse find() {
-        return vehicleService.readFromCar((source, vin) -> {
+        return vehicleService.readFromFleet((fleet, vin) -> {
             Instant now = clock.instant();
             if (lastSites != null && vin.equalsIgnoreCase(lastVin)
                     && Duration.between(lastFetchedAt, now).compareTo(REUSE_WINDOW) < 0) {
                 return response(lastFetchedAt, true, lastSites);
             }
-            List<TeslaChargingSite> sites = TeslaNearbyChargingParser.parse(source.nearbyChargingSites(vin));
-            log.info("Tesla nearby charging for {} via {}: {} sites", vin, source.kind(), sites.size());
+            List<TeslaChargingSite> sites = TeslaNearbyChargingParser.parse(fleet.nearbyChargingSites(vin));
+            log.info("Tesla nearby charging for {}: {} sites", vin, sites.size());
             lastVin = vin;
             lastFetchedAt = now;
             lastSites = sites;
