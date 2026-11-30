@@ -18,6 +18,11 @@ public interface TeslaDriveRepository extends JpaRepository<TeslaDrive, Long> {
 
     List<TeslaDrive> findByStartedAtGreaterThanEqualOrderByStartedAtDesc(LocalDateTime from);
 
+    /** All drives, oldest first (real-world range). */
+    List<TeslaDrive> findByVinOrderByStartedAtAsc(String vin);
+
+    List<TeslaDrive> findAllByOrderByStartedAtAsc();
+
     /** Rows overlapping the window {@code from … to}, oldest first (activity timeline). */
     List<TeslaDrive> findByVinAndStartedAtLessThanAndEndedAtGreaterThanOrderByStartedAtAsc(String vin, LocalDateTime to,
                                                                                      LocalDateTime from);

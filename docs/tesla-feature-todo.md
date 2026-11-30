@@ -233,8 +233,10 @@ be checked against Tesla's current documentation when the item is implemented
   - [ ] Fleet comparison, chart over odometer against the fleet average,
     "battery replaced on" date, lifetime energy used, CSV export
   - [ ] Use the estimated capacity for kWh/cost of idle drain and drives
-- [ ] **Real-world range** — HHM: ❌ · Needs: drive history · Effort: M
+- [x] **Real-world range** — HHM: ✅ (2026-11-30, card "Reale Reichweite" on `/tesla`) · Needs: drive history · Effort: M
   Range from own observed consumption (basis selectable: all time / last N km).
+  Efficiency = distance / rated range used over the recorded drives; real range now and at 100 %,
+  Wh/km from the battery-health capacity. No extra Tesla request, no new table.
 - [ ] **Consumption** — HHM: ❌ · Needs: drive history · Effort: M
   Wh/km over time and against outside temperature.
 - [ ] **Software history and release notes** — HHM: ❌ · Needs: API `Version`, API `release_notes` · Effort: S
