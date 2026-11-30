@@ -245,5 +245,7 @@
     <include file="db/changelog/changes/20261130-0139-index-tesla-sentry.xml"/>
     <include file="db/changelog/changes/20261130-0140-create-tesla-software-version.xml"/>
     <include file="db/changelog/changes/20261130-0141-index-tesla-software-version.xml"/>
+    <include file="db/changelog/changes/20261130-0142-create-tesla-state-point.xml"/>
+    <include file="db/changelog/changes/20261130-0143-index-tesla-state-point.xml"/>
 
 </databaseChangeLog>

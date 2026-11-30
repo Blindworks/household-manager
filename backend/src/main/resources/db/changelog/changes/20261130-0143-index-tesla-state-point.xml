@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261130-0143-index-tesla-state-point" author="claude">
+        <createIndex tableName="tesla_state_point" indexName="idx_tesla_state_point_vin_recorded">
+            <column name="vin"/>
+            <column name="recorded_at"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="tesla_state_point" indexName="idx_tesla_state_point_vin_recorded"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

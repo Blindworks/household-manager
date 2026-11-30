@@ -95,6 +95,11 @@ public class TeslaVehicleService {
         return !clock.instant().isBefore(lastAttemptAt.plus(interval).minusSeconds(5));
     }
 
+    /** Interval between two regular reads with the current settings (source, telemetry). */
+    public synchronized Duration pollInterval() {
+        return effectiveInterval();
+    }
+
     private Duration effectiveInterval() {
         TeslaSettings settings = settingsService.current();
         Duration configured = Duration.ofMinutes(settings.pollIntervalMinutes());
