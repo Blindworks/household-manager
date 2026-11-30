@@ -237,5 +237,7 @@
     <include file="db/changelog/changes/20261129-0131-index-tesla-tire-pressure-reading.xml"/>
     <include file="db/changelog/changes/20261130-0132-create-tesla-drive.xml"/>
     <include file="db/changelog/changes/20261130-0133-index-tesla-drive.xml"/>
+    <include file="db/changelog/changes/20261130-0134-create-tesla-charge.xml"/>
+    <include file="db/changelog/changes/20261130-0135-index-tesla-charge.xml"/>
 
 </databaseChangeLog>

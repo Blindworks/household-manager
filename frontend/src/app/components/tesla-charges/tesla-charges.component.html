@@ -1,0 +1,58 @@
+<article class="tesla-charges">
+  <header class="tesla-charges__head">
+    <span class="tesla-charges__title">
+      <span class="material-symbols-outlined" aria-hidden="true">ev_station</span>
+      Ladevorgänge
+    </span>
+    <div class="tesla-charges__ranges">
+      @for (option of rangeOptions; track option) {
+        <button type="button" class="tesla-charges__range" [class.tesla-charges__range--active]="option === days"
+                (click)="setDays(option)">{{ option }} Tage</button>
+      }
+    </div>
+  </header>
+
+  @if (data) {
+    <p class="tesla-charges__total">
+      {{ data.count }} {{ data.count === 1 ? 'Ladevorgang' : 'Ladevorgänge' }} · {{ formatKwh(data.totalEnergyKwh) }}
+    </p>
+  }
+
+  @if (loading) {
+    <p class="tesla-charges__empty">Lade Ladevorgänge …</p>
+  } @else if (error) {
+    <p class="tesla-charges__empty">{{ error }}</p>
+  } @else if (charges.length === 0) {
+    <p class="tesla-charges__empty">Noch keine Ladevorgänge aufgezeichnet.</p>
+  } @else {
+    <ul class="tesla-charges__list">
+      @for (charge of charges; track charge.id) {
+        <li>
+          <button type="button" class="tesla-charges__row" [class.tesla-charges__row--selected]="charge.id === selectedId"
+                  [attr.data-charge]="charge.id" (click)="toggle(charge)">
+            <span class="tesla-charges__when">
+              <strong>{{ dayLabel(charge) }}</strong>
+              <small>{{ timeLabel(charge) }}</small>
+            </span>
+            <span class="tesla-charges__where">
+              {{ placeLabel(charge) }}
+              @if (socLabel(charge); as soc) {
+                <small class="tesla-charges__soc">{{ soc }}</small>
+              }
+              <small>{{ facts(charge).join(' · ') }}</small>
+            </span>
+            <strong class="tesla-charges__energy">{{ formatKwh(charge.energyAddedKwh) }}</strong>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="tesla-charges__map-area" [hidden]="!selected">
+    <div #mapContainer class="tesla-charges__map"></div>
+    @if (selected && (selected.latitude == null || selected.longitude == null)) {
+      <p class="tesla-charges__map-empty">Keine Position aufgezeichnet.</p>
+    }
+  </div>
+  <p class="tesla-charges__note">Zeiten auf das Abfrageintervall genau; sehr kurze Ladungen zwischen zwei Abfragen fehlen.</p>
+</article>

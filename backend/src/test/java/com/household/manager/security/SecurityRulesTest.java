@@ -108,7 +108,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.TeslaController.class,
         com.household.manager.tesla.TeslaAdminController.class,
         com.household.manager.tesla.tires.TeslaTiresController.class,
-        com.household.manager.tesla.drive.TeslaDriveController.class},
+        com.household.manager.tesla.drive.TeslaDriveController.class,
+        com.household.manager.tesla.charge.TeslaChargeController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.household.manager.exception.GlobalExceptionHandler.class))
 @Import({SecurityConfig.class, ServiceTokenAuthFilter.class, DisabledUserSessionFilter.class,
@@ -181,6 +182,8 @@ class SecurityRulesTest {
     private com.household.manager.tesla.tires.TeslaTireSettingsService teslaTireSettingsService;
     @MockitoBean
     private com.household.manager.tesla.drive.TeslaDriveService teslaDriveService;
+    @MockitoBean
+    private com.household.manager.tesla.charge.TeslaChargeService teslaChargeService;
 
     @MockitoBean
     private com.household.manager.blaulicht.settings.BlaulichtSettingsService blaulichtSettingsService;
@@ -517,6 +520,12 @@ class SecurityRulesTest {
     @WithMockUser(roles = "KIOSK")
     void teslaFahrtenSindFuerKioskLesbar() throws Exception {
         mockMvc.perform(get("/v1/tesla/drives")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaLadevorgaengeSindFuerKioskLesbar() throws Exception {
+        mockMvc.perform(get("/v1/tesla/charges")).andExpect(status().isOk());
     }
 
     @Test
