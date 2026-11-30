@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261130-0145-create-tesla-command-log" author="claude">
+        <comment>Log of every command sent to the Tesla (one row per attempt), one DDL per changeset (MariaDB autocommit).</comment>
+        <createTable tableName="tesla_command_log">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="executed_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="vin" type="VARCHAR(17)"/>
+            <column name="source" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="command" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="label" type="VARCHAR(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="params" type="VARCHAR(300)"/>
+            <column name="actor_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="actor" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="success" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="error_message" type="VARCHAR(500)"/>
+            <column name="duration_ms" type="INT"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="tesla_command_log"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
