@@ -24,6 +24,8 @@ export interface TeslaSentrySession {
   latitude?: number;
   longitude?: number;
   atHome?: boolean;
+  /** Saved place (Admin → Tesla), missing outside all places. */
+  place?: string;
   startBattery?: number;
   endBattery?: number;
   batteryUsed?: number;

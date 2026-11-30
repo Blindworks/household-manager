@@ -34,7 +34,7 @@ export function idleTimeLabel(idle: TeslaIdle): string {
 
 /** "Zuhause · am Kabel", "Unterwegs" */
 export function idlePlaceLabel(idle: TeslaIdle): string {
-  const place = idle.atHome === true ? 'Zuhause' : idle.atHome === false ? 'Unterwegs' : '–';
+  const place = idle.place ? idle.place : idle.atHome === true ? 'Zuhause' : idle.atHome === false ? 'Unterwegs' : '–';
   return idle.pluggedIn ? `${place} · am Kabel` : place;
 }
 

@@ -50,6 +50,7 @@ public record TeslaVehicleView(
         LocalDateTime parkedSince,
         Boolean parkedSinceMinimum,
         TeslaOpenings openings,
-        TeslaClimateState climate
+        TeslaClimateState climate,
+        String place
 ) {
 }

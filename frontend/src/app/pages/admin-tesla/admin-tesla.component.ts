@@ -17,6 +17,7 @@ import { TeslaAlertSettingsComponent } from '../../components/tesla-alert-settin
 import { TeslaTireSettingsComponent } from '../../components/tesla-tire-settings/tesla-tire-settings.component';
 import { TeslaBatterySettingsComponent } from '../../components/tesla-battery-settings/tesla-battery-settings.component';
 import { TeslaCostSettingsComponent } from '../../components/tesla-cost-settings/tesla-cost-settings.component';
+import { TeslaPlaceSettingsComponent } from '../../components/tesla-place-settings/tesla-place-settings.component';
 
 /**
  * Admin-Seite „Tesla“: Quelle (Tessie oder Tesla direkt), Tessie-Token, Fleet-API-Zugang,
@@ -26,7 +27,8 @@ import { TeslaCostSettingsComponent } from '../../components/tesla-cost-settings
 @Component({
   selector: 'app-admin-tesla',
   standalone: true,
-  imports: [FormsModule, TeslaAlertSettingsComponent, TeslaTireSettingsComponent, TeslaBatterySettingsComponent, TeslaCostSettingsComponent],
+  imports: [FormsModule, TeslaAlertSettingsComponent, TeslaTireSettingsComponent, TeslaBatterySettingsComponent, TeslaCostSettingsComponent,
+    TeslaPlaceSettingsComponent],
   templateUrl: './admin-tesla.component.html',
   styleUrl: './admin-tesla.component.scss'
 })

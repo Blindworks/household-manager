@@ -5,6 +5,7 @@ import com.household.manager.repository.TeslaSentryRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
 import com.household.manager.tesla.TeslaVehicleRefreshedEvent;
 import com.household.manager.tesla.dto.TeslaSentryResponse;
+import com.household.manager.tesla.place.TeslaPlaceMatcher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -88,6 +89,14 @@ public class TeslaSentryService {
         log.info("Tesla sentry period recorded: {} → {}", sentry.startedAt(), sentry.endedAt());
     }
 
+    /** Like {@link #sessions(String, int)}, with the saved place of each period. */
+    public TeslaSentryResponse sessions(String vin, int days, TeslaPlaceMatcher places) {
+        TeslaSentryResponse r = sessions(vin, days);
+        return new TeslaSentryResponse(r.days(), r.count(), r.totalMinutes(), r.homeMinutes(), r.awayMinutes(),
+                r.totalBatteryUsed(), r.current() == null ? null : r.current().named(places),
+                r.sessions().stream().map(s -> s.named(places)).toList());
+    }
+
     /** Periods that started within the last {@code days} days, newest first, plus the running one. */
     public TeslaSentryResponse sessions(String vin, int days) {
         if (days < 1 || days > MAX_DAYS) {
@@ -151,7 +160,7 @@ public class TeslaSentryService {
         Double perHour = batteryUsed != null && window.compareTo(MIN_RATE_WINDOW) >= 0
                 ? Math.round(batteryUsed * 3600.0 / window.getSeconds() * 10) / 10.0 : null;
         return new TeslaSentryResponse.Session(id, ongoing, startedAt, endedAt, lastOnAt, minutes, latitude,
-                longitude, atHome, startBattery, endBattery, batteryUsed, rangeUsed, perHour, outsideTemp, polls);
+                longitude, atHome, startBattery, endBattery, batteryUsed, rangeUsed, perHour, outsideTemp, polls, null);
     }
 
     private LocalDateTime local(Instant instant) {

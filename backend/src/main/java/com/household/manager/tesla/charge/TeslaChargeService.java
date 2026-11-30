@@ -7,6 +7,7 @@ import com.household.manager.repository.TeslaChargeRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
 import com.household.manager.tesla.TeslaVehicleRefreshedEvent;
 import com.household.manager.tesla.dto.TeslaChargesResponse;
+import com.household.manager.tesla.place.TeslaPlaceMatcher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -97,6 +98,13 @@ public class TeslaChargeService {
         log.info("Tesla charge recorded: {} kWh, {} → {}", charge.energyAddedKwh(), charge.startedAt(), charge.endedAt());
     }
 
+    /** Like {@link #charges(String, int)}, with the saved place of each session. */
+    public TeslaChargesResponse charges(String vin, int days, TeslaPlaceMatcher places) {
+        TeslaChargesResponse r = charges(vin, days);
+        return new TeslaChargesResponse(r.days(), r.count(), r.totalEnergyKwh(),
+                r.charges().stream().map(c -> c.named(places)).toList());
+    }
+
     /** Sessions that started within the last {@code days} days, newest first. */
     public TeslaChargesResponse charges(String vin, int days) {
         if (days < 1 || days > MAX_DAYS) {
@@ -135,7 +143,7 @@ public class TeslaChargeService {
         return new TeslaChargesResponse.Charge(c.getId(), c.getStartedAt(), c.getEndedAt(), Math.max(0, minutes),
                 c.getLatitude(), c.getLongitude(), c.getAtHome(), c.getStartBattery(), c.getEndBattery(), batteryAdded,
                 c.getStartRangeKm(), c.getEndRangeKm(), c.getChargeLimit(), c.getEnergyAddedKwh(), c.getRangeAddedKm(),
-                c.getMaxPowerKw(), c.getFastCharger(), c.getOutsideTemp(), c.getOdometerKm(), kmSince, c.getPolls());
+                c.getMaxPowerKw(), c.getFastCharger(), c.getOutsideTemp(), c.getOdometerKm(), kmSince, c.getPolls(), null);
     }
 
     private String curveJson(List<Number[]> curve) {

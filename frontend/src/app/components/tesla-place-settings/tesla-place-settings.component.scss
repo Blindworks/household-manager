@@ -1,0 +1,33 @@
+.places__map {
+  height: 360px;
+  margin-bottom: var(--spacing-md);
+  border-radius: var(--radius-sm, 6px);
+}
+
+.places__form {
+  margin-bottom: 0;
+}
+
+.places__table {
+  width: 100%;
+  margin-top: var(--spacing-md);
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th,
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--color-light-gray);
+    text-align: left;
+  }
+}
+
+.places__row--active td {
+  font-weight: 600;
+}
+
+.places__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}

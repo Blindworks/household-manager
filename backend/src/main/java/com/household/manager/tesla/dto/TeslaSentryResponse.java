@@ -41,7 +41,15 @@ public record TeslaSentryResponse(int days, int count, long totalMinutes, long h
             Double rangeUsedKm,
             Double usePerHour,
             Double outsideTemp,
-            int polls
+            int polls,
+            String place
     ) {
+
+        /** Copy with the saved place of the period ({@code null} outside all places). */
+        public Session named(com.household.manager.tesla.place.TeslaPlaceMatcher places) {
+            return new Session(id, ongoing, startedAt, endedAt, lastOnAt, durationMinutes, latitude,
+                    longitude, atHome, startBattery, endBattery, batteryUsed, rangeUsedKm, usePerHour,
+                    outsideTemp, polls, places.nameAt(latitude, longitude));
+        }
     }
 }

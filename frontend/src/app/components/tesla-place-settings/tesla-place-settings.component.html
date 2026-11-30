@@ -1,0 +1,72 @@
+<section class="tire-settings">
+  <h2>Orte</h2>
+  <p class="tire-settings__hint">
+    Eigene Orte (z. B. Arbeit, Eltern). Fahrten, Ladungen, Parkzeiten und der Wächter-Verlauf zeigen den Ortsnamen,
+    und <code>sensor.tesla_&lt;vin&gt;_place</code> meldet den aktuellen Ort (oder „away“) für Automationen.
+    Ein eigener Strompreis gilt in der Kostenprognose für Ladungen an diesem Ort. In die Karte tippen setzt den
+    Mittelpunkt.
+  </p>
+
+  <div class="places__map" #mapContainer></div>
+
+  @if (data) {
+    <form class="tire-settings__row places__form" (ngSubmit)="save()">
+      <label class="tire-settings__field">
+        <span>Name</span>
+        <input type="text" name="name" maxlength="60" [(ngModel)]="name">
+      </label>
+      <label class="tire-settings__field">
+        <span>Breitengrad</span>
+        <input type="number" name="latitude" step="0.000001" [(ngModel)]="latitude" (ngModelChange)="onRadiusChange()">
+      </label>
+      <label class="tire-settings__field">
+        <span>Längengrad</span>
+        <input type="number" name="longitude" step="0.000001" [(ngModel)]="longitude" (ngModelChange)="onRadiusChange()">
+      </label>
+      <label class="tire-settings__field">
+        <span>Radius (m)</span>
+        <input type="number" name="radius" step="25" [min]="data.minRadiusMeters" [max]="data.maxRadiusMeters"
+               [(ngModel)]="radius" (ngModelChange)="onRadiusChange()">
+      </label>
+      <label class="tire-settings__field">
+        <span>Strompreis (€/kWh, optional)</span>
+        <input type="number" name="price" step="0.001" min="0" [max]="data.maxPrice" [(ngModel)]="price">
+      </label>
+      <button type="submit" [disabled]="!canSave">{{ editingId === null ? 'Ort anlegen' : 'Speichern' }}</button>
+      <button type="button" class="ghost" (click)="takeHome()">Zuhause übernehmen</button>
+      @if (editingId !== null) {
+        <button type="button" class="ghost" (click)="resetForm()">Abbrechen</button>
+      }
+    </form>
+    <p class="tire-settings__hint tire-settings__hint--small">
+      Radius {{ data.minRadiusMeters }} bis {{ data.maxRadiusMeters }} m (leer = {{ data.defaultRadiusMeters }} m).
+      Überlappen sich Orte, gilt der mit dem nächsten Mittelpunkt.
+    </p>
+
+    @if (data.places.length === 0) {
+      <p class="tire-settings__hint">Noch keine Orte.</p>
+    } @else {
+      <table class="places__table">
+        <thead>
+          <tr><th>Name</th><th>Radius</th><th>Strompreis</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (place of data.places; track place.id) {
+            <tr [class.places__row--active]="place.id === editingId">
+              <td>{{ place.name }}</td>
+              <td>{{ place.radiusMeters }} m</td>
+              <td>{{ formatPrice(place) }}</td>
+              <td class="places__actions">
+                <button type="button" class="ghost" (click)="edit(place)">Bearbeiten</button>
+                <button type="button" class="danger" (click)="remove(place)">Löschen</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+  @if (message) {
+    <p class="tire-settings__message" [class.tire-settings__message--error]="messageIsError" role="status">{{ message }}</p>
+  }
+</section>

@@ -99,6 +99,6 @@ class TeslaActivityServiceTest {
 
     private static TeslaIdlesResponse.Idle runningIdle(LocalDateTime lastSeen) {
         return new TeslaIdlesResponse.Idle(null, true, LOCAL_NOW.minusHours(20), lastSeen, lastSeen, 0, null, null,
-                true, 70, 69, 1, null, null, null, null, 0, false, false, false, null, 3);
+                true, 70, 69, 1, null, null, null, null, 0, false, false, false, null, 3, null);
     }
 }

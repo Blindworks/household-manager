@@ -34,6 +34,9 @@ export function sentryTimeLabel(session: TeslaSentrySession): string {
 
 /** "Zuhause", "Unterwegs", "–" */
 export function sentryPlaceLabel(session: TeslaSentrySession): string {
+  if (session.place) {
+    return session.place;
+  }
   return session.atHome === true ? 'Zuhause' : session.atHome === false ? 'Unterwegs' : '–';
 }
 

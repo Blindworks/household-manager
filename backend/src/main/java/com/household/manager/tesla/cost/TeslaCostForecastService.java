@@ -9,6 +9,8 @@ import com.household.manager.repository.TeslaChargeRepository;
 import com.household.manager.repository.TeslaDriveRepository;
 import com.household.manager.service.MeterCostCalculator;
 import com.household.manager.tesla.dto.TeslaCostForecastResponse;
+import com.household.manager.tesla.place.TeslaPlaceMatcher;
+import com.household.manager.tesla.place.TeslaPlaceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +27,8 @@ import java.util.stream.Stream;
 /**
  * Charging cost forecast of the Tesla, derived on read from the recorded charges ({@code tesla_charge}) and
  * drives ({@code tesla_drive}) of the last days and the prices from Admin → Tesla. No own table, no Tesla
- * request. The rule lives in {@link TeslaCostForecastCalculator}.
+ * request. The rule lives in {@link TeslaCostForecastCalculator}. A session inside a saved place with its own price
+ * uses that price instead of the price of its kind.
  */
 @Service
 @RequiredArgsConstructor
@@ -39,6 +42,7 @@ public class TeslaCostForecastService {
     private final TeslaCostSettingsService settingsService;
     private final MeterCostCalculator meterCostCalculator;
     private final SuperchargerCatalog superchargerCatalog;
+    private final TeslaPlaceService placeService;
     private final Clock clock;
 
     public TeslaCostForecastResponse forecast(String vin, int days) {
@@ -62,14 +66,18 @@ public class TeslaCostForecastService {
         MeterCostCalculator.PriceBook utility = prices.homePricePerKwh() == null
                 ? meterCostCalculator.priceBookFor(MeterType.ELECTRICITY) : null;
         List<SuperchargerSite> sites = superchargerCatalog.sites();
+        TeslaPlaceMatcher places = placeService.matcher();
 
         List<TeslaCostForecastCalculator.Session> sessions = charges.stream()
                 .filter(c -> c.getEnergyAddedKwh() != null)
                 .map(c -> {
                     TeslaCostForecastCalculator.Kind kind = TeslaCostForecastCalculator.classify(c.getAtHome(),
                             c.getFastCharger(), c.getLatitude(), c.getLongitude(), sites);
+                    Double placePrice = places.at(c.getLatitude(), c.getLongitude())
+                            .map(TeslaPlaceMatcher.Place::pricePerKwh).orElse(null);
                     return new TeslaCostForecastCalculator.Session(kind, !Boolean.TRUE.equals(c.getFastCharger()),
-                            c.getEnergyAddedKwh(), price(kind, prices, utility, c.getStartedAt().toLocalDate()));
+                            c.getEnergyAddedKwh(), placePrice != null ? placePrice
+                                    : price(kind, prices, utility, c.getStartedAt().toLocalDate()));
                 })
                 .toList();
         double distance = drives.stream().map(TeslaDrive::getDistanceKm).filter(Objects::nonNull)

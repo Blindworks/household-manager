@@ -36,7 +36,17 @@ public record TeslaDrivesResponse(int days, int count, double totalDistanceKm, L
             Double outsideTemp,
             Double maxSpeedKmh,
             boolean observed,
-            List<double[]> route
+            List<double[]> route,
+            String startPlace,
+            String endPlace
     ) {
+
+        /** Copy with the saved places at start and end ({@code null} outside all places). */
+        public Drive named(com.household.manager.tesla.place.TeslaPlaceMatcher places) {
+            return new Drive(id, startedAt, endedAt, startLatitude, startLongitude, endLatitude, endLongitude,
+                    startAtHome, endAtHome, distanceKm, odometerKm, startBattery, endBattery, batteryUsed,
+                    rangeUsedKm, outsideTemp, maxSpeedKmh, observed, route, places.nameAt(startLatitude,
+                    startLongitude), places.nameAt(endLatitude, endLongitude));
+        }
     }
 }

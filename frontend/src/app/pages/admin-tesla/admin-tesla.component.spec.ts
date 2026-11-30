@@ -1,3 +1,7 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TeslaPlaceService } from '../../services/tesla-place.service';
+import { TractiveService } from '../../services/tractive.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -41,6 +45,8 @@ describe('AdminTeslaComponent', () => {
     TestBed.configureTestingModule({
       imports: [AdminTeslaComponent],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: TeslaService, useValue: service },
         { provide: TeslaAlertService, useValue: { get: () => of({ pushEnabled: true, telegramEnabled: true, lastOdometerKm: null, rules: [] }) } },
         {
@@ -49,6 +55,13 @@ describe('AdminTeslaComponent', () => {
             getSettings: of({ lowPressureBar: 2.6, minLowPressureBar: 1.5, maxLowPressureBar: 4 })
           })
         },
+        {
+          provide: TeslaPlaceService,
+          useValue: jasmine.createSpyObj('TeslaPlaceService', {
+            list: of({ places: [], minRadiusMeters: 25, maxRadiusMeters: 10000, defaultRadiusMeters: 150, maxPrice: 2 })
+          })
+        },
+        { provide: TractiveService, useValue: jasmine.createSpyObj('TractiveService', ['getHomeSettings']) },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } }
       ]
     });

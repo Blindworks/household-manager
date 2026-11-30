@@ -5,6 +5,7 @@ import com.household.manager.repository.TeslaIdleRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
 import com.household.manager.tesla.TeslaVehicleRefreshedEvent;
 import com.household.manager.tesla.dto.TeslaIdlesResponse;
+import com.household.manager.tesla.place.TeslaPlaceMatcher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -91,6 +92,14 @@ public class TeslaIdleService {
                 start.batteryLevel(), end.batteryLevel());
     }
 
+    /** Like {@link #idles(String, int)}, with the saved place of each period. */
+    public TeslaIdlesResponse idles(String vin, int days, TeslaPlaceMatcher places) {
+        TeslaIdlesResponse r = idles(vin, days);
+        return new TeslaIdlesResponse(r.days(), r.count(), r.totalMinutes(), r.totalBatteryLost(),
+                r.totalRangeLostKm(), r.current() == null ? null : r.current().named(places),
+                r.idles().stream().map(i -> i.named(places)).toList());
+    }
+
     /** Periods that started within the last {@code days} days, newest first, plus the running one. */
     public TeslaIdlesResponse idles(String vin, int days) {
         if (days < 1 || days > MAX_DAYS) {
@@ -157,7 +166,7 @@ public class TeslaIdleService {
         int asleepPercent = minutes == 0 ? 0 : (int) Math.min(100, Math.round(asleepMinutes * 100.0 / minutes));
         return new TeslaIdlesResponse.Idle(id, ongoing, startedAt, endedAt, measuredUntil, minutes, latitude,
                 longitude, atHome, startBattery, endBattery, batteryLost, startRangeKm, endRangeKm, rangeLost, perDay,
-                asleepPercent, pluggedIn, sentryUsed, climateUsed, outsideTemp, polls);
+                asleepPercent, pluggedIn, sentryUsed, climateUsed, outsideTemp, polls, null);
     }
 
     private LocalDateTime local(Instant instant) {

@@ -24,8 +24,9 @@ import java.util.Map;
  * {@code sensor.tesla_<vin>_charging_power} (kW), {@code sensor.tesla_<vin>_charge_limit} (%),
  * {@code binary_sensor.tesla_<vin>_plugged_in}, {@code binary_sensor.tesla_<vin>_home} ("at home" rule of
  * {@code TeslaVehicleService}, with position attributes), {@code binary_sensor.tesla_<vin>_driving}
- * (gear D/R/N), {@code binary_sensor.tesla_<vin>_climate} and
- * {@code sensor.tesla_<vin>_inside_temperature}/{@code _outside_temperature} (°C).
+ * (gear D/R/N), {@code binary_sensor.tesla_<vin>_climate},
+ * {@code sensor.tesla_<vin>_inside_temperature}/{@code _outside_temperature} (°C) and
+ * {@code sensor.tesla_<vin>_place} (name of the saved place the car is at, {@code away} outside all places).
  * All come from the regular poll, none costs an extra Tesla request.
  *
  * <p>Bewusst kein {@code deviceClass} (siehe Blink). Ohne bekannten Wert wird die Entität nicht gemeldet.
@@ -33,10 +34,24 @@ import java.util.Map;
 @Component
 public class TeslaEntityMapper {
 
+    /** State of {@code sensor.tesla_<vin>_place} while the car is at none of the saved places. */
+    public static final String AWAY = "away";
+
     public List<EntityStateUpdate> map(TeslaVehicleSnapshot vehicle, Boolean atHome) {
+        return map(vehicle, atHome, null);
+    }
+
+    /**
+     * @param place state of the place entity: the place name, {@link #AWAY} outside all saved places,
+     *              {@code null} = not reported (position unknown)
+     */
+    public List<EntityStateUpdate> map(TeslaVehicleSnapshot vehicle, Boolean atHome, String place) {
         String ref = vehicle.vin();
         String name = vehicle.displayName() != null ? vehicle.displayName() : "Tesla";
         Map<String, Object> attributes = attributes(vehicle, atHome);
+        if (place != null && !AWAY.equals(place)) {
+            attributes.put("place", place);
+        }
         List<EntityStateUpdate> updates = new ArrayList<>();
 
         if (vehicle.batteryLevel() != null) {
@@ -60,6 +75,10 @@ public class TeslaEntityMapper {
                     vehicle.sentryMode() ? "on" : "off", attributes));
         }
         addFlowEntities(updates, vehicle, atHome, ref, name, attributes);
+        if (place != null) {
+            updates.add(update(EntityDomain.SENSOR, ref, "place", name + " Ort", place,
+                    withPosition(attributes, vehicle)));
+        }
         return updates;
     }
 
