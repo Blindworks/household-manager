@@ -147,10 +147,14 @@ be checked against Tesla's current documentation when the item is implemented
 
 ## P2 — history and analytics
 
-- [ ] **Drive tracking** — HHM: ❌ · Needs: API + HHM tables · Effort: XL
+- [ ] **Drive tracking** — HHM: 🟡 (basic, from polls) · Needs: API + HHM tables · Effort: XL
   Detect drives from `Gear`/`VehicleSpeed`/`Location`; store start/end time,
   place (reverse geocoding), distance, duration, energy used, efficiency
   (Wh/km), average/max speed, temperature; route path per drive.
+  - [x] Drive detection and storage (odometer-based, from the existing polls;
+    no extra Tesla API calls, table `tesla_drive`, 5 years retention)
+  - [x] Basic drive list with route map in `/tablet/tesla` (7/30/90 days,
+    distance, battery/range used, top speed)
   - [ ] Drive list: date range picker, filters, multi-select, paging, sort
   - [ ] Drive detail: map with route and a replay slider, electricity cost vs.
     fuel cost of a comparable combustion car, energy and Wh/km, charts over the

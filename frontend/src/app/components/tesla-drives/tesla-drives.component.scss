@@ -1,0 +1,148 @@
+// Own styles, colours only via lumina tokens (the component sits inside the .lumina root).
+:host {
+  display: block;
+}
+
+.tesla-drives {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+}
+
+.tesla-drives__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tesla-drives__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.tesla-drives__ranges {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.tesla-drives__range {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-control);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &--active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+}
+
+.tesla-drives__total {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.tesla-drives__empty,
+.tesla-drives__note {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.tesla-drives__note {
+  font-size: 0.8rem;
+}
+
+.tesla-drives__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 24rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tesla-drives__row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid transparent;
+  background: var(--surface-raised);
+  color: var(--on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &--selected {
+    border-color: var(--primary);
+  }
+
+  small {
+    display: block;
+    color: var(--on-surface-variant);
+    font-size: 0.85rem;
+  }
+}
+
+.tesla-drives__when strong {
+  display: block;
+}
+
+.tesla-drives__hint {
+  font-style: italic;
+}
+
+.tesla-drives__distance {
+  white-space: nowrap;
+  font-size: 1.05rem;
+}
+
+.tesla-drives__map-area {
+  position: relative;
+  height: 18rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: var(--surface-raised);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.tesla-drives__map {
+  position: absolute;
+  inset: 0;
+}
+
+.tesla-drives__map-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--on-surface-variant);
+}

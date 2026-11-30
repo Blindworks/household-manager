@@ -127,8 +127,9 @@ public class TeslaVehicleService {
             throw new IllegalStateException("Tesla ist nicht eingerichtet (Admin → Tesla).");
         }
         lastAttemptAt = clock.instant();
+        String vin = null;
         try {
-            String vin = vinFor(settings, source);
+            vin = vinFor(settings, source);
             TeslaVehicleSnapshot snapshot = source.fetchState(vin);
             Boolean home = atHome(snapshot);
             vehicle = snapshot;
@@ -140,7 +141,7 @@ public class TeslaVehicleService {
             publishRefreshed(snapshot, home);
             tirePressureService.record(snapshot.vin(), snapshot.tirePressure());
         } catch (TeslaVehicleAsleepException ex) {
-            onAsleep();
+            onAsleep(vin);
         } catch (RuntimeException ex) {
             lastError = ex.getMessage();
             markUnavailable();
@@ -303,6 +304,17 @@ public class TeslaVehicleService {
         }
     }
 
+    private void publishAsleep(String vin) {
+        if (vin == null) {
+            return;
+        }
+        try {
+            eventPublisher.publishEvent(new TeslaVehicleAsleepEvent(vin, clock.instant()));
+        } catch (Exception ex) {
+            log.warn("Tesla asleep listener failed: {}", ex.getMessage());
+        }
+    }
+
     private void markUnavailable() {
         for (EntityStateUpdate update : lastUpdates) {
             if ("unavailable".equals(update.state())) {
@@ -390,7 +402,8 @@ public class TeslaVehicleService {
     }
 
     /** Sleeping car: keep the last state, show it as asleep, no error and no {@code unavailable}. */
-    private void onAsleep() {
+    private void onAsleep(String vin) {
+        publishAsleep(vin);
         if (vehicle == null) {
             lastError = "Das Auto schläft – Daten kommen, sobald es aufwacht.";
             return;
