@@ -1,0 +1,66 @@
+<article class="tesla-idles">
+  <header class="tesla-idles__head">
+    <span class="tesla-idles__title">
+      <span class="material-symbols-outlined" aria-hidden="true">local_parking</span>
+      Parkvorgänge
+    </span>
+    <div class="tesla-idles__ranges">
+      @for (option of rangeOptions; track option) {
+        <button type="button" class="tesla-idles__range" [class.tesla-idles__range--active]="option === days"
+                (click)="setDays(option)">{{ option }} Tage</button>
+      }
+    </div>
+  </header>
+
+  @if (data) {
+    <p class="tesla-idles__total">
+      {{ data.count }} {{ data.count === 1 ? 'Parkvorgang' : 'Parkvorgänge' }} · {{ formatDuration(data.totalMinutes) }}
+      · {{ formatBatteryLost(data.totalBatteryLost) }}
+    </p>
+  }
+
+  @if (loading) {
+    <p class="tesla-idles__empty">Lade Parkvorgänge …</p>
+  } @else if (error) {
+    <p class="tesla-idles__empty">{{ error }}</p>
+  } @else if (rows.length === 0) {
+    <p class="tesla-idles__empty">Noch keine Parkvorgänge aufgezeichnet.</p>
+  } @else {
+    <ul class="tesla-idles__list">
+      @for (idle of rows; track keyOf(idle)) {
+        <li>
+          <button type="button" class="tesla-idles__row" [class.tesla-idles__row--ongoing]="idle.ongoing"
+                  [class.tesla-idles__row--selected]="keyOf(idle) === selectedKey"
+                  [attr.data-idle]="keyOf(idle)" (click)="toggle(idle)">
+            <span class="tesla-idles__when">
+              <strong>{{ idle.ongoing ? 'Jetzt' : dayLabel(idle) }}</strong>
+              <small>{{ timeLabel(idle) }}</small>
+            </span>
+            <span class="tesla-idles__where">
+              {{ placeLabel(idle) }}
+              @if (idle.ongoing) {
+                <span class="tesla-idles__badge">parkt</span>
+              }
+              @if (socLabel(idle); as soc) {
+                <small class="tesla-idles__soc">{{ soc }}</small>
+              }
+              <small>{{ facts(idle).join(' · ') }}</small>
+              @if (measuredNote(idle); as note) {
+                <small>{{ note }}</small>
+              }
+            </span>
+            <strong class="tesla-idles__loss">{{ formatBatteryLost(idle.batteryLost) }}</strong>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="tesla-idles__map-area" [hidden]="!selected">
+    <div #mapContainer class="tesla-idles__map"></div>
+    @if (selected && (selected.latitude == null || selected.longitude == null)) {
+      <p class="tesla-idles__map-empty">Keine Position aufgezeichnet.</p>
+    }
+  </div>
+  <p class="tesla-idles__note">Zeiten auf das Abfrageintervall genau. Ein schlafendes Auto meldet keine Werte, der Verlust zählt bis zur letzten Abfrage im Wachzustand.</p>
+</article>

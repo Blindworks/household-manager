@@ -7,6 +7,7 @@ import { TeslaMapComponent } from '../../components/tesla-map/tesla-map.componen
 import { TeslaOpeningsComponent } from '../../components/tesla-openings/tesla-openings.component';
 import { TeslaDrivesComponent } from '../../components/tesla-drives/tesla-drives.component';
 import { TeslaChargesComponent } from '../../components/tesla-charges/tesla-charges.component';
+import { TeslaIdlesComponent } from '../../components/tesla-idles/tesla-idles.component';
 import { TeslaClimateComponent } from '../../components/tesla-climate/tesla-climate.component';
 
 /**
@@ -16,7 +17,7 @@ import { TeslaClimateComponent } from '../../components/tesla-climate/tesla-clim
 @Component({
   selector: 'app-tablet-tesla',
   standalone: true,
-  imports: [TabletShellComponent, TeslaCardComponent, TeslaChargingPanelComponent, TeslaTiresComponent, TeslaMapComponent, TeslaOpeningsComponent, TeslaClimateComponent, TeslaDrivesComponent, TeslaChargesComponent],
+  imports: [TabletShellComponent, TeslaCardComponent, TeslaChargingPanelComponent, TeslaTiresComponent, TeslaMapComponent, TeslaOpeningsComponent, TeslaClimateComponent, TeslaDrivesComponent, TeslaChargesComponent, TeslaIdlesComponent],
   templateUrl: './tablet-tesla.component.html',
   styleUrl: './tablet-tesla.component.scss'
 })
