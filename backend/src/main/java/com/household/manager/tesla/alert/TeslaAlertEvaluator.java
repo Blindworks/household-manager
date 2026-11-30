@@ -27,6 +27,8 @@ public final class TeslaAlertEvaluator {
 
     /** Software update states that mean "ready to install / installing soon". */
     static final Set<String> UPDATE_READY = Set.of("available", "scheduled", "downloading", "downloading_wifi_wait");
+    /** Below the charge limit minus this many points the car must not taper the AC current yet. */
+    static final int TAPER_MARGIN_PERCENT = 3;
     static final Set<String> KEEPER_ON = Set.of("on", "dog", "camp");
 
     private TeslaAlertEvaluator() {
@@ -142,6 +144,8 @@ public final class TeslaAlertEvaluator {
             }
         }
 
+        softwareInstalled(s, in, memory, alerts);
+
         Boolean rainOpen = in.raining() == null || in.openings() == null || in.atHome() == null ? null
                 : in.raining() && in.atHome() && !in.openings().isEmpty();
         condition(s, memory, TeslaAlertType.RAIN_WHILE_OPEN, rainOpen,
@@ -160,6 +164,47 @@ public final class TeslaAlertEvaluator {
         }
         condition(s, memory, TeslaAlertType.CLIMATE_SAFETY, climateHot,
                 () -> "Klima läuft, aber im Innenraum sind " + format(in.insideTemp()) + " °C.", alerts);
+    }
+
+    /** Fires when the installed version differs from the last read; a first read only remembers it. */
+    private static void softwareInstalled(TeslaAlertSettings s, TeslaAlertInputs in, TeslaAlertMemory memory,
+                                          List<TeslaAlert> alerts) {
+        String version = in.softwareVersion();
+        if (version == null) {
+            return;
+        }
+        String previous = memory.getLastSoftwareVersion();
+        memory.setLastSoftwareVersion(version);
+        if (previous == null || previous.equals(version) || !s.enabled(TeslaAlertType.SOFTWARE_INSTALLED)) {
+            return;
+        }
+        alerts.add(new TeslaAlert(TeslaAlertType.SOFTWARE_INSTALLED,
+                "Software " + version + " installiert (vorher " + previous + ")."));
+    }
+
+    /**
+     * AC charging with less current than the car asked for (requested amps capped by the charger).
+     * DC fast charging, the ramp-up ("Starting") and the taper close to the charge limit never count.
+     */
+    static Boolean chargingPowerReduced(TeslaAlertInputs in, double thresholdPercent) {
+        if (in.chargingState() == null) {
+            return null;
+        }
+        if (!"Charging".equalsIgnoreCase(in.chargingState())) {
+            return isCharging(in.chargingState()) ? null : Boolean.FALSE;
+        }
+        if (Boolean.TRUE.equals(in.fastChargerPresent())) {
+            return false;
+        }
+        Integer actual = in.chargerActualCurrent();
+        Integer target = in.chargeCurrentTarget();
+        if (actual == null || target == null || target <= 0 || in.batteryLevel() == null || in.chargeLimit() == null) {
+            return null;
+        }
+        if (in.batteryLevel() >= in.chargeLimit() - TAPER_MARGIN_PERCENT) {
+            return false;
+        }
+        return actual < target * (1 - thresholdPercent / 100.0);
     }
 
     private static void leftUnlocked(TeslaAlertSettings s, TeslaAlertInputs in, TeslaAlertMemory memory,
@@ -204,6 +249,11 @@ public final class TeslaAlertEvaluator {
         Boolean noPower = in.chargingState() == null ? null : "NoPower".equalsIgnoreCase(in.chargingState());
         condition(s, memory, TeslaAlertType.CHARGER_NO_POWER, noPower,
                 () -> "Eingesteckt, aber die Ladesäule liefert keinen Strom.", alerts);
+
+        condition(s, memory, TeslaAlertType.CHARGING_POWER_REDUCED,
+                chargingPowerReduced(in, s.threshold(TeslaAlertType.CHARGING_POWER_REDUCED)),
+                () -> "Ladestrom reduziert: " + in.chargerActualCurrent() + " A statt " + in.chargeCurrentTarget()
+                        + " A.", alerts);
 
         Integer battery = in.batteryLevel();
         condition(s, memory, TeslaAlertType.BATTERY_BELOW,

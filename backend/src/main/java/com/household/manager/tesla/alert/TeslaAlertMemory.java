@@ -23,6 +23,8 @@ public class TeslaAlertMemory {
     private Boolean lastAtHome;
     private Instant unlockedSince;
     private String notifiedUpdateVersion;
+    /** Installed software at the last read; the first read only sets it (no alert). */
+    private String lastSoftwareVersion;
     private LocalDate notPluggedNotifiedOn;
     /** Maintenance type → marker of the due date it was notified for. */
     private Map<TeslaAlertType, String> maintenanceNotified = new HashMap<>();

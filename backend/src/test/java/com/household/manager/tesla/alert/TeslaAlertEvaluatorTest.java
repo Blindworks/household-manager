@@ -98,6 +98,51 @@ class TeslaAlertEvaluatorTest {
     }
 
     @Test
+    void softwareInstalledWhenTheVersionChanges() {
+        TeslaAlertSettings s = enabled(TeslaAlertType.SOFTWARE_INSTALLED);
+        assertThat(run(s, parked().softwareVersion("2026.38.4").build(), NOW)).isEmpty();
+        assertThat(run(s, parked().softwareVersion("2026.38.4").build(), NOW)).isEmpty();
+        assertThat(run(s, parked().softwareVersion(null).build(), NOW)).isEmpty();
+        List<TeslaAlert> alerts = TeslaAlertEvaluator.evaluate(s, parked().softwareVersion("2026.44.1").build(),
+                memory, NOW, ZONE);
+        assertThat(alerts).extracting(TeslaAlert::message)
+                .containsExactly("Software 2026.44.1 installiert (vorher 2026.38.4).");
+        assertThat(run(s, parked().softwareVersion("2026.44.1").build(), NOW)).isEmpty();
+    }
+
+    @Test
+    void softwareInstalledRemembersTheVersionWhileDisabled() {
+        run(enabled(), parked().softwareVersion("2026.38.4").build(), NOW);
+        run(enabled(), parked().softwareVersion("2026.44.1").build(), NOW);
+        assertThat(run(enabled(TeslaAlertType.SOFTWARE_INSTALLED), parked().softwareVersion("2026.44.1").build(), NOW))
+                .isEmpty();
+    }
+
+    private static TeslaAlertInputs.TeslaAlertInputsBuilder acCharging(int actual, int target, int battery) {
+        return parked().chargingState("Charging").pluggedIn(true).fastChargerPresent(false).chargeLimit(80)
+                .batteryLevel(battery).chargerActualCurrent(actual).chargeCurrentTarget(target);
+    }
+
+    @Test
+    void chargingPowerReducedOnlyBelowTheThresholdOnAc() {
+        TeslaAlertSettings s = enabled(TeslaAlertType.CHARGING_POWER_REDUCED); // 25 %
+        assertThat(run(s, acCharging(13, 16, 50).build(), NOW)).isEmpty();
+        assertThat(run(s, acCharging(10, 16, 50).build(), NOW)).containsExactly(TeslaAlertType.CHARGING_POWER_REDUCED);
+        assertThat(run(s, acCharging(8, 16, 52).build(), NOW)).isEmpty();
+        assertThat(run(s, acCharging(16, 16, 54).build(), NOW)).isEmpty();
+        assertThat(run(s, acCharging(10, 16, 56).build(), NOW)).containsExactly(TeslaAlertType.CHARGING_POWER_REDUCED);
+    }
+
+    @Test
+    void chargingPowerReducedIgnoresTaperDcAndRampUp() {
+        TeslaAlertSettings s = enabled(TeslaAlertType.CHARGING_POWER_REDUCED);
+        assertThat(run(s, acCharging(5, 16, 78).build(), NOW)).isEmpty();
+        assertThat(run(s, acCharging(5, 16, 50).fastChargerPresent(true).build(), NOW)).isEmpty();
+        assertThat(run(s, acCharging(5, 16, 50).chargingState("Starting").build(), NOW)).isEmpty();
+        assertThat(run(s, acCharging(5, 16, 50).chargeCurrentTarget(null).build(), NOW)).isEmpty();
+    }
+
+    @Test
     void notPluggedInAtHomeOncePerDayAfterTheTime() {
         TeslaAlertSettings s = enabled(TeslaAlertType.NOT_PLUGGED_IN_HOME);
         assertThat(run(s, parked().batteryLevel(40).build(), Instant.parse("2026-11-29T18:00:00Z"))).isEmpty();
