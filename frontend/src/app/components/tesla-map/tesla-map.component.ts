@@ -107,7 +107,9 @@ export class TeslaMapComponent implements OnInit, AfterViewInit, OnDestroy {
       iconAnchor: [14, 14]
     });
     if (!this.map) {
-      this.map = L.map(container).setView(latLng, 16);
+      // Same look as the map in /tablet/charging: OSM tiles darkened per CSS filter (see SCSS),
+      // no zoom buttons (pinch/scroll zoom stays).
+      this.map = L.map(container, { zoomControl: false }).setView(latLng, 16);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
         maxZoom: 19
