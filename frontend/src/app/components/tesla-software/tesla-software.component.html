@@ -1,0 +1,42 @@
+<article class="tesla-software">
+  <header class="tesla-software__head">
+    <span class="tesla-software__title">
+      <span class="material-symbols-outlined" aria-hidden="true">system_update</span>
+      Software
+    </span>
+  </header>
+
+  @if (loading) {
+    <p class="tesla-software__empty">Lade Software-Verlauf …</p>
+  } @else if (error) {
+    <p class="tesla-software__error">{{ error }}</p>
+  } @else if (data) {
+    @if (data.currentVersion) {
+      <p class="tesla-software__current">
+        <strong class="tesla-software__version">{{ data.currentVersion }}</strong>
+        @if (sinceLabel(data); as since) {
+          <small>{{ since }}</small>
+        }
+      </p>
+    } @else {
+      <p class="tesla-software__empty">Noch keine Softwareversion vom Auto gemeldet.</p>
+    }
+    @if (updateLabel(data); as update) {
+      <p class="tesla-software__update">
+        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+        {{ update }}
+      </p>
+    }
+    @if (data.versions.length > 0) {
+      <ul class="tesla-software__list">
+        @for (version of data.versions; track version.id) {
+          <li class="tesla-software__row" [class.tesla-software__row--current]="!version.until" [attr.data-version]="version.version">
+            <strong>{{ version.version }}</strong>
+            <small>{{ periodLabel(version) }}</small>
+          </li>
+        }
+      </ul>
+    }
+  }
+  <p class="tesla-software__note">Aus den regulären Abfragen abgeleitet: ein Versionswechsel ist auf das Abfrageintervall genau. Die Aufzeichnung beginnt mit dem Update dieser Funktion.</p>
+</article>

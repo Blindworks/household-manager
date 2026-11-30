@@ -70,7 +70,25 @@ public final class TessieStateParser {
                 openings(vehicle),
                 TeslaClimateParser.parse(state),
                 km(number(vehicle, "odometer")),
-                km(number(drive, "speed")));
+                km(number(drive, "speed")),
+                softwareVersion(text(vehicle, "car_version")),
+                updateStatus(vehicle) == null ? null : blankToNull(text(vehicle.path("software_update"), "version")),
+                updateStatus(vehicle));
+    }
+
+    /** {@code "2026.38.4 0ff57cb2f1c8"} → {@code "2026.38.4"}; blank stays {@code null}. */
+    static String softwareVersion(String carVersion) {
+        String value = blankToNull(carVersion);
+        return value == null ? null : value.split("\\s+")[0];
+    }
+
+    /** Status of a pending update; Tesla sends an empty string when there is none. */
+    private static String updateStatus(JsonNode vehicle) {
+        return blankToNull(text(vehicle.path("software_update"), "status"));
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     /** Miles to km with one decimal; {@code null} stays {@code null}. */

@@ -241,9 +241,13 @@ be checked against Tesla's current documentation when the item is implemented
   Wh/km over time and against outside temperature. Wh/km and km per day (30 days), week (90 days)
   or month (12 months) plus 5 °C bands by outside temperature, energy from the rated range used and
   the battery-health capacity (`GET /v1/tesla/consumption`). No extra Tesla request, no new table.
-- [ ] **Software history and release notes** — HHM: ❌ · Needs: API `Version`, API `release_notes` · Effort: S
+- [x] **Software history and release notes** — HHM: 🟡 (2026-11-30, card "Software" on `/tesla`) · Needs: API `Version`, API `release_notes` · Effort: S
   Tessie dashboard: installed versions with dates; release notes; separate
   "software tracker" with the rollout of versions across the fleet.
+  - [x] Installed version, pending update and every recorded version change with date and days
+    installed (`GET /v1/tesla/software`, table `tesla_software_version`), from `vehicle_state.car_version`
+    / `software_update` of the regular poll, no extra Tesla API calls
+  - [ ] Release notes (needs the billed `release_notes` endpoint), fleet software tracker (out of scope)
 - [ ] **Firmware alerts** — HHM: ❌ · Needs: API `recent_alerts` · Effort: M
   List of hardware/service alerts with time; raw-data viewer (JSON) for one alert.
 - [ ] **Self-driving (FSD) statistics** — HHM: ❌ · Needs: API autopilot fields (verify names) · Effort: L

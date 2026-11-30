@@ -40,6 +40,15 @@ class TessieStateParserTest {
         assertThat(snapshot.heading()).isEqualTo(274);
         assertThat(snapshot.positionAt()).isEqualTo(Instant.ofEpochSecond(1764230340L));
         assertThat(snapshot.odometerKm()).isEqualTo(22686.1);
+        assertThat(snapshot.softwareVersion()).isEqualTo("2026.38.4");
+        assertThat(snapshot.softwareUpdateVersion()).isEqualTo("2026.44.1");
+        assertThat(snapshot.softwareUpdateStatus()).isEqualTo("available");
+    }
+
+    @Test
+    void aBlankSoftwareVersionIsNull() {
+        assertThat(TessieStateParser.softwareVersion("  ")).isNull();
+        assertThat(TessieStateParser.softwareVersion("2026.38.4")).isEqualTo("2026.38.4");
     }
 
     @Test
