@@ -1,0 +1,31 @@
+<section class="weather-settings">
+  <h2>Wetter am Auto</h2>
+  <p class="weather-settings__hint">
+    Zeigt in der Tesla-Ansicht das Wetter an der letzten bekannten Position des Autos (Deutscher Wetterdienst
+    über Bright Sky, nächste Station). Die Position kommt aus dem normalen Abruf, es entstehen keine zusätzlichen
+    Tesla-Kosten. Für Flows: <code>binary_sensor.tesla_&lt;vin&gt;_frost</code> ist „an“, wenn es am Auto jetzt
+    oder in den nächsten 3 Stunden höchstens so kalt ist wie die Frostschwelle;
+    <code>binary_sensor.tesla_&lt;vin&gt;_rain</code> ist „an“, solange es dort regnet oder schneit.
+  </p>
+  @if (settings) {
+    <form class="weather-settings__row" (ngSubmit)="save()">
+      <label class="weather-settings__check">
+        <input type="checkbox" name="enabled" [(ngModel)]="enabled">
+        <span>Wetter am Auto abrufen</span>
+      </label>
+      <label class="weather-settings__field">
+        <span>Frostschwelle (°C)</span>
+        <input type="number" name="frostThresholdC" step="0.5"
+               [min]="settings.minFrostThresholdC" [max]="settings.maxFrostThresholdC" [(ngModel)]="threshold">
+      </label>
+      <button type="submit" [disabled]="!canSave">Speichern</button>
+    </form>
+    <p class="weather-settings__hint weather-settings__hint--small">
+      Erlaubt: {{ settings.minFrostThresholdC }} bis {{ settings.maxFrostThresholdC }} °C. Scheiben vereisen oft
+      schon knapp über 0 °C.
+    </p>
+  }
+  @if (message) {
+    <p class="weather-settings__message" [class.weather-settings__message--error]="messageIsError" role="status">{{ message }}</p>
+  }
+</section>

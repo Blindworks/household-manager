@@ -121,7 +121,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.range.TeslaRealRangeController.class,
         com.household.manager.tesla.consumption.TeslaConsumptionController.class,
         com.household.manager.tesla.navigation.TeslaNavigationController.class,
-        com.household.manager.tesla.nearby.TeslaNearbyChargingController.class},
+        com.household.manager.tesla.nearby.TeslaNearbyChargingController.class,
+        com.household.manager.tesla.weather.TeslaWeatherController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.household.manager.exception.GlobalExceptionHandler.class))
 @Import({SecurityConfig.class, ServiceTokenAuthFilter.class, DisabledUserSessionFilter.class,
@@ -224,6 +225,10 @@ class SecurityRulesTest {
     private com.household.manager.tesla.navigation.TeslaNavigationService teslaNavigationService;
     @MockitoBean
     private com.household.manager.tesla.nearby.TeslaNearbyChargingService teslaNearbyChargingService;
+    @MockitoBean
+    private com.household.manager.tesla.weather.TeslaWeatherService teslaWeatherService;
+    @MockitoBean
+    private com.household.manager.tesla.weather.TeslaWeatherSettingsService teslaWeatherSettingsService;
 
     @MockitoBean
     private com.household.manager.blaulicht.settings.BlaulichtSettingsService blaulichtSettingsService;
@@ -663,6 +668,33 @@ class SecurityRulesTest {
         mockMvc.perform(get("/v1/tesla/settings/battery")).andExpect(status().isOk());
         mockMvc.perform(put("/v1/tesla/settings/battery").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"originalCapacityKwh\":75}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaWetterAmAutoIstFuerKioskLesbar() throws Exception {
+        mockMvc.perform(get("/v1/tesla/weather")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaWetterEinstellungenSindFuerMemberVerboten() throws Exception {
+        mockMvc.perform(get("/v1/tesla/settings/weather")).andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/tesla/settings/weather").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"frostThresholdC\":2}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void teslaWetterEinstellungenSindFuerAdminErlaubt() throws Exception {
+        var values = new com.household.manager.tesla.weather.TeslaWeatherSettingsService.Values(true, 2.0);
+        when(teslaWeatherSettingsService.current()).thenReturn(values);
+        when(teslaWeatherSettingsService.update(null, 2.0)).thenReturn(values);
+        mockMvc.perform(get("/v1/tesla/settings/weather")).andExpect(status().isOk());
+        mockMvc.perform(put("/v1/tesla/settings/weather").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"frostThresholdC\":2}"))
                 .andExpect(status().isOk());
     }
 
