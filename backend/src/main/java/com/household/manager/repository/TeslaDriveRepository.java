@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface TeslaDriveRepository extends JpaRepository<TeslaDrive, Long> {
@@ -34,4 +35,9 @@ public interface TeslaDriveRepository extends JpaRepository<TeslaDrive, Long> {
     @Modifying
     @Query("delete from TeslaDrive d where d.startedAt < :cutoff")
     int deleteByStartedAtBefore(@Param("cutoff") LocalDateTime cutoff);
+
+    /** Oldest recorded row of a car, for how far back the cost forecast has data. */
+    Optional<TeslaDrive> findFirstByVinOrderByStartedAtAsc(String vin);
+
+    Optional<TeslaDrive> findFirstByOrderByStartedAtAsc();
 }
