@@ -30,6 +30,8 @@
   "vehicle_state": {
     "locked": true,
     "sentry_mode": true,
+    "car_version": "2026.38.4 0ff57cb2f1c8",
+    "software_update": {"status": "available", "version": "2026.44.1"},
     "odometer": 14096.48,
     "df": 0,
     "dr": 0,

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261130-0141-index-tesla-software-version" author="claude">
+        <createIndex tableName="tesla_software_version" indexName="idx_tesla_software_version_vin_seen">
+            <column name="vin"/>
+            <column name="seen_at"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="tesla_software_version" indexName="idx_tesla_software_version_vin_seen"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

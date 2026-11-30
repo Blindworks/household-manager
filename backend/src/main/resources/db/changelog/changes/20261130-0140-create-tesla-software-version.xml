@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261130-0140-create-tesla-software-version" author="claude">
+        <comment>Software versions of the Tesla, one row per observed version change, one DDL per changeset (MariaDB autocommit).</comment>
+        <createTable tableName="tesla_software_version">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="vin" type="VARCHAR(17)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="previous_version" type="VARCHAR(40)"/>
+            <column name="seen_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="initial_version" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="tesla_software_version"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

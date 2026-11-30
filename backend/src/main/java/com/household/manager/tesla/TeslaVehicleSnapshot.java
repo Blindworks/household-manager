@@ -25,6 +25,10 @@ import java.time.Instant;
  * @param climate           climate settings (target temperatures, seat heaters, keeper mode …)
  * @param odometerKm        odometer in km ({@code vehicle_state.odometer}), {@code null} if unknown
  * @param speedKmh          speed in km/h ({@code drive_state.speed}), {@code null} while parked or unknown
+ * @param softwareVersion   installed software without build hash ({@code vehicle_state.car_version}, e.g. {@code 2026.38.4})
+ * @param softwareUpdateVersion pending update ({@code vehicle_state.software_update.version}), {@code null} if none
+ * @param softwareUpdateStatus  state of the pending update ({@code available}, {@code downloading}, {@code scheduled} …),
+ *                          {@code null} if none
  */
 @Builder(toBuilder = true)
 public record TeslaVehicleSnapshot(
@@ -62,7 +66,10 @@ public record TeslaVehicleSnapshot(
         TeslaOpenings openings,
         TeslaClimateState climate,
         Double odometerKm,
-        Double speedKmh
+        Double speedKmh,
+        String softwareVersion,
+        String softwareUpdateVersion,
+        String softwareUpdateStatus
 ) {
 
     /** Snapshot without openings and climate (sources and tests that do not know them). */
@@ -77,7 +84,8 @@ public record TeslaVehicleSnapshot(
         this(vin, displayName, vehicleState, batteryLevel, rangeKm, chargeLimit, chargingState, pluggedIn,
                 chargerPowerKw, minutesToFullCharge, scheduledChargingPending, scheduledChargeAt, chargePortOpen,
                 locked, sentryMode, climateOn, defrostOn, insideTemp, outsideTemp, latitude, longitude, shiftState, carType,
-                exteriorColor, wheelType, optionCodes, measuredAt, charge, tirePressure, heading, positionAt, null, null, null, null);
+                exteriorColor, wheelType, optionCodes, measuredAt, charge, tirePressure, heading, positionAt, null, null, null, null,
+                null, null, null);
     }
 
     public boolean isCharging() {
