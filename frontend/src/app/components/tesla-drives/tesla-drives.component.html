@@ -1,0 +1,60 @@
+<article class="tesla-drives">
+  <header class="tesla-drives__head">
+    <span class="tesla-drives__title">
+      <span class="material-symbols-outlined" aria-hidden="true">route</span>
+      Fahrten
+    </span>
+    <div class="tesla-drives__ranges">
+      @for (option of rangeOptions; track option) {
+        <button type="button" class="tesla-drives__range" [class.tesla-drives__range--active]="option === days"
+                (click)="setDays(option)">{{ option }} Tage</button>
+      }
+    </div>
+  </header>
+
+  @if (data) {
+    <p class="tesla-drives__total">
+      {{ data.count }} {{ data.count === 1 ? 'Fahrt' : 'Fahrten' }} · {{ formatKm(data.totalDistanceKm) }}
+    </p>
+  }
+
+  @if (loading) {
+    <p class="tesla-drives__empty">Lade Fahrten …</p>
+  } @else if (error) {
+    <p class="tesla-drives__empty">{{ error }}</p>
+  } @else if (drives.length === 0) {
+    <p class="tesla-drives__empty">Noch keine Fahrten aufgezeichnet.</p>
+  } @else {
+    <ul class="tesla-drives__list">
+      @for (drive of drives; track drive.id) {
+        <li>
+          <button type="button" class="tesla-drives__row" [class.tesla-drives__row--selected]="drive.id === selectedId"
+                  [attr.data-drive]="drive.id" (click)="toggle(drive)">
+            <span class="tesla-drives__when">
+              <strong>{{ dayLabel(drive) }}</strong>
+              <small>{{ timeLabel(drive) }}</small>
+            </span>
+            <span class="tesla-drives__where">
+              {{ routeLabel(drive) }}
+              @if (facts(drive).length) {
+                <small>{{ facts(drive).join(' · ') }}</small>
+              }
+              @if (!drive.observed) {
+                <small class="tesla-drives__hint">zwischen zwei Abfragen gefahren</small>
+              }
+            </span>
+            <strong class="tesla-drives__distance">{{ formatKm(drive.distanceKm) }}</strong>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="tesla-drives__map-area" [hidden]="!selected">
+    <div #mapContainer class="tesla-drives__map"></div>
+    @if (selected && selected.route.length === 0) {
+      <p class="tesla-drives__map-empty">Keine Position aufgezeichnet.</p>
+    }
+  </div>
+  <p class="tesla-drives__note">Zeiten auf das Abfrageintervall genau; mehrere kurze Fahrten dazwischen erscheinen als eine.</p>
+</article>

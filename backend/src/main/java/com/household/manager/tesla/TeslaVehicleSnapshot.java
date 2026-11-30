@@ -23,6 +23,8 @@ import java.time.Instant;
  * @param positionAt        time of the GPS fix ({@code drive_state.gps_as_of}), {@code null} if unknown
  * @param openings          doors, frunk, trunk and windows, {@code null} when the source sends none
  * @param climate           climate settings (target temperatures, seat heaters, keeper mode …)
+ * @param odometerKm        odometer in km ({@code vehicle_state.odometer}), {@code null} if unknown
+ * @param speedKmh          speed in km/h ({@code drive_state.speed}), {@code null} while parked or unknown
  */
 @Builder(toBuilder = true)
 public record TeslaVehicleSnapshot(
@@ -58,7 +60,9 @@ public record TeslaVehicleSnapshot(
         Integer heading,
         Instant positionAt,
         TeslaOpenings openings,
-        TeslaClimateState climate
+        TeslaClimateState climate,
+        Double odometerKm,
+        Double speedKmh
 ) {
 
     /** Snapshot without openings and climate (sources and tests that do not know them). */
@@ -73,7 +77,7 @@ public record TeslaVehicleSnapshot(
         this(vin, displayName, vehicleState, batteryLevel, rangeKm, chargeLimit, chargingState, pluggedIn,
                 chargerPowerKw, minutesToFullCharge, scheduledChargingPending, scheduledChargeAt, chargePortOpen,
                 locked, sentryMode, climateOn, defrostOn, insideTemp, outsideTemp, latitude, longitude, shiftState, carType,
-                exteriorColor, wheelType, optionCodes, measuredAt, charge, tirePressure, heading, positionAt, null, null);
+                exteriorColor, wheelType, optionCodes, measuredAt, charge, tirePressure, heading, positionAt, null, null, null, null);
     }
 
     public boolean isCharging() {

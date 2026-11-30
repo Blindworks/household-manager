@@ -39,6 +39,7 @@ class TessieStateParserTest {
         assertThat(snapshot.measuredAt()).isEqualTo(Instant.ofEpochMilli(1764228000000L));
         assertThat(snapshot.heading()).isEqualTo(274);
         assertThat(snapshot.positionAt()).isEqualTo(Instant.ofEpochSecond(1764230340L));
+        assertThat(snapshot.odometerKm()).isEqualTo(22686.1);
     }
 
     @Test

@@ -68,7 +68,14 @@ public final class TessieStateParser {
                 heading(drive),
                 epochSeconds(drive, "gps_as_of"),
                 openings(vehicle),
-                TeslaClimateParser.parse(state));
+                TeslaClimateParser.parse(state),
+                km(number(vehicle, "odometer")),
+                km(number(drive, "speed")));
+    }
+
+    /** Miles to km with one decimal; {@code null} stays {@code null}. */
+    private static Double km(Double miles) {
+        return miles == null ? null : round1(miles * KM_PER_MILE);
     }
 
     private static Integer heading(JsonNode drive) {
