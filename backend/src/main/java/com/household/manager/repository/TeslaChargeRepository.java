@@ -38,4 +38,9 @@ public interface TeslaChargeRepository extends JpaRepository<TeslaCharge, Long> 
     @Modifying
     @Query("delete from TeslaCharge c where c.startedAt < :cutoff")
     int deleteByStartedAtBefore(@Param("cutoff") LocalDateTime cutoff);
+
+    /** Oldest recorded row of a car, for how far back the cost forecast has data. */
+    Optional<TeslaCharge> findFirstByVinOrderByStartedAtAsc(String vin);
+
+    Optional<TeslaCharge> findFirstByOrderByStartedAtAsc();
 }

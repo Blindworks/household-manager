@@ -116,6 +116,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.state.TeslaStateController.class,
         com.household.manager.tesla.activity.TeslaActivityController.class,
         com.household.manager.tesla.battery.TeslaBatteryController.class,
+        com.household.manager.tesla.cost.TeslaCostController.class,
         com.household.manager.tesla.range.TeslaRealRangeController.class,
         com.household.manager.tesla.consumption.TeslaConsumptionController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
@@ -206,6 +207,10 @@ class SecurityRulesTest {
     private com.household.manager.tesla.battery.TeslaBatteryHealthService teslaBatteryHealthService;
     @MockitoBean
     private com.household.manager.tesla.battery.TeslaBatterySettingsService teslaBatterySettingsService;
+    @MockitoBean
+    private com.household.manager.tesla.cost.TeslaCostForecastService teslaCostForecastService;
+    @MockitoBean
+    private com.household.manager.tesla.cost.TeslaCostSettingsService teslaCostSettingsService;
     @MockitoBean
     private com.household.manager.tesla.range.TeslaRealRangeService teslaRealRangeService;
     @MockitoBean
@@ -620,6 +625,33 @@ class SecurityRulesTest {
         mockMvc.perform(get("/v1/tesla/settings/battery")).andExpect(status().isOk());
         mockMvc.perform(put("/v1/tesla/settings/battery").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"originalCapacityKwh\":75}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaKostenprognoseIstFuerKioskLesbar() throws Exception {
+        mockMvc.perform(get("/v1/tesla/cost-forecast")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaStrompreiseSindFuerMemberVerboten() throws Exception {
+        mockMvc.perform(get("/v1/tesla/settings/cost")).andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/tesla/settings/cost").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"homePricePerKwh\":0.3}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void teslaStrompreiseSindFuerAdminErlaubt() throws Exception {
+        var values = new com.household.manager.tesla.cost.TeslaCostSettingsService.Values(0.3, null, null, 10);
+        when(teslaCostSettingsService.current()).thenReturn(values);
+        when(teslaCostSettingsService.update(0.3, null, null, null)).thenReturn(values);
+        mockMvc.perform(get("/v1/tesla/settings/cost")).andExpect(status().isOk());
+        mockMvc.perform(put("/v1/tesla/settings/cost").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"homePricePerKwh\":0.3}"))
                 .andExpect(status().isOk());
     }
 

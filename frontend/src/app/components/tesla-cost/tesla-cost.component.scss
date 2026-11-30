@@ -1,0 +1,39 @@
+// Layout shared with the consumption card; colours only via lumina tokens.
+.tesla-cost__buckets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tesla-cost__bucket {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--card-border);
+}
+
+.tesla-cost__bucket-name {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-strong);
+
+  small {
+    font-size: 0.8rem;
+    color: var(--on-surface-variant);
+  }
+}
+
+.tesla-cost__bucket-cost {
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+
+  &--missing {
+    color: var(--on-surface-variant);
+  }
+}

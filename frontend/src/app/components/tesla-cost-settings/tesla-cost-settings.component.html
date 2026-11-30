@@ -1,0 +1,40 @@
+<section class="tire-settings">
+  <h2>Kostenprognose</h2>
+  <p class="tire-settings__hint">
+    Strompreise für die Kostenprognose auf der Tesla-Seite. Ohne Preis für Zuhause gilt der Strompreis aus den
+    Versorgerpreisen. Supercharger werden am Standort erkannt (DC-Ladung an einem bekannten Supercharger), alles
+    andere unterwegs zählt als „Unterwegs“. Die Ladeverluste werden bei AC-Ladungen auf die geladene Energie
+    aufgeschlagen. Leer lassen = nicht gesetzt.
+  </p>
+  @if (settings) {
+    <form class="tire-settings__row" (ngSubmit)="save()">
+      <label class="tire-settings__field">
+        <span>Zuhause (€/kWh)</span>
+        <input type="number" name="homePricePerKwh" step="0.001"
+               [min]="settings.minPrice" [max]="settings.maxPrice" [(ngModel)]="homePrice">
+      </label>
+      <label class="tire-settings__field">
+        <span>Supercharger (€/kWh)</span>
+        <input type="number" name="superchargerPricePerKwh" step="0.001"
+               [min]="settings.minPrice" [max]="settings.maxPrice" [(ngModel)]="superchargerPrice">
+      </label>
+      <label class="tire-settings__field">
+        <span>Unterwegs (€/kWh)</span>
+        <input type="number" name="otherPricePerKwh" step="0.001"
+               [min]="settings.minPrice" [max]="settings.maxPrice" [(ngModel)]="otherPrice">
+      </label>
+      <label class="tire-settings__field">
+        <span>Ladeverluste AC (%)</span>
+        <input type="number" name="acLossPercent" step="0.5"
+               [min]="settings.minLossPercent" [max]="settings.maxLossPercent" [(ngModel)]="acLoss">
+      </label>
+      <button type="submit" [disabled]="!canSave">Speichern</button>
+    </form>
+    <p class="tire-settings__hint tire-settings__hint--small">
+      Erlaubt: {{ settings.minPrice }} bis {{ settings.maxPrice }} €/kWh, {{ settings.minLossPercent }} bis {{ settings.maxLossPercent }} % (leer = 10 %).
+    </p>
+  }
+  @if (message) {
+    <p class="tire-settings__message" [class.tire-settings__message--error]="messageIsError" role="status">{{ message }}</p>
+  }
+</section>
