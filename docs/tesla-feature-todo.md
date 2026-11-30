@@ -254,10 +254,13 @@ be checked against Tesla's current documentation when the item is implemented
   - [x] Push/Telegram when a software update is available and when it is installed (from `vehicle_state` of
     the regular poll, Tessie and Fleet alike, no extra Tesla API calls)
   - [ ] Hardware/service alert list (needs the billed `recent_alerts` endpoint, left out on purpose)
-- [ ] **Self-driving (FSD) statistics** — HHM: ❌ · Needs: API autopilot fields (verify names) · Effort: L
+- [ ] **Self-driving (FSD) statistics** — HHM: ❌ · Needs: Fleet Telemetry · Effort: L
   Share of km driven by FSD per drive and over time; colored route segments.
-  **Probably not feasible:** without telemetry only coarse snapshots exist;
-  check whether `vehicle_data` exposes an autopilot state at all.
+  **Not feasible with polling (checked 2026-11-30):** `vehicle_data` has no
+  autopilot/FSD engagement state and no FSD odometer. Tessie gets this from
+  Fleet Telemetry (`AutopilotState`, `SelfDrivingMilesSinceReset`), which needs
+  a publicly reachable mTLS endpoint — impossible on the DS-Lite line without a
+  VPS relay. Parked until telemetry runs.
 - [ ] **Historical states** — HHM: ❌ · Needs: HHM time series · Effort: M
   Generic history of key values (battery, range, temps) for charts in the view.
 - [ ] **Cost forecast and savings tips** — HHM: ❌ · Needs: charge + idle history · Effort: M
