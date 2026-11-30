@@ -1,0 +1,62 @@
+<article class="tesla-activity">
+  <header class="tesla-activity__head">
+    <span class="tesla-activity__title">
+      <span class="material-symbols-outlined" aria-hidden="true">timeline</span>
+      Aktivität
+    </span>
+    <div class="tesla-activity__ranges">
+      @for (range of ranges; track range.hours) {
+        <button type="button" class="tesla-activity__range" [class.tesla-activity__range--active]="range.hours === hours"
+                (click)="setHours(range.hours)">{{ range.label }}</button>
+      }
+    </div>
+  </header>
+
+  @if (loading) {
+    <p class="tesla-activity__empty">Lade Aktivität …</p>
+  } @else if (error) {
+    <p class="tesla-activity__empty">{{ error }}</p>
+  } @else if (data) {
+    <div class="tesla-activity__bar" role="list">
+      @for (segment of data.segments; track $index) {
+        <button type="button" role="listitem" class="tesla-activity__piece"
+                [class]="'tesla-activity__piece tesla-activity__piece--' + segment.kind.toLowerCase()"
+                [class.tesla-activity__piece--selected]="$index === selectedIndex"
+                [style.flex-grow]="width(segment)" [attr.title]="segmentTitle(segment)"
+                [attr.aria-label]="segmentTitle(segment)" (click)="select($index)"></button>
+      }
+    </div>
+
+    @if (selected; as segment) {
+      <p class="tesla-activity__detail">
+        <strong>{{ segmentTitle(segment) }}</strong>
+        @if (segmentFacts(segment).length) {
+          <small>{{ segmentFacts(segment).join(' · ') }}</small>
+        }
+      </p>
+    }
+
+    <ul class="tesla-activity__totals">
+      @for (total of data.totals; track total.kind) {
+        <li class="tesla-activity__total">
+          <span class="tesla-activity__swatch" [class]="'tesla-activity__swatch tesla-activity__swatch--' + total.kind.toLowerCase()"></span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ icons[total.kind] }}</span>
+          <span>{{ labels[total.kind] }}</span>
+          <strong>{{ formatDuration(total.minutes) }}</strong>
+          <small>{{ total.percent }} %</small>
+        </li>
+      }
+    </ul>
+
+    @if (summary) {
+      <p class="tesla-activity__summary">{{ summary }}</p>
+    }
+
+    @if (empty) {
+      <p class="tesla-activity__empty">In diesem Zeitraum wurde nichts aufgezeichnet.</p>
+    } @else if (chartOptions) {
+      <div class="tesla-activity__chart" echarts [options]="chartOptions" [autoResize]="true"></div>
+    }
+  }
+  <p class="tesla-activity__note">Aus den aufgezeichneten Fahrten, Ladevorgängen und Parkvorgängen, auf das Abfrageintervall genau. Akkustand zu Beginn und Ende jedes Abschnitts.</p>
+</article>

@@ -202,11 +202,16 @@ be checked against Tesla's current documentation when the item is implemented
     sentry/climate/plugged in)
   - [ ] kWh lost and cost of the lost energy (needs the battery capacity)
   - [ ] Idle detail with charts, idle map and idle analytics
-- [ ] **Activity timeline** — HHM: ❌ · Needs: HHM time series · Effort: M
+- [x] **Activity timeline** — HHM: 🟡 (2026-11-30, card "Aktivität" on `/tesla`) · Needs: HHM time series · Effort: M
   Tessie dashboard ("Aktivität"): range picker (last 24 h …), a coloured
   timeline bar with time totals for driving, charging, parked, offline; charts
   for battery, range, energy, odometer, inside/outside temperature and power;
   CSV export. Same data as "Historical states" below.
+  - [x] Timeline bar 24 h / 3 / 7 / 30 days from the recorded drives, charges
+    and idles, time per kind ("Keine Daten" for gaps), km driven, kWh added,
+    battery level at the recorded points (`GET /v1/tesla/activity`)
+  - [ ] Charts for range, odometer, temperatures and power (need a stored
+    time series of polls), CSV export
 - [ ] **Sentry tracking** — HHM: ❌ · Needs: API `SentryMode` + alerts · Effort: M
   Tessie dashboard ("Activity → Sentry", paid tier): map and timeline of all
   security events detected by the car.
