@@ -11,8 +11,9 @@ import java.util.List;
  * The only place that knows its field names: {@code superchargers} and
  * {@code destination_charging}, each with {@code name}, {@code location.lat/long},
  * {@code distance_miles}, and for Superchargers {@code available_stalls},
- * {@code total_stalls}, {@code site_closed}. Field names follow Tesla's docs and were never
- * checked against a real response. Sites without a position are dropped, never guessed.
+ * {@code total_stalls}, {@code site_closed}. Numbers may also come as numeric text. Field names
+ * follow Tesla's docs and were never checked against a real response. Sites without a position
+ * are dropped, never guessed.
  */
 public final class TeslaNearbyChargingParser {
 
@@ -61,14 +62,21 @@ public final class TeslaNearbyChargingParser {
     }
 
     private static Double number(JsonNode node) {
-        if (!node.isNumber()) {
-            return null;
+        Double value = null;
+        if (node.isNumber()) {
+            value = node.asDouble();
+        } else if (node.isTextual()) {
+            try {
+                value = Double.parseDouble(node.asText().trim());
+            } catch (NumberFormatException ex) {
+                return null;
+            }
         }
-        double value = node.asDouble();
-        return Double.isFinite(value) ? value : null;
+        return value != null && Double.isFinite(value) ? value : null;
     }
 
     private static Integer count(JsonNode node) {
-        return node.isNumber() && node.asInt() >= 0 ? node.asInt() : null;
+        Double value = number(node);
+        return value == null || value < 0 || value != Math.rint(value) ? null : value.intValue();
     }
 }

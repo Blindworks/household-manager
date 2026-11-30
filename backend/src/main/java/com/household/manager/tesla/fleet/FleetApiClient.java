@@ -130,12 +130,13 @@ public class FleetApiClient {
     }
 
     /**
-     * Charging sites near the car (billed as data). Needs an awake car.
+     * Charging sites near the car (billed as data). Needs an awake car. {@code detail=true} asks
+     * for the site details; without it Tesla leaves out the stall counts of the Superchargers.
      *
      * @throws TeslaVehicleAsleepException when the car sleeps (HTTP 408)
      */
     public JsonNode nearbyChargingSites(TeslaFleetRegion region, String token, String vin) {
-        return checked(publicClient, request(vehicleUrl(region, vin) + "/nearby_charging_sites", token,
+        return checked(publicClient, request(vehicleUrl(region, vin) + "/nearby_charging_sites?detail=true", token,
                 properties.getReadTimeoutMs()).GET().build(), FleetBillingCategory.DATA).path("response");
     }
 

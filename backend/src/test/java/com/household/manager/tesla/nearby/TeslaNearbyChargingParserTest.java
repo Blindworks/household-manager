@@ -47,6 +47,25 @@ class TeslaNearbyChargingParserTest {
     }
 
     @Test
+    void readsStallCountsSentAsNumericText() throws Exception {
+        JsonNode body = mapper.readTree("""
+                {"superchargers":[{"name":"A","location":{"lat":"50.1","long":"8.7"},
+                  "available_stalls":"4","total_stalls":"12"},
+                 {"name":"B","location":{"lat":50,"long":8},"available_stalls":"viele","total_stalls":2.5}]}
+                """);
+
+        List<TeslaChargingSite> sites = TeslaNearbyChargingParser.parse(body);
+
+        assertThat(sites).hasSize(2);
+        TeslaChargingSite a = sites.stream().filter(s -> s.name().equals("A")).findFirst().orElseThrow();
+        assertThat(a.availableStalls()).isEqualTo(4);
+        assertThat(a.totalStalls()).isEqualTo(12);
+        TeslaChargingSite b = sites.stream().filter(s -> s.name().equals("B")).findFirst().orElseThrow();
+        assertThat(b.availableStalls()).isNull();
+        assertThat(b.totalStalls()).isNull();
+    }
+
+    @Test
     void missingDistanceSortsLastAndMissingNameGetsAFallback() throws Exception {
         JsonNode body = mapper.readTree("""
                 {"superchargers":[{"location":{"lat":50,"long":8}},
