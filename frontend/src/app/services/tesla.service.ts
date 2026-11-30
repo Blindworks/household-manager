@@ -5,9 +5,11 @@ import { catchError, tap } from 'rxjs/operators';
 import {
   TeslaClimateCommand,
   TeslaCommand,
+  TeslaDestinationPlace,
   TeslaFleetSettingsUpdate,
   TeslaFleetStatus,
   TeslaFleetUsage,
+  TeslaNavigationRequest,
   TeslaSettings,
   TeslaSettingsUpdate,
   TeslaStatus,
@@ -44,6 +46,17 @@ export class TeslaService {
   sendClimate(command: TeslaClimateCommand): Observable<TeslaStatus> {
     return this.http.post<TeslaStatus>(`${this.baseUrl}/vehicle/climate`, command)
       .pipe(catchError(toError));
+  }
+
+  /** Saved places (names only) to send as navigation destination. */
+  getDestinationPlaces(): Observable<TeslaDestinationPlace[]> {
+    return this.http.get<TeslaDestinationPlace[]>(`${this.baseUrl}/navigation/places`).pipe(catchError(toError));
+  }
+
+  /** Sends a destination to the car's navigation (one command, wakes the car). */
+  sendDestination(request: TeslaNavigationRequest): Observable<TeslaStatus> {
+    return this.http.post<TeslaStatus>(`${this.baseUrl}/vehicle/navigation`, request)
+      .pipe(tap(status => this.statusUpdates.next(status)), catchError(toError));
   }
 
   getSettings(): Observable<TeslaSettings> {

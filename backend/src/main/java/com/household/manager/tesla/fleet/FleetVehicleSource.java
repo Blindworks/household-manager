@@ -2,6 +2,7 @@ package com.household.manager.tesla.fleet;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.household.manager.tesla.TeslaCommand;
+import com.household.manager.tesla.TeslaDestination;
 import com.household.manager.tesla.TeslaException;
 import com.household.manager.tesla.TeslaRawStateStore;
 import com.household.manager.tesla.TeslaSource;
@@ -74,6 +75,11 @@ public class FleetVehicleSource implements TeslaVehicleSource {
     @Override
     public void sendClimateCommand(String vin, TeslaClimateCommand command) {
         send(vin, FleetClimateCommands.of(command), command.action().getLabel());
+    }
+
+    @Override
+    public void sendDestination(String vin, TeslaDestination destination) {
+        send(vin, FleetCommands.navigation(destination, clock.millis()), "Ziel senden");
     }
 
     /** Sends a command, wakes the car once if it sleeps and fails when the car refuses it. */

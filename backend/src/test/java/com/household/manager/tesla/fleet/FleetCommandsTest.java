@@ -1,6 +1,7 @@
 package com.household.manager.tesla.fleet;
 
 import com.household.manager.tesla.TeslaCommand;
+import com.household.manager.tesla.TeslaDestination;
 import com.household.manager.tesla.TeslaException;
 import org.junit.jupiter.api.Test;
 
@@ -62,5 +63,25 @@ class FleetCommandsTest {
     void closingWindowsNeedsThePosition() {
         assertThatThrownBy(() -> FleetCommands.of(TeslaCommand.CLOSE_WINDOWS))
                 .isInstanceOf(TeslaException.class);
+    }
+
+    @Test
+    void ortWirdAlsGpsZielGeschickt() {
+        FleetCommands.FleetCommand command = FleetCommands.navigation(
+                TeslaDestination.ofCoordinates("Büro", 50.1, 8.7), 1000L);
+        assertThat(command.name()).isEqualTo("navigation_gps_request");
+        assertThat(command.body()).isEqualTo(Map.of("lat", 50.1, "lon", 8.7, "order", 0));
+    }
+
+    @Test
+    void adresseWirdAlsShareIntentGeschickt() {
+        FleetCommands.FleetCommand command = FleetCommands.navigation(
+                TeslaDestination.ofAddress(" Hauptstr. 1, Bad Vilbel "), 1234L);
+        assertThat(command.name()).isEqualTo("navigation_request");
+        assertThat(command.body()).isEqualTo(Map.of(
+                "type", "share_ext_content_raw",
+                "locale", "de-DE",
+                "timestamp_ms", "1234",
+                "value", Map.of("android.intent.extra.TEXT", "Hauptstr. 1, Bad Vilbel")));
     }
 }

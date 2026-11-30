@@ -303,8 +303,11 @@ into the existing flow system as entities; P3 keeps only the four features below
   radius slider, "set as home", "send to car" (navigation), charging price per
   kWh, per minute and per session, time-of-use price plans, "recalculate charge
   history". Places feed arrive/leave alerts, automations and charge costs.
-- [ ] **Navigation: send destination** — HHM: ❌ · Needs: CMD `share` / `navigation_request` · Effort: S
-  E.g. from a saved place, a calendar entry or a favorite charging station.
+- [x] **Navigation: send destination** — HHM: ✅ (2026-11-30) · Needs: CMD `share` / `navigation_request` · Effort: S
+  Built: card "Ziel senden" on `/tesla` (saved place or free-text address), flow action
+  `navigate` in the `tesla-command` node (place name, else address). Tessie `share`,
+  Fleet `navigation_gps_request` (places) / `navigation_request` (addresses); never run
+  against the real car. Not built: from a calendar entry or a charging station.
 - [ ] **Nearby charging** — HHM: 🟡 (own charging module) · Needs: API `nearby_charging_sites` · Effort: S
   Show Supercharger availability from Tesla next to our EnBW/supercharge.info data.
 - [ ] **Weather at the car** — HHM: 🟡 (home weather only) · Effort: S — reuse our DWD client for the car location.

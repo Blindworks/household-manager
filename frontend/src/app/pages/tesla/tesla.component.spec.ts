@@ -15,8 +15,9 @@ describe('TeslaComponent', () => {
   let tesla: jasmine.SpyObj<TeslaService>;
 
   beforeEach(async () => {
-    tesla = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'imageUrl'], { statusUpdates$: EMPTY });
+    tesla = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'imageUrl', 'getDestinationPlaces'], { statusUpdates$: EMPTY });
     tesla.getStatus.and.returnValue(of({ configured: false } as TeslaStatus));
+    tesla.getDestinationPlaces.and.returnValue(of([]));
     await TestBed.configureTestingModule({
       imports: [TeslaComponent],
       providers: [

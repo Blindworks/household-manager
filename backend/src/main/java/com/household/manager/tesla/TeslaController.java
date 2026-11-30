@@ -2,6 +2,8 @@ package com.household.manager.tesla;
 
 import com.household.manager.tesla.climate.TeslaClimateCommand;
 import com.household.manager.tesla.dto.TeslaCommandRequest;
+import com.household.manager.tesla.dto.TeslaNavigationRequest;
+import com.household.manager.tesla.navigation.TeslaNavigationService;
 import com.household.manager.tesla.dto.TeslaStatusResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
@@ -27,6 +29,7 @@ public class TeslaController {
 
     private final TeslaVehicleService vehicleService;
     private final TeslaVehicleImageService imageService;
+    private final TeslaNavigationService navigationService;
 
     /** Letzter Stand aus dem Speicher, fragt Tessie nicht. */
     @GetMapping
@@ -58,6 +61,12 @@ public class TeslaController {
     @PostMapping("/climate")
     public TeslaStatusResponse climate(@Valid @RequestBody TeslaClimateCommand command) {
         return withImage(vehicleService.executeClimate(command));
+    }
+
+    /** Sends a destination (address or saved place) to the car's navigation; 400 when invalid. */
+    @PostMapping("/navigation")
+    public TeslaStatusResponse navigate(@RequestBody TeslaNavigationRequest request) {
+        return withImage(navigationService.send(request.address(), request.placeId()));
     }
 
     private TeslaStatusResponse withImage(TeslaStatusResponse status) {

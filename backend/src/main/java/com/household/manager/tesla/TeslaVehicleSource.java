@@ -39,4 +39,7 @@ public interface TeslaVehicleSource {
     default void sendClimateCommand(String vin, TeslaClimateCommand command) {
         throw new IllegalStateException("Klima-Einstellungen gibt es nur mit der Quelle „Tesla direkt“.");
     }
+
+    /** Sends a navigation destination to the car's screen; wakes the car if needed. */
+    void sendDestination(String vin, TeslaDestination destination);
 }

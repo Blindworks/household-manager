@@ -1,6 +1,7 @@
 package com.household.manager.tesla.fleet;
 
 import com.household.manager.tesla.TeslaCommand;
+import com.household.manager.tesla.TeslaDestination;
 import com.household.manager.tesla.TeslaException;
 
 import java.util.Map;
@@ -31,6 +32,23 @@ final class FleetCommands {
      */
     static FleetCommand of(TeslaCommand command, Double latitude, Double longitude) {
         return build(command, null, latitude, longitude);
+    }
+
+    /**
+     * Navigation destination: coordinates go as {@code navigation_gps_request}, an address as
+     * {@code navigation_request} (Android share intent, as the Tesla app sends it). Body shapes from
+     * Tesla's Fleet API docs, never run against a real car.
+     */
+    static FleetCommand navigation(TeslaDestination destination, long timestampMs) {
+        if (destination.hasCoordinates()) {
+            return new FleetCommand("navigation_gps_request",
+                    Map.of("lat", destination.latitude(), "lon", destination.longitude(), "order", 0));
+        }
+        return new FleetCommand("navigation_request", Map.of(
+                "type", "share_ext_content_raw",
+                "locale", "de-DE",
+                "timestamp_ms", String.valueOf(timestampMs),
+                "value", Map.of("android.intent.extra.TEXT", destination.address())));
     }
 
     private static FleetCommand build(TeslaCommand command, Integer value, Double latitude, Double longitude) {
