@@ -139,7 +139,7 @@ be checked against Tesla's current documentation when the item is implemented
     - [x] Brake caliper cleaning (yearly, winter regions)
     - [x] Cabin air filter (every 2 years)
     - [x] A/C desiccant bag (every 6 years)
-- [ ] **Command result feedback and command log** — HHM: 🟡 · Needs: CMD responses + HHM · Effort: M
+- [x] **Command result feedback and command log** — HHM: 🟡 · Needs: CMD responses + HHM · Effort: M
   Map Vehicle Command Protocol errors (asleep, key missing, not allowed) to clear
   UI text; never 401 (auth interceptor). Tessie dashboard ("Activity → Commands"):
   table of every command with time, command, source (app, automation, schedule,

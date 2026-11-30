@@ -1,0 +1,21 @@
+<section class="tire-settings">
+  <h2>Befehlsprotokoll</h2>
+  <p class="tire-settings__hint">
+    Jeder an das Auto gesendete Befehl steht mit Herkunft und Ergebnis unter Tesla → Befehle.
+    Ältere Einträge werden nachts gelöscht.
+  </p>
+  @if (settings) {
+    <form class="tire-settings__row" (ngSubmit)="save()">
+      <label class="tire-settings__field">
+        <span>Aufbewahren (Tage)</span>
+        <input type="number" name="retentionDays" step="1"
+               [min]="settings.minRetentionDays" [max]="settings.maxRetentionDays" [(ngModel)]="retentionDays">
+      </label>
+      <button type="submit" [disabled]="!canSave">Speichern</button>
+    </form>
+    <p class="tire-settings__hint tire-settings__hint--small">Erlaubt: {{ settings.minRetentionDays }} bis {{ settings.maxRetentionDays }} Tage.</p>
+  }
+  @if (message) {
+    <p class="tire-settings__message" [class.tire-settings__message--error]="messageIsError" role="status">{{ message }}</p>
+  }
+</section>

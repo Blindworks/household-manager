@@ -43,6 +43,8 @@ class TeslaVehicleServiceTest {
     private final AuditService audit = mock(AuditService.class);
     private final com.household.manager.tesla.place.TeslaPlaceService places =
             mock(com.household.manager.tesla.place.TeslaPlaceService.class);
+    private final com.household.manager.tesla.commandlog.TeslaCommandLogService commandLog =
+            mock(com.household.manager.tesla.commandlog.TeslaCommandLogService.class);
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-27T08:00:00Z"), ZoneId.of("Europe/Berlin"));
 
     private TeslaVehicleService service;
@@ -51,7 +53,7 @@ class TeslaVehicleServiceTest {
     void setUp() {
         service = new TeslaVehicleService(properties, settings,
                 List.of(new TessieVehicleSource(client, settings), fleet), new TeslaEntityMapper(),
-                entityStateService, home, audit, mock(com.household.manager.tesla.tires.TeslaTirePressureService.class), places, clock, event -> { });
+                entityStateService, home, audit, mock(com.household.manager.tesla.tires.TeslaTirePressureService.class), places, clock, event -> { }, commandLog);
         when(places.matcher()).thenReturn(com.household.manager.tesla.place.TeslaPlaceMatcher.EMPTY);
         when(fleet.kind()).thenReturn(TeslaSource.FLEET);
         when(settings.current()).thenReturn(new TeslaSettings("token", null, 5));
@@ -123,6 +125,19 @@ class TeslaVehicleServiceTest {
 
         verify(client).sendCommand("token", VIN, TeslaCommand.SET_CHARGE_LIMIT, 90);
         verify(audit).record(eq("tesla.command"), eq("set_charge_limit=90 " + VIN + " via TESSIE"));
+        verify(commandLog).record(eq(new com.household.manager.tesla.commandlog.TeslaCommandLogInfo(
+                "set_charge_limit", "Ladelimit setzen", "90 %")), eq(VIN), eq(TeslaSource.TESSIE), any(), eq(null));
+    }
+
+    @Test
+    void gescheiterterBefehlWirdMitFehlerProtokolliertUndNichtAuditiert() {
+        org.mockito.Mockito.doThrow(new TeslaException("Das Auto schläft"))
+                .when(client).sendCommand("token", VIN, TeslaCommand.LOCK, null);
+
+        assertThatThrownBy(() -> service.execute(TeslaCommand.LOCK)).isInstanceOf(TeslaException.class);
+
+        verify(commandLog).record(any(), eq(VIN), eq(TeslaSource.TESSIE), any(), eq("Das Auto schläft"));
+        verify(audit, never()).record(eq("tesla.command"), any());
     }
 
     @Test
@@ -131,6 +146,7 @@ class TeslaVehicleServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
 
         verify(client, never()).sendCommand(any(), any(), any(), any());
+        verify(commandLog, never()).record(any(), any(), any(), any(), any());
     }
 
     @Test

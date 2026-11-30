@@ -15,6 +15,7 @@ import {
 import { teslaRangeLabel } from '../../shared/tesla-view.util';
 import { TeslaAlertSettingsComponent } from '../../components/tesla-alert-settings/tesla-alert-settings.component';
 import { TeslaTireSettingsComponent } from '../../components/tesla-tire-settings/tesla-tire-settings.component';
+import { TeslaCommandLogSettingsComponent } from '../../components/tesla-command-log-settings/tesla-command-log-settings.component';
 import { TeslaWeatherSettingsComponent } from '../../components/tesla-weather-settings/tesla-weather-settings.component';
 import { TeslaBatterySettingsComponent } from '../../components/tesla-battery-settings/tesla-battery-settings.component';
 import { TeslaCostSettingsComponent } from '../../components/tesla-cost-settings/tesla-cost-settings.component';
@@ -28,7 +29,7 @@ import { TeslaPlaceSettingsComponent } from '../../components/tesla-place-settin
 @Component({
   selector: 'app-admin-tesla',
   standalone: true,
-  imports: [FormsModule, TeslaAlertSettingsComponent, TeslaTireSettingsComponent, TeslaWeatherSettingsComponent, TeslaBatterySettingsComponent, TeslaCostSettingsComponent,
+  imports: [FormsModule, TeslaAlertSettingsComponent, TeslaTireSettingsComponent, TeslaCommandLogSettingsComponent, TeslaWeatherSettingsComponent, TeslaBatterySettingsComponent, TeslaCostSettingsComponent,
     TeslaPlaceSettingsComponent],
   templateUrl: './admin-tesla.component.html',
   styleUrl: './admin-tesla.component.scss'

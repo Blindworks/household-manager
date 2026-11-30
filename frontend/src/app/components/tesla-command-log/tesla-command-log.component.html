@@ -1,0 +1,55 @@
+<article class="tesla-commands">
+  <header class="tesla-commands__head">
+    <span class="tesla-commands__title">
+      <span class="material-symbols-outlined" aria-hidden="true">terminal</span>
+      Befehle
+    </span>
+    <div class="tesla-commands__filters">
+      @for (range of ranges; track range) {
+        <button type="button" class="tesla-commands__chip" [class.tesla-commands__chip--active]="range === days"
+                (click)="setDays(range)">{{ range }} Tage</button>
+      }
+      <button type="button" class="tesla-commands__chip tesla-commands__chip--failed"
+              [class.tesla-commands__chip--active]="onlyFailed" (click)="toggleOnlyFailed()">Nur Fehler</button>
+    </div>
+  </header>
+
+  @if (loading) {
+    <p class="tesla-commands__empty">Lade Befehle …</p>
+  } @else if (error) {
+    <p class="tesla-commands__error">{{ error }}</p>
+  } @else if (data) {
+    <p class="tesla-commands__summary">
+      {{ data.total }} {{ data.total === 1 ? 'Befehl' : 'Befehle' }} in {{ data.days }} Tagen@if (data.failed > 0) {,
+        <span class="tesla-commands__failed-count">{{ data.failed }} fehlgeschlagen</span>}
+    </p>
+    @if (data.entries.length === 0) {
+      <p class="tesla-commands__empty">{{ onlyFailed ? 'Keine fehlgeschlagenen Befehle.' : 'Keine Befehle in diesem Zeitraum.' }}</p>
+    } @else {
+      <ul class="tesla-commands__list">
+        @for (entry of data.entries; track entry.id) {
+          <li class="tesla-commands__row" [class.tesla-commands__row--failed]="!entry.success">
+            <span class="material-symbols-outlined tesla-commands__status" aria-hidden="true">
+              {{ entry.success ? 'check_circle' : 'error' }}
+            </span>
+            <div class="tesla-commands__main">
+              <strong class="tesla-commands__command">{{ text(entry) }}</strong>
+              <small class="tesla-commands__origin">
+                <span class="material-symbols-outlined" aria-hidden="true">{{ icon(entry) }}</span>
+                {{ entry.originLabel }} · {{ meta(entry) }}
+              </small>
+              @if (!entry.success && entry.errorMessage) {
+                <small class="tesla-commands__message">{{ entry.errorMessage }}</small>
+              }
+            </div>
+            <time class="tesla-commands__time">{{ timeLabel(entry.executedAt) }}</time>
+          </li>
+        }
+      </ul>
+      @if (data.entries.length < (onlyFailed ? data.failed : data.total)) {
+        <p class="tesla-commands__note">Es werden die neuesten {{ data.entries.length }} angezeigt.</p>
+      }
+    }
+  }
+  <p class="tesla-commands__note">Jeder an das Auto gesendete Befehl, aus der App, aus Flows oder per Telegram. Die Aufzeichnung beginnt mit dem Update dieser Funktion.</p>
+</article>

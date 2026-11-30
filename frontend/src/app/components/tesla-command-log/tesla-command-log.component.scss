@@ -1,0 +1,148 @@
+// Colours only via lumina tokens (provided by the /tesla page).
+:host {
+  display: block;
+}
+
+.tesla-commands {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+}
+
+.tesla-commands__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tesla-commands__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.tesla-commands__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tesla-commands__chip {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &--active {
+    background: rgba(var(--tint-rgb, 255, 255, 255), 0.12);
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+}
+
+.tesla-commands__summary {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.tesla-commands__failed-count {
+  color: var(--error, #ffb4ab);
+  font-weight: 600;
+}
+
+.tesla-commands__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 28rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tesla-commands__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.6rem;
+
+  &--failed {
+    background: rgba(var(--tint-rgb, 255, 255, 255), 0.06);
+  }
+}
+
+.tesla-commands__status {
+  font-size: 1.2rem;
+  color: var(--secondary, #6fdc8c);
+
+  .tesla-commands__row--failed & {
+    color: var(--error, #ffb4ab);
+  }
+}
+
+.tesla-commands__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.tesla-commands__command {
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.tesla-commands__origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--on-surface-variant);
+
+  .material-symbols-outlined {
+    font-size: 1rem;
+  }
+}
+
+.tesla-commands__message {
+  color: var(--error, #ffb4ab);
+  overflow-wrap: anywhere;
+}
+
+.tesla-commands__time {
+  color: var(--on-surface-variant);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.tesla-commands__empty,
+.tesla-commands__note {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.tesla-commands__note {
+  font-size: 0.8rem;
+}
+
+.tesla-commands__error {
+  margin: 0;
+  color: var(--error, #ffb4ab);
+}

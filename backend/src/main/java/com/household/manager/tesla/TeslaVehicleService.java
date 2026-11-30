@@ -4,6 +4,8 @@ import com.household.manager.audit.AuditService;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.entitystate.EntityStateUpdate;
 import com.household.manager.tesla.climate.TeslaClimateCommand;
+import com.household.manager.tesla.commandlog.TeslaCommandLogInfo;
+import com.household.manager.tesla.commandlog.TeslaCommandLogService;
 import com.household.manager.tesla.dto.TeslaStatusResponse;
 import com.household.manager.tesla.fleet.FleetVehicleSource;
 import com.household.manager.tesla.dto.TeslaVehicleView;
@@ -53,6 +55,7 @@ public class TeslaVehicleService {
     private final TeslaPlaceService placeService;
     private final Clock clock;
     private final ApplicationEventPublisher eventPublisher;
+    private final TeslaCommandLogService commandLog;
 
     private TeslaVehicleSnapshot vehicle;
     private Boolean atHome;
@@ -188,6 +191,7 @@ public class TeslaVehicleService {
     public TeslaStatusResponse execute(TeslaCommand command, Integer value) {
         return run("tesla.command", OPENING_COMMANDS.contains(command), command.name().toLowerCase(java.util.Locale.ROOT)
                         + (value == null ? "" : "=" + value),
+                TeslaCommandLogInfo.of(command, value),
                 known -> command.validate(value, known == null ? null : known.charge()),
                 (source, vin) -> source.sendCommand(vin, command, value));
     }
@@ -200,21 +204,24 @@ public class TeslaVehicleService {
      */
     public TeslaStatusResponse executeClimate(TeslaClimateCommand command) {
         TeslaClimateCommand validated = command.validate();
-        return run("tesla.climate", false, validated.auditDetail(), known -> { },
+        return run("tesla.climate", false, validated.auditDetail(),
+                TeslaCommandLogInfo.of(validated), known -> { },
                 (source, vin) -> source.sendClimateCommand(vin, validated));
     }
 
     /** Sends a navigation destination (address or saved place) to the car and reloads the state like {@link #execute}. */
     public TeslaStatusResponse navigate(TeslaDestination destination) {
-        return run("tesla.navigation", false, destination.auditDetail(), known -> { },
+        return run("tesla.navigation", false, destination.auditDetail(),
+                TeslaCommandLogInfo.of(destination), known -> { },
                 (source, vin) -> source.sendDestination(vin, destination));
     }
 
     /**
      * Shared command path: checks the setup (and refuses opening commands while driving), validates against the last known state, sends,
-     * audits after success and reloads. A failed reload does not fail the command.
+     * logs the attempt in the command log (success or error), audits after success and reloads. A failed reload does not fail the command.
      */
     private TeslaStatusResponse run(String auditAction, boolean refusedWhileDriving, String detail,
+                                    TeslaCommandLogInfo logInfo,
                                     java.util.function.Consumer<TeslaVehicleSnapshot> validator,
                                     java.util.function.BiConsumer<TeslaVehicleSource, String> sender) {
         TeslaSettings settings = settingsService.current();
@@ -233,7 +240,14 @@ public class TeslaVehicleService {
         }
         validator.accept(known);
         log.info("Tesla-Befehl {} für {} über {}", detail, vin, source.kind());
-        sender.accept(source, vin);
+        Instant sentAt = clock.instant();
+        try {
+            sender.accept(source, vin);
+        } catch (RuntimeException ex) {
+            commandLog.record(logInfo, vin, source.kind(), sentAt, errorText(ex));
+            throw ex;
+        }
+        commandLog.record(logInfo, vin, source.kind(), sentAt, null);
         auditService.record(auditAction, detail + " " + vin + " via " + source.kind());
         try {
             refresh();
@@ -241,6 +255,10 @@ public class TeslaVehicleService {
             log.warn("Tesla-Stand nach Befehl {} nicht nachgeladen: {}", detail, ex.getMessage());
         }
         return status();
+    }
+
+    private static String errorText(RuntimeException ex) {
+        return ex.getMessage() != null && !ex.getMessage().isBlank() ? ex.getMessage() : ex.getClass().getSimpleName();
     }
 
     /**

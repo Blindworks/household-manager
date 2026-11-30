@@ -113,6 +113,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.idle.TeslaIdleController.class,
         com.household.manager.tesla.sentry.TeslaSentryController.class,
         com.household.manager.tesla.software.TeslaSoftwareController.class,
+        com.household.manager.tesla.commandlog.TeslaCommandLogController.class,
         com.household.manager.tesla.state.TeslaStateController.class,
         com.household.manager.tesla.activity.TeslaActivityController.class,
         com.household.manager.tesla.battery.TeslaBatteryController.class,
@@ -203,6 +204,10 @@ class SecurityRulesTest {
     private com.household.manager.tesla.sentry.TeslaSentryService teslaSentryService;
     @MockitoBean
     private com.household.manager.tesla.software.TeslaSoftwareService teslaSoftwareService;
+    @MockitoBean
+    private com.household.manager.tesla.commandlog.TeslaCommandLogService teslaCommandLogService;
+    @MockitoBean
+    private com.household.manager.tesla.commandlog.TeslaCommandLogSettingsService teslaCommandLogSettingsService;
     @MockitoBean
     private com.household.manager.tesla.state.TeslaStateHistoryService teslaStateHistoryService;
     @MockitoBean
@@ -612,6 +617,31 @@ class SecurityRulesTest {
     @WithMockUser(roles = "KIOSK")
     void teslaWaechterVerlaufIstFuerKioskLesbar() throws Exception {
         mockMvc.perform(get("/v1/tesla/sentry")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaBefehlsprotokollIstFuerKioskLesbar() throws Exception {
+        mockMvc.perform(get("/v1/tesla/commands")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaBefehlsprotokollAufbewahrungIstFuerMemberVerboten() throws Exception {
+        mockMvc.perform(get("/v1/tesla/settings/command-log")).andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/tesla/settings/command-log").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"retentionDays\":90}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void teslaBefehlsprotokollAufbewahrungIstFuerAdminErlaubt() throws Exception {
+        when(teslaCommandLogSettingsService.update(90)).thenReturn(90);
+        mockMvc.perform(get("/v1/tesla/settings/command-log")).andExpect(status().isOk());
+        mockMvc.perform(put("/v1/tesla/settings/command-log").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"retentionDays\":90}"))
+                .andExpect(status().isOk());
     }
 
     @Test
