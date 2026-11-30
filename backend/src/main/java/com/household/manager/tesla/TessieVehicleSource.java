@@ -43,6 +43,11 @@ public class TessieVehicleSource implements TeslaVehicleSource {
         apiClient.sendCommand(requireToken(), vin, command, value);
     }
 
+    @Override
+    public void sendDestination(String vin, TeslaDestination destination) {
+        apiClient.share(requireToken(), vin, destination);
+    }
+
     private String requireToken() {
         String token = settingsService.current().apiToken();
         if (token == null || token.isBlank()) {

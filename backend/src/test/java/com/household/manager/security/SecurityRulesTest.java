@@ -119,7 +119,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.cost.TeslaCostController.class,
         com.household.manager.tesla.place.TeslaPlaceController.class,
         com.household.manager.tesla.range.TeslaRealRangeController.class,
-        com.household.manager.tesla.consumption.TeslaConsumptionController.class},
+        com.household.manager.tesla.consumption.TeslaConsumptionController.class,
+        com.household.manager.tesla.navigation.TeslaNavigationController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.household.manager.exception.GlobalExceptionHandler.class))
 @Import({SecurityConfig.class, ServiceTokenAuthFilter.class, DisabledUserSessionFilter.class,
@@ -218,6 +219,8 @@ class SecurityRulesTest {
     private com.household.manager.tesla.range.TeslaRealRangeService teslaRealRangeService;
     @MockitoBean
     private com.household.manager.tesla.consumption.TeslaConsumptionService teslaConsumptionService;
+    @MockitoBean
+    private com.household.manager.tesla.navigation.TeslaNavigationService teslaNavigationService;
 
     @MockitoBean
     private com.household.manager.blaulicht.settings.BlaulichtSettingsService blaulichtSettingsService;
@@ -522,6 +525,23 @@ class SecurityRulesTest {
     void teslaBefehlIstFuerMemberErlaubt() throws Exception {
         mockMvc.perform(post("/v1/tesla/vehicle/commands").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"command\":\"UNLOCK\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaZielSendenIstFuerKioskVerbotenOrteLesenErlaubt() throws Exception {
+        mockMvc.perform(post("/v1/tesla/vehicle/navigation").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"address\":\"Berlin\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/v1/tesla/navigation/places")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaZielSendenIstFuerMemberErlaubt() throws Exception {
+        mockMvc.perform(post("/v1/tesla/vehicle/navigation").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"address\":\"Berlin\"}"))
                 .andExpect(status().isOk());
     }
 

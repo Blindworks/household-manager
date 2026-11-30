@@ -84,6 +84,24 @@ public class TessieApiClient {
         }
     }
 
+    /**
+     * Shares a destination to the car's navigation (Tessie {@code share}: address or "lat,lon").
+     * Parameter names from Tessie's API reference, never run against a real account.
+     */
+    public void share(String token, String vin, TeslaDestination destination) {
+        URI uri = URI.create(properties.getBaseUrl() + "/" + encode(vin) + "/command/share"
+                + "?wait_for_completion=true&value=" + encode(destination.shareText()) + "&locale=de-DE");
+        HttpRequest request = authorized(token, uri, properties.getCommandTimeoutMs())
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        JsonNode body = send(request);
+        if (!body.path("result").asBoolean(false)) {
+            String reason = body.path("reason").asText(body.path("error").asText(""));
+            throw new TeslaException("Das Auto hat das Ziel nicht übernommen"
+                    + (reason.isBlank() ? "." : ": " + reason));
+        }
+    }
+
     /** Query parameters of Tessie's value commands (names from Tessie's API reference, not verified live). */
     static String commandParameters(TeslaCommand command, Integer value) {
         return switch (command) {

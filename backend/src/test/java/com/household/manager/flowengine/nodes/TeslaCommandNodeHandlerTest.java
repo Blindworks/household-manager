@@ -4,7 +4,9 @@ import com.household.manager.flowengine.FlowMessage;
 import com.household.manager.flowengine.NodeResult;
 import com.household.manager.flowengine.model.NodeConfig;
 import com.household.manager.tesla.TeslaCommand;
+import com.household.manager.tesla.TeslaDestination;
 import com.household.manager.tesla.TeslaVehicleService;
+import com.household.manager.tesla.navigation.TeslaNavigationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -24,11 +26,13 @@ class TeslaCommandNodeHandlerTest {
 
     @Mock
     private TeslaVehicleService vehicleService;
+    @Mock
+    private TeslaNavigationService navigationService;
 
     private final FlowMessage msg = FlowMessage.of(Map.of());
 
     private TeslaCommandNodeHandler handler() {
-        return new TeslaCommandNodeHandler(vehicleService);
+        return new TeslaCommandNodeHandler(vehicleService, navigationService);
     }
 
     @Test
@@ -74,8 +78,28 @@ class TeslaCommandNodeHandlerTest {
     }
 
     @Test
+    void navigateSendsTheResolvedDestination() {
+        TeslaDestination office = TeslaDestination.ofCoordinates("Büro", 50.1, 8.7);
+        org.mockito.Mockito.when(navigationService.resolve("Büro")).thenReturn(office);
+
+        NodeResult result = handler().handle(msg,
+                new NodeConfig(Map.of("action", "navigate", "destination", "Büro")), null);
+
+        verify(vehicleService).navigate(office);
+        assertThat(result.outputs()).isNotEmpty();
+    }
+
+    @Test
+    void navigateNeedsADestination() {
+        assertThat(handler().validate(new NodeConfig(Map.of("action", "navigate")))).hasSize(1);
+        assertThat(handler().validate(new NodeConfig(Map.of("action", "navigate", "destination", "  ")))).hasSize(1);
+        assertThat(handler().validate(new NodeConfig(Map.of("action", "navigate", "destination", "Hauptstr. 1, Bad Vilbel"))))
+                .isEmpty();
+    }
+
+    @Test
     void typeAndFieldsAreDescribed() {
         assertThat(handler().type()).isEqualTo("tesla-command");
-        assertThat(handler().fields()).extracting(f -> f.key()).containsExactly("action", "value");
+        assertThat(handler().fields()).extracting(f -> f.key()).containsExactly("action", "value", "destination");
     }
 }

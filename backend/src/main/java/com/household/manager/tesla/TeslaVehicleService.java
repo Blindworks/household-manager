@@ -201,6 +201,12 @@ public class TeslaVehicleService {
                 (source, vin) -> source.sendClimateCommand(vin, validated));
     }
 
+    /** Sends a navigation destination (address or saved place) to the car and reloads the state like {@link #execute}. */
+    public TeslaStatusResponse navigate(TeslaDestination destination) {
+        return run("tesla.navigation", false, destination.auditDetail(), known -> { },
+                (source, vin) -> source.sendDestination(vin, destination));
+    }
+
     /**
      * Shared command path: checks the setup (and refuses opening commands while driving), validates against the last known state, sends,
      * audits after success and reloads. A failed reload does not fail the command.

@@ -231,3 +231,12 @@ export interface TeslaFleetUsage {
   previousMonth: string;
   previousTotalUsd: number;
 }
+
+/** Saved place offered as navigation destination (GET /v1/tesla/navigation/places). */
+export interface TeslaDestinationPlace {
+  id: number;
+  name: string;
+}
+
+/** Destination to send to the car: a free-text address or the id of a saved place. */
+export type TeslaNavigationRequest = { address: string } | { placeId: number };

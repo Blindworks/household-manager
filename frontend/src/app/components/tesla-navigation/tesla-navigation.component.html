@@ -1,0 +1,36 @@
+@if (configured) {
+  <article class="tesla-navigation">
+    <header class="tesla-navigation__head">
+      <span class="tesla-navigation__title">
+        <span class="material-symbols-outlined" aria-hidden="true">near_me</span>
+        Ziel senden
+      </span>
+    </header>
+
+    @if (places.length > 0) {
+      <div class="tesla-navigation__places">
+        @for (place of places; track place.id) {
+          <button type="button" class="tesla-navigation__place" [disabled]="busy" (click)="sendPlace(place)">
+            <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+            {{ place.name }}
+          </button>
+        }
+      </div>
+    }
+
+    <form class="tesla-navigation__form" (ngSubmit)="sendAddress()">
+      <input class="tesla-navigation__input" type="text" name="address" [(ngModel)]="address"
+             [maxlength]="maxLength" placeholder="Adresse, z. B. Hauptstraße 1, Bad Vilbel"
+             aria-label="Adresse" autocomplete="off">
+      <button type="submit" class="tesla-navigation__send" [disabled]="!canSendAddress">An Auto senden</button>
+    </form>
+
+    @if (busy) {
+      <p class="tesla-navigation__status">Wird gesendet …</p>
+    } @else if (error) {
+      <p class="tesla-navigation__error">{{ error }}</p>
+    } @else if (sent) {
+      <p class="tesla-navigation__status">„{{ sent }}“ an das Auto gesendet.</p>
+    }
+  </article>
+}

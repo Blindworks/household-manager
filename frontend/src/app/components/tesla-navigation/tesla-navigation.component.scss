@@ -1,0 +1,97 @@
+// Colours only via lumina tokens (provided by the /tesla page).
+:host {
+  display: block;
+}
+
+:host:empty {
+  display: none;
+}
+
+.tesla-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+}
+
+.tesla-navigation__head {
+  display: flex;
+  align-items: center;
+}
+
+.tesla-navigation__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.tesla-navigation__places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tesla-navigation__place,
+.tesla-navigation__send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.06);
+  color: var(--text-strong);
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .material-symbols-outlined {
+    font-size: 1.1rem;
+  }
+}
+
+.tesla-navigation__send {
+  background: var(--primary, #adc6ff);
+  border-color: transparent;
+  color: var(--on-primary, #002e69);
+  font-weight: 600;
+}
+
+.tesla-navigation__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tesla-navigation__input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.75rem;
+  background: var(--surface-control, rgba(var(--tint-rgb, 255, 255, 255), 0.06));
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.tesla-navigation__status {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.tesla-navigation__error {
+  margin: 0;
+  color: var(--error, #ffb4ab);
+}

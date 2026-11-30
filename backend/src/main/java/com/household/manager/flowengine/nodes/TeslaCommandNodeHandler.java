@@ -8,7 +8,9 @@ import com.household.manager.flowengine.NodeHandler;
 import com.household.manager.flowengine.NodeResult;
 import com.household.manager.flowengine.model.NodeConfig;
 import com.household.manager.tesla.TeslaCommand;
+import com.household.manager.tesla.TeslaDestination;
 import com.household.manager.tesla.TeslaVehicleService;
+import com.household.manager.tesla.navigation.TeslaNavigationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +25,8 @@ import java.util.Map;
  *
  * <p>Only commands that never open the car are offered: unlocking, frunk, trunk and venting the
  * windows are deliberately not expressible here (a flow must never open the car unattended).
+ * Action {@code navigate} sends {@code destination} (a saved place name, else an address) to
+ * the car's navigation through {@link TeslaNavigationService}.
  * Each run is one billed command and wakes the car. Device errors are not swallowed, so a
  * following notification only goes out when the command went through.
  */
@@ -32,8 +36,11 @@ public class TeslaCommandNodeHandler implements NodeHandler {
 
     /** Flow action name → command. The single list of what a flow may send. */
     static final Map<String, TeslaCommand> ACTIONS = actions();
+    /** Sends a navigation destination instead of a {@link TeslaCommand}. */
+    static final String NAVIGATE = "navigate";
 
     private final TeslaVehicleService vehicleService;
+    private final TeslaNavigationService navigationService;
 
     private static Map<String, TeslaCommand> actions() {
         Map<String, TeslaCommand> actions = new LinkedHashMap<>();
@@ -55,7 +62,9 @@ public class TeslaCommandNodeHandler implements NodeHandler {
     }
 
     private static List<String> actionNames() {
-        return List.copyOf(ACTIONS.keySet());
+        List<String> names = new ArrayList<>(ACTIONS.keySet());
+        names.add(NAVIGATE);
+        return List.copyOf(names);
     }
 
     @Override
@@ -71,6 +80,15 @@ public class TeslaCommandNodeHandler implements NodeHandler {
     @Override
     public List<String> validate(NodeConfig config) {
         List<String> errors = new ArrayList<>();
+        if (config.string("action").filter(NAVIGATE::equals).isPresent()) {
+            String destination = config.string("destination").orElse("");
+            try {
+                TeslaDestination.ofAddress(destination);
+            } catch (IllegalArgumentException ex) {
+                errors.add("destination: " + ex.getMessage());
+            }
+            return errors;
+        }
         TeslaCommand command = config.string("action").map(ACTIONS::get).orElse(null);
         if (command == null) {
             errors.add("action muss eine von " + String.join(", ", actionNames()) + " sein");
@@ -93,7 +111,12 @@ public class TeslaCommandNodeHandler implements NodeHandler {
 
     @Override
     public NodeResult handle(FlowMessage message, NodeConfig config, NodeContext ctx) {
-        TeslaCommand command = ACTIONS.get(config.string("action").orElseThrow());
+        String action = config.string("action").orElseThrow();
+        if (NAVIGATE.equals(action)) {
+            vehicleService.navigate(navigationService.resolve(config.string("destination").orElse("")));
+            return NodeResult.single(message);
+        }
+        TeslaCommand command = ACTIONS.get(action);
         vehicleService.execute(command, command.takesValue() ? value(config) : null);
         return NodeResult.single(message);
     }
@@ -115,6 +138,8 @@ public class TeslaCommandNodeHandler implements NodeHandler {
     public List<NodeFieldDescriptor> fields() {
         return List.of(
                 NodeFieldDescriptor.enumField("action", "Aktion", true, actionNames()),
-                NodeFieldDescriptor.field("value", "Wert (Ladelimit % bzw. Ladestrom A)", NodeFieldType.NUMBER, false));
+                NodeFieldDescriptor.field("value", "Wert (Ladelimit % bzw. Ladestrom A)", NodeFieldType.NUMBER, false),
+                NodeFieldDescriptor.field("destination", "Ziel (Name eines gespeicherten Orts oder Adresse, nur bei navigate)",
+                        NodeFieldType.STRING, false));
     }
 }
