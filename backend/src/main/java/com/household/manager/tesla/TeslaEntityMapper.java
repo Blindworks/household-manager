@@ -19,7 +19,16 @@ import java.util.Map;
  * {@code sensor.tesla_<vin>_charging} (Ladezustand klein geschrieben, z. B. {@code charging},
  * {@code complete}, {@code disconnected}), {@code lock.tesla_<vin>} ({@code locked}/{@code unlocked}) und
  * {@code binary_sensor.tesla_<vin>_sentry} (sentry mode, {@code on}/{@code off}).
- * Bewusst kein {@code deviceClass} (siehe Blink). Ohne bekannten Wert wird die Entität nicht gemeldet.
+ *
+ * <p>For flows (triggers and conditions) additionally:
+ * {@code sensor.tesla_<vin>_charging_power} (kW), {@code sensor.tesla_<vin>_charge_limit} (%),
+ * {@code binary_sensor.tesla_<vin>_plugged_in}, {@code binary_sensor.tesla_<vin>_home} ("at home" rule of
+ * {@code TeslaVehicleService}, with position attributes), {@code binary_sensor.tesla_<vin>_driving}
+ * (gear D/R/N), {@code binary_sensor.tesla_<vin>_climate} and
+ * {@code sensor.tesla_<vin>_inside_temperature}/{@code _outside_temperature} (°C).
+ * All come from the regular poll, none costs an extra Tesla request.
+ *
+ * <p>Bewusst kein {@code deviceClass} (siehe Blink). Ohne bekannten Wert wird die Entität nicht gemeldet.
  */
 @Component
 public class TeslaEntityMapper {
@@ -50,7 +59,65 @@ public class TeslaEntityMapper {
             updates.add(update(EntityDomain.BINARY_SENSOR, ref, "sentry", name + " Wächtermodus",
                     vehicle.sentryMode() ? "on" : "off", attributes));
         }
+        addFlowEntities(updates, vehicle, atHome, ref, name, attributes);
         return updates;
+    }
+
+    private static void addFlowEntities(List<EntityStateUpdate> updates, TeslaVehicleSnapshot vehicle,
+                                        Boolean atHome, String ref, String name, Map<String, Object> attributes) {
+        if (vehicle.chargerPowerKw() != null) {
+            updates.add(update(EntityDomain.SENSOR, ref, "charging_power", name + " Ladeleistung",
+                    number(vehicle.chargerPowerKw()), withUnit(attributes, "kW")));
+        }
+        if (vehicle.chargeLimit() != null) {
+            updates.add(update(EntityDomain.SENSOR, ref, "charge_limit", name + " Ladelimit",
+                    String.valueOf(vehicle.chargeLimit()), withUnit(attributes, "%")));
+        }
+        if (vehicle.pluggedIn() != null) {
+            updates.add(update(EntityDomain.BINARY_SENSOR, ref, "plugged_in", name + " Ladekabel",
+                    onOff(vehicle.pluggedIn()), attributes));
+        }
+        if (atHome != null) {
+            updates.add(update(EntityDomain.BINARY_SENSOR, ref, "home", name + " Zuhause",
+                    onOff(atHome), withPosition(attributes, vehicle)));
+        }
+        // Tesla sends no gear while parked, so a known vehicle state with no gear counts as parked.
+        if (vehicle.shiftState() != null || vehicle.vehicleState() != null) {
+            updates.add(update(EntityDomain.BINARY_SENSOR, ref, "driving", name + " Fährt",
+                    onOff(vehicle.isDriving()), withPosition(attributes, vehicle)));
+        }
+        if (vehicle.climateOn() != null) {
+            updates.add(update(EntityDomain.BINARY_SENSOR, ref, "climate", name + " Klima",
+                    onOff(vehicle.climateOn()), attributes));
+        }
+        if (vehicle.insideTemp() != null) {
+            updates.add(update(EntityDomain.SENSOR, ref, "inside_temperature", name + " Innentemperatur",
+                    number(vehicle.insideTemp()), withUnit(attributes, "°C")));
+        }
+        if (vehicle.outsideTemp() != null) {
+            updates.add(update(EntityDomain.SENSOR, ref, "outside_temperature", name + " Außentemperatur",
+                    number(vehicle.outsideTemp()), withUnit(attributes, "°C")));
+        }
+    }
+
+    private static String onOff(boolean value) {
+        return value ? "on" : "off";
+    }
+
+    /** One decimal, without a trailing ".0" ("7.4", "11"). */
+    private static String number(double value) {
+        return java.math.BigDecimal.valueOf(value).setScale(1, java.math.RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString();
+    }
+
+    private static Map<String, Object> withPosition(Map<String, Object> attributes, TeslaVehicleSnapshot vehicle) {
+        Map<String, Object> copy = new HashMap<>(attributes);
+        putIfPresent(copy, "latitude", vehicle.latitude());
+        putIfPresent(copy, "longitude", vehicle.longitude());
+        putIfPresent(copy, "heading", vehicle.heading());
+        putIfPresent(copy, "positionTime", vehicle.positionAt() == null ? null : vehicle.positionAt().toString());
+        putIfPresent(copy, "shiftState", vehicle.shiftState());
+        return copy;
     }
 
     public static String entityId(EntityDomain domain, String vin, String suffix) {
@@ -80,6 +147,8 @@ public class TeslaEntityMapper {
         putIfPresent(attributes, "climateOn", vehicle.climateOn());
         putIfPresent(attributes, "sentryMode", vehicle.sentryMode());
         putIfPresent(attributes, "insideTemp", vehicle.insideTemp());
+        putIfPresent(attributes, "outsideTemp", vehicle.outsideTemp());
+        putIfPresent(attributes, "chargerPowerKw", vehicle.chargerPowerKw());
         putIfPresent(attributes, "atHome", atHome);
         putIfPresent(attributes, "vehicleState", vehicle.vehicleState());
         TeslaOpenings openings = vehicle.openings();

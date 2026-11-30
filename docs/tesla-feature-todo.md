@@ -281,38 +281,18 @@ be checked against Tesla's current documentation when the item is implemented
 
 ## P3 — comfort, schedules and settings
 
-- [ ] **Automations** — HHM: ❌ as Tesla-specific · Needs: flow nodes · Effort: M
-  Do **not** build a second automation engine: add a flow node `tesla-command`
-  and Tesla entities/events as triggers. Tessie's trigger types map to existing
-  flow triggers:
-  - [ ] Repeating at time/days, optionally only at a location (`schedule-trigger` + location condition)
-  - [ ] One-off at date/time
-  - [ ] On arrival / on departure at a place (location entity change)
-  - [ ] On plugged in
-  - [ ] On sentry motion / sentry alarm
-  - [ ] Option "show notification when it ran" (flow: add a `push-send` branch)
-  - [ ] Automation history (Tessie "Verlauf") — covered by our system log
-  Actions offered by Tessie's automations (the `tesla-command` node needs all of
-  them): start/stop climate, set temperature, all seat heaters on/off, single
-  seat heater on/off, steering wheel heater on/off, defrost on/off, start/stop
-  charging, set charge limit, set charging amps, lock, unlock, open frunk,
-  open/close trunk, open/unlatch and close charge port, vent and close windows,
-  sentry on/off, valet on/off, camp/keep/dog mode on/off, keep accessory power
-  on/off, low power mode on/off, cabin overheat protection and its temperature,
-  flash lights, honk, fart, navigate to place, trigger HomeLink, remote start.
-  Flow examples: climate on weekday mornings when home, sentry off on arrival
-  home, close windows when plugged in.
-- [ ] **Vehicle schedules (car-side)** — HHM: 🟡 (display only) · Needs: CMD · Effort: M
-  Tessie dashboard: two lists (preconditioning, charging), each entry with time,
-  days or one-off, location, on/off toggle.
-  - [ ] Scheduled charging (`set_scheduled_charging`)
-  - [ ] Scheduled departure / preconditioning (`set_scheduled_departure`)
-  - [ ] Newer schedule lists: add/remove charge schedule, add/remove precondition schedule (`add_charge_schedule`, `remove_charge_schedule`, `add_precondition_schedule`, `remove_precondition_schedule`)
-- [ ] **Low power mode** — HHM: ❌ · Needs: CMD (verify Fleet API name) · Effort: S
-- [ ] **Keep accessory power** — HHM: ❌ · Needs: CMD (verify name) · Effort: S
-  Tessie dashboard: both as buttons on the battery panel, next to drain rate
-  (%/h) and energy remaining (kWh).
-- [ ] **Software update** schedule / cancel — HHM: ❌ · Needs: CMD `schedule_software_update`, `cancel_software_update`; API `SoftwareUpdateVersion`, `SoftwareUpdateDownloadPercentComplete` · Effort: S
+Scope decided on 2026-11-30: no Tesla-specific automation engine. Tesla data goes
+into the existing flow system as entities; P3 keeps only the four features below.
+
+- [x] **Automations → entities and a flow node** — HHM: ✅ (2026-11-30) · Needs: HHM · Effort: M
+  Tesla entities for flow triggers/conditions (all from the regular poll, no extra
+  Tesla request): battery, range, charging state, charging power, charge limit,
+  plugged in, at home (with position), driving, climate, inside/outside
+  temperature, lock, sentry. Flow action node `tesla-command` (lock, climate,
+  defrost, charging start/stop, charge limit, charging amps, sentry, charge port,
+  close windows). Commands that open the car (unlock, frunk, trunk, vent windows)
+  are deliberately not available in flows. Flow examples: climate on weekday
+  mornings when home, sentry off on arrival home, close windows when plugged in.
 - [ ] **Saved places** — HHM: 🟡 (one home for the dog tracker, own one for charging) · Needs: HHM · Effort: M
   Tessie dashboard: list with filter, "add place"; per place: name, map with a
   radius slider, "set as home", "send to car" (navigation), charging price per
@@ -320,21 +300,14 @@ be checked against Tesla's current documentation when the item is implemented
   history". Places feed arrive/leave alerts, automations and charge costs.
 - [ ] **Navigation: send destination** — HHM: ❌ · Needs: CMD `share` / `navigation_request` · Effort: S
   E.g. from a saved place, a calendar entry or a favorite charging station.
-- [ ] **HomeLink** — HHM: ❌ · Needs: CMD `trigger_homelink` (requires location) · Effort: S
-- [ ] **Keyless driving** (remote start) — HHM: ❌ · Needs: CMD `remote_start_drive` · Effort: S — confirm dialog, MEMBER only
-- [ ] **Valet mode** on/off — HHM: ❌ · Needs: CMD `set_valet_mode` · Effort: S
-- [ ] **Speed limit mode**: set limit, enable/disable, clear PIN — HHM: ❌ · Needs: CMD `speed_limit_*` · Effort: S
-- [ ] **Guest mode** on/off — HHM: ❌ · Needs: CMD `guest_mode` · Effort: S
-- [ ] **Drivers and invitations**: list/remove drivers, create/revoke invitations — HHM: ❌ · Needs: API `drivers`, `invitations` · Effort: M — ADMIN only
-- [ ] **License plate** stored per vehicle (admin page) — HHM: ❌ · Needs: HHM · Effort: S
 - [ ] **Nearby charging** — HHM: 🟡 (own charging module) · Needs: API `nearby_charging_sites` · Effort: S
   Show Supercharger availability from Tesla next to our EnBW/supercharge.info data.
 - [ ] **Weather at the car** — HHM: 🟡 (home weather only) · Effort: S — reuse our DWD client for the car location.
-- [ ] **Settings** (admin page "Tesla") — HHM: 🟡 (token, VIN, interval) · Effort: S
-  Tessie settings worth copying: units and display, electricity cost (default
-  price per kWh), fuel cost (price and consumption of a comparable car for the
-  savings figures), Tesla account connection status, data export (raw data
-  CSV/JSON).
+
+Dropped from P3 (2026-11-30, not planned): Tesla-specific automation triggers
+and history, vehicle schedules (car-side), low power mode, keep accessory power,
+software update schedule/cancel, HomeLink, keyless driving, valet mode, speed
+limit mode, guest mode, drivers and invitations, license plate, further settings.
 
 ## P4 — niche / later
 

@@ -8,7 +8,7 @@
 export type NodeCategory = 'trigger' | 'logic' | 'action';
 
 /** Nicht-Trigger-Typen, die als „Aktion" gelten (Rest ist „Logik"). */
-const ACTION_TYPES = new Set(['alexa-announce', 'alexa-sound', 'switch-device', 'nuki-lock-action', 'telegram-send', 'push-send', 'light-set', 'helper-set']);
+const ACTION_TYPES = new Set(['alexa-announce', 'alexa-sound', 'switch-device', 'nuki-lock-action', 'telegram-send', 'push-send', 'light-set', 'helper-set', 'tesla-command']);
 
 /** Menschenlesbare Beschriftungen je Node-Typ. */
 const LABELS: Record<string, string> = {
@@ -28,7 +28,8 @@ const LABELS: Record<string, string> = {
   'telegram-send': 'Telegram-Nachricht',
   'push-send': 'Push-Nachricht',
   'light-set': 'Licht setzen',
-  'helper-set': 'Helfer setzen'
+  'helper-set': 'Helfer setzen',
+  'tesla-command': 'Tesla-Befehl'
 };
 
 /** Ordnet einen Node-Typ seiner Kategorie zu (Trigger schlägt Aktion/Logik). */

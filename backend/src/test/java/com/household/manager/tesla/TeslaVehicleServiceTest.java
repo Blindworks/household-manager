@@ -96,7 +96,7 @@ class TeslaVehicleServiceTest {
         verify(entityStateService, atLeastOnce()).reportState(captor.capture());
         assertThat(captor.getAllValues()).filteredOn(u -> "unavailable".equals(u.state()))
                 .allSatisfy(u -> assertThat(u.attributes()).isNotEmpty())
-                .hasSize(4);
+                .hasSize(12);
     }
 
     @Test
