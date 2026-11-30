@@ -263,11 +263,13 @@ be checked against Tesla's current documentation when the item is implemented
   VPS relay. Parked until telemetry runs.
 - [ ] **Historical states** — HHM: ❌ · Needs: HHM time series · Effort: M
   Generic history of key values (battery, range, temps) for charts in the view.
-- [ ] **Cost forecast and savings tips** — HHM: ❌ · Needs: charge + idle history · Effort: M
+- [ ] **Cost forecast and savings tips** — HHM: 🟡 (2026-11-30, card "Kostenprognose" on `/tesla`) · Needs: charge + idle history · Effort: M
   Tessie dashboard ("Kostenprognosen"): expected charging cost per month, year
   and 5 years, split into home / Supercharger / other, from the last 30 days.
   Plus recommendations with a yearly saving: idle efficiency, charging schedule
   (off-peak), energy tariff, sentry usage, tire pressure, wheel size.
+  - [x] Forecast per month / year / 5 years from the recorded charges of the last 30 or 90 days, split into home / Supercharger / on the road, cost per 100 km; prices and AC loss on Admin → Tesla (home falls back to the utility electricity price)
+  - [ ] Savings tips with a yearly saving
 
 ## P3 — comfort, schedules and settings
 

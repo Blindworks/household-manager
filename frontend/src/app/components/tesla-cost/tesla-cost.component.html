@@ -1,0 +1,65 @@
+<article class="tesla-consumption tesla-cost">
+  <header class="tesla-consumption__head">
+    <span class="tesla-consumption__title">
+      <span class="material-symbols-outlined" aria-hidden="true">euro</span>
+      Kostenprognose
+    </span>
+    <div class="tesla-consumption__ranges" role="group" aria-label="Grundlage">
+      @for (r of ranges; track r.label) {
+        <button type="button" class="tesla-consumption__range" [class.tesla-consumption__range--active]="r === range"
+                (click)="selectRange(r)">{{ r.label }}</button>
+      }
+    </div>
+  </header>
+
+  @if (error) {
+    <p class="tesla-consumption__error">{{ error }}</p>
+  } @else if (!forecast) {
+    <p class="tesla-consumption__empty">Lade Kostenprognose …</p>
+  } @else if (hint) {
+    <p class="tesla-consumption__hint">{{ hint }}</p>
+  } @else {
+    <dl class="tesla-consumption__stats">
+      <div>
+        <dt>Pro Monat</dt>
+        <dd>{{ euro(forecast.perMonth) }}</dd>
+      </div>
+      <div>
+        <dt>Pro Jahr</dt>
+        <dd>{{ euro(forecast.perYear, 0) }}</dd>
+      </div>
+      <div>
+        <dt>5 Jahre</dt>
+        <dd>{{ euro(forecast.perFiveYears, 0) }}</dd>
+      </div>
+      <div>
+        <dt>Pro 100 km</dt>
+        <dd>{{ euro(forecast.costPer100Km) }}
+          <small>{{ km(forecast.distanceKm) }} gefahren</small>
+        </dd>
+      </div>
+    </dl>
+
+    <ul class="tesla-cost__buckets">
+      @for (b of forecast.buckets; track b.kind) {
+        <li class="tesla-cost__bucket">
+          <span class="tesla-cost__bucket-name">
+            {{ kind(b.kind) }}
+            <small>{{ b.sessions }} {{ b.sessions === 1 ? 'Ladung' : 'Ladungen' }} · {{ kwh(b.gridKwh) }} · {{ price(b, forecast) }}</small>
+          </span>
+          <span class="tesla-cost__bucket-cost" [class.tesla-cost__bucket-cost--missing]="b.priceMissing">
+            {{ euro(b.cost) }}
+          </span>
+        </li>
+      }
+    </ul>
+
+    <p class="tesla-consumption__small">
+      In {{ forecast.days }} Tagen: {{ euro(forecast.cost) }} für {{ kwh(forecast.gridKwh) }} aus dem Netz
+      ({{ kwh(forecast.energyAddedKwh) }} in die Batterie, {{ forecast.acLossPercent }} % Ladeverluste bei AC).
+    </p>
+    @for (note of notes; track note) {
+      <p class="tesla-consumption__small">{{ note }}</p>
+    }
+  }
+</article>
