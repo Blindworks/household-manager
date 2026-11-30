@@ -112,7 +112,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.charge.TeslaChargeController.class,
         com.household.manager.tesla.idle.TeslaIdleController.class,
         com.household.manager.tesla.sentry.TeslaSentryController.class,
-        com.household.manager.tesla.activity.TeslaActivityController.class},
+        com.household.manager.tesla.activity.TeslaActivityController.class,
+        com.household.manager.tesla.battery.TeslaBatteryController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.household.manager.exception.GlobalExceptionHandler.class))
 @Import({SecurityConfig.class, ServiceTokenAuthFilter.class, DisabledUserSessionFilter.class,
@@ -193,6 +194,10 @@ class SecurityRulesTest {
     private com.household.manager.tesla.sentry.TeslaSentryService teslaSentryService;
     @MockitoBean
     private com.household.manager.tesla.activity.TeslaActivityService teslaActivityService;
+    @MockitoBean
+    private com.household.manager.tesla.battery.TeslaBatteryHealthService teslaBatteryHealthService;
+    @MockitoBean
+    private com.household.manager.tesla.battery.TeslaBatterySettingsService teslaBatterySettingsService;
 
     @MockitoBean
     private com.household.manager.blaulicht.settings.BlaulichtSettingsService blaulichtSettingsService;
@@ -553,6 +558,33 @@ class SecurityRulesTest {
     @WithMockUser(roles = "KIOSK")
     void teslaAktivitaetIstFuerKioskLesbar() throws Exception {
         mockMvc.perform(get("/v1/tesla/activity")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaBatteriezustandIstFuerKioskLesbar() throws Exception {
+        mockMvc.perform(get("/v1/tesla/battery")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaBatterieNeuwerteSindFuerMemberVerboten() throws Exception {
+        mockMvc.perform(get("/v1/tesla/settings/battery")).andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/tesla/settings/battery").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"originalCapacityKwh\":75}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void teslaBatterieNeuwerteSindFuerAdminErlaubt() throws Exception {
+        var values = new com.household.manager.tesla.battery.TeslaBatterySettingsService.Values(75.0, null);
+        when(teslaBatterySettingsService.current()).thenReturn(values);
+        when(teslaBatterySettingsService.update(75.0, null)).thenReturn(values);
+        mockMvc.perform(get("/v1/tesla/settings/battery")).andExpect(status().isOk());
+        mockMvc.perform(put("/v1/tesla/settings/battery").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"originalCapacityKwh\":75}"))
+                .andExpect(status().isOk());
     }
 
     @Test

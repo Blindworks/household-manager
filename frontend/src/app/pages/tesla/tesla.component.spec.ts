@@ -45,7 +45,7 @@ describe('TeslaComponent', () => {
 
   it('shows all Tesla feature cards', () => {
     for (const tag of ['app-tesla-map', 'app-tesla-charging-panel', 'app-tesla-climate', 'app-tesla-openings',
-      'app-tesla-tires', 'app-tesla-drives', 'app-tesla-charges', 'app-tesla-idles']) {
+      'app-tesla-tires', 'app-tesla-battery', 'app-tesla-drives', 'app-tesla-charges', 'app-tesla-idles']) {
       expect(fixture.nativeElement.querySelector(tag)).withContext(tag).not.toBeNull();
     }
   });

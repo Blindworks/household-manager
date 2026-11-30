@@ -15,6 +15,7 @@ import {
 import { teslaRangeLabel } from '../../shared/tesla-view.util';
 import { TeslaAlertSettingsComponent } from '../../components/tesla-alert-settings/tesla-alert-settings.component';
 import { TeslaTireSettingsComponent } from '../../components/tesla-tire-settings/tesla-tire-settings.component';
+import { TeslaBatterySettingsComponent } from '../../components/tesla-battery-settings/tesla-battery-settings.component';
 
 /**
  * Admin-Seite „Tesla“: Quelle (Tessie oder Tesla direkt), Tessie-Token, Fleet-API-Zugang,
@@ -24,7 +25,7 @@ import { TeslaTireSettingsComponent } from '../../components/tesla-tire-settings
 @Component({
   selector: 'app-admin-tesla',
   standalone: true,
-  imports: [FormsModule, TeslaAlertSettingsComponent, TeslaTireSettingsComponent],
+  imports: [FormsModule, TeslaAlertSettingsComponent, TeslaTireSettingsComponent, TeslaBatterySettingsComponent],
   templateUrl: './admin-tesla.component.html',
   styleUrl: './admin-tesla.component.scss'
 })

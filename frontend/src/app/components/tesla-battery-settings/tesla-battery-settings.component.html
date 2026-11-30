@@ -1,0 +1,29 @@
+<section class="tire-settings">
+  <h2>Batteriezustand</h2>
+  <p class="tire-settings__hint">
+    Werte des Autos im Neuzustand. Daran misst die Tesla-Seite Zustand und Degradation der Batterie; ohne sie
+    zeigt sie nur die geschätzte Kapazität und Reichweite. Die Reichweite bei 100 % ist genauer (z. B. aus der
+    Tesla-App kurz nach der Auslieferung), die nutzbare Kapazität reicht als Ersatz. Leer lassen = nicht gesetzt.
+  </p>
+  @if (settings) {
+    <form class="tire-settings__row" (ngSubmit)="save()">
+      <label class="tire-settings__field">
+        <span>Nutzbare Kapazität neu (kWh)</span>
+        <input type="number" name="originalCapacityKwh" step="0.1"
+               [min]="settings.minCapacityKwh" [max]="settings.maxCapacityKwh" [(ngModel)]="capacity">
+      </label>
+      <label class="tire-settings__field">
+        <span>Reichweite bei 100 % neu (km)</span>
+        <input type="number" name="originalMaxRangeKm" step="1"
+               [min]="settings.minMaxRangeKm" [max]="settings.maxMaxRangeKm" [(ngModel)]="maxRange">
+      </label>
+      <button type="submit" [disabled]="!canSave">Speichern</button>
+    </form>
+    <p class="tire-settings__hint tire-settings__hint--small">
+      Erlaubt: {{ settings.minCapacityKwh }} bis {{ settings.maxCapacityKwh }} kWh, {{ settings.minMaxRangeKm }} bis {{ settings.maxMaxRangeKm }} km.
+    </p>
+  }
+  @if (message) {
+    <p class="tire-settings__message" [class.tire-settings__message--error]="messageIsError" role="status">{{ message }}</p>
+  }
+</section>

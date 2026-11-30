@@ -219,13 +219,20 @@ be checked against Tesla's current documentation when the item is implemented
     map, battery and range used, %/h), 7/30/90 days with totals
   - [ ] Security events (motion, alarm) with map and clips (need Fleet
     Telemetry, not possible with polling)
-- [ ] **Battery health** — HHM: ❌ · Needs: API `EnergyRemaining`, `PackVoltage`, `RatedRange`… + HHM · Effort: L
+- [x] **Battery health** — HHM: 🟡 (2026-11-30, card "Batteriezustand" on `/tesla`) · Needs: API `EnergyRemaining`, `PackVoltage`, `RatedRange`… + HHM · Effort: L
   Tessie dashboard: health % and degradation % with a bar against the fleet,
   capacity original vs. current (kWh) with a chart over odometer and the fleet
   average, max range (after each charge > 5 kWh), charge cycles, lifetime energy
   used and lifetime energy charged (kWh) as charts; hint "charge to 100 % once
   for better values"; "set battery date" (replaced on), CSV export. Settings on
   an admin page.
+  - [x] Health and degradation %, current usable capacity and max range at 100 %
+    vs. the original values (Admin → Tesla), equivalent cycles and energy charged,
+    chart per charge (`GET /v1/tesla/battery`), all from the recorded charges
+    (`tesla_charge`), no extra Tesla API calls, no own table
+  - [ ] Fleet comparison, chart over odometer against the fleet average,
+    "battery replaced on" date, lifetime energy used, CSV export
+  - [ ] Use the estimated capacity for kWh/cost of idle drain and drives
 - [ ] **Real-world range** — HHM: ❌ · Needs: drive history · Effort: M
   Range from own observed consumption (basis selectable: all time / last N km).
 - [ ] **Consumption** — HHM: ❌ · Needs: drive history · Effort: M
