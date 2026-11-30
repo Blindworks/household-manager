@@ -212,9 +212,13 @@ be checked against Tesla's current documentation when the item is implemented
     battery level at the recorded points (`GET /v1/tesla/activity`)
   - [ ] Charts for range, odometer, temperatures and power (need a stored
     time series of polls), CSV export
-- [ ] **Sentry tracking** — HHM: ❌ · Needs: API `SentryMode` + alerts · Effort: M
+- [x] **Sentry tracking** — HHM: 🟡 (2026-11-30, card "Wächter-Verlauf" on `/tesla`) · Needs: API `SentryMode` + alerts · Effort: M
   Tessie dashboard ("Activity → Sentry", paid tier): map and timeline of all
   security events detected by the car.
+  - [x] Sentry periods from the regular poll (start/end, place home/away on a
+    map, battery and range used, %/h), 7/30/90 days with totals
+  - [ ] Security events (motion, alarm) with map and clips (need Fleet
+    Telemetry, not possible with polling)
 - [ ] **Battery health** — HHM: ❌ · Needs: API `EnergyRemaining`, `PackVoltage`, `RatedRange`… + HHM · Effort: L
   Tessie dashboard: health % and degradation % with a bar against the fleet,
   capacity original vs. current (kWh) with a chart over odometer and the fleet

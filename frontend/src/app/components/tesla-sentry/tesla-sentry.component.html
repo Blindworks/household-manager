@@ -1,0 +1,59 @@
+<article class="tesla-sentry">
+  <header class="tesla-sentry__head">
+    <span class="tesla-sentry__title">
+      <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+      Wächter-Verlauf
+    </span>
+    <div class="tesla-sentry__ranges">
+      @for (option of rangeOptions; track option) {
+        <button type="button" class="tesla-sentry__range" [class.tesla-sentry__range--active]="option === days"
+                (click)="setDays(option)">{{ option }} Tage</button>
+      }
+    </div>
+  </header>
+
+  @if (data) {
+    <p class="tesla-sentry__total">
+      {{ data.count }} × Wächter · {{ formatDuration(data.totalMinutes) }} · {{ formatBatteryUsed(data.totalBatteryUsed) }}
+      @if (placeSplit(data.homeMinutes, data.awayMinutes); as split) {
+        <small>{{ split }}</small>
+      }
+    </p>
+  }
+
+  @if (loading) {
+    <p class="tesla-sentry__empty">Lade Wächter-Verlauf …</p>
+  } @else if (error) {
+    <p class="tesla-sentry__empty">{{ error }}</p>
+  } @else if (rows.length === 0) {
+    <p class="tesla-sentry__empty">Noch keine Wächter-Phasen aufgezeichnet.</p>
+  } @else {
+    <ul class="tesla-sentry__list">
+      @for (session of rows; track keyOf(session)) {
+        <li>
+          <button type="button" class="tesla-sentry__row" [class.tesla-sentry__row--ongoing]="session.ongoing"
+                  [class.tesla-sentry__row--selected]="keyOf(session) === selectedKey"
+                  [attr.data-sentry]="keyOf(session)" (click)="toggle(session)">
+            <span class="tesla-sentry__when">
+              <strong>{{ session.ongoing ? 'Jetzt' : dayLabel(session) }}</strong>
+              <small>{{ timeLabel(session) }}</small>
+            </span>
+            <span class="tesla-sentry__where">
+              {{ placeLabel(session) }}
+              @if (session.ongoing) {
+                <span class="tesla-sentry__badge">aktiv</span>
+              }
+              <small>{{ facts(session).join(' · ') }}</small>
+            </span>
+            <strong class="tesla-sentry__duration">{{ formatBatteryUsed(session.batteryUsed) }}</strong>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="tesla-sentry__map-area" [hidden]="placed.length === 0">
+    <div #mapContainer class="tesla-sentry__map"></div>
+  </div>
+  <p class="tesla-sentry__note">Aus den regulären Abfragen abgeleitet, Zeiten auf das Abfrageintervall genau. Bewegungen und Alarme des Wächters sieht man nur mit Live-Telemetrie.</p>
+</article>

@@ -241,5 +241,7 @@
     <include file="db/changelog/changes/20261130-0135-index-tesla-charge.xml"/>
     <include file="db/changelog/changes/20261130-0136-create-tesla-idle.xml"/>
     <include file="db/changelog/changes/20261130-0137-index-tesla-idle.xml"/>
+    <include file="db/changelog/changes/20261130-0138-create-tesla-sentry.xml"/>
+    <include file="db/changelog/changes/20261130-0139-index-tesla-sentry.xml"/>
 
 </databaseChangeLog>
