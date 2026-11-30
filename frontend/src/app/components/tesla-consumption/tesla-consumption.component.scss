@@ -1,0 +1,161 @@
+// Colours only via lumina tokens (provided by the /tesla page).
+:host {
+  display: block;
+}
+
+.tesla-consumption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+}
+
+.tesla-consumption__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tesla-consumption__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.tesla-consumption__ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.tesla-consumption__range {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--on-surface-variant);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &--active {
+    background: rgba(var(--tint-rgb, 255, 255, 255), 0.12);
+    color: var(--text-strong);
+  }
+}
+
+.tesla-consumption__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+
+  dt {
+    font-size: 0.8rem;
+    color: var(--on-surface-variant);
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-strong);
+
+    small {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+    }
+  }
+}
+
+.tesla-consumption__chart {
+  height: 220px;
+}
+
+.tesla-consumption__subtitle {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.tesla-consumption__bands {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tesla-consumption__band {
+  display: grid;
+  grid-template-columns: 7rem 1fr 7rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.tesla-consumption__band-label {
+  color: var(--on-surface-variant);
+}
+
+.tesla-consumption__band-bar {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.08);
+  overflow: hidden;
+}
+
+.tesla-consumption__band-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary, #7cb8ff);
+}
+
+.tesla-consumption__band-value {
+  text-align: right;
+  color: var(--text-strong);
+
+  small {
+    margin-left: 0.3rem;
+    color: var(--on-surface-variant);
+  }
+}
+
+.tesla-consumption__small {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+
+.tesla-consumption__hint {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.06);
+  font-size: 0.9rem;
+}
+
+.tesla-consumption__empty,
+.tesla-consumption__error {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.tesla-consumption__error {
+  color: var(--error, #ffb4ab);
+}
