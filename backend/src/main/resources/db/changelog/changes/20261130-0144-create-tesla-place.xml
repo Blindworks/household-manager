@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261130-0144-create-tesla-place" author="claude">
+        <comment>Saved places of the Tesla (name, center, radius, optional charging price), one DDL per changeset (MariaDB autocommit).</comment>
+        <createTable tableName="tesla_place">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(60)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="latitude" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="longitude" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="radius_meters" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="price_per_kwh" type="DOUBLE"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="tesla_place"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

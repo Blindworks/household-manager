@@ -2,6 +2,9 @@
   <div class="tesla-map__head">
     <span class="material-symbols-outlined" aria-hidden="true">map</span>
     <span class="tesla-map__title">Standort</span>
+    @if (placeName) {
+      <span class="tesla-map__place">{{ placeName }}</span>
+    }
     @if (parkingLabel) {
       <span class="tesla-map__parking">{{ parkingLabel }}</span>
     }

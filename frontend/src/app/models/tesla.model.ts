@@ -24,6 +24,8 @@ export interface TeslaVehicle {
   insideTemp?: number;
   outsideTemp?: number;
   atHome?: boolean;
+  /** Saved place (Admin → Tesla), missing outside all places. */
+  place?: string;
   shiftState?: string;
   carType?: string;
   exteriorColor?: string;

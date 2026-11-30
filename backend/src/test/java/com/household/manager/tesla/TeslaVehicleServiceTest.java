@@ -40,6 +40,8 @@ class TeslaVehicleServiceTest {
     private final EntityStateService entityStateService = mock(EntityStateService.class);
     private final TractiveHomeSettingsService home = mock(TractiveHomeSettingsService.class);
     private final AuditService audit = mock(AuditService.class);
+    private final com.household.manager.tesla.place.TeslaPlaceService places =
+            mock(com.household.manager.tesla.place.TeslaPlaceService.class);
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-27T08:00:00Z"), ZoneId.of("Europe/Berlin"));
 
     private TeslaVehicleService service;
@@ -48,7 +50,8 @@ class TeslaVehicleServiceTest {
     void setUp() {
         service = new TeslaVehicleService(properties, settings,
                 List.of(new TessieVehicleSource(client, settings), fleet), new TeslaEntityMapper(),
-                entityStateService, home, audit, mock(com.household.manager.tesla.tires.TeslaTirePressureService.class), clock, event -> { });
+                entityStateService, home, audit, mock(com.household.manager.tesla.tires.TeslaTirePressureService.class), places, clock, event -> { });
+        when(places.matcher()).thenReturn(com.household.manager.tesla.place.TeslaPlaceMatcher.EMPTY);
         when(fleet.kind()).thenReturn(TeslaSource.FLEET);
         when(settings.current()).thenReturn(new TeslaSettings("token", null, 5));
         when(client.listVehicles("token")).thenReturn(List.of(new TeslaVehicleSummary(VIN, "Blitz")));
@@ -96,7 +99,7 @@ class TeslaVehicleServiceTest {
         verify(entityStateService, atLeastOnce()).reportState(captor.capture());
         assertThat(captor.getAllValues()).filteredOn(u -> "unavailable".equals(u.state()))
                 .allSatisfy(u -> assertThat(u.attributes()).isNotEmpty())
-                .hasSize(12);
+                .hasSize(13);
     }
 
     @Test

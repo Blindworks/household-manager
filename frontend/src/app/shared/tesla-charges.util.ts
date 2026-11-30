@@ -36,7 +36,7 @@ export function chargeTimeLabel(charge: TeslaCharge): string {
 
 /** "Zuhause · AC", "Unterwegs · DC" */
 export function chargePlaceLabel(charge: TeslaCharge): string {
-  const place = charge.atHome === true ? 'Zuhause' : charge.atHome === false ? 'Unterwegs' : '–';
+  const place = charge.place ? charge.place : charge.atHome === true ? 'Zuhause' : charge.atHome === false ? 'Unterwegs' : '–';
   if (charge.fastCharger == null) {
     return place;
   }

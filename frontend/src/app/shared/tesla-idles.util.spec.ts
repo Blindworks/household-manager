@@ -17,6 +17,7 @@ describe('tesla-idles.util', () => {
     expect(idleTimeLabel({ ...idle, ongoing: true })).toBe('seit 08:00');
     expect(idlePlaceLabel(idle)).toBe('Unterwegs');
     expect(idlePlaceLabel({ ...idle, atHome: true, pluggedIn: true })).toBe('Zuhause · am Kabel');
+    expect(idlePlaceLabel({ ...idle, place: 'Arbeit' })).toContain('Arbeit');
     expect(idleSocLabel(idle)).toBe('70 % → 68 %');
     expect(idleSocLabel({ ...idle, endBattery: undefined })).toBeNull();
   });

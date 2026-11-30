@@ -46,7 +46,16 @@ public record TeslaIdlesResponse(int days, int count, long totalMinutes, int tot
             boolean sentryUsed,
             boolean climateUsed,
             Double outsideTemp,
-            int polls
+            int polls,
+            String place
     ) {
+
+        /** Copy with the saved place of the period ({@code null} outside all places). */
+        public Idle named(com.household.manager.tesla.place.TeslaPlaceMatcher places) {
+            return new Idle(id, ongoing, startedAt, endedAt, measuredUntil, durationMinutes, latitude,
+                    longitude, atHome, startBattery, endBattery, batteryLost, startRangeKm, endRangeKm,
+                    rangeLostKm, lossPerDay, asleepPercent, pluggedIn, sentryUsed, climateUsed, outsideTemp,
+                    polls, places.nameAt(latitude, longitude));
+        }
     }
 }

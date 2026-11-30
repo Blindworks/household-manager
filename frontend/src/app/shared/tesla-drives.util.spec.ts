@@ -13,6 +13,7 @@ describe('tesla-drives.util', () => {
     expect(formatKm(undefined)).toBe('–');
     expect(driveTimeLabel(drive)).toBe('08:00–08:30');
     expect(driveRouteLabel(drive)).toBe('Zuhause → Unterwegs');
+    expect(driveRouteLabel({ ...drive, startPlace: 'Arbeit' })).toBe('Arbeit → Unterwegs');
     expect(driveRouteLabel({ ...drive, startAtHome: undefined })).toBe('– → Unterwegs');
   });
 

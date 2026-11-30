@@ -293,7 +293,12 @@ into the existing flow system as entities; P3 keeps only the four features below
   close windows). Commands that open the car (unlock, frunk, trunk, vent windows)
   are deliberately not available in flows. Flow examples: climate on weekday
   mornings when home, sentry off on arrival home, close windows when plugged in.
-- [ ] **Saved places** — HHM: 🟡 (one home for the dog tracker, own one for charging) · Needs: HHM · Effort: M
+- [x] **Saved places** — HHM: ✅ (since 2026-11-30, Admin → Tesla „Orte“) · Needs: HHM · Effort: M
+  Built: name, center, radius and optional €/kWh per place; drives, charges,
+  parking and sentry show the place name; entity `sensor.tesla_<vin>_place`
+  (place name or `away`) for flows; the place price wins in the cost forecast.
+  Not built: "send to car", per-minute/per-session/time-of-use prices,
+  arrive/leave alerts for places other than home (use a flow on the place entity).
   Tessie dashboard: list with filter, "add place"; per place: name, map with a
   radius slider, "set as home", "send to car" (navigation), charging price per
   kWh, per minute and per session, time-of-use price plans, "recalculate charge

@@ -6,6 +6,7 @@ import com.household.manager.entitystate.EntityStateUpdate;
 import com.household.manager.tesla.climate.TeslaClimateCommand;
 import com.household.manager.tesla.dto.TeslaStatusResponse;
 import com.household.manager.tesla.dto.TeslaVehicleView;
+import com.household.manager.tesla.place.TeslaPlaceService;
 import com.household.manager.tesla.tires.TeslaTirePressureService;
 import com.household.manager.tractive.GeoZone;
 import com.household.manager.tractive.TractiveHomeSettings;
@@ -48,6 +49,7 @@ public class TeslaVehicleService {
     private final TractiveHomeSettingsService homeSettingsService;
     private final AuditService auditService;
     private final TeslaTirePressureService tirePressureService;
+    private final TeslaPlaceService placeService;
     private final Clock clock;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -292,13 +294,22 @@ public class TeslaVehicleService {
 
     private void reportEntities(TeslaVehicleSnapshot snapshot, Boolean home) {
         try {
-            List<EntityStateUpdate> updates = new java.util.ArrayList<>(entityMapper.map(snapshot, home));
+            List<EntityStateUpdate> updates = new java.util.ArrayList<>(entityMapper.map(snapshot, home, placeState(snapshot)));
             updates.addAll(tirePressureService.entities(snapshot));
             updates.forEach(entityStateService::reportState);
             lastUpdates = List.copyOf(updates);
         } catch (Exception ex) {
             log.warn("Tesla-Entitäten nicht gemeldet: {}", ex.getMessage());
         }
+    }
+
+    /** State of the place entity: place name, {@code away} outside all places, {@code null} without position. */
+    private String placeState(TeslaVehicleSnapshot snapshot) {
+        if (snapshot.latitude() == null || snapshot.longitude() == null) {
+            return null;
+        }
+        String name = placeService.matcher().nameAt(snapshot.latitude(), snapshot.longitude());
+        return name != null ? name : TeslaEntityMapper.AWAY;
     }
 
     private void publishRefreshed(TeslaVehicleSnapshot snapshot, Boolean home) {
@@ -353,7 +364,8 @@ public class TeslaVehicleService {
                 local(v.scheduledChargeAt()), v.chargePortOpen(), v.locked(), v.sentryMode(), v.climateOn(), v.defrostOn(),
                 v.insideTemp(), v.outsideTemp(), home, v.shiftState(), v.carType(), v.exteriorColor(),
                 local(v.measuredAt()), v.charge(), v.latitude(), v.longitude(), v.heading(), local(v.positionAt()),
-                local(parking.parkedSince()), parking.isMinimum() ? Boolean.TRUE : null, v.openings(), v.climate());
+                local(parking.parkedSince()), parking.isMinimum() ? Boolean.TRUE : null, v.openings(), v.climate(),
+                placeService.matcher().nameAt(v.latitude(), v.longitude()));
     }
 
     private LocalDateTime local(Instant instant) {

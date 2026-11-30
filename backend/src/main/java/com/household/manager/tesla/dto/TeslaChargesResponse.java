@@ -39,7 +39,16 @@ public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, L
             Double outsideTemp,
             Double odometerKm,
             Double kmSinceLastCharge,
-            int polls
+            int polls,
+            String place
     ) {
+
+        /** Copy with the saved place of the session ({@code null} outside all places). */
+        public Charge named(com.household.manager.tesla.place.TeslaPlaceMatcher places) {
+            return new Charge(id, startedAt, endedAt, durationMinutes, latitude, longitude, atHome,
+                    startBattery, endBattery, batteryAdded, startRangeKm, endRangeKm, chargeLimit,
+                    energyAddedKwh, rangeAddedKm, maxPowerKw, fastCharger, outsideTemp, odometerKm,
+                    kmSinceLastCharge, polls, places.nameAt(latitude, longitude));
+        }
     }
 }

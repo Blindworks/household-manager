@@ -7,6 +7,7 @@ import com.household.manager.repository.TeslaDriveRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
 import com.household.manager.tesla.TeslaVehicleRefreshedEvent;
 import com.household.manager.tesla.dto.TeslaDrivesResponse;
+import com.household.manager.tesla.place.TeslaPlaceMatcher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -98,6 +99,13 @@ public class TeslaDriveService {
         log.info("Tesla drive recorded: {} km, {} → {}", drive.distanceKm(), start.at(), end.at());
     }
 
+    /** Like {@link #drives(String, int)}, with the saved places at start and end. */
+    public TeslaDrivesResponse drives(String vin, int days, TeslaPlaceMatcher places) {
+        TeslaDrivesResponse r = drives(vin, days);
+        return new TeslaDrivesResponse(r.days(), r.count(), r.totalDistanceKm(),
+                r.drives().stream().map(d -> d.named(places)).toList());
+    }
+
     /** Drives that started within the last {@code days} days, newest first. */
     public TeslaDrivesResponse drives(String vin, int days) {
         if (days < 1 || days > MAX_DAYS) {
@@ -126,7 +134,7 @@ public class TeslaDriveService {
                 d.getStartLatitude(), d.getStartLongitude(), d.getEndLatitude(), d.getEndLongitude(),
                 d.getStartAtHome(), d.getEndAtHome(), d.getDistanceKm(), d.getEndOdometerKm(),
                 d.getStartBattery(), d.getEndBattery(), batteryUsed, rangeUsed, d.getOutsideTemp(),
-                d.getMaxSpeedKmh(), d.isObserved(), route(d.getRoute()));
+                d.getMaxSpeedKmh(), d.isObserved(), route(d.getRoute()), null, null);
     }
 
     private List<double[]> route(String json) {

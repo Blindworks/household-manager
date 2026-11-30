@@ -53,6 +53,11 @@ export class TeslaMapComponent implements OnInit, AfterViewInit, OnDestroy {
     return teslaMapPosition(this.vehicle);
   }
 
+  /** Saved place (Admin → Tesla) the car is at, if any. */
+  get placeName(): string | null {
+    return this.vehicle?.place ?? null;
+  }
+
   get parkingLabel(): string | null {
     return teslaParkingLabel(this.vehicle, this.now);
   }

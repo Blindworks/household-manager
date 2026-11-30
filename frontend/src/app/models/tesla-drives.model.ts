@@ -19,6 +19,9 @@ export interface TeslaDrive {
   endLongitude?: number;
   startAtHome?: boolean;
   endAtHome?: boolean;
+  /** Saved place (Admin → Tesla) at the start, missing outside all places. */
+  startPlace?: string;
+  endPlace?: string;
   distanceKm: number;
   odometerKm: number;
   startBattery?: number;

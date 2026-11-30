@@ -1,5 +1,5 @@
 import { TeslaSentrySession } from '../models/tesla-sentry.model';
-import { formatBatteryUsed, sentryFacts, sentryPlaceSplit, sentryTimeLabel } from './tesla-sentry.util';
+import { formatBatteryUsed, sentryFacts, sentryPlaceLabel, sentryPlaceSplit, sentryTimeLabel } from './tesla-sentry.util';
 
 const base: TeslaSentrySession = {
   ongoing: false, startedAt: '2026-11-29T22:00:00', endedAt: '2026-11-30T06:30:00',
@@ -22,6 +22,11 @@ describe('tesla-sentry.util', () => {
     expect(sentryFacts(base)).toEqual(['8 h 30 min']);
     expect(sentryFacts({ ...base, rangeUsedKm: 12.4, usePerHour: 0.8, outsideTemp: 3.4 }))
       .toEqual(['8 h 30 min', '−12 km', '0,8 %/h', '3 °C außen']);
+  });
+
+  it('prefers the saved place over home/away', () => {
+    expect(sentryPlaceLabel({ ...base, atHome: true })).toBe('Zuhause');
+    expect(sentryPlaceLabel({ ...base, atHome: false, place: 'Arbeit' })).toBe('Arbeit');
   });
 
   it('splits home and away without empty parts', () => {

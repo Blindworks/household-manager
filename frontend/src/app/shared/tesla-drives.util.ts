@@ -26,16 +26,19 @@ export function driveTimeLabel(drive: TeslaDrive): string {
   return `${time(start)}–${endLabel}`;
 }
 
-function place(atHome: boolean | undefined): string {
+function place(atHome: boolean | undefined, savedPlace: string | undefined): string {
+  if (savedPlace) {
+    return savedPlace;
+  }
   if (atHome === true) {
     return 'Zuhause';
   }
   return atHome === false ? 'Unterwegs' : '–';
 }
 
-/** "Zuhause → Unterwegs" */
+/** "Zuhause → Unterwegs", "Arbeit → Zuhause" (a saved place wins over home/away). */
 export function driveRouteLabel(drive: TeslaDrive): string {
-  return `${place(drive.startAtHome)} → ${place(drive.endAtHome)}`;
+  return `${place(drive.startAtHome, drive.startPlace)} → ${place(drive.endAtHome, drive.endPlace)}`;
 }
 
 /** Short facts after the distance: battery used, top speed, outside temperature. */

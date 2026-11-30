@@ -15,6 +15,7 @@ describe('tesla-charges.util', () => {
     expect(formatDuration(125)).toBe('2 h 05 min');
     expect(chargeTimeLabel(charge)).toBe('18:00–20:05');
     expect(chargePlaceLabel(charge)).toBe('Zuhause · AC');
+    expect(chargePlaceLabel({ ...charge, place: 'Eltern' })).toBe('Eltern · AC');
     expect(chargePlaceLabel({ ...charge, atHome: false, fastCharger: undefined })).toBe('Unterwegs');
     expect(chargeSocLabel(charge)).toBe('42 % → 80 %');
     expect(chargeSocLabel({ ...charge, startBattery: undefined })).toBeNull();

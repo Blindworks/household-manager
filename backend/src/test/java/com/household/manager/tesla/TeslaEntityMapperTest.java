@@ -63,4 +63,30 @@ class TeslaEntityMapperTest {
         assertThat(mapper.map(vehicle, false)).filteredOn(u -> u.entityId().equals("binary_sensor.tesla_vin1_home"))
                 .singleElement().satisfies(u -> assertThat(u.state()).isEqualTo("off"));
     }
+
+    @Test
+    void reportsSavedPlaceAsSensor() {
+        TeslaVehicleSnapshot vehicle = TeslaVehicleSnapshot.builder().vin("VIN1").sentryMode(false)
+                .latitude(50.1).longitude(8.7).build();
+
+        Map<String, EntityStateUpdate> byId = mapper.map(vehicle, false, "Arbeit").stream()
+                .collect(Collectors.toMap(EntityStateUpdate::entityId, u -> u));
+
+        assertThat(byId.get("sensor.tesla_vin1_place").state()).isEqualTo("Arbeit");
+        assertThat(byId.get("sensor.tesla_vin1_place").attributes()).containsEntry("latitude", 50.1);
+        assertThat(byId.get("binary_sensor.tesla_vin1_sentry").attributes()).containsEntry("place", "Arbeit");
+    }
+
+    @Test
+    void placeOutsideAllPlacesIsAwayAndUnknownIsNotReported() {
+        TeslaVehicleSnapshot vehicle = TeslaVehicleSnapshot.builder().vin("VIN1").sentryMode(false).build();
+
+        assertThat(mapper.map(vehicle, null, TeslaEntityMapper.AWAY))
+                .filteredOn(u -> u.entityId().equals("sensor.tesla_vin1_place"))
+                .singleElement().satisfies(u -> assertThat(u.state()).isEqualTo("away"));
+        assertThat(mapper.map(vehicle, null, TeslaEntityMapper.AWAY))
+                .filteredOn(u -> u.entityId().equals("binary_sensor.tesla_vin1_sentry"))
+                .singleElement().satisfies(u -> assertThat(u.attributes()).doesNotContainKey("place"));
+        assertThat(mapper.map(vehicle, null, null)).noneMatch(u -> u.entityId().equals("sensor.tesla_vin1_place"));
+    }
 }
