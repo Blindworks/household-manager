@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261130-0134-create-tesla-charge" author="claude">
+        <comment>Charging sessions of the Tesla reconstructed from polled states, one DDL per changeset (MariaDB autocommit).</comment>
+        <createTable tableName="tesla_charge">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="vin" type="VARCHAR(17)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="started_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ended_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="latitude" type="DOUBLE"/>
+            <column name="longitude" type="DOUBLE"/>
+            <column name="at_home" type="BOOLEAN"/>
+            <column name="odometer_km" type="DOUBLE"/>
+            <column name="start_battery" type="INT"/>
+            <column name="end_battery" type="INT"/>
+            <column name="start_range_km" type="DOUBLE"/>
+            <column name="end_range_km" type="DOUBLE"/>
+            <column name="charge_limit" type="INT"/>
+            <column name="energy_added_kwh" type="DOUBLE"/>
+            <column name="range_added_km" type="DOUBLE"/>
+            <column name="max_power_kw" type="DOUBLE"/>
+            <column name="fast_charger" type="BOOLEAN"/>
+            <column name="outside_temp" type="DOUBLE"/>
+            <column name="polls" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="curve" type="TEXT"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="tesla_charge"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

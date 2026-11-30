@@ -167,9 +167,15 @@ be checked against Tesla's current documentation when the item is implemented
     electricity cost and cost per km (price from our utility prices), fuel cost
     (configurable fuel price and consumption, admin page), duration, speed,
     number of drives, efficiency, efficiency by speed and by outside temperature
-- [ ] **Charge tracking** — HHM: ❌ · Needs: API + HHM · Effort: L
+- [ ] **Charge tracking** — HHM: 🟡 (basic, from polls) · Needs: API + HHM · Effort: L
   Each session: place, start/end, energy added (kWh), SOC from/to, max power,
   AC/DC (`FastChargerPresent`/`FastChargerType`), cost.
+  - [x] Session detection and storage (charging state from the existing polls;
+    no extra Tesla API calls, table `tesla_charge` with the charge curve,
+    5 years retention)
+  - [x] Basic charge list with place map in `/tablet/tesla` (7/30/90 days,
+    kWh, SOC from → to, duration, range added, peak power, AC/DC, km since
+    the last charge)
   - [ ] Charge list: date range, filters, select, sort; card with place, cost, SOC from → to with times, kWh, duration, small map
   - [ ] Charge detail: map, SOC from/to, electricity cost and saved fuel cost,
     odometer, km since last charge, duration; energy used from the grid vs.
