@@ -1,0 +1,14 @@
+{
+  "weather": [
+    {"timestamp": "2026-12-01T06:00:00+01:00", "source_id": 6007, "cloud_cover": 25, "condition": "dry", "dew_point": -3.1, "icon": "clear-night", "precipitation": 0.0, "precipitation_probability": null, "pressure_msl": 1021.4, "relative_humidity": 88, "sunshine": null, "temperature": 1.2, "visibility": 18000, "wind_direction": 70, "wind_speed": 7.6, "wind_gust_direction": null, "wind_gust_speed": 14.8},
+    {"timestamp": "2026-12-01T07:00:00+01:00", "source_id": 238685, "cloud_cover": 50, "condition": "dry", "dew_point": -3.0, "icon": "partly-cloudy-night", "precipitation": 0.0, "precipitation_probability": 2, "pressure_msl": 1021.6, "relative_humidity": 90, "sunshine": 0, "temperature": 0.4, "visibility": 15000, "wind_direction": 80, "wind_speed": 7.2, "wind_gust_direction": null, "wind_gust_speed": 13.0},
+    {"timestamp": "2026-12-01T08:00:00+01:00", "source_id": 238685, "cloud_cover": 75, "condition": "dry", "dew_point": -2.4, "icon": "partly-cloudy-day", "precipitation": 0.0, "precipitation_probability": 5, "pressure_msl": 1021.9, "relative_humidity": 87, "sunshine": 6, "temperature": 2.1, "visibility": 16000, "wind_direction": 90, "wind_speed": 9.4, "wind_gust_direction": null, "wind_gust_speed": 18.5},
+    {"timestamp": "2026-12-01T09:00:00+01:00", "source_id": 238685, "cloud_cover": 100, "condition": "rain", "dew_point": -1.0, "icon": "rain", "precipitation": 0.6, "precipitation_probability": 70, "pressure_msl": 1021.2, "relative_humidity": 92, "sunshine": 0, "temperature": 3.8, "visibility": 9000, "wind_direction": 100, "wind_speed": 11.2, "wind_gust_direction": null, "wind_gust_speed": 25.9},
+    {"timestamp": "2026-12-02T12:00:00+01:00", "source_id": 238685, "cloud_cover": 90, "condition": "dry", "dew_point": 0.0, "icon": "cloudy", "precipitation": 0.0, "precipitation_probability": 10, "pressure_msl": 1019.0, "relative_humidity": 80, "sunshine": 0, "temperature": 6.5, "visibility": 20000, "wind_direction": 200, "wind_speed": 12.0, "wind_gust_direction": null, "wind_gust_speed": 24.0},
+    {"timestamp": "not a date", "source_id": 238685, "temperature": 9.9}
+  ],
+  "sources": [
+    {"id": 6007, "dwd_station_id": "01420", "observation_type": "synop", "lat": 50.0259, "lon": 8.5213, "height": 111.0, "station_name": "Frankfurt/Main", "wmo_station_id": "10637", "first_record": "2026-11-29T06:00:00+01:00", "last_record": "2026-12-01T06:00:00+01:00", "distance": 18342.0},
+    {"id": 238685, "dwd_station_id": "01420", "observation_type": "forecast", "lat": 50.05, "lon": 8.6, "height": 111.0, "station_name": "FRANKFURT/M-FLUGHAFEN", "wmo_station_id": "10637", "first_record": "2026-12-01T07:00:00+01:00", "last_record": "2026-12-11T06:00:00+01:00", "distance": 16455.0}
+  ]
+}

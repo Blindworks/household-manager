@@ -314,7 +314,7 @@ into the existing flow system as entities; P3 keeps only the four features below
   wakes the car; a repeat within a minute reuses the answer); tapping a site sends it as
   navigation destination. No entities (on demand only), no settings. Field names and the Tessie
   path never run against the real car. Not built: merging with our EnBW/supercharge.info data.
-- [ ] **Weather at the car** — HHM: 🟡 (home weather only) · Effort: S — reuse our DWD client for the car location.
+- [x] **Weather at the car** — HHM: ✅ (since 2026-11-30: DWD via Bright Sky at the last known car position, card "Wetter am Auto" on /tesla, entities `binary_sensor.tesla_<vin>_frost`/`_rain`) · Effort: S
 
 Dropped from P3 (2026-11-30, not planned): Tesla-specific automation triggers
 and history, vehicle schedules (car-side), low power mode, keep accessory power,

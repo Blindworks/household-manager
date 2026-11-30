@@ -1,0 +1,77 @@
+@if (!data || data.enabled) {
+  <article class="tesla-weather">
+    <header class="tesla-weather__head">
+      <span class="tesla-weather__title">
+        <span class="material-symbols-outlined" aria-hidden="true">partly_cloudy_day</span>
+        Wetter am Auto
+      </span>
+      @if (data?.place) {
+        <span class="tesla-weather__place">{{ data?.place }}</span>
+      }
+    </header>
+
+    @if (loading) {
+      <p class="tesla-weather__empty">Lade Wetter …</p>
+    } @else if (error) {
+      <p class="tesla-weather__error">{{ error }}</p>
+    } @else if (data && !data.available) {
+      <p class="tesla-weather__empty">{{ data.message }}</p>
+    } @else if (data && data.current) {
+      <div class="tesla-weather__now">
+        <span class="material-symbols-outlined tesla-weather__icon" aria-hidden="true">{{ symbol(data.current.icon) }}</span>
+        <strong class="tesla-weather__temp">{{ temperature(data.current.temperature) }}</strong>
+        <span class="tesla-weather__details">
+          <span>{{ label(data.current.icon) }}</span>
+          @if (data.current.windSpeed !== undefined) {
+            <small>Wind {{ data.current.windSpeed }} km/h@if (data.current.windGust) { · Böen {{ data.current.windGust }} km/h}</small>
+          }
+          @if (data.minTemperatureNext12h !== undefined) {
+            <small>Tiefstwert 12 h: {{ temperature(data.minTemperatureNext12h) }}</small>
+          }
+        </span>
+      </div>
+
+      @if (frost(data); as frostText) {
+        <p class="tesla-weather__alert" [class.tesla-weather__alert--active]="data.frost">
+          <span class="material-symbols-outlined" aria-hidden="true">ac_unit</span>{{ frostText }}
+        </p>
+      }
+      @if (rain(data); as rainText) {
+        <p class="tesla-weather__alert" [class.tesla-weather__alert--active]="data.rain">
+          <span class="material-symbols-outlined" aria-hidden="true">umbrella</span>{{ rainText }}
+        </p>
+      }
+
+      @if (data.hours.length > 1) {
+        <ol class="tesla-weather__hours">
+          @for (hour of strip(data.hours); track hour.time) {
+            <li class="tesla-weather__hour">
+              <small>{{ hourLabel(hour) }}</small>
+              <span class="material-symbols-outlined" aria-hidden="true">{{ symbol(hour.icon) }}</span>
+              <strong>{{ shortTemperature(hour.temperature) }}</strong>
+              <small class="tesla-weather__rain">{{ precipitation(hour.precipitation) }}</small>
+            </li>
+          }
+        </ol>
+      }
+
+      @if (data.days.length > 0) {
+        <ul class="tesla-weather__days">
+          @for (day of data.days; track day.date) {
+            <li class="tesla-weather__day">
+              <span>{{ dayName(day.date) }}</span>
+              <span class="material-symbols-outlined" aria-hidden="true">{{ symbol(day.icon) }}</span>
+              <span>{{ shortTemperature(day.temperatureMin) }} / {{ shortTemperature(day.temperatureMax) }}</span>
+              <small class="tesla-weather__rain">{{ precipitation(day.precipitation) }}</small>
+            </li>
+          }
+        </ul>
+      }
+
+      <p class="tesla-weather__note">
+        {{ station(data) }}@if (staleText(data); as stale) { · {{ stale }}}
+        · Daten: Deutscher Wetterdienst über Bright Sky
+      </p>
+    }
+  </article>
+}
