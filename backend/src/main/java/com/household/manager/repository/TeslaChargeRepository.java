@@ -28,6 +28,11 @@ public interface TeslaChargeRepository extends JpaRepository<TeslaCharge, Long> 
 
     List<TeslaCharge> findByStartedAtLessThanAndEndedAtGreaterThanOrderByStartedAtAsc(LocalDateTime to, LocalDateTime from);
 
+    /** All sessions of a car, oldest first (battery health over the whole history). */
+    List<TeslaCharge> findByVinOrderByStartedAtAsc(String vin);
+
+    List<TeslaCharge> findAllByOrderByStartedAtAsc();
+
     /** Retention as bulk DML with its own transaction (derived deletes bring none). */
     @Transactional
     @Modifying

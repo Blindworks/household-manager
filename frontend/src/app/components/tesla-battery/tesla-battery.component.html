@@ -1,0 +1,68 @@
+<article class="tesla-battery">
+  <header class="tesla-battery__head">
+    <span class="tesla-battery__title">
+      <span class="material-symbols-outlined" aria-hidden="true">battery_profile</span>
+      Batteriezustand
+    </span>
+    @if (battery) {
+      <span class="tesla-battery__meta">{{ battery.samples }} von {{ battery.sessions }} Ladungen ausgewertet</span>
+    }
+  </header>
+
+  @if (error) {
+    <p class="tesla-battery__error">{{ error }}</p>
+  } @else if (!battery) {
+    <p class="tesla-battery__empty">Lade Batteriezustand …</p>
+  } @else {
+    @if (battery.healthPercent !== undefined) {
+      <div class="tesla-battery__health" [attr.data-tone]="tone">
+        <strong class="tesla-battery__health-value">{{ format(battery.healthPercent, 1, '%') }}</strong>
+        <span>Zustand · Degradation {{ format(battery.degradationPercent, 1, '%') }}</span>
+      </div>
+      <div class="tesla-battery__bar" role="presentation">
+        <div class="tesla-battery__bar-fill" [attr.data-tone]="tone" [style.width.%]="barWidth"></div>
+      </div>
+      @if (basis) {
+        <p class="tesla-battery__small">Berechnet {{ basis }}, Median der letzten zehn Ladungen.</p>
+      }
+    }
+    @if (hint) {
+      <p class="tesla-battery__hint">{{ hint }}</p>
+    }
+
+    <dl class="tesla-battery__stats">
+      <div>
+        <dt>Kapazität</dt>
+        <dd>{{ format(battery.capacityKwh, 1, 'kWh') }}
+          @if (battery.originalCapacityKwh !== undefined) {
+            <small>neu {{ format(battery.originalCapacityKwh, 1, 'kWh') }}</small>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Max. Reichweite (100 %)</dt>
+        <dd>{{ format(battery.maxRangeKm, 0, 'km') }}
+          @if (battery.originalMaxRangeKm !== undefined) {
+            <small>neu {{ format(battery.originalMaxRangeKm, 0, 'km') }}</small>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Ladezyklen</dt>
+        <dd>{{ format(battery.cycles, 1) }}</dd>
+      </div>
+      <div>
+        <dt>Geladen</dt>
+        <dd>{{ format(battery.energyChargedKwh, 0, 'kWh') }}</dd>
+      </div>
+    </dl>
+
+    @if (chartOptions) {
+      <div class="tesla-battery__chart" echarts [options]="chartOptions" [autoResize]="true"></div>
+    }
+    <p class="tesla-battery__small">
+      Schätzung aus den aufgezeichneten Ladungen ab dem Deploy (Ladungen über 5 kWh). Ladungen bis 100 % und
+      über einen großen Bereich ergeben die genauesten Werte; Zyklen und geladene Energie zählen erst seit Aufzeichnungsbeginn.
+    </p>
+  }
+</article>
