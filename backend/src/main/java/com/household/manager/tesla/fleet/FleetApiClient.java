@@ -129,6 +129,16 @@ public class FleetApiClient {
                 FleetBillingCategory.DATA).path("response");
     }
 
+    /**
+     * Charging sites near the car (billed as data). Needs an awake car.
+     *
+     * @throws TeslaVehicleAsleepException when the car sleeps (HTTP 408)
+     */
+    public JsonNode nearbyChargingSites(TeslaFleetRegion region, String token, String vin) {
+        return checked(publicClient, request(vehicleUrl(region, vin) + "/nearby_charging_sites", token,
+                properties.getReadTimeoutMs()).GET().build(), FleetBillingCategory.DATA).path("response");
+    }
+
     /** Online state of the car ({@code online}, {@code asleep}, {@code offline}); does not wake it. */
     public String vehicleState(TeslaFleetRegion region, String token, String vin) {
         JsonNode body = checked(publicClient, request(vehicleUrl(region, vin), token,

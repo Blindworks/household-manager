@@ -120,7 +120,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.place.TeslaPlaceController.class,
         com.household.manager.tesla.range.TeslaRealRangeController.class,
         com.household.manager.tesla.consumption.TeslaConsumptionController.class,
-        com.household.manager.tesla.navigation.TeslaNavigationController.class},
+        com.household.manager.tesla.navigation.TeslaNavigationController.class,
+        com.household.manager.tesla.nearby.TeslaNearbyChargingController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.household.manager.exception.GlobalExceptionHandler.class))
 @Import({SecurityConfig.class, ServiceTokenAuthFilter.class, DisabledUserSessionFilter.class,
@@ -221,6 +222,8 @@ class SecurityRulesTest {
     private com.household.manager.tesla.consumption.TeslaConsumptionService teslaConsumptionService;
     @MockitoBean
     private com.household.manager.tesla.navigation.TeslaNavigationService teslaNavigationService;
+    @MockitoBean
+    private com.household.manager.tesla.nearby.TeslaNearbyChargingService teslaNearbyChargingService;
 
     @MockitoBean
     private com.household.manager.blaulicht.settings.BlaulichtSettingsService blaulichtSettingsService;
@@ -535,6 +538,18 @@ class SecurityRulesTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"address\":\"Berlin\"}"))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/v1/tesla/navigation/places")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaLadenInDerNaeheIstFuerKioskVerboten() throws Exception {
+        mockMvc.perform(post("/v1/tesla/vehicle/nearby-charging").with(csrf())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaLadenInDerNaeheIstFuerMemberErlaubt() throws Exception {
+        mockMvc.perform(post("/v1/tesla/vehicle/nearby-charging").with(csrf())).andExpect(status().isOk());
     }
 
     @Test

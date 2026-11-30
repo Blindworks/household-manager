@@ -1,0 +1,144 @@
+// Colours only via lumina tokens (provided by the /tesla page).
+:host {
+  display: block;
+}
+
+:host:empty {
+  display: none;
+}
+
+.tesla-nearby {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+}
+
+.tesla-nearby__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.tesla-nearby__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.tesla-nearby__stamp {
+  color: var(--on-surface-variant);
+  font-size: 0.85rem;
+}
+
+.tesla-nearby__search {
+  margin-left: auto;
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--primary, #adc6ff);
+  color: var(--on-primary, #002e69);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.tesla-nearby__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tesla-nearby__site {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.9rem;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.04);
+  color: var(--text-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.tesla-nearby__icon,
+.tesla-nearby__go {
+  font-size: 1.2rem;
+  color: var(--on-surface-variant);
+}
+
+.tesla-nearby__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tesla-nearby__distance {
+  color: var(--on-surface-variant);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.tesla-nearby__badge {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.08);
+  color: var(--on-surface-variant);
+
+  &--free {
+    color: var(--success, #8bd5a0);
+  }
+
+  &--full,
+  &--closed {
+    color: var(--error, #ffb4ab);
+  }
+}
+
+.tesla-nearby__status {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.tesla-nearby__error {
+  margin: 0;
+  color: var(--error, #ffb4ab);
+}
+
+@media (max-width: 480px) {
+  .tesla-nearby__site {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .tesla-nearby__distance,
+  .tesla-nearby__go {
+    display: none;
+  }
+}

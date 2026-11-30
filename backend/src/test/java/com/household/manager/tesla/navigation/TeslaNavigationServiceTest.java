@@ -68,6 +68,23 @@ class TeslaNavigationServiceTest {
     }
 
     @Test
+    void sendsCoordinatesWithTheirName() {
+        service.send(null, null, 50.2, 8.6, " Supercharger Bad Vilbel ");
+
+        verify(vehicleService).navigate(TeslaDestination.ofCoordinates("Supercharger Bad Vilbel", 50.2, 8.6));
+    }
+
+    @Test
+    void rejectsInvalidOrMixedCoordinates() {
+        assertThatThrownBy(() -> service.send(null, null, 50.2, null, "x")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.send(null, null, 91.0, 8.6, "x")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.send(null, null, Double.NaN, 8.6, "x")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.send("Berlin", null, 50.2, 8.6, "x")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.send(null, 7L, 50.2, 8.6, "x")).isInstanceOf(IllegalArgumentException.class);
+        verify(vehicleService, never()).navigate(any());
+    }
+
+    @Test
     void flowTextMatchesAPlaceNameIgnoringCaseElseIsAnAddress() {
         assertThat(service.resolve(" büro ").hasCoordinates()).isTrue();
         assertThat(service.resolve(" büro ").label()).isEqualTo("Büro");

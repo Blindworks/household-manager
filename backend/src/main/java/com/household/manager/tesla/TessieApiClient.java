@@ -102,6 +102,14 @@ public class TessieApiClient {
         }
     }
 
+    /**
+     * Charging sites near the car (Tessie {@code GET /{vin}/nearby_charging_sites}, same shape as
+     * the Fleet API). Path from Tessie's API reference, never run against a real account.
+     */
+    public JsonNode nearbyChargingSites(String token, String vin) {
+        return get(token, "/" + encode(vin) + "/nearby_charging_sites");
+    }
+
     /** Query parameters of Tessie's value commands (names from Tessie's API reference, not verified live). */
     static String commandParameters(TeslaCommand command, Integer value) {
         return switch (command) {

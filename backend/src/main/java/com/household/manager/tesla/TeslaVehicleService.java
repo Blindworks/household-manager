@@ -241,6 +241,25 @@ public class TeslaVehicleService {
     }
 
     /**
+     * Reads something from the car on a user action (not a command: no audit, no reload) with the
+     * active source and the chosen VIN.
+     *
+     * @throws IllegalStateException when Tesla is not set up (400)
+     */
+    public <T> T readFromCar(java.util.function.BiFunction<TeslaVehicleSource, String, T> reader) {
+        TeslaSettings settings = settingsService.current();
+        TeslaVehicleSource source = source();
+        if (!properties.isEnabled() || !source.isConfigured()) {
+            throw new IllegalStateException("Tesla ist nicht eingerichtet (Admin → Tesla).");
+        }
+        String vin;
+        synchronized (this) {
+            vin = vinFor(settings, source);
+        }
+        return reader.apply(source, vin);
+    }
+
+    /**
      * Fahrzeugliste des Kontos für die Admin-Seite. Bei Tessie lässt sich ein neuer, noch nicht
      * gespeicherter Token prüfen; bei der Fleet API gilt immer das verbundene Konto.
      */

@@ -10,6 +10,7 @@ import {
   TeslaFleetStatus,
   TeslaFleetUsage,
   TeslaNavigationRequest,
+  TeslaNearbyCharging,
   TeslaSettings,
   TeslaSettingsUpdate,
   TeslaStatus,
@@ -57,6 +58,12 @@ export class TeslaService {
   sendDestination(request: TeslaNavigationRequest): Observable<TeslaStatus> {
     return this.http.post<TeslaStatus>(`${this.baseUrl}/vehicle/navigation`, request)
       .pipe(tap(status => this.statusUpdates.next(status)), catchError(toError));
+  }
+
+  /** Asks Tesla for charging sites near the car (billed, may wake the car; only on a user action). */
+  findNearbyCharging(): Observable<TeslaNearbyCharging> {
+    return this.http.post<TeslaNearbyCharging>(`${this.baseUrl}/vehicle/nearby-charging`, {})
+      .pipe(catchError(toError));
   }
 
   getSettings(): Observable<TeslaSettings> {
