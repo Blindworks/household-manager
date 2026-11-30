@@ -115,6 +115,7 @@ be checked against Tesla's current documentation when the item is implemented
   switch and parameter:
   - General
     - [x] Software update available
+    - [x] Software update installed (version change from the regular poll, 2026-11-30)
     - [x] Weather warning: rain while a window, door or trunk is open (combine with our rain radar `binary_sensor.rain_radar_raining`)
     - [x] Left unlocked (option "except at home")
     - [x] Climate safety: dog/climate mode on and cabin temp above a set value (option "climate only")
@@ -128,7 +129,7 @@ be checked against Tesla's current documentation when the item is implemented
     - [x] Arrive at / leave a place (home only until saved places exist)
   - Charging
     - [x] Charging started / finished
-    - [ ] Charging power reduced (open) / [x] charger delivers no power
+    - [x] Charging power reduced (AC current below the requested amps by a set %, 2026-11-30) / [x] charger delivers no power
     - [x] Battery below (or above) a set %
     - [x] Not plugged in at a place (home only, from a set time)
   - Maintenance (date/mileage based, HHM only, each with "last done" date)
@@ -248,8 +249,11 @@ be checked against Tesla's current documentation when the item is implemented
     installed (`GET /v1/tesla/software`, table `tesla_software_version`), from `vehicle_state.car_version`
     / `software_update` of the regular poll, no extra Tesla API calls
   - [ ] Release notes (needs the billed `release_notes` endpoint), fleet software tracker (out of scope)
-- [ ] **Firmware alerts** — HHM: ❌ · Needs: API `recent_alerts` · Effort: M
+- [x] **Firmware alerts** — HHM: 🟡 (2026-11-30, Admin → Tesla → Warnungen) · Needs: API `recent_alerts` · Effort: M
   List of hardware/service alerts with time; raw-data viewer (JSON) for one alert.
+  - [x] Push/Telegram when a software update is available and when it is installed (from `vehicle_state` of
+    the regular poll, Tessie and Fleet alike, no extra Tesla API calls)
+  - [ ] Hardware/service alert list (needs the billed `recent_alerts` endpoint, left out on purpose)
 - [ ] **Self-driving (FSD) statistics** — HHM: ❌ · Needs: API autopilot fields (verify names) · Effort: L
   Share of km driven by FSD per drive and over time; colored route segments.
   **Probably not feasible:** without telemetry only coarse snapshots exist;

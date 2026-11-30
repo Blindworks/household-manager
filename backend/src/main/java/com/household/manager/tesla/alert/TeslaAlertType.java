@@ -19,6 +19,7 @@ import static com.household.manager.tesla.alert.TeslaAlertGroup.MAINTENANCE;
 public enum TeslaAlertType {
 
     SOFTWARE_UPDATE(GENERAL, "Software-Update verfügbar", null, null, null, null, null, null, false, null, false),
+    SOFTWARE_INSTALLED(GENERAL, "Software-Update installiert", null, null, null, null, null, null, false, null, false),
     RAIN_WHILE_OPEN(GENERAL, "Regen bei offenem Fenster, Tür oder Kofferraum (nur zu Hause, Regenradar)",
             null, null, null, null, null, null, false, null, false),
     LEFT_UNLOCKED(GENERAL, "Nicht verriegelt", "min", 15.0, 0.0, 240.0, 1.0, "Außer zu Hause", true, null, false),
@@ -35,6 +36,8 @@ public enum TeslaAlertType {
     CHARGING_STARTED(CHARGING, "Laden gestartet", null, null, null, null, null, null, false, null, false),
     CHARGING_FINISHED(CHARGING, "Laden beendet (Ziel erreicht)", null, null, null, null, null, null, false, null, false),
     CHARGER_NO_POWER(CHARGING, "Ladesäule liefert keinen Strom", null, null, null, null, null, null, false, null, false),
+    CHARGING_POWER_REDUCED(CHARGING, "Ladestrom reduziert (AC), weniger als Sollwert um", "%", 25.0, 5.0, 90.0, 5.0,
+            null, false, null, false),
     BATTERY_BELOW(CHARGING, "Akku unter", "%", 20.0, 1.0, 99.0, 1.0, null, false, null, false),
     BATTERY_ABOVE(CHARGING, "Akku über", "%", 90.0, 1.0, 100.0, 1.0, null, false, null, false),
     NOT_PLUGGED_IN_HOME(CHARGING, "Zu Hause nicht eingesteckt, Akku unter", "%", 50.0, 1.0, 100.0, 1.0,

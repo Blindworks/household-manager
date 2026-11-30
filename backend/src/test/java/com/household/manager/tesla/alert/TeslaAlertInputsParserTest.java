@@ -39,4 +39,25 @@ class TeslaAlertInputsParserTest {
         assertThat(in.odometerKm()).isNull();
         assertThat(in.softwareUpdateStatus()).isNull();
     }
+
+    @Test
+    void snapshotSoftwareAndChargeFieldsWinOverRawState() throws Exception {
+        var raw = new ObjectMapper().readTree("""
+                {"vehicle_state":{"software_update":{"status":"","version":""}}}
+                """);
+        TeslaVehicleSnapshot vehicle = TeslaVehicleSnapshot.builder().vin("VIN").chargeLimit(80)
+                .softwareVersion("2026.38.4").softwareUpdateStatus("available").softwareUpdateVersion("2026.44.1")
+                .charge(com.household.manager.tesla.TeslaChargeDetails.builder()
+                        .chargeCurrentRequest(32).chargeCurrentRequestMax(16).chargerActualCurrent(10).build())
+                .build();
+
+        TeslaAlertInputs in = TeslaAlertInputsParser.parse(vehicle, raw, null, null);
+
+        assertThat(in.softwareVersion()).isEqualTo("2026.38.4");
+        assertThat(in.softwareUpdateStatus()).isEqualTo("available");
+        assertThat(in.softwareUpdateVersion()).isEqualTo("2026.44.1");
+        assertThat(in.chargeCurrentTarget()).isEqualTo(16);
+        assertThat(in.chargerActualCurrent()).isEqualTo(10);
+        assertThat(in.chargeLimit()).isEqualTo(80);
+    }
 }
