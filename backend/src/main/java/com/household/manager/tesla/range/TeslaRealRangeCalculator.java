@@ -72,17 +72,27 @@ public final class TeslaRealRangeCalculator {
         }
         Double ratio = distance >= MIN_TOTAL_KM && rangeUsed > 0 ? distance / rangeUsed : null;
 
-        Double ratedFull = maxRangeKm;
-        if (ratedFull == null && ratedRangeKm != null && batteryLevel != null
-                && batteryLevel >= MIN_BATTERY_FOR_EXTRAPOLATION) {
-            ratedFull = ratedRangeKm * 100.0 / batteryLevel;
-        }
+        Double ratedFull = ratedFullRange(maxRangeKm, ratedRangeKm, batteryLevel);
         Double consumption = null;
         if (capacityKwh != null && capacityKwh > 0 && batteryDistance >= MIN_CONSUMPTION_KM && batteryUsed > 0) {
             consumption = capacityKwh * batteryUsed / 100.0 * 1000 / batteryDistance;
         }
         return new Result(basis.size(), round(distance, 10), ratio == null ? null : round(ratio * 100, 10),
                 times(ratedRangeKm, ratio), round(ratedFull, 1), times(ratedFull, ratio), round(consumption, 1));
+    }
+
+    /**
+     * Rated range at 100 %: the battery-health max range, else extrapolated from the current range at
+     * {@link #MIN_BATTERY_FOR_EXTRAPOLATION} % or more, else null.
+     */
+    public static Double ratedFullRange(Double maxRangeKm, Double ratedRangeKm, Integer batteryLevel) {
+        if (maxRangeKm != null) {
+            return maxRangeKm;
+        }
+        if (ratedRangeKm != null && batteryLevel != null && batteryLevel >= MIN_BATTERY_FOR_EXTRAPOLATION) {
+            return ratedRangeKm * 100.0 / batteryLevel;
+        }
+        return null;
     }
 
     /** Counted drives of the basis, oldest first. */
@@ -100,7 +110,8 @@ public final class TeslaRealRangeCalculator {
         return picked;
     }
 
-    static boolean counts(TeslaDrive d) {
+    /** A drive with plausible distance and rated range used (the only filter, also for consumption). */
+    public static boolean counts(TeslaDrive d) {
         if (d.getDistanceKm() == null || d.getDistanceKm() < MIN_DRIVE_KM
                 || d.getStartRangeKm() == null || d.getEndRangeKm() == null) {
             return false;

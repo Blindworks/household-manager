@@ -1,0 +1,69 @@
+<article class="tesla-consumption">
+  <header class="tesla-consumption__head">
+    <span class="tesla-consumption__title">
+      <span class="material-symbols-outlined" aria-hidden="true">electric_bolt</span>
+      Verbrauch
+    </span>
+    <div class="tesla-consumption__ranges" role="group" aria-label="Zeitraum">
+      @for (r of ranges; track r.label) {
+        <button type="button" class="tesla-consumption__range" [class.tesla-consumption__range--active]="r === range"
+                (click)="selectRange(r)">{{ r.label }}</button>
+      }
+    </div>
+  </header>
+
+  @if (error) {
+    <p class="tesla-consumption__error">{{ error }}</p>
+  } @else if (!consumption) {
+    <p class="tesla-consumption__empty">Lade Verbrauch …</p>
+  } @else {
+    @if (hint) {
+      <p class="tesla-consumption__hint">{{ hint }}</p>
+    }
+
+    <dl class="tesla-consumption__stats">
+      <div>
+        <dt>Verbrauch</dt>
+        <dd>{{ value(consumption.whPerKm, 0, 'Wh/km') }}</dd>
+      </div>
+      <div>
+        <dt>Energie</dt>
+        <dd>{{ value(consumption.energyKwh, 1, 'kWh') }}</dd>
+      </div>
+      <div>
+        <dt>Strecke</dt>
+        <dd>{{ value(consumption.distanceKm, 0, 'km') }}
+          <small>{{ consumption.drivesUsed }} von {{ consumption.drives }} Fahrten ausgewertet</small>
+        </dd>
+      </div>
+    </dl>
+
+    @if (chartOptions) {
+      <div class="tesla-consumption__chart" echarts [options]="chartOptions" [autoResize]="true"></div>
+    }
+
+    @if (consumption.temperatures.length) {
+      <section class="tesla-consumption__temps">
+        <h3 class="tesla-consumption__subtitle">Nach Außentemperatur</h3>
+        <ul class="tesla-consumption__bands">
+          @for (b of consumption.temperatures; track b.fromC) {
+            <li class="tesla-consumption__band">
+              <span class="tesla-consumption__band-label">{{ band(b) }}</span>
+              <span class="tesla-consumption__band-bar">
+                <span class="tesla-consumption__band-fill" [style.width.%]="width(b, consumption.temperatures)"></span>
+              </span>
+              <span class="tesla-consumption__band-value">
+                {{ value(b.whPerKm, 0, 'Wh/km') }}
+                <small>{{ value(b.distanceKm, 0, 'km') }}</small>
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (note) {
+      <p class="tesla-consumption__small">{{ note }}</p>
+    }
+  }
+</article>

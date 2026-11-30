@@ -237,8 +237,10 @@ be checked against Tesla's current documentation when the item is implemented
   Range from own observed consumption (basis selectable: all time / last N km).
   Efficiency = distance / rated range used over the recorded drives; real range now and at 100 %,
   Wh/km from the battery-health capacity. No extra Tesla request, no new table.
-- [ ] **Consumption** — HHM: ❌ · Needs: drive history · Effort: M
-  Wh/km over time and against outside temperature.
+- [x] **Consumption** — HHM: ✅ (2026-11-30, card "Verbrauch" on `/tesla`) · Needs: drive history · Effort: M
+  Wh/km over time and against outside temperature. Wh/km and km per day (30 days), week (90 days)
+  or month (12 months) plus 5 °C bands by outside temperature, energy from the rated range used and
+  the battery-health capacity (`GET /v1/tesla/consumption`). No extra Tesla request, no new table.
 - [ ] **Software history and release notes** — HHM: ❌ · Needs: API `Version`, API `release_notes` · Effort: S
   Tessie dashboard: installed versions with dates; release notes; separate
   "software tracker" with the rollout of versions across the fleet.

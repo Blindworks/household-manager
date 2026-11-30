@@ -114,7 +114,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.sentry.TeslaSentryController.class,
         com.household.manager.tesla.activity.TeslaActivityController.class,
         com.household.manager.tesla.battery.TeslaBatteryController.class,
-        com.household.manager.tesla.range.TeslaRealRangeController.class},
+        com.household.manager.tesla.range.TeslaRealRangeController.class,
+        com.household.manager.tesla.consumption.TeslaConsumptionController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.household.manager.exception.GlobalExceptionHandler.class))
 @Import({SecurityConfig.class, ServiceTokenAuthFilter.class, DisabledUserSessionFilter.class,
@@ -201,6 +202,8 @@ class SecurityRulesTest {
     private com.household.manager.tesla.battery.TeslaBatterySettingsService teslaBatterySettingsService;
     @MockitoBean
     private com.household.manager.tesla.range.TeslaRealRangeService teslaRealRangeService;
+    @MockitoBean
+    private com.household.manager.tesla.consumption.TeslaConsumptionService teslaConsumptionService;
 
     @MockitoBean
     private com.household.manager.blaulicht.settings.BlaulichtSettingsService blaulichtSettingsService;
@@ -573,6 +576,12 @@ class SecurityRulesTest {
     @WithMockUser(roles = "KIOSK")
     void teslaRealeReichweiteIstFuerKioskLesbar() throws Exception {
         mockMvc.perform(get("/v1/tesla/real-range")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaVerbrauchIstFuerKioskLesbar() throws Exception {
+        mockMvc.perform(get("/v1/tesla/consumption")).andExpect(status().isOk());
     }
 
     @Test
