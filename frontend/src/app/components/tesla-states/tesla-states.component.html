@@ -1,0 +1,72 @@
+<article class="tesla-states">
+  <header class="tesla-states__head">
+    <span class="tesla-states__title">
+      <span class="material-symbols-outlined" aria-hidden="true">history</span>
+      Zustandsverlauf
+    </span>
+    <div class="tesla-states__ranges">
+      @for (range of ranges; track range.hours) {
+        <button type="button" class="tesla-states__range" [class.tesla-states__range--active]="range.hours === hours"
+                (click)="setHours(range.hours)">{{ range.label }}</button>
+      }
+    </div>
+  </header>
+
+  @if (loading) {
+    <p class="tesla-states__empty">Lade Zustandsverlauf …</p>
+  } @else if (error) {
+    <p class="tesla-states__empty">{{ error }}</p>
+  } @else if (data) {
+    @if (current; as now) {
+      <p class="tesla-states__now">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ icons[now.kind] }}</span>
+        <strong>{{ labels[now.kind] }}</strong>
+        <small>seit {{ timeLabel(now.startedAt) }}</small>
+      </p>
+    }
+
+    <div class="tesla-states__bar" role="list">
+      @for (segment of data.segments; track $index) {
+        <button type="button" role="listitem"
+                [class]="'tesla-states__piece tesla-states__piece--' + segment.kind.toLowerCase()"
+                [class.tesla-states__piece--selected]="$index === selectedIndex"
+                [style.flex-grow]="width(segment)" [attr.title]="title(segment)"
+                [attr.aria-label]="title(segment)" (click)="select($index)"></button>
+      }
+    </div>
+
+    @if (selected; as segment) {
+      <p class="tesla-states__detail">
+        <strong>{{ title(segment) }}</strong>
+        <small>{{ facts(segment).join(' · ') }}</small>
+      </p>
+    }
+
+    <ul class="tesla-states__totals">
+      @for (total of data.totals; track total.kind) {
+        <li class="tesla-states__total">
+          <span [class]="'tesla-states__swatch tesla-states__piece--' + total.kind.toLowerCase()"></span>
+          <span class="material-symbols-outlined" aria-hidden="true">{{ icons[total.kind] }}</span>
+          <span>{{ labels[total.kind] }}</span>
+          <strong>{{ formatDuration(total.minutes) }}</strong>
+          <small>{{ total.percent }} %</small>
+        </li>
+      }
+    </ul>
+
+    @if (empty) {
+      <p class="tesla-states__empty">In diesem Zeitraum wurde nichts aufgezeichnet.</p>
+    } @else if (metrics.length) {
+      <div class="tesla-states__metrics">
+        @for (m of metrics; track m.key) {
+          <button type="button" class="tesla-states__range" [class.tesla-states__range--active]="m.key === metric"
+                  (click)="setMetric(m.key)">{{ m.label }}</button>
+        }
+      </div>
+      @if (chartOptions) {
+        <div class="tesla-states__chart" echarts [options]="chartOptions" [autoResize]="true"></div>
+      }
+    }
+  }
+  <p class="tesla-states__note">Aus jeder regulären Abfrage, auf das Abfrageintervall genau. „Schläft“ umfasst bei „Tesla direkt“ auch ein Auto ohne Verbindung (Tesla antwortet beides gleich).</p>
+</article>

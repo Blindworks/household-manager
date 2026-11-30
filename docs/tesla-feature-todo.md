@@ -211,8 +211,9 @@ be checked against Tesla's current documentation when the item is implemented
   - [x] Timeline bar 24 h / 3 / 7 / 30 days from the recorded drives, charges
     and idles, time per kind ("Keine Daten" for gaps), km driven, kWh added,
     battery level at the recorded points (`GET /v1/tesla/activity`)
-  - [ ] Charts for range, odometer, temperatures and power (need a stored
-    time series of polls), CSV export
+  - [x] Charts for range, odometer, temperatures and power: card
+    "Zustandsverlauf" (see "Historical states")
+  - [ ] CSV export
 - [x] **Sentry tracking** — HHM: 🟡 (2026-11-30, card "Wächter-Verlauf" on `/tesla`) · Needs: API `SentryMode` + alerts · Effort: M
   Tessie dashboard ("Activity → Sentry", paid tier): map and timeline of all
   security events detected by the car.
@@ -261,8 +262,15 @@ be checked against Tesla's current documentation when the item is implemented
   Fleet Telemetry (`AutopilotState`, `SelfDrivingMilesSinceReset`), which needs
   a publicly reachable mTLS endpoint — impossible on the DS-Lite line without a
   VPS relay. Parked until telemetry runs.
-- [ ] **Historical states** — HHM: ❌ · Needs: HHM time series · Effort: M
+- [x] **Historical states** — HHM: 🟡 (2026-11-30, card "Zustandsverlauf" on `/tesla`) · Needs: HHM time series · Effort: M
   Generic history of key values (battery, range, temps) for charts in the view.
+  - [x] Every regular read and every "asleep" answer stored in `tesla_state_point`
+    (state driving/charging/awake/asleep/offline plus battery, range, inside and
+    outside temperature, odometer, charging power, speed; no extra Tesla API
+    calls, 1 year retention), state bar with time per state, chart per value
+    (`GET /v1/tesla/states`)
+  - [ ] "Offline" separate from "asleep" with the Fleet source (both answer
+    HTTP 408; telling them apart needs an extra `vehicles/{id}` call), CSV export
 - [ ] **Cost forecast and savings tips** — HHM: 🟡 (2026-11-30, card "Kostenprognose" on `/tesla`) · Needs: charge + idle history · Effort: M
   Tessie dashboard ("Kostenprognosen"): expected charging cost per month, year
   and 5 years, split into home / Supercharger / other, from the last 30 days.

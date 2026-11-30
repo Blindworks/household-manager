@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261130-0142-create-tesla-state-point" author="claude">
+        <comment>State history of the Tesla, one row per regular read or asleep answer, one DDL per changeset (MariaDB autocommit).</comment>
+        <createTable tableName="tesla_state_point">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="vin" type="VARCHAR(17)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="recorded_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="state" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="battery_level" type="INT"/>
+            <column name="range_km" type="DOUBLE"/>
+            <column name="inside_temp" type="DOUBLE"/>
+            <column name="outside_temp" type="DOUBLE"/>
+            <column name="odometer_km" type="DOUBLE"/>
+            <column name="charger_power_kw" type="DOUBLE"/>
+            <column name="speed_kmh" type="DOUBLE"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="tesla_state_point"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
