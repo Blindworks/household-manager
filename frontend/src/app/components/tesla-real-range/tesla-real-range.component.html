@@ -1,0 +1,66 @@
+<article class="tesla-range">
+  <header class="tesla-range__head">
+    <span class="tesla-range__title">
+      <span class="material-symbols-outlined" aria-hidden="true">route</span>
+      Reale Reichweite
+    </span>
+    <div class="tesla-range__bases" role="group" aria-label="Basis">
+      @for (b of bases; track b.label) {
+        <button type="button" class="tesla-range__basis" [class.tesla-range__basis--active]="b === basis"
+                (click)="selectBasis(b)">{{ b.label }}</button>
+      }
+    </div>
+  </header>
+
+  @if (error) {
+    <p class="tesla-range__error">{{ error }}</p>
+  } @else if (!range) {
+    <p class="tesla-range__empty">Lade Reichweite …</p>
+  } @else {
+    @if (hint) {
+      <p class="tesla-range__hint">{{ hint }}</p>
+    } @else {
+      <div class="tesla-range__main">
+        <div>
+          <strong class="tesla-range__value">{{ km(range.realRangeKm) }}</strong>
+          <span class="tesla-range__label">
+            real jetzt
+            @if (range.batteryLevel !== undefined) { bei {{ range.batteryLevel }} % }
+            · angezeigt {{ km(range.ratedRangeKm) }}
+          </span>
+        </div>
+        <div class="tesla-range__efficiency" [attr.data-tone]="tone">
+          <strong>{{ percent(range.efficiencyPercent) }}</strong>
+          <span class="tesla-range__label">Effizienz</span>
+        </div>
+      </div>
+    }
+
+    <dl class="tesla-range__stats">
+      <div>
+        <dt>Real bei 100 %</dt>
+        <dd>{{ km(range.realFullRangeKm) }}
+          @if (range.ratedFullRangeKm !== undefined) {
+            <small>angezeigt {{ km(range.ratedFullRangeKm) }}</small>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Verbrauch</dt>
+        <dd>{{ range.consumptionWhPerKm !== undefined ? range.consumptionWhPerKm + ' Wh/km' : '–' }}</dd>
+      </div>
+      <div>
+        <dt>Basis</dt>
+        <dd>{{ km(range.distanceKm) }}<small>{{ range.drivesUsed }} von {{ range.drives }} Fahrten</small></dd>
+      </div>
+    </dl>
+
+    @if (note) {
+      <p class="tesla-range__small">{{ note }}</p>
+    }
+    <p class="tesla-range__small">
+      Effizienz = gefahrene km je verbrauchtem Kilometer angezeigter Reichweite, aus den aufgezeichneten Fahrten
+      ab dem Deploy. Fahrten mit unbemerktem Laden oder unplausiblen Werten zählen nicht.
+    </p>
+  }
+</article>

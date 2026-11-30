@@ -12,6 +12,7 @@ import { TeslaIdlesComponent } from '../../components/tesla-idles/tesla-idles.co
 import { TeslaSentryComponent } from '../../components/tesla-sentry/tesla-sentry.component';
 import { TeslaClimateComponent } from '../../components/tesla-climate/tesla-climate.component';
 import { TeslaBatteryComponent } from '../../components/tesla-battery/tesla-battery.component';
+import { TeslaRealRangeComponent } from '../../components/tesla-real-range/tesla-real-range.component';
 import { AppearanceService } from '../../services/appearance.service';
 
 /**
@@ -22,7 +23,7 @@ import { AppearanceService } from '../../services/appearance.service';
 @Component({
   selector: 'app-tesla',
   standalone: true,
-  imports: [AsyncPipe, TeslaCardComponent, TeslaChargingPanelComponent, TeslaTiresComponent, TeslaMapComponent, TeslaOpeningsComponent, TeslaClimateComponent, TeslaDrivesComponent, TeslaChargesComponent, TeslaIdlesComponent, TeslaSentryComponent, TeslaActivityComponent, TeslaBatteryComponent],
+  imports: [AsyncPipe, TeslaCardComponent, TeslaChargingPanelComponent, TeslaTiresComponent, TeslaMapComponent, TeslaOpeningsComponent, TeslaClimateComponent, TeslaDrivesComponent, TeslaChargesComponent, TeslaIdlesComponent, TeslaSentryComponent, TeslaActivityComponent, TeslaBatteryComponent, TeslaRealRangeComponent],
   templateUrl: './tesla.component.html',
   styleUrl: './tesla.component.scss'
 })
