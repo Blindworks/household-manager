@@ -122,6 +122,12 @@ export const routes: Routes = [
     title: 'Heizung Tablet - Household Manager'
   },
   {
+    path: 'tesla',
+    loadComponent: () => import('./pages/tesla/tesla.component').then(m => m.TeslaComponent),
+    canActivate: [authGuard],
+    title: 'Tesla - Household Manager'
+  },
+  {
     path: 'tablet/tesla',
     loadComponent: () => import('./pages/tablet-tesla/tablet-tesla.component').then(m => m.TabletTeslaComponent),
     canActivate: [authGuard],

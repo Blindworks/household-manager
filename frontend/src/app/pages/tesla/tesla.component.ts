@@ -1,0 +1,28 @@
+import { Component } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { TeslaCardComponent } from '../../components/tesla-card/tesla-card.component';
+import { TeslaChargingPanelComponent } from '../../components/tesla-charging-panel/tesla-charging-panel.component';
+import { TeslaTiresComponent } from '../../components/tesla-tires/tesla-tires.component';
+import { TeslaMapComponent } from '../../components/tesla-map/tesla-map.component';
+import { TeslaOpeningsComponent } from '../../components/tesla-openings/tesla-openings.component';
+import { TeslaDrivesComponent } from '../../components/tesla-drives/tesla-drives.component';
+import { TeslaChargesComponent } from '../../components/tesla-charges/tesla-charges.component';
+import { TeslaIdlesComponent } from '../../components/tesla-idles/tesla-idles.component';
+import { TeslaClimateComponent } from '../../components/tesla-climate/tesla-climate.component';
+import { AppearanceService } from '../../services/appearance.service';
+
+/**
+ * Full Tesla page in the regular app navigation (menu "Tesla"). All Tesla features live here;
+ * the wall tablet view (/tablet/tesla) only shows the basic status card. New Tesla features
+ * belong on this page. Each card loads and refreshes its own data.
+ */
+@Component({
+  selector: 'app-tesla',
+  standalone: true,
+  imports: [AsyncPipe, TeslaCardComponent, TeslaChargingPanelComponent, TeslaTiresComponent, TeslaMapComponent, TeslaOpeningsComponent, TeslaClimateComponent, TeslaDrivesComponent, TeslaChargesComponent, TeslaIdlesComponent],
+  templateUrl: './tesla.component.html',
+  styleUrl: './tesla.component.scss'
+})
+export class TeslaComponent {
+  constructor(readonly appearance: AppearanceService) {}
+}

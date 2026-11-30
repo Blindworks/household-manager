@@ -1,0 +1,58 @@
+// The Tesla cards are styled with lumina tokens (they were built for the tablet shell).
+// This page provides the same tokens, so the cards look identical outside the tablet view.
+@use '../../shared/styles/lumina-theme';
+
+.tesla-page {
+  @include lumina-theme.dark-tokens;
+
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  // Buttons as in the tablet shell and dashboard (Tesla style guide).
+  --radius-btn: 4px;
+  --btn-height: 40px;
+  --btn-padding: 4px 24px;
+  --btn-font: 500 14px/20px 'Universal Sans Text', -apple-system, Arial, sans-serif;
+  --btn-bg: #f4f4f4;
+  --btn-fg: #393c41;
+  --btn-border: #d0d1d2;
+  --btn-selected-bg: #3e6ae1;
+  --btn-selected-fg: #ffffff;
+
+  min-height: 100%;
+  padding: 24px 16px 40px;
+  color: var(--on-surface);
+  font-family: 'Geist', 'Segoe UI', system-ui, sans-serif;
+  background: var(--lumina-bg);
+
+  &.tesla-page--light {
+    @include lumina-theme.light-tokens;
+  }
+}
+
+.tesla-page__heading {
+  max-width: 80rem;
+  margin: 0 auto 1rem;
+  font-size: 1.75rem;
+  color: var(--text-strong);
+}
+
+.tesla-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  align-items: start;
+
+  @media (min-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tesla-page__card {
+  min-width: 0;
+}
+
+.tesla-page__card--wide {
+  grid-column: 1 / -1;
+}

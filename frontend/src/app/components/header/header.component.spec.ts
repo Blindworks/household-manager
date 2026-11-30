@@ -39,9 +39,9 @@ describe('HeaderComponent', () => {
       .map(node => node.textContent!.replace('▾', '').trim());
   }
 
-  it('zeigt dem Admin die sieben Hauptbereiche', () => {
+  it('zeigt dem Admin die acht Hauptbereiche', () => {
     const el = loginAs('ADMIN');
-    expect(topLabels(el)).toEqual(['Home', 'Haushalt', 'Energie', 'Umwelt', 'Smart Home', 'Ausgaben', 'Admin']);
+    expect(topLabels(el)).toEqual(['Home', 'Haushalt', 'Energie', 'Umwelt', 'Smart Home', 'Tesla', 'Ausgaben', 'Admin']);
   });
 
   it('gliedert das Admin-Menü in Abschnitte nebeneinander', () => {
@@ -84,6 +84,6 @@ describe('HeaderComponent', () => {
 
   it('blendet Admin und Ausgaben für das Wandtablet aus', () => {
     const el = loginAs('KIOSK');
-    expect(topLabels(el)).toEqual(['Home', 'Haushalt', 'Energie', 'Umwelt', 'Smart Home']);
+    expect(topLabels(el)).toEqual(['Home', 'Haushalt', 'Energie', 'Umwelt', 'Smart Home', 'Tesla']);
   });
 });
