@@ -189,11 +189,19 @@ be checked against Tesla's current documentation when the item is implemented
   - [ ] Cost per session from the price of the saved place (see "Saved places"); home price from our utility prices (`MeterCostCalculator`); manual cost entry for public chargers (Tessie `set_charge_cost`); "recalculate history" after a price change
   - [ ] Supercharger invoices (Fleet API charging history/invoices endpoints — verify availability)
   - [ ] CSV export
-- [ ] **Idle tracking / phantom drain** — HHM: ❌ · Needs: API + HHM · Effort: M
+- [ ] **Idle tracking / phantom drain** — HHM: 🟡 (basic, from polls) · Needs: API + HHM · Effort: M
   Periods neither driving nor charging ("Parkvorgänge"). Tessie dashboard:
   list like drives (place, SOC from/to, duration, kWh lost); detail with map,
   duration, cost of the lost energy, share of time asleep (%), battery kWh lost,
   charger kWh, charts for battery, range, power; idle map and idle analytics.
+  - [x] Period detection and storage (gear/charging state, odometer and battery
+    from the existing polls plus the "asleep" answers; no extra Tesla API
+    calls, table `tesla_idle`, 5 years retention)
+  - [x] Basic idle list with place map in `/tablet/tesla` (running period
+    first; 7/30/90 days, SOC from → to, % and km lost, %/day, share asleep,
+    sentry/climate/plugged in)
+  - [ ] kWh lost and cost of the lost energy (needs the battery capacity)
+  - [ ] Idle detail with charts, idle map and idle analytics
 - [ ] **Activity timeline** — HHM: ❌ · Needs: HHM time series · Effort: M
   Tessie dashboard ("Aktivität"): range picker (last 24 h …), a coloured
   timeline bar with time totals for driving, charging, parked, offline; charts
