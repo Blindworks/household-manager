@@ -1,0 +1,153 @@
+// Own styles, colours only via lumina tokens (the component sits inside the .lumina root).
+:host {
+  display: block;
+}
+
+.tesla-sentry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+}
+
+.tesla-sentry__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tesla-sentry__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.tesla-sentry__ranges {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.tesla-sentry__range {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-control);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &--active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+}
+
+.tesla-sentry__total {
+  margin: 0;
+  color: var(--on-surface-variant);
+
+  small {
+    display: block;
+  }
+}
+
+.tesla-sentry__empty,
+.tesla-sentry__note {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.tesla-sentry__note {
+  font-size: 0.8rem;
+}
+
+.tesla-sentry__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 24rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tesla-sentry__row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid transparent;
+  background: var(--surface-raised);
+  color: var(--on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &--selected {
+    border-color: var(--primary);
+  }
+
+  small {
+    display: block;
+    color: var(--on-surface-variant);
+    font-size: 0.85rem;
+  }
+}
+
+.tesla-sentry__when strong {
+  display: block;
+}
+
+.tesla-sentry__duration {
+  white-space: nowrap;
+  font-size: 1.05rem;
+}
+
+.tesla-sentry__map-area {
+  position: relative;
+  height: 18rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  background: var(--surface-raised);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.tesla-sentry__map {
+  position: absolute;
+  inset: 0;
+}
+
+.tesla-sentry__row--ongoing {
+  border-color: var(--card-border);
+}
+
+.tesla-sentry__badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
