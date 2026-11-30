@@ -43,8 +43,9 @@ describe('TabletTeslaComponent', () => {
     expect(hint?.textContent).toContain('Kein Tesla eingerichtet');
   });
 
-  it('hides the map when no Tesla is configured', () => {
-    const map = fixture.nativeElement.querySelector('app-tesla-map') as HTMLElement;
-    expect(map.hidden).toBeTrue();
+  it('shows only the status card, no feature cards', () => {
+    for (const tag of ['app-tesla-map', 'app-tesla-charging-panel', 'app-tesla-climate', 'app-tesla-drives']) {
+      expect(fixture.nativeElement.querySelector(tag)).withContext(tag).toBeNull();
+    }
   });
 });

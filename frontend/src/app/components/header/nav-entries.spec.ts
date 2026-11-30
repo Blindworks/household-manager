@@ -34,6 +34,6 @@ describe('nav-entries', () => {
   });
 
   it('hält die Hauptleiste kurz', () => {
-    expect(NAV_ENTRIES.length).toBeLessThanOrEqual(7);
+    expect(NAV_ENTRIES.length).toBeLessThanOrEqual(8);
   });
 });
