@@ -62,7 +62,9 @@ be checked against Tesla's current documentation when the item is implemented
 
 ## P1 — foundation and daily use
 
-- [ ] **Live state without waking the car** — HHM: 🟡 (5-min polling) · Needs: API · Effort: M
+- [x] **Live state without waking the car** — HHM: ✅ (2026-12-01, adaptive polling: shorter interval while the last read
+  showed driving/charging, set on Admin → Tesla; parked/asleep keeps the regular interval, polling never wakes the car.
+  Not built: the extra `vehicles/{id}` state check and a parking pause) · Needs: API · Effort: M
   Adaptive `vehicle_data` polling: check `vehicles/{id}` `state` first, never
   wake by polling; short interval while driving/charging, long while parked,
   pause after N minutes parked so the car can sleep. Intervals on Admin → Tesla.

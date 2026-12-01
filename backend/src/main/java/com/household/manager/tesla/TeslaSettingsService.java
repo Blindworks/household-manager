@@ -26,11 +26,15 @@ public class TeslaSettingsService {
     static final String KEY_INTERVAL = "poll_interval_minutes";
     static final String KEY_IMAGE_URL = "image_url";
     static final String KEY_SOURCE = "source";
+    static final String KEY_DRIVING_INTERVAL = "driving_poll_interval_minutes";
+    static final String KEY_CHARGING_INTERVAL = "charging_poll_interval_minutes";
     static final int MAX_IMAGE_URL_LENGTH = 2000;
 
     public static final int DEFAULT_INTERVAL_MINUTES = 5;
     public static final int MIN_INTERVAL_MINUTES = 1;
     public static final int MAX_INTERVAL_MINUTES = 60;
+    public static final int DEFAULT_DRIVING_INTERVAL_MINUTES = 2;
+    public static final int DEFAULT_CHARGING_INTERVAL_MINUTES = 5;
     static final int MAX_TOKEN_LENGTH = 500;
     private static final Pattern VIN_PATTERN = Pattern.compile("[A-HJ-NPR-Z0-9]{17}");
 
@@ -49,6 +53,52 @@ public class TeslaSettingsService {
         String vin = blankToNull(raw.get(KEY_VIN));
         return new TeslaSettings(token, vin, parseInterval(raw.get(KEY_INTERVAL)), parseImageUrl(raw.get(KEY_IMAGE_URL)),
                 parseSource(raw.get(KEY_SOURCE)));
+    }
+
+    /** Faster intervals while driving or charging. Never throws: the poller asks every minute. */
+    public TeslaActivePolling activePolling() {
+        Map<String, String> raw;
+        try {
+            raw = applicationSettings.getSettingsByCategory(CATEGORY);
+        } catch (Exception ex) {
+            log.warn("Tesla active polling settings not readable: {}", ex.getMessage());
+            return new TeslaActivePolling(DEFAULT_DRIVING_INTERVAL_MINUTES, DEFAULT_CHARGING_INTERVAL_MINUTES);
+        }
+        return new TeslaActivePolling(
+                parseInterval(raw.get(KEY_DRIVING_INTERVAL), DEFAULT_DRIVING_INTERVAL_MINUTES),
+                parseInterval(raw.get(KEY_CHARGING_INTERVAL), DEFAULT_CHARGING_INTERVAL_MINUTES));
+    }
+
+    /**
+     * Saves the intervals for driving and charging.
+     *
+     * @param drivingMinutes  {@code null} = unchanged
+     * @param chargingMinutes {@code null} = unchanged
+     */
+    public TeslaActivePolling updateActivePolling(Integer drivingMinutes, Integer chargingMinutes) {
+        Map<String, String> values = new HashMap<>();
+        if (drivingMinutes != null) {
+            values.put(KEY_DRIVING_INTERVAL, String.valueOf(validInterval(drivingMinutes, "Fahren")));
+        }
+        if (chargingMinutes != null) {
+            values.put(KEY_CHARGING_INTERVAL, String.valueOf(validInterval(chargingMinutes, "Laden")));
+        }
+        if (values.isEmpty()) {
+            return activePolling();
+        }
+        applicationSettings.saveSettings(CATEGORY, values);
+        TeslaActivePolling saved = activePolling();
+        auditService.record("tesla.settings.update", "abruf beim fahren=" + saved.drivingMinutes()
+                + " min, beim laden=" + saved.chargingMinutes() + " min");
+        return saved;
+    }
+
+    private static int validInterval(int minutes, String label) {
+        if (minutes < MIN_INTERVAL_MINUTES || minutes > MAX_INTERVAL_MINUTES) {
+            throw new IllegalArgumentException("Das Abrufintervall beim " + label + " muss zwischen "
+                    + MIN_INTERVAL_MINUTES + " und " + MAX_INTERVAL_MINUTES + " Minuten liegen.");
+        }
+        return minutes;
     }
 
     /**
@@ -109,8 +159,12 @@ public class TeslaSettingsService {
     }
 
     private static int parseInterval(String raw) {
+        return parseInterval(raw, DEFAULT_INTERVAL_MINUTES);
+    }
+
+    private static int parseInterval(String raw, int fallback) {
         if (raw == null || raw.isBlank()) {
-            return DEFAULT_INTERVAL_MINUTES;
+            return fallback;
         }
         try {
             int value = Integer.parseInt(raw.trim());
@@ -120,8 +174,8 @@ public class TeslaSettingsService {
         } catch (NumberFormatException ignored) {
             // fällt auf den Default zurück
         }
-        log.warn("Ungültiges Tesla-Abrufintervall '{}', nutze {}", raw, DEFAULT_INTERVAL_MINUTES);
-        return DEFAULT_INTERVAL_MINUTES;
+        log.warn("Ungültiges Tesla-Abrufintervall '{}', nutze {}", raw, fallback);
+        return fallback;
     }
 
     private static TeslaSource parseSource(String raw) {

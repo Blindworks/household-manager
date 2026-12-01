@@ -17,7 +17,8 @@ describe('AdminTeslaComponent', () => {
   let service: jasmine.SpyObj<TeslaService>;
   const settings: TeslaSettings = {
     source: 'TESSIE', tokenConfigured: true, vin: null, pollIntervalMinutes: 5,
-    minPollIntervalMinutes: 1, maxPollIntervalMinutes: 60, imageUrl: null
+    minPollIntervalMinutes: 1, maxPollIntervalMinutes: 60, imageUrl: null,
+    drivingPollIntervalMinutes: 2, chargingPollIntervalMinutes: 5
   };
   const fleet: TeslaFleetStatus = {
     clientId: 'client', clientSecretConfigured: true, region: 'EU', appDomain: 'home.example.org',
@@ -105,7 +106,8 @@ describe('AdminTeslaComponent', () => {
     component.pollIntervalMinutes = 10;
     component.save();
     expect(service.saveSettings).toHaveBeenCalledWith(
-      { apiToken: null, source: 'TESSIE', vin: null, pollIntervalMinutes: 10, imageUrl: null });
+      { apiToken: null, source: 'TESSIE', vin: null, pollIntervalMinutes: 10,
+        drivingPollIntervalMinutes: 2, chargingPollIntervalMinutes: 5, imageUrl: null });
   });
 
   it('entfernt das Token mit leerem Text', () => {

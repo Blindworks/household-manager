@@ -158,6 +158,10 @@ export interface TeslaSettings {
   maxPollIntervalMinutes: number;
   /** eigene Bildadresse, null = Bild aus Teslas Konfigurator */
   imageUrl: string | null;
+  /** faster interval while the last read showed the car driving */
+  drivingPollIntervalMinutes: number;
+  /** faster interval while the last read showed the car charging */
+  chargingPollIntervalMinutes: number;
 }
 
 export interface TeslaSettingsUpdate {
@@ -167,6 +171,8 @@ export interface TeslaSettingsUpdate {
   apiToken?: string | null;
   vin: string | null;
   pollIntervalMinutes: number;
+  drivingPollIntervalMinutes?: number | null;
+  chargingPollIntervalMinutes?: number | null;
   /** null/'' = Bild aus Teslas Konfigurator */
   imageUrl: string | null;
 }

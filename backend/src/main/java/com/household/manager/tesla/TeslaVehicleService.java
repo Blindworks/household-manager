@@ -105,21 +105,38 @@ public class TeslaVehicleService {
         return !clock.instant().isBefore(lastAttemptAt.plus(interval).minusSeconds(5));
     }
 
-    /** Interval between two regular reads with the current settings (source, telemetry). */
+    /**
+     * Interval between two regular reads with the current settings (source, telemetry), without
+     * the faster driving/charging intervals; the state history derives its gap limit from it.
+     */
     public synchronized Duration pollInterval() {
+        return regularInterval();
+    }
+
+    /** Interval until the next read right now: shorter while the last read showed the car driving or charging. */
+    public synchronized Duration currentPollInterval() {
         return effectiveInterval();
     }
 
     private Duration effectiveInterval() {
+        Duration regular = regularInterval();
+        if (telemetryLive() || asleep || lastError != null) {
+            return regular;
+        }
+        return settingsService.activePolling().intervalFor(currentVehicle(), regular);
+    }
+
+    private Duration regularInterval() {
         TeslaSettings settings = settingsService.current();
-        Duration configured = Duration.ofMinutes(settings.pollIntervalMinutes());
         if (settings.source() != TeslaSource.FLEET) {
-            return configured;
+            return Duration.ofMinutes(settings.pollIntervalMinutes());
         }
-        if (lastTelemetryAt != null && clock.instant().isBefore(lastTelemetryAt.plus(TELEMETRY_LIVE_WINDOW))) {
-            return TELEMETRY_SAFETY_INTERVAL;
-        }
-        return fleetPollInterval();
+        return telemetryLive() ? TELEMETRY_SAFETY_INTERVAL : fleetPollInterval();
+    }
+
+    private boolean telemetryLive() {
+        return settingsService.current().source() == TeslaSource.FLEET && lastTelemetryAt != null
+                && clock.instant().isBefore(lastTelemetryAt.plus(TELEMETRY_LIVE_WINDOW));
     }
 
     /** Interval of the regular Fleet API reads without live telemetry (at least {@link #FLEET_MIN_POLL_INTERVAL}). */

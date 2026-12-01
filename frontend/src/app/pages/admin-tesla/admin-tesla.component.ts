@@ -48,6 +48,8 @@ export class AdminTeslaComponent implements OnInit {
   tokenInput = '';
   vin = '';
   pollIntervalMinutes = 5;
+  drivingPollIntervalMinutes = 2;
+  chargingPollIntervalMinutes = 5;
   /** leer = Bild aus Teslas Konfigurator */
   imageUrl = '';
   vehicles: TessieVehicle[] = [];
@@ -189,6 +191,8 @@ export class AdminTeslaComponent implements OnInit {
       source: this.source,
       vin: this.vin || null,
       pollIntervalMinutes: this.pollIntervalMinutes,
+      drivingPollIntervalMinutes: this.drivingPollIntervalMinutes,
+      chargingPollIntervalMinutes: this.chargingPollIntervalMinutes,
       imageUrl: this.imageUrl.trim() || null
     }), settings => {
       this.adopt(settings);
@@ -233,6 +237,8 @@ export class AdminTeslaComponent implements OnInit {
     this.tokenInput = '';
     this.vin = settings.vin ?? '';
     this.pollIntervalMinutes = settings.pollIntervalMinutes;
+    this.drivingPollIntervalMinutes = settings.drivingPollIntervalMinutes ?? 2;
+    this.chargingPollIntervalMinutes = settings.chargingPollIntervalMinutes ?? 5;
     this.imageUrl = settings.imageUrl ?? '';
   }
 
