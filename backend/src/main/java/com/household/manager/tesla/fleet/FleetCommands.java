@@ -10,6 +10,15 @@ import java.util.Map;
 final class FleetCommands {
 
     record FleetCommand(String name, Map<String, Object> body) {
+
+        /**
+         * Sharing commands (navigation) are not signed: Tesla's vehicle-command proxy rejects
+         * {@code navigation_gps_request} with {@code invalid_command} and only passes
+         * {@code navigation_request} on to the REST API. They go straight to the Fleet API.
+         */
+        boolean unsigned() {
+            return name.startsWith("navigation_");
+        }
     }
 
     private FleetCommands() {
