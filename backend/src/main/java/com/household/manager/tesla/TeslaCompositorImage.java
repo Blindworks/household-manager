@@ -20,7 +20,24 @@ import java.util.Set;
 public final class TeslaCompositorImage {
 
     static final String BASE_URL = "https://static-assets.tesla.com/v1/compositor/";
-    static final String VIEW = "STUD_3QTR";
+    /** Compositor views in use. Checked 2026-12-01: the compositor has no top-down view. */
+    public enum View {
+        /** Three-quarter front view of the Tesla card. */
+        THREE_QUARTER("STUD_3QTR"),
+        /** Driver-side profile (car facing left) of the doors-and-windows panel. */
+        SIDE("STUD_SIDE");
+
+        private final String code;
+
+        View(String code) {
+            this.code = code;
+        }
+
+        public String code() {
+            return code;
+        }
+    }
+
     static final int SIZE = 1024;
 
     private static final Map<String, String> MODELS = Map.of(
@@ -96,6 +113,11 @@ public final class TeslaCompositorImage {
 
     /** Adresse für das Fahrzeug oder {@code null}, wenn das Modell unbekannt ist. */
     public static String urlFor(TeslaVehicleSnapshot vehicle) {
+        return urlFor(vehicle, View.THREE_QUARTER);
+    }
+
+    /** Address of the given view, or {@code null} when the model is unknown. */
+    public static String urlFor(TeslaVehicleSnapshot vehicle, View view) {
         if (vehicle == null || vehicle.carType() == null) {
             return null;
         }
@@ -120,7 +142,7 @@ public final class TeslaCompositorImage {
         }
         StringBuilder url = new StringBuilder(BASE_URL)
                 .append("?model=").append(model)
-                .append("&view=").append(VIEW)
+                .append("&view=").append(view.code())
                 .append("&size=").append(SIZE)
                 .append("&bkba_opt=1");
         if (!options.isEmpty()) {

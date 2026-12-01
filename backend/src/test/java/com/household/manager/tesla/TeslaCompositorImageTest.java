@@ -79,6 +79,15 @@ class TeslaCompositorImageTest {
         assertThat(TeslaCompositorImage.urlFor(null)).isNull();
     }
 
+    @Test
+    void seitenansichtNutztStudSide() {
+        TeslaVehicleSnapshot car = vehicle("model3", "PearlWhite", "MDL3,PPSW");
+
+        assertThat(TeslaCompositorImage.urlFor(car, TeslaCompositorImage.View.SIDE))
+                .contains("view=STUD_SIDE").contains("$PPSW").contains("$W38B");
+        assertThat(TeslaCompositorImage.urlFor(car)).contains("view=STUD_3QTR");
+    }
+
     private static TeslaVehicleSnapshot vehicle(String carType, String color, String options) {
         return vehicle(carType, color, options, null);
     }

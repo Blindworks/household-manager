@@ -120,3 +120,93 @@ export function teslaOpeningStillApplies(vehicle: TeslaVehicle | undefined, butt
   return !!vehicle && !teslaIsDriving(vehicle)
     && teslaOpeningButtons(vehicle).some(b => b.command === button.command && b.active === button.active);
 }
+
+/** Spot on the side photo (STUD_SIDE, car facing left, driver side visible). */
+export type TeslaSideSpot = 'frunk' | 'frontDoor' | 'rearDoor' | 'frontWindow' | 'rearWindow' | 'trunk';
+
+export interface TeslaSideMarker {
+  spot: TeslaSideSpot;
+  /** Position in percent of the full compositor image (720 × 405) */
+  x: number;
+  y: number;
+  /** Doors and lids red, windows yellow (like the drawing) */
+  tone: 'door' | 'window';
+  /** Names the open part(s), as tooltip; the summary line below the photo says the same */
+  label: string;
+}
+
+/**
+ * Only definition of where a part sits on the side photo. Measured on the Model 3 profile of
+ * the compositor (2026-12-01); the photo shows the driver side, so a spot stands for both sides.
+ * The photo shows dots only (labels overlapped); the summary line names the exact parts.
+ */
+const SIDE_SPOTS: { spot: TeslaSideSpot; x: number; y: number; tone: 'door' | 'window'; parts: TeslaOpeningPart[] }[] = [
+  { spot: 'frunk', x: 23, y: 44, tone: 'door', parts: ['frunk'] },
+  { spot: 'frontWindow', x: 48, y: 33, tone: 'window', parts: ['driverFrontWindow', 'passengerFrontWindow'] },
+  { spot: 'rearWindow', x: 64, y: 33, tone: 'window', parts: ['driverRearWindow', 'passengerRearWindow'] },
+  { spot: 'frontDoor', x: 44, y: 52, tone: 'door', parts: ['driverFrontDoor', 'passengerFrontDoor'] },
+  { spot: 'rearDoor', x: 62, y: 52, tone: 'door', parts: ['driverRearDoor', 'passengerRearDoor'] },
+  { spot: 'trunk', x: 81, y: 38, tone: 'door', parts: ['trunk'] }
+];
+
+/** Markers for the open parts on the side photo; empty when nothing is known to be open. */
+export function teslaSideMarkers(openings: TeslaOpenings | undefined): TeslaSideMarker[] {
+  if (!openings) {
+    return [];
+  }
+  return SIDE_SPOTS
+    .map(spot => ({ spot, open: spot.parts.filter(part => openings[part] === true) }))
+    .filter(entry => entry.open.length > 0)
+    .map(({ spot, open }) => ({
+      spot: spot.spot,
+      x: spot.x,
+      y: spot.y,
+      tone: spot.tone,
+      label: open.map(part => TESLA_OPENING_LABELS[part]).join(', ')
+    }));
+}
+
+/** Static top view of a Model 3 (Tesla render, car facing right, driver side on top). */
+export const TESLA_MODEL3_TOP_IMAGE = 'assets/tesla/model3-top.png';
+
+/** True when the static top view fits the car (Model 3 only; other bodies differ too much). */
+export function teslaHasTopView(carType: string | undefined): boolean {
+  return (carType ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') === 'model3';
+}
+
+/** One marker per part on the top view, so driver and passenger side are told apart. */
+export interface TeslaTopMarker {
+  part: TeslaOpeningPart;
+  /** Position in percent of the top image */
+  x: number;
+  y: number;
+  tone: 'door' | 'window';
+  label: string;
+}
+
+/**
+ * Only definition of where a part sits on the top view (assets/tesla/model3-top.png, 800 × 363).
+ * Doors on the outer edge, windows just inside them.
+ */
+const TOP_SPOTS: { part: TeslaOpeningPart; x: number; y: number; tone: 'door' | 'window' }[] = [
+  { part: 'frunk', x: 86, y: 50, tone: 'door' },
+  { part: 'trunk', x: 8, y: 50, tone: 'door' },
+  { part: 'driverFrontDoor', x: 54, y: 9, tone: 'door' },
+  { part: 'driverRearDoor', x: 34, y: 9, tone: 'door' },
+  { part: 'passengerFrontDoor', x: 54, y: 91, tone: 'door' },
+  { part: 'passengerRearDoor', x: 34, y: 91, tone: 'door' },
+  { part: 'driverFrontWindow', x: 54, y: 22, tone: 'window' },
+  { part: 'driverRearWindow', x: 34, y: 22, tone: 'window' },
+  { part: 'passengerFrontWindow', x: 54, y: 78, tone: 'window' },
+  { part: 'passengerRearWindow', x: 34, y: 78, tone: 'window' }
+];
+
+/** Markers for the open parts on the top view; empty when nothing is known to be open. */
+export function teslaTopMarkers(openings: TeslaOpenings | undefined): TeslaTopMarker[] {
+  if (!openings) {
+    return [];
+  }
+  return TOP_SPOTS
+    .filter(spot => openings[spot.part] === true)
+    .map(spot => ({ ...spot, label: TESLA_OPENING_LABELS[spot.part] }));
+}

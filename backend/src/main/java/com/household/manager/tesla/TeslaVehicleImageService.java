@@ -15,7 +15,9 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -40,11 +42,16 @@ public class TeslaVehicleImageService {
     private final HttpClient httpClient;
     private final Clock clock;
 
-    private String cachedUrl;
-    private VehicleImage cached;
-    private Instant cachedAt;
-    private String failedUrl;
-    private Instant failedAt;
+    /** Cache and failure memory of one view. */
+    private static final class Slot {
+        private String cachedUrl;
+        private VehicleImage cached;
+        private Instant cachedAt;
+        private String failedUrl;
+        private Instant failedAt;
+    }
+
+    private final Map<TeslaCompositorImage.View, Slot> slots = new EnumMap<>(TeslaCompositorImage.View.class);
 
     @Autowired
     public TeslaVehicleImageService(TeslaSettingsService settingsService, TeslaVehicleService vehicleService,
@@ -66,13 +73,32 @@ public class TeslaVehicleImageService {
 
     /** Adresse des Bilds, das gerade gilt, oder {@code null}. */
     public String currentUrl() {
-        String own = settingsService.current().imageUrl();
-        return own != null ? own : TeslaCompositorImage.urlFor(vehicleService.currentVehicle());
+        return currentUrl(TeslaCompositorImage.View.THREE_QUARTER);
+    }
+
+    /**
+     * Address of the given view. The own address from Admin → Tesla only replaces the main
+     * (three-quarter) image; the side view always comes from the compositor, because an own
+     * picture cannot match the opening markers drawn on it.
+     */
+    public String currentUrl(TeslaCompositorImage.View view) {
+        if (view == TeslaCompositorImage.View.THREE_QUARTER) {
+            String own = settingsService.current().imageUrl();
+            if (own != null) {
+                return own;
+            }
+        }
+        return TeslaCompositorImage.urlFor(vehicleService.currentVehicle(), view);
     }
 
     /** Kurzer Schlüssel der Bildadresse, damit der Browser bei einer neuen Adresse neu lädt. */
     public String version() {
-        String url = currentUrl();
+        return version(TeslaCompositorImage.View.THREE_QUARTER);
+    }
+
+    /** Short key of the view's address, or {@code null} without an address. */
+    public String version(TeslaCompositorImage.View view) {
+        String url = currentUrl(view);
         if (url == null) {
             return null;
         }
@@ -89,34 +115,44 @@ public class TeslaVehicleImageService {
      *
      * @throws TeslaException wenn die Adresse kein Bild liefert
      */
-    public synchronized Optional<VehicleImage> image() {
-        String url = currentUrl();
+    public Optional<VehicleImage> image() {
+        return image(TeslaCompositorImage.View.THREE_QUARTER);
+    }
+
+    /**
+     * The image of the given view, or empty without an address.
+     *
+     * @throws TeslaException wenn die Adresse kein Bild liefert
+     */
+    public synchronized Optional<VehicleImage> image(TeslaCompositorImage.View view) {
+        String url = currentUrl(view);
         if (url == null) {
             return Optional.empty();
         }
+        Slot slot = slots.computeIfAbsent(view, v -> new Slot());
         Instant now = clock.instant();
-        if (url.equals(cachedUrl) && cached != null && now.isBefore(cachedAt.plus(CACHE_TTL))) {
-            return Optional.of(cached);
+        if (url.equals(slot.cachedUrl) && slot.cached != null && now.isBefore(slot.cachedAt.plus(CACHE_TTL))) {
+            return Optional.of(slot.cached);
         }
-        if (url.equals(failedUrl) && now.isBefore(failedAt.plus(RETRY_AFTER_FAILURE))) {
-            if (url.equals(cachedUrl) && cached != null) {
-                return Optional.of(cached);
+        if (url.equals(slot.failedUrl) && now.isBefore(slot.failedAt.plus(RETRY_AFTER_FAILURE))) {
+            if (url.equals(slot.cachedUrl) && slot.cached != null) {
+                return Optional.of(slot.cached);
             }
             throw new TeslaException("Fahrzeugbild nicht ladbar (neuer Versuch in Kürze).");
         }
         try {
             VehicleImage loaded = fetch(url);
-            cachedUrl = url;
-            cached = loaded;
-            cachedAt = now;
-            failedUrl = null;
+            slot.cachedUrl = url;
+            slot.cached = loaded;
+            slot.cachedAt = now;
+            slot.failedUrl = null;
             return Optional.of(loaded);
         } catch (TeslaException ex) {
-            failedUrl = url;
-            failedAt = now;
+            slot.failedUrl = url;
+            slot.failedAt = now;
             log.warn("Fahrzeugbild nicht geladen: {}", ex.getMessage());
-            if (url.equals(cachedUrl) && cached != null) {
-                return Optional.of(cached);
+            if (url.equals(slot.cachedUrl) && slot.cached != null) {
+                return Optional.of(slot.cached);
             }
             throw ex;
         }

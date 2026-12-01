@@ -125,6 +125,11 @@ export class TeslaService {
   imageUrl(version: string): string {
     return `${this.baseUrl}/vehicle/image?v=${encodeURIComponent(version)}`;
   }
+
+  /** Side view of the car (always from Tesla's configurator) for the doors-and-windows panel. */
+  sideImageUrl(version: string): string {
+    return `${this.baseUrl}/vehicle/image?view=side&v=${encodeURIComponent(version)}`;
+  }
 }
 
 /** Fehlertext des Backends (400/502) weiterreichen, sonst ein allgemeiner mit HTTP-Status. */

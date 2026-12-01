@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
@@ -40,11 +41,15 @@ public class TeslaController {
     /**
      * Fahrzeugbild (eigene Adresse oder Teslas Konfigurator), vom Backend geladen und
      * zwischengespeichert. 404 ohne Adresse, 502 wenn die Adresse kein Bild liefert —
-     * die Kachel zeigt dann die Zeichnung.
+     * die Kachel zeigt dann die Zeichnung. {@code view=side} liefert die Seitenansicht
+     * (immer aus dem Konfigurator) für die Türen-und-Fenster-Karte.
      */
     @GetMapping("/image")
-    public ResponseEntity<byte[]> image() {
-        return imageService.image()
+    public ResponseEntity<byte[]> image(@RequestParam(name = "view", required = false) String view) {
+        TeslaCompositorImage.View imageView = "side".equalsIgnoreCase(view)
+                ? TeslaCompositorImage.View.SIDE
+                : TeslaCompositorImage.View.THREE_QUARTER;
+        return imageService.image(imageView)
                 .map(img -> ResponseEntity.ok()
                         .contentType(MediaType.parseMediaType(img.contentType()))
                         .cacheControl(CacheControl.maxAge(Duration.ofDays(1)))
@@ -77,6 +82,9 @@ public class TeslaController {
     }
 
     private TeslaStatusResponse withImage(TeslaStatusResponse status) {
-        return status != null && status.configured() ? status.withImageVersion(imageService.version()) : status;
+        return status != null && status.configured()
+                ? status.withImageVersions(imageService.version(),
+                        imageService.version(TeslaCompositorImage.View.SIDE))
+                : status;
     }
 }
