@@ -134,3 +134,29 @@
     opacity: 0.85;
   }
 }
+
+// Tile rule selector below a switch (only in the "Alle Schalter" dialog).
+.switch-list__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.switch-list__tile-rule {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--switch-fg-muted);
+
+  select {
+    font: inherit;
+    padding: 2px 6px;
+    border: 1px solid var(--switch-border);
+    border-radius: var(--switch-radius);
+    background: var(--switch-bg);
+    color: var(--switch-fg);
+  }
+}

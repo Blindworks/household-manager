@@ -57,7 +57,7 @@ import {
 import { buildApplianceInsights, checkApplianceRun } from '../../shared/appliance-insight.util';
 import { buildAccountLoginInsights } from '../../shared/account-login-insight.util';
 import { EntityStateService } from '../../services/entity-state.service';
-import { EntityState } from '../../models/entity-state.model';
+import { EntityState, SWITCH_TILE_KEY, TileVisibility } from '../../models/entity-state.model';
 import { VentilationAssessment } from '../../models/ventilation.model';
 import { HubInsight } from '../../shared/hub-insight.model';
 import { AgentService } from '../../services/agent.service';
@@ -1017,6 +1017,29 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.switchService.getSwitches().subscribe({
       next: switches => (this.allSwitches = switches),
       error: () => (this.switchError = 'Schalter konnten nicht geladen werden.')
+    });
+  }
+
+  /** Only members may change tile rules; the backend answers KIOSK with 403. */
+  readonly canEditTileVisibility = this.authService.isMember;
+
+  /** Saves when a switch appears on the switch tile, as on the entities admin page. */
+  onTileVisibilityChanged(change: { entity: SwitchEntity; visibility: TileVisibility }): void {
+    const { entity, visibility } = change;
+    this.switchError = null;
+    this.pendingSwitchIds.add(entity.entityId);
+    this.entityStateService.setTileVisibility(entity.entityId, SWITCH_TILE_KEY, visibility).subscribe({
+      next: () => {
+        this.pendingSwitchIds.delete(entity.entityId);
+        this.allSwitches = this.allSwitches.map(item =>
+          item.entityId === entity.entityId ? { ...item, tileVisibility: visibility } : item
+        );
+        this.loadTopSwitches();
+      },
+      error: () => {
+        this.pendingSwitchIds.delete(entity.entityId);
+        this.switchError = `${entity.displayName}: Einstellung konnte nicht gespeichert werden.`;
+      }
     });
   }
 

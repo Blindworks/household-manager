@@ -50,9 +50,8 @@ public class SwitchQueryService {
      */
     @Transactional(readOnly = true)
     public List<SwitchResponse> listSwitches(Integer limit, boolean tileView) {
-        Map<String, TileVisibility> rules = tileView
-                ? tileVisibilityService.tileRules(DashboardTiles.SWITCHES)
-                : Map.of();
+        // Loaded for both views: the dialog shows the rule next to each switch.
+        Map<String, TileVisibility> rules = tileVisibilityService.tileRules(DashboardTiles.SWITCHES);
 
         List<EntityState> switchable = entityStateRepository
                 .findByDomainInOrderByEntityIdAsc(SwitchableEntities.SWITCHABLE_DOMAINS).stream()
@@ -73,8 +72,9 @@ public class SwitchQueryService {
         List<SwitchResponse> switches = switchable.stream()
                 .map(entity -> new Ranked(
                         switchResponseMapper.toResponse(entity, usage.get(entity.getEntityId()),
-                                powerSensors.get(entity.getEntityId())),
-                        tileRank(entity, rules)))
+                                powerSensors.get(entity.getEntityId()),
+                                rules.getOrDefault(entity.getEntityId(), TileVisibility.AUTO)),
+                        tileView ? tileRank(entity, rules) : 0))
                 .sorted(Comparator.comparingInt(Ranked::rank)
                         .thenComparing(Ranked::response, byUsage()))
                 .map(Ranked::response)

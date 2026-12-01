@@ -26,6 +26,14 @@ export type EntityDomain =
 /** Sichtbarkeitsregel einer Entität auf einer Dashboard-Kachel. */
 export type TileVisibility = 'ALWAYS' | 'AUTO' | 'WHEN_ON' | 'NEVER';
 
+/** Choices for a tile visibility rule (entities page and the "Alle Schalter" dialog). */
+export const TILE_VISIBILITY_OPTIONS: ReadonlyArray<{ value: TileVisibility; label: string }> = [
+  { value: 'AUTO', label: 'Automatisch' },
+  { value: 'ALWAYS', label: 'Immer' },
+  { value: 'WHEN_ON', label: 'Nur wenn an' },
+  { value: 'NEVER', label: 'Nie' }
+];
+
 /** Schlüssel der Schalter-Kachel des Dashboards. */
 export const SWITCH_TILE_KEY = 'switches';
 

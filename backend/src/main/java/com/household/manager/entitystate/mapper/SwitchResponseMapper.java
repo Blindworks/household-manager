@@ -2,6 +2,7 @@ package com.household.manager.entitystate.mapper;
 
 import com.household.manager.dto.SwitchResponse;
 import com.household.manager.entitystate.PowerSensorReachability;
+import com.household.manager.entitystate.TileVisibility;
 import com.household.manager.model.entity.EntityState;
 import com.household.manager.model.entity.EntityUsage;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,12 @@ public class SwitchResponseMapper {
 
     /** @param powerSensor Power-Sensor gleicher Quelle; darf null sein */
     public SwitchResponse toResponse(EntityState entity, EntityUsage usage, EntityState powerSensor) {
+        return toResponse(entity, usage, powerSensor, TileVisibility.AUTO);
+    }
+
+    /** @param tileVisibility rule on the switch tile; null counts as AUTO */
+    public SwitchResponse toResponse(EntityState entity, EntityUsage usage, EntityState powerSensor,
+                                     TileVisibility tileVisibility) {
         return SwitchResponse.builder()
                 .entityId(entity.getEntityId())
                 .domain(entity.getDomain().name())
@@ -46,6 +53,7 @@ public class SwitchResponseMapper {
                 .powerWatts(powerWatts(entity, powerSensor))
                 .toggleCount(usage != null ? usage.getToggleCount() : 0L)
                 .lastToggledAt(usage != null ? usage.getLastToggledAt() : null)
+                .tileVisibility((tileVisibility != null ? tileVisibility : TileVisibility.AUTO).name())
                 .build();
     }
 

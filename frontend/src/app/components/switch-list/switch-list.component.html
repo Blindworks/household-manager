@@ -3,8 +3,34 @@
   [ngClass]="'switch-list--' + variant"
   [class.switch-list--grid]="layout === 'grid'"
 >
+  <ng-container *ngFor="let item of switches">
+    <div *ngIf="tileVisibilityEditable; else plainRow" class="switch-list__item">
+      <ng-container *ngTemplateOutlet="row; context: { $implicit: item }"></ng-container>
+      <label class="switch-list__tile-rule">
+        <span>Schalter-Kachel</span>
+        <select
+          [value]="tileVisibilityOf(item)"
+          [disabled]="isPending(item)"
+          (change)="onTileVisibilityChange(item, $any($event.target).value)"
+        >
+          <option
+            *ngFor="let option of tileVisibilityOptions"
+            [value]="option.value"
+            [selected]="option.value === tileVisibilityOf(item)"
+          >
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
+    </div>
+    <ng-template #plainRow>
+      <ng-container *ngTemplateOutlet="row; context: { $implicit: item }"></ng-container>
+    </ng-template>
+  </ng-container>
+</div>
+
+<ng-template #row let-item>
   <button
-    *ngFor="let item of switches"
     type="button"
     class="switch-list__row"
     [class.switch-list__row--on]="isOn(item)"
@@ -24,4 +50,4 @@
       </span>
     </span>
   </button>
-</div>
+</ng-template>

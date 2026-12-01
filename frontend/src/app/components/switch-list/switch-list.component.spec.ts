@@ -85,14 +85,14 @@ describe('SwitchListComponent', () => {
     expect(list.classList).toContain('switch-list--dialog');
   });
 
-  it('ordnet die Schalter im Grid-Layout zweispaltig an', () => {
+  it('ordnet die Schalter im Grid-Layout dreispaltig an', () => {
     const fixture = render([entity()]);
     fixture.componentRef.setInput('layout', 'grid');
     fixture.detectChanges();
 
     const list = (fixture.nativeElement as HTMLElement).querySelector('.switch-list')!;
     expect(list.classList).toContain('switch-list--grid');
-    expect(getComputedStyle(list).gridTemplateColumns.split(' ').length).toBe(2);
+    expect(getComputedStyle(list).gridTemplateColumns.split(' ').length).toBe(3);
   });
 
   it('bleibt ohne Layout-Angabe eine einspaltige Liste', () => {
@@ -126,5 +126,27 @@ describe('SwitchListComponent', () => {
     const fixture = render([entity({ state: 'off', powerWatts: 3 })]);
 
     expect((fixture.nativeElement as HTMLElement).querySelector('.switch-list__power')).toBeNull();
+  });
+
+  it('zeigt ohne freigabe keine kachel-auswahl', () => {
+    const fixture = render([entity()]);
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.switch-list__tile-rule')).toBeNull();
+  });
+
+  it('zeigt die kachel-regel des schalters und meldet eine aenderung', () => {
+    const fixture = TestBed.createComponent(SwitchListComponent);
+    fixture.componentRef.setInput('switches', [entity({ tileVisibility: 'NEVER' })]);
+    fixture.componentRef.setInput('tileVisibilityEditable', true);
+    fixture.detectChanges();
+    const changes: unknown[] = [];
+    fixture.componentInstance.tileVisibilityChanged.subscribe(change => changes.push(change));
+
+    const select = (fixture.nativeElement as HTMLElement).querySelector('select') as HTMLSelectElement;
+    expect(select.value).toBe('NEVER');
+    select.value = 'ALWAYS';
+    select.dispatchEvent(new Event('change'));
+
+    expect(changes).toEqual([{ entity: jasmine.objectContaining({ entityId: 'switch.kasa_abc' }), visibility: 'ALWAYS' }]);
   });
 });
