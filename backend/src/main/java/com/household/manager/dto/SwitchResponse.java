@@ -20,6 +20,8 @@ public record SwitchResponse(
         /** Aktuelle Leistung in Watt; null wenn keine (frische) Messung vorliegt. */
         Double powerWatts,
         long toggleCount,
-        LocalDateTime lastToggledAt
+        LocalDateTime lastToggledAt,
+        /** Visibility rule on the dashboard switch tile (ALWAYS, WHEN_ON, NEVER or AUTO). */
+        String tileVisibility
 ) {
 }

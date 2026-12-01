@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval, startWith, switchMap } from 'rxjs';
 import { EntityStateService } from '../../services/entity-state.service';
-import { EntityState, EntityDomain, TileVisibility, SWITCH_TILE_KEY } from '../../models/entity-state.model';
+import { EntityState, EntityDomain, TileVisibility, SWITCH_TILE_KEY, TILE_VISIBILITY_OPTIONS } from '../../models/entity-state.model';
 
 const REFRESH_INTERVAL_MS = 10000;
 
@@ -93,12 +93,7 @@ export class EntitiesComponent implements OnInit {
   }
 
   /** Auswahloptionen der Kachel-Sichtbarkeit fuer das Template. */
-  readonly tileVisibilityOptions: { value: TileVisibility; label: string }[] = [
-    { value: 'AUTO', label: 'Automatisch' },
-    { value: 'ALWAYS', label: 'Immer' },
-    { value: 'WHEN_ON', label: 'Nur wenn an' },
-    { value: 'NEVER', label: 'Nie' }
-  ];
+  readonly tileVisibilityOptions = TILE_VISIBILITY_OPTIONS;
 
   /**
    * Nur schaltbare Entitaeten (Schalter-Kachel-Kandidaten) bekommen die

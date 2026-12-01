@@ -187,6 +187,22 @@ class SwitchQueryServiceTest {
     }
 
     @Test
+    void dialog_view_keeps_never_switches_and_carries_their_tile_rule() {
+        when(entityStateRepository.findByDomainInOrderByEntityIdAsc(any()))
+                .thenReturn(List.of(device("a", "Sichtbar"), device("b", "Versteckt")));
+        when(entityUsageService.usageFor(anyCollection())).thenReturn(Map.of());
+        when(tileVisibilityService.tileRules(DashboardTiles.SWITCHES))
+                .thenReturn(Map.of("switch.kasa_b", TileVisibility.NEVER));
+
+        List<SwitchResponse> result = service.listSwitches(null, false);
+
+        assertThat(result).extracting(SwitchResponse::displayName, SwitchResponse::tileVisibility)
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple("Sichtbar", "AUTO"),
+                        org.assertj.core.groups.Tuple.tuple("Versteckt", "NEVER"));
+    }
+
+    @Test
     void kachel_sicht_filtert_never_heraus() {
         when(entityStateRepository.findByDomainInOrderByEntityIdAsc(any()))
                 .thenReturn(List.of(device("a", "Sichtbar"), device("b", "Versteckt")));

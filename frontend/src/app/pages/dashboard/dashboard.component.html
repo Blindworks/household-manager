@@ -598,7 +598,9 @@
           [switches]="allSwitches"
           [pendingIds]="pendingSwitchIds"
           variant="dialog"
+          [tileVisibilityEditable]="canEditTileVisibility()"
           (toggled)="toggleSwitch($event)"
+          (tileVisibilityChanged)="onTileVisibilityChanged($event)"
         ></app-switch-list>
         <p *ngIf="switchError" class="lumina__switch-error lumina__switch-error--dialog">
           {{ switchError }}

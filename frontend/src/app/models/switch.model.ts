@@ -1,3 +1,5 @@
+import { TileVisibility } from './entity-state.model';
+
 /**
  * Ein schaltbarer Eintrag: SmartDevice-Steckdose (Kasa/Tapo/Meross) oder
  * manueller Boolean-Helfer.
@@ -16,6 +18,8 @@ export interface SwitchEntity {
   confirmRequired: boolean;
   /** Aktuelle Leistung in Watt; null/fehlend wenn keine frische Messung vorliegt. */
   powerWatts?: number | null;
+  /** Rule on the dashboard switch tile; missing on older backends = AUTO. */
+  tileVisibility?: TileVisibility;
   toggleCount: number;
   lastToggledAt: string | null;
 }

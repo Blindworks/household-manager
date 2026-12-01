@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SwitchEntity } from '../../models/switch.model';
+import { TILE_VISIBILITY_OPTIONS, TileVisibility } from '../../models/entity-state.model';
 
 /**
  * Praesentationale Liste von Schalter-Zeilen (Icon, Name, Zustand) im
@@ -31,7 +32,23 @@ export class SwitchListComponent {
    */
   @Input() layout: 'list' | 'grid' = 'list';
 
+  /** Shows a selector below each switch for its rule on the dashboard switch tile. */
+  @Input() tileVisibilityEditable = false;
+
   @Output() toggled = new EventEmitter<SwitchEntity>();
+
+  /** The tile rule chosen for a switch; only emitted while `tileVisibilityEditable` is set. */
+  @Output() tileVisibilityChanged = new EventEmitter<{ entity: SwitchEntity; visibility: TileVisibility }>();
+
+  readonly tileVisibilityOptions = TILE_VISIBILITY_OPTIONS;
+
+  tileVisibilityOf(entity: SwitchEntity): TileVisibility {
+    return entity.tileVisibility ?? 'AUTO';
+  }
+
+  onTileVisibilityChange(entity: SwitchEntity, value: string): void {
+    this.tileVisibilityChanged.emit({ entity, visibility: value as TileVisibility });
+  }
 
   isOn(entity: SwitchEntity): boolean {
     return entity.state === 'on';
