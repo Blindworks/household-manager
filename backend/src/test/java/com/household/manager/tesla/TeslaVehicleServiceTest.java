@@ -45,6 +45,7 @@ class TeslaVehicleServiceTest {
             mock(com.household.manager.tesla.place.TeslaPlaceService.class);
     private final com.household.manager.tesla.commandlog.TeslaCommandLogService commandLog =
             mock(com.household.manager.tesla.commandlog.TeslaCommandLogService.class);
+    private final TeslaLastStateStore lastStateStore = mock(TeslaLastStateStore.class);
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-27T08:00:00Z"), ZoneId.of("Europe/Berlin"));
 
     private TeslaVehicleService service;
@@ -53,7 +54,7 @@ class TeslaVehicleServiceTest {
     void setUp() {
         service = new TeslaVehicleService(properties, settings,
                 List.of(new TessieVehicleSource(client, settings), fleet), new TeslaEntityMapper(),
-                entityStateService, home, audit, mock(com.household.manager.tesla.tires.TeslaTirePressureService.class), places, clock, event -> { }, commandLog);
+                entityStateService, home, audit, mock(com.household.manager.tesla.tires.TeslaTirePressureService.class), places, clock, event -> { }, commandLog, lastStateStore);
         when(places.matcher()).thenReturn(com.household.manager.tesla.place.TeslaPlaceMatcher.EMPTY);
         when(fleet.kind()).thenReturn(TeslaSource.FLEET);
         when(settings.current()).thenReturn(new TeslaSettings("token", null, 5));
@@ -330,6 +331,44 @@ class TeslaVehicleServiceTest {
         TeslaStatusResponse status = service.status();
         assertThat(status.vehicle()).isNull();
         assertThat(status.asleep()).isTrue();
+    }
+
+    @Test
+    void sleepingCarAfterRestartShowsTheLastStoredState() {
+        useFleet();
+        Instant storedAt = Instant.parse("2026-11-27T06:00:00Z");
+        when(lastStateStore.load()).thenReturn(java.util.Optional.of(
+                new TeslaLastStateStore.StoredState(snapshot(true), storedAt, true)));
+        when(fleet.fetchState(VIN)).thenThrow(new TeslaVehicleAsleepException("schläft"));
+
+        service.refresh();
+
+        TeslaStatusResponse status = service.status();
+        assertThat(status.asleep()).isTrue();
+        assertThat(status.error()).isNull();
+        assertThat(status.vehicle().batteryLevel()).isEqualTo(55);
+        assertThat(status.vehicle().vehicleState()).isEqualTo("asleep");
+    }
+
+    @Test
+    void storedStateOfAnotherCarIsIgnored() {
+        useFleet();
+        when(lastStateStore.load()).thenReturn(java.util.Optional.of(new TeslaLastStateStore.StoredState(
+                snapshot(true).toBuilder().vin("OTHERVIN").build(), Instant.parse("2026-11-27T06:00:00Z"), true)));
+        when(fleet.fetchState(VIN)).thenThrow(new TeslaVehicleAsleepException("schläft"));
+
+        service.refresh();
+
+        assertThat(service.status().vehicle()).isNull();
+    }
+
+    @Test
+    void successfulReadIsStored() {
+        when(client.getState("token", VIN)).thenReturn(snapshot(true));
+
+        service.refresh();
+
+        verify(lastStateStore).save(eq(snapshot(true)), any(), any());
     }
 
     @Test
