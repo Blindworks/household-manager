@@ -3,7 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { TeslaCostService } from '../../services/tesla-cost.service';
 import { TeslaCostSettings } from '../../models/tesla-cost.model';
 
-/** Admin section for the electricity prices of the Tesla cost forecast (Admin → Tesla). Empty field = not set. */
+/**
+ * Admin section for the electricity prices of the Tesla cost forecast and the combustion car the charging costs
+ * are compared with (Admin → Tesla). Empty field = not set.
+ */
 @Component({
   selector: 'app-tesla-cost-settings',
   standalone: true,
@@ -19,6 +22,8 @@ export class TeslaCostSettingsComponent implements OnInit {
   superchargerPrice: number | null = null;
   otherPrice: number | null = null;
   acLoss: number | null = null;
+  fuelPrice: number | null = null;
+  fuelConsumption: number | null = null;
   readonly busy = signal(false);
   message: string | null = null;
   messageIsError = false;
@@ -34,7 +39,9 @@ export class TeslaCostSettingsComponent implements OnInit {
     const s = this.settings;
     return !!s && !this.busy()
       && [this.homePrice, this.superchargerPrice, this.otherPrice].every(p => inRange(p, s.minPrice, s.maxPrice))
-      && inRange(this.acLoss, s.minLossPercent, s.maxLossPercent);
+      && inRange(this.acLoss, s.minLossPercent, s.maxLossPercent)
+      && inRange(this.fuelPrice, s.minFuelPrice, s.maxFuelPrice)
+      && inRange(this.fuelConsumption, s.minFuelConsumption, s.maxFuelConsumption);
   }
 
   save(): void {
@@ -47,7 +54,9 @@ export class TeslaCostSettingsComponent implements OnInit {
       homePricePerKwh: normalize(this.homePrice),
       superchargerPricePerKwh: normalize(this.superchargerPrice),
       otherPricePerKwh: normalize(this.otherPrice),
-      acLossPercent: normalize(this.acLoss)
+      acLossPercent: normalize(this.acLoss),
+      fuelPricePerLiter: normalize(this.fuelPrice),
+      fuelConsumptionLPer100Km: normalize(this.fuelConsumption)
     }).subscribe({
       next: settings => {
         this.apply(settings);
@@ -67,6 +76,8 @@ export class TeslaCostSettingsComponent implements OnInit {
     this.superchargerPrice = settings.superchargerPricePerKwh ?? null;
     this.otherPrice = settings.otherPricePerKwh ?? null;
     this.acLoss = settings.acLossPercent;
+    this.fuelPrice = settings.fuelPricePerLiter ?? null;
+    this.fuelConsumption = settings.fuelConsumptionLPer100Km ?? null;
   }
 
   private show(message: string, isError: boolean): void {

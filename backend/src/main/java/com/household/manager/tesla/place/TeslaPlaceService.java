@@ -15,7 +15,8 @@ import java.util.Set;
 /**
  * Saved places of the Tesla (Admin → Tesla → Orte). Drives, charges, parking and sentry periods show the
  * place name on read (so a new place also names older history), the entity
- * {@code sensor.tesla_<vin>_place} carries the current one and the cost forecast uses a place's own price.
+ * {@code sensor.tesla_<vin>_place} carries the current one, and the cost forecast and charging cost statistics
+ * use a place's own price (and show its charger power).
  * {@link #matcher()} never throws: without readable places nothing is named.
  */
 @Service
@@ -28,6 +29,8 @@ public class TeslaPlaceService {
     public static final int MAX_RADIUS_METERS = 10_000;
     public static final int DEFAULT_RADIUS_METERS = 150;
     public static final double MAX_PRICE = 2;
+    public static final double MIN_CHARGER_POWER_KW = 1;
+    public static final double MAX_CHARGER_POWER_KW = 400;
     public static final int MAX_PLACES = 100;
     /** State values of the place entity that a place name must not take. */
     static final Set<String> RESERVED_NAMES = Set.of("away", "unknown", "unavailable");
@@ -48,22 +51,23 @@ public class TeslaPlaceService {
         }
     }
 
-    public TeslaPlace create(String name, Double latitude, Double longitude, Integer radiusMeters, Double pricePerKwh) {
+    public TeslaPlace create(String name, Double latitude, Double longitude, Integer radiusMeters, Double pricePerKwh,
+                             Double chargerPowerKw) {
         if (repository.count() >= MAX_PLACES) {
             throw new IllegalArgumentException("Es sind höchstens " + MAX_PLACES + " Orte möglich.");
         }
         TeslaPlace place = new TeslaPlace();
-        apply(place, null, name, latitude, longitude, radiusMeters, pricePerKwh);
+        apply(place, null, name, latitude, longitude, radiusMeters, pricePerKwh, chargerPowerKw);
         TeslaPlace saved = repository.save(place);
         auditService.record("tesla.place.create", describe(saved));
         return saved;
     }
 
     public TeslaPlace update(long id, String name, Double latitude, Double longitude, Integer radiusMeters,
-                             Double pricePerKwh) {
+                             Double pricePerKwh, Double chargerPowerKw) {
         TeslaPlace place = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ort nicht gefunden."));
-        apply(place, id, name, latitude, longitude, radiusMeters, pricePerKwh);
+        apply(place, id, name, latitude, longitude, radiusMeters, pricePerKwh, chargerPowerKw);
         TeslaPlace saved = repository.save(place);
         auditService.record("tesla.place.update", describe(saved));
         return saved;
@@ -77,7 +81,7 @@ public class TeslaPlaceService {
     }
 
     private void apply(TeslaPlace place, Long id, String name, Double latitude, Double longitude,
-                       Integer radiusMeters, Double pricePerKwh) {
+                       Integer radiusMeters, Double pricePerKwh, Double chargerPowerKw) {
         String trimmed = name == null ? "" : name.trim();
         if (trimmed.isEmpty() || trimmed.length() > MAX_NAME_LENGTH) {
             throw new IllegalArgumentException("Der Name muss 1 bis " + MAX_NAME_LENGTH + " Zeichen lang sein.");
@@ -102,11 +106,16 @@ public class TeslaPlaceService {
         if (pricePerKwh != null && !(Double.isFinite(pricePerKwh) && pricePerKwh >= 0 && pricePerKwh <= MAX_PRICE)) {
             throw new IllegalArgumentException("Der Preis muss zwischen 0 und 2 €/kWh liegen.");
         }
+        if (chargerPowerKw != null && !(Double.isFinite(chargerPowerKw)
+                && chargerPowerKw >= MIN_CHARGER_POWER_KW && chargerPowerKw <= MAX_CHARGER_POWER_KW)) {
+            throw new IllegalArgumentException("Die Ladeleistung muss zwischen 1 und 400 kW liegen.");
+        }
         place.setName(trimmed);
         place.setLatitude(round(latitude, 1_000_000));
         place.setLongitude(round(longitude, 1_000_000));
         place.setRadiusMeters(radius);
         place.setPricePerKwh(pricePerKwh == null ? null : round(pricePerKwh, 1000));
+        place.setChargerPowerKw(chargerPowerKw == null ? null : round(chargerPowerKw, 10));
     }
 
     private static double round(double value, int scale) {
@@ -115,11 +124,12 @@ public class TeslaPlaceService {
 
     private static String describe(TeslaPlace p) {
         return p.getName() + " (" + p.getLatitude() + ", " + p.getLongitude() + ", " + p.getRadiusMeters() + " m"
-                + (p.getPricePerKwh() == null ? "" : ", " + p.getPricePerKwh() + " €/kWh") + ")";
+                + (p.getPricePerKwh() == null ? "" : ", " + p.getPricePerKwh() + " €/kWh")
+                + (p.getChargerPowerKw() == null ? "" : ", " + p.getChargerPowerKw() + " kW") + ")";
     }
 
     static TeslaPlaceMatcher.Place toPlace(TeslaPlace p) {
         return new TeslaPlaceMatcher.Place(p.getId(), p.getName(), p.getLatitude(), p.getLongitude(),
-                p.getRadiusMeters(), p.getPricePerKwh());
+                p.getRadiusMeters(), p.getPricePerKwh(), p.getChargerPowerKw());
     }
 }

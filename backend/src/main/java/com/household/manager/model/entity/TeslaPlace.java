@@ -44,4 +44,8 @@ public class TeslaPlace {
     /** Charging price at this place in €/kWh, {@code null} = the price of the session kind applies. */
     @Column(name = "price_per_kwh")
     private Double pricePerKwh;
+
+    /** Power of the charger at this place in kW, maintained by hand; {@code null} = unknown. */
+    @Column(name = "charger_power_kw")
+    private Double chargerPowerKw;
 }

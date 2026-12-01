@@ -15,9 +15,13 @@ public final class TeslaPlaceMatcher {
 
     public static final TeslaPlaceMatcher EMPTY = new TeslaPlaceMatcher(List.of());
 
-    /** A place as the matcher sees it; {@code pricePerKwh} {@code null} = no own price. */
+    /** A place as the matcher sees it; {@code pricePerKwh}/{@code chargerPowerKw} {@code null} = not set. */
     public record Place(long id, String name, double latitude, double longitude, int radiusMeters,
-                        Double pricePerKwh) {
+                        Double pricePerKwh, Double chargerPowerKw) {
+
+        public Place(long id, String name, double latitude, double longitude, int radiusMeters, Double pricePerKwh) {
+            this(id, name, latitude, longitude, radiusMeters, pricePerKwh, null);
+        }
     }
 
     private final List<Place> places;

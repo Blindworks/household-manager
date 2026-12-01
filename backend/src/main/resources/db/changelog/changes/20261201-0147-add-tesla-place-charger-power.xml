@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261201-0147-add-tesla-place-charger-power" author="claude">
+        <comment>Optional charger power (kW) of a saved Tesla place, maintained by hand like its price.</comment>
+        <addColumn tableName="tesla_place">
+            <column name="charger_power_kw" type="DOUBLE"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="tesla_place" columnName="charger_power_kw"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
