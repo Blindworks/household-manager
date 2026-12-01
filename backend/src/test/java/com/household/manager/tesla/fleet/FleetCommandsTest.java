@@ -84,4 +84,11 @@ class FleetCommandsTest {
                 "timestamp_ms", "1234",
                 "value", Map.of("android.intent.extra.TEXT", "Hauptstr. 1, Bad Vilbel")));
     }
+
+    @Test
+    void navigationBypassesTheSigningProxy() {
+        assertThat(FleetCommands.navigation(TeslaDestination.ofCoordinates("Büro", 50.1, 8.7), 1L).unsigned()).isTrue();
+        assertThat(FleetCommands.navigation(TeslaDestination.ofAddress("Hauptstr. 1"), 1L).unsigned()).isTrue();
+        assertThat(FleetCommands.of(TeslaCommand.LOCK).unsigned()).isFalse();
+    }
 }

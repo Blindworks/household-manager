@@ -158,6 +158,19 @@ public class FleetApiClient {
                 properties.getReadTimeoutMs()).GET().build(), FleetBillingCategory.DATA).path("response");
     }
 
+    /**
+     * Unsigned vehicle command straight to the Fleet API (sharing commands such as navigation,
+     * which the signing proxy does not handle); {@code body} may be {@code null}.
+     *
+     * @throws TeslaVehicleAsleepException when the car sleeps
+     */
+    public JsonNode restCommand(TeslaFleetRegion region, String token, String vin, String name, Map<String, Object> body) {
+        String json = body == null ? "{}" : toJson(body);
+        return checked(publicClient, request(vehicleUrl(region, vin) + "/command/" + name, token,
+                properties.getCommandTimeoutMs()).POST(HttpRequest.BodyPublishers.ofString(json)).build(),
+                FleetBillingCategory.COMMAND).path("response");
+    }
+
     // ---- through the signing proxy ----
 
     /**

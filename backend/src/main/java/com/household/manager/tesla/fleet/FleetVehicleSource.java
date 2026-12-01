@@ -99,16 +99,23 @@ public class FleetVehicleSource implements TeslaVehicleSource {
     private void send(String vin, FleetCommands.FleetCommand fleetCommand, String label) {
         JsonNode response;
         try {
-            response = client.command(authService.accessToken(), vin, fleetCommand.name(), fleetCommand.body());
+            response = dispatch(vin, fleetCommand);
         } catch (TeslaVehicleAsleepException ex) {
             wake(vin);
-            response = client.command(authService.accessToken(), vin, fleetCommand.name(), fleetCommand.body());
+            response = dispatch(vin, fleetCommand);
         }
         if (!response.path("result").asBoolean(false)) {
             String reason = response.path("reason").asText("");
             throw new TeslaException("Das Auto hat „" + label + "“ nicht ausgeführt"
                     + (reason.isBlank() ? "." : ": " + reason));
         }
+    }
+
+    /** Signed commands go through the proxy, unsigned sharing commands straight to the Fleet API. */
+    private JsonNode dispatch(String vin, FleetCommands.FleetCommand fleetCommand) {
+        return fleetCommand.unsigned()
+                ? client.restCommand(region(), authService.accessToken(), vin, fleetCommand.name(), fleetCommand.body())
+                : client.command(authService.accessToken(), vin, fleetCommand.name(), fleetCommand.body());
     }
 
     private FleetCommands.FleetCommand closeWindows() {
