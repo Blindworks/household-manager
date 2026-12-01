@@ -42,4 +42,7 @@ public interface TeslaVehicleSource {
 
     /** Sends a navigation destination to the car's screen; wakes the car if needed. */
     void sendDestination(String vin, TeslaDestination destination);
+
+    /** Wakes the sleeping car on a user action (never from a poll) and returns once it is awake. */
+    void wakeUp(String vin);
 }

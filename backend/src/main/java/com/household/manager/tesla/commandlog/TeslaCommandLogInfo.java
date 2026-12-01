@@ -28,6 +28,10 @@ public record TeslaCommandLogInfo(String command, String label, String params) {
         return new TeslaCommandLogInfo("navigate", "Ziel senden", destination.label());
     }
 
+    public static TeslaCommandLogInfo wakeUp() {
+        return new TeslaCommandLogInfo("wake_up", "Aufwecken", null);
+    }
+
     private static String formatValue(TeslaCommand command, int value) {
         return switch (command) {
             case SET_CHARGE_LIMIT -> value + " %";

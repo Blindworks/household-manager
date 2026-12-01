@@ -69,8 +69,9 @@ be checked against Tesla's current documentation when the item is implemented
   Show "asleep / online / offline" and the age of the last snapshot.
   Tessie dashboard: status line "asleep" with a wake button, battery %, range
   with the real-world range in brackets, "last seen" time.
-- [ ] **Wake up** — HHM: ❌ · Needs: API `wake_up` · Effort: S
-  Button + automatic wake before commands when the car sleeps.
+- [x] **Wake up** — HHM: ✅ (2026-12-01) · Needs: API `wake_up` · Effort: S
+  Button "Aufwecken" on the Tesla card while the car sleeps (`POST /v1/tesla/vehicle/wake`);
+  commands already wake the car automatically.
 - [ ] **Configurable quick actions** — HHM: 🟡 (four fixed buttons) · Needs: HHM · Effort: M
   Tessie dashboard: a grid of command buttons the user picks and orders
   (lock, climate, charge port, frunk, trunk, vent windows, sentry, flash, honk,

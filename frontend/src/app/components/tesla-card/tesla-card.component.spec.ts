@@ -24,7 +24,7 @@ describe('TeslaCardComponent', () => {
   }
 
   beforeEach(() => {
-    service = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'sendCommand', 'imageUrl'],
+    service = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'sendCommand', 'imageUrl', 'wake'],
       { statusUpdates$: EMPTY });
     service.imageUrl.and.callFake((v: string) => `/api/v1/tesla/vehicle/image?v=${v}`);
     TestBed.configureTestingModule({
@@ -109,6 +109,40 @@ describe('TeslaCardComponent', () => {
     service.sendCommand.and.returnValue(of(locked));
     button('ENABLE_SENTRY').click();
     expect(service.sendCommand).toHaveBeenCalledWith('ENABLE_SENTRY');
+  });
+
+  it('offers waking a sleeping car without a state and shows the fresh state', () => {
+    create({ configured: true, asleep: true, error: 'Das Auto schläft – Daten kommen, sobald es aufwacht.' });
+    service.wake.and.returnValue(of(locked));
+
+    const wakeButton = fixture.nativeElement.querySelector('.tesla-card__btn--wake') as HTMLButtonElement;
+    expect(wakeButton.textContent).toContain('Aufwecken');
+    wakeButton.click();
+    fixture.detectChanges();
+
+    expect(service.wake).toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('.tesla-card__btn--wake')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('310 km');
+  });
+
+  it('offers waking when the last known state is asleep', () => {
+    create({ configured: true, vehicle: { ...locked.vehicle!, vehicleState: 'asleep' } });
+    expect(fixture.nativeElement.querySelector('.tesla-card__btn--wake')).not.toBeNull();
+  });
+
+  it('shows no wake button for an awake car', () => {
+    create(locked);
+    expect(fixture.nativeElement.querySelector('.tesla-card__btn--wake')).toBeNull();
+  });
+
+  it('shows the error when waking fails', () => {
+    create({ configured: true, asleep: true, error: 'Das Auto schläft' });
+    service.wake.and.returnValue(throwError(() => new Error('Das Auto ist nicht rechtzeitig aufgewacht.')));
+
+    (fixture.nativeElement.querySelector('.tesla-card__btn--wake') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('nicht rechtzeitig aufgewacht');
   });
 
   it('zeigt einen Befehlsfehler', () => {

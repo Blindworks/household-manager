@@ -261,6 +261,47 @@ class TeslaVehicleServiceTest {
         verify(fleet, org.mockito.Mockito.never()).sendClimateCommand(any(), any());
     }
 
+    @Test
+    void sleepingCarWithoutStateIsFlaggedAsleep() {
+        useFleet();
+        when(fleet.fetchState(VIN)).thenThrow(new TeslaVehicleAsleepException("schläft"));
+
+        service.refresh();
+
+        TeslaStatusResponse status = service.status();
+        assertThat(status.vehicle()).isNull();
+        assertThat(status.asleep()).isTrue();
+    }
+
+    @Test
+    void wakeUpWakesTheCarLogsAuditsAndReloads() {
+        useFleet();
+        when(fleet.fetchState(VIN)).thenThrow(new TeslaVehicleAsleepException("schläft"))
+                .thenReturn(snapshot(true));
+        service.refresh();
+
+        TeslaStatusResponse status = service.wakeUp();
+
+        var order = inOrder(fleet, audit);
+        order.verify(fleet).wakeUp(VIN);
+        order.verify(audit).record(eq("tesla.wake"), eq("wake_up " + VIN + " via FLEET"));
+        order.verify(fleet).fetchState(VIN);
+        verify(commandLog).record(eq(com.household.manager.tesla.commandlog.TeslaCommandLogInfo.wakeUp()),
+                eq(VIN), eq(TeslaSource.FLEET), any(), eq(null));
+        assertThat(status.asleep()).isNull();
+        assertThat(status.vehicle().batteryLevel()).isEqualTo(55);
+    }
+
+    @Test
+    void wakeUpWithTessieCallsTessieWake() {
+        when(client.getState("token", VIN)).thenReturn(snapshot(true));
+
+        service.wakeUp();
+
+        verify(client).wake("token", VIN);
+        verify(audit).record(eq("tesla.wake"), eq("wake_up " + VIN + " via TESSIE"));
+    }
+
     private void useFleet() {
         when(settings.current()).thenReturn(new TeslaSettings(null, null, 5, null, TeslaSource.FLEET));
         when(fleet.isConfigured()).thenReturn(true);

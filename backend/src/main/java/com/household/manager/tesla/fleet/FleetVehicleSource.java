@@ -125,9 +125,14 @@ public class FleetVehicleSource implements TeslaVehicleSource {
                 vehicle == null ? null : vehicle.latitude(), vehicle == null ? null : vehicle.longitude());
     }
 
+    @Override
+    public void wakeUp(String vin) {
+        wake(vin);
+    }
+
     /** Wakes the car and waits until it reports {@code online} (at most {@code wake-timeout-ms}). */
     void wake(String vin) {
-        log.info("Waking Tesla {} for a command", vin);
+        log.info("Waking Tesla {}", vin);
         TeslaFleetRegion region = region();
         client.wakeUp(region, authService.accessToken(), vin);
         Instant deadline = clock.instant().plusMillis(properties.getWakeTimeoutMs());

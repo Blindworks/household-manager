@@ -1,5 +1,5 @@
 @if (visible) {
-  <article class="tesla-card" [class.tesla-card--busy]="busyCommand !== null">
+  <article class="tesla-card" [class.tesla-card--busy]="busyCommand !== null || waking">
     <div class="tesla-card__car" aria-hidden="true">
       @if (imageUrl; as src) {
         <img class="tesla-card__image" [src]="src" alt="" (error)="onImageError()" />
@@ -55,7 +55,25 @@
           }
         </ul>
       } @else {
-        <p class="tesla-card__error">{{ status?.error }}</p>
+        <p class="tesla-card__error" [class.tesla-card__error--asleep]="canWake">{{ status?.error }}</p>
+      }
+      @if (canWake) {
+        <div class="tesla-card__wake">
+          <button
+            type="button"
+            class="tesla-card__btn tesla-card__btn--wake"
+            [disabled]="waking || busyCommand !== null"
+            (click)="wake()"
+          >
+            @if (waking) {
+              <span class="tesla-card__spinner" aria-hidden="true"></span>
+              <span>Wird geweckt …</span>
+            } @else {
+              <span class="material-symbols-outlined" aria-hidden="true">alarm</span>
+              <span>Aufwecken</span>
+            }
+          </button>
+        </div>
       }
     </div>
 
@@ -75,7 +93,7 @@
               type="button"
               class="tesla-card__btn"
               [class.tesla-card__btn--active]="button.active"
-              [disabled]="busyCommand !== null"
+              [disabled]="busyCommand !== null || waking"
               [attr.data-command]="button.command"
               (click)="press(button)"
             >
@@ -89,9 +107,9 @@
           }
         </div>
       }
-      @if (commandError) {
-        <p class="tesla-card__error tesla-card__error--command">{{ commandError }}</p>
-      }
+    }
+    @if (commandError) {
+      <p class="tesla-card__error tesla-card__error--command">{{ commandError }}</p>
     }
   </article>
 }

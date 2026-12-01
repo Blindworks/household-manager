@@ -63,6 +63,8 @@ public class TeslaVehicleService {
     private Instant polledAt;
     private Instant lastAttemptAt;
     private String lastError;
+    /** The last read found the car asleep (offers the wake-up button). */
+    private boolean asleep;
     /** VIN, die ohne Auswahl im Admin automatisch genommen wurde (erstes Fahrzeug des Kontos). */
     private String resolvedVin;
     /** First car of the Fleet account, for Fleet-only reads while Tessie is the active source. */
@@ -150,6 +152,7 @@ public class TeslaVehicleService {
             polledAt = clock.instant();
             parking.update(snapshot, polledAt);
             lastError = null;
+            asleep = false;
             reportEntities(snapshot, home);
             publishRefreshed(snapshot, home);
             tirePressureService.record(snapshot.vin(), snapshot.tirePressure());
@@ -157,6 +160,7 @@ public class TeslaVehicleService {
             onAsleep(vin);
         } catch (RuntimeException ex) {
             lastError = ex.getMessage();
+            asleep = false;
             markUnavailable();
             throw ex;
         }
@@ -173,7 +177,7 @@ public class TeslaVehicleService {
         return new TeslaStatusResponse(true,
                 sameVehicle ? toView(vehicle, atHome) : null,
                 sameVehicle ? local(polledAt) : null,
-                lastError);
+                lastError, null, asleep ? Boolean.TRUE : null);
     }
 
     /**
@@ -214,6 +218,15 @@ public class TeslaVehicleService {
         return run("tesla.navigation", false, destination.auditDetail(),
                 TeslaCommandLogInfo.of(destination), known -> { },
                 (source, vin) -> source.sendDestination(vin, destination));
+    }
+
+    /**
+     * Wakes the sleeping car on a user action (Tessie or Fleet {@code wake_up}) and reads the state
+     * right after, like {@link #execute}. With the Fleet API this is the most expensive call.
+     */
+    public TeslaStatusResponse wakeUp() {
+        return run("tesla.wake", false, "wake_up", TeslaCommandLogInfo.wakeUp(), known -> { },
+                TeslaVehicleSource::wakeUp);
     }
 
     /**
@@ -473,6 +486,7 @@ public class TeslaVehicleService {
         parking.update(merged, polledAt);
         lastTelemetryAt = clock.instant();
         lastError = null;
+        asleep = false;
         reportEntities(merged, home);
     }
 
@@ -483,6 +497,7 @@ public class TeslaVehicleService {
 
     /** Sleeping car: keep the last state, show it as asleep, no error and no {@code unavailable}. */
     private void onAsleep(String vin) {
+        asleep = true;
         publishAsleep(vin);
         if (vehicle == null) {
             lastError = "Das Auto schläft – Daten kommen, sobald es aufwacht.";
@@ -500,6 +515,7 @@ public class TeslaVehicleService {
         resolvedVin = null;
         fleetVin = null;
         lastAttemptAt = null;
+        asleep = false;
         if (!Objects.equals(settingsService.current().vin(), vehicle == null ? null : vehicle.vin())) {
             lastError = null;
         }

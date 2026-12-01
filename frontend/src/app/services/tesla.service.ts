@@ -43,6 +43,12 @@ export class TeslaService {
       .pipe(tap(status => this.statusUpdates.next(status)), catchError(toError));
   }
 
+  /** Wakes the sleeping car (one billed wake with the Fleet API) and returns the fresh state. */
+  wake(): Observable<TeslaStatus> {
+    return this.http.post<TeslaStatus>(`${this.baseUrl}/vehicle/wake`, {})
+      .pipe(tap(status => this.statusUpdates.next(status)), catchError(toError));
+  }
+
   /** Changes one climate setting (Fleet API only) and returns the reloaded state. */
   sendClimate(command: TeslaClimateCommand): Observable<TeslaStatus> {
     return this.http.post<TeslaStatus>(`${this.baseUrl}/vehicle/climate`, command)
