@@ -81,6 +81,28 @@
   color: var(--on-surface-variant);
 }
 
+.tesla-card__head-side {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tesla-card__asleep {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.08);
+
+  .material-symbols-outlined {
+    font-size: 1rem;
+  }
+}
+
 .tesla-card__stale {
   font-size: 0.8rem;
   color: var(--tertiary);

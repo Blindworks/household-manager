@@ -133,6 +133,13 @@ describe('TeslaCardComponent', () => {
   it('shows no wake button for an awake car', () => {
     create(locked);
     expect(fixture.nativeElement.querySelector('.tesla-card__btn--wake')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.tesla-card__asleep')).toBeNull();
+  });
+
+  it('marks a sleeping car with its last known state and keeps the buttons', () => {
+    create({ configured: true, asleep: true, vehicle: { ...locked.vehicle!, vehicleState: 'asleep' } });
+    expect(fixture.nativeElement.querySelector('.tesla-card__asleep')?.textContent).toContain('Schläft');
+    expect(fixture.nativeElement.querySelectorAll('.tesla-card__actions .tesla-card__btn').length).toBeGreaterThan(0);
   });
 
   it('shows the error when waking fails', () => {

@@ -23,9 +23,17 @@
     <div class="tesla-card__info">
       <div class="tesla-card__head">
         <span class="tesla-card__name">{{ title }}</span>
-        @if (staleLabel) {
-          <span class="tesla-card__stale">{{ staleLabel }}</span>
-        }
+        <span class="tesla-card__head-side">
+          @if (vehicle && canWake) {
+            <span class="tesla-card__asleep">
+              <span class="material-symbols-outlined" aria-hidden="true">bedtime</span>
+              Schläft
+            </span>
+          }
+          @if (staleLabel) {
+            <span class="tesla-card__stale">{{ staleLabel }}</span>
+          }
+        </span>
       </div>
 
       @if (vehicle) {
