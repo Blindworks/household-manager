@@ -102,6 +102,21 @@ public class TessieApiClient {
         }
     }
 
+    /**
+     * Wakes the car (Tessie {@code POST /{vin}/wake}) and waits until it is awake. Endpoint
+     * from Tessie's API reference, never run against a real account.
+     */
+    public void wake(String token, String vin) {
+        URI uri = URI.create(properties.getBaseUrl() + "/" + encode(vin) + "/wake");
+        HttpRequest request = authorized(token, uri, properties.getCommandTimeoutMs())
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        JsonNode body = send(request);
+        if (!body.path("result").asBoolean(false)) {
+            throw new TeslaException("Das Auto ist nicht aufgewacht.");
+        }
+    }
+
     /** Query parameters of Tessie's value commands (names from Tessie's API reference, not verified live). */
     static String commandParameters(TeslaCommand command, Integer value) {
         return switch (command) {

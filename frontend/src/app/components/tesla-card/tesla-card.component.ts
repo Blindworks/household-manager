@@ -46,6 +46,8 @@ export class TeslaCardComponent implements OnInit {
   /** Command waiting for confirmation (unlock, sentry mode off). */
   confirming: TeslaCommand | null = null;
   commandError: string | null = null;
+  /** Wake-up request running (the backend waits until the car is awake, up to ~30 s). */
+  waking = false;
   now = new Date();
   /** Bildversion, die nicht geladen werden konnte — dann bleibt es bei der Zeichnung. */
   failedImageVersion: string | null = null;
@@ -85,6 +87,15 @@ export class TeslaCardComponent implements OnInit {
 
   get buttons(): TeslaButton[] {
     return this.vehicle ? teslaButtons(this.vehicle) : [];
+  }
+
+  /** The car sleeps: offer waking it (also before the first state ever arrived). */
+  get canWake(): boolean {
+    if (!this.status?.configured) {
+      return false;
+    }
+    const state = this.vehicle?.vehicleState;
+    return !!this.status.asleep || state === 'asleep' || state === 'offline';
   }
 
   get confirmation(): { question: string; action: string } | null {
@@ -136,6 +147,24 @@ export class TeslaCardComponent implements OnInit {
       return;
     }
     this.send(button.command);
+  }
+
+  wake(): void {
+    if (this.waking || this.busyCommand) {
+      return;
+    }
+    this.commandError = null;
+    this.waking = true;
+    this.service.wake().subscribe({
+      next: status => {
+        this.waking = false;
+        this.adopt(status);
+      },
+      error: (error: Error) => {
+        this.waking = false;
+        this.commandError = error.message;
+      }
+    });
   }
 
   cancelConfirm(): void {

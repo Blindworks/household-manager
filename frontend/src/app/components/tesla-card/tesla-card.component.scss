@@ -244,6 +244,14 @@
   color: var(--error);
 }
 
+.tesla-card__error--asleep {
+  color: var(--on-surface-variant, inherit);
+}
+
+.tesla-card__wake {
+  margin-top: 0.75rem;
+}
+
 .tesla-card__error--command {
   grid-column: 1 / -1;
 }

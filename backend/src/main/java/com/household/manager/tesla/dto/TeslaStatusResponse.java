@@ -12,16 +12,17 @@ import java.time.LocalDateTime;
  * @param polledAt   Zeitpunkt des letzten erfolgreichen Abrufs
  * @param error      Grund des letzten gescheiterten Abrufs (der alte Stand bleibt dann stehen)
  * @param imageVersion Schlüssel des Fahrzeugbilds ({@code GET /v1/tesla/vehicle/image}), fehlt ohne Bild
+ * @param asleep     {@code true} when the last read found the car asleep (wake-up button), missing otherwise
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record TeslaStatusResponse(boolean configured, TeslaVehicleView vehicle, LocalDateTime polledAt,
-                                  String error, String imageVersion) {
+                                  String error, String imageVersion, Boolean asleep) {
 
     public TeslaStatusResponse(boolean configured, TeslaVehicleView vehicle, LocalDateTime polledAt, String error) {
-        this(configured, vehicle, polledAt, error, null);
+        this(configured, vehicle, polledAt, error, null, null);
     }
 
     public TeslaStatusResponse withImageVersion(String version) {
-        return new TeslaStatusResponse(configured, vehicle, polledAt, error, version);
+        return new TeslaStatusResponse(configured, vehicle, polledAt, error, version, asleep);
     }
 }

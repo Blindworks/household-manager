@@ -57,6 +57,12 @@ public class TeslaController {
         return withImage(vehicleService.execute(request.command(), request.value()));
     }
 
+    /** Wakes the sleeping car (billed wake with the Fleet API) and returns the fresh state. */
+    @PostMapping("/wake")
+    public TeslaStatusResponse wake() {
+        return withImage(vehicleService.wakeUp());
+    }
+
     /** One climate setting (Fleet API only); 400 when incomplete or out of range. */
     @PostMapping("/climate")
     public TeslaStatusResponse climate(@Valid @RequestBody TeslaClimateCommand command) {

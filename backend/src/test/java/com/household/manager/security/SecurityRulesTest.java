@@ -543,6 +543,18 @@ class SecurityRulesTest {
 
     @Test
     @WithMockUser(roles = "KIOSK")
+    void teslaWakeIsForbiddenForKiosk() throws Exception {
+        mockMvc.perform(post("/v1/tesla/vehicle/wake").with(csrf())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaWakeIsAllowedForMember() throws Exception {
+        mockMvc.perform(post("/v1/tesla/vehicle/wake").with(csrf())).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
     void teslaZielSendenIstFuerKioskVerbotenOrteLesenErlaubt() throws Exception {
         mockMvc.perform(post("/v1/tesla/vehicle/navigation").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"address\":\"Berlin\"}"))

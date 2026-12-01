@@ -48,6 +48,11 @@ public class TessieVehicleSource implements TeslaVehicleSource {
         apiClient.share(requireToken(), vin, destination);
     }
 
+    @Override
+    public void wakeUp(String vin) {
+        apiClient.wake(requireToken(), vin);
+    }
+
     private String requireToken() {
         String token = settingsService.current().apiToken();
         if (token == null || token.isBlank()) {

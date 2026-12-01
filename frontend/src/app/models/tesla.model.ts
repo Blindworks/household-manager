@@ -130,6 +130,8 @@ export interface TeslaStatus {
   error?: string;
   /** Schlüssel des Fahrzeugbilds (GET /v1/tesla/vehicle/image); fehlt ohne Bild */
   imageVersion?: string;
+  /** true when the last read found the car asleep (offers the wake-up button) */
+  asleep?: boolean;
 }
 
 export type TeslaCommand =
