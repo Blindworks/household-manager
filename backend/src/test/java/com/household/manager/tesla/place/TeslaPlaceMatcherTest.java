@@ -9,9 +9,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TeslaPlaceMatcherTest {
 
     private static final TeslaPlaceMatcher.Place WORK =
-            new TeslaPlaceMatcher.Place(1, "Arbeit", 50.1100, 8.6800, 200, 0.25);
+            new TeslaPlaceMatcher.Place(1, "Arbeit", 50.1100, 8.6800, 200);
     private static final TeslaPlaceMatcher.Place CAMPUS =
-            new TeslaPlaceMatcher.Place(2, "Campus", 50.1110, 8.6800, 1000, null);
+            new TeslaPlaceMatcher.Place(2, "Campus", 50.1110, 8.6800, 1000);
 
     @Test
     void positionInsideRadiusMatchesPlace() {

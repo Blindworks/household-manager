@@ -50,7 +50,7 @@ export function currentPeriod(costs: TeslaChargingCosts): TeslaChargingCostPerio
 /** "11 kW · Wallbox-Ort" meta line of a place: kind, power, sessions, energy, price. */
 export function placeMeta(place: TeslaChargingCostPlace): string {
   const parts: string[] = [];
-  if (place.placeId !== undefined) {
+  if (place.stationId !== undefined || place.placeId !== undefined) {
     parts.push(kindLabel(place.kind));
   }
   if (place.chargerPowerKw !== undefined) {

@@ -26,9 +26,12 @@ public record TeslaChargingCostsResponse(String group, LocalDate from, LocalDate
     public record Period(LocalDate start, Sum sum) {
     }
 
-    /** {@code placeId} missing = no saved place, {@code kind} HOME, SUPERCHARGER or OTHER. */
+    /**
+     * {@code stationId} = a charging favorite, {@code placeId} = a saved Tesla place, both missing = grouped by
+     * {@code kind} (HOME, SUPERCHARGER or OTHER).
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Place(String key, Long placeId, String name, String kind, Double chargerPowerKw, int sessions,
+    public record Place(String key, String stationId, Long placeId, String name, String kind, Double chargerPowerKw, int sessions,
                         double gridKwh, Double cost, boolean priceMissing, Double pricePerKwh, double sharePercent) {
     }
 }

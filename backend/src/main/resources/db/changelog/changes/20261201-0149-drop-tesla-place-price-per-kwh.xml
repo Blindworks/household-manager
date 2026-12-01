@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261201-0149-drop-tesla-place-price-per-kwh" author="claude">
+        <comment>Saved Tesla places no longer carry charging data; the charging favorites are the single source.</comment>
+        <dropColumn tableName="tesla_place" columnName="price_per_kwh"/>
+        <rollback>
+            <addColumn tableName="tesla_place">
+                <column name="price_per_kwh" type="DOUBLE"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

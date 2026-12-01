@@ -65,8 +65,10 @@ public class TeslaChargingCostService {
                 .filter(c -> c.getEnergyAddedKwh() != null)
                 .map(pricer::price)
                 .map(p -> new TeslaChargingCostCalculator.Charge(p.charge().getStartedAt().toLocalDate(), p.kind(),
-                        p.place() == null ? null : p.place().id(), p.place() == null ? null : p.place().name(),
-                        p.place() == null ? null : p.place().chargerPowerKw(),
+                        p.favorite() == null ? null : p.favorite().stationId(),
+                        p.place() == null ? null : p.place().id(),
+                        p.favorite() != null ? p.favorite().name() : p.place() == null ? null : p.place().name(),
+                        p.favorite() == null ? null : p.favorite().chargerPowerKw(),
                         !Boolean.TRUE.equals(p.charge().getFastCharger()), p.charge().getEnergyAddedKwh(),
                         p.pricePerKwh()))
                 .toList();
@@ -83,7 +85,7 @@ public class TeslaChargingCostService {
                 prices.fuelPricePerLiter(), prices.fuelConsumptionLPer100Km(), prices.acLossPercent(),
                 toDto(r.total()),
                 r.periods().stream().map(p -> new TeslaChargingCostsResponse.Period(p.start(), toDto(p.sum()))).toList(),
-                r.places().stream().map(p -> new TeslaChargingCostsResponse.Place(p.key(), p.placeId(), p.name(),
+                r.places().stream().map(p -> new TeslaChargingCostsResponse.Place(p.key(), p.stationId(), p.placeId(), p.name(),
                         p.kind().name(), p.chargerPowerKw(), p.sessions(), p.gridKwh(), p.cost(), p.priceMissing(),
                         p.pricePerKwh(), p.sharePercent())).toList());
     }

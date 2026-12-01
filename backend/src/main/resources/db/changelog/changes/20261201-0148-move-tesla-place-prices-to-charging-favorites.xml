@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!--
+        Charging prices live only on the charging favorites now. A favorite without a direct price takes the price
+        of the nearest saved Tesla place whose circle contains it (equirectangular distance, exact enough for a
+        few hundred metres). Prices of 0 are skipped: a favorite's direct price must be above 0.
+        One statement per changeset (MariaDB commits every DDL implicitly).
+    -->
+    <changeSet id="20261201-0148-move-tesla-place-prices-to-charging-favorites" author="claude">
+        <sql>
+            UPDATE charging_favorite f
+            SET direct_price_per_kwh = (
+                SELECT ROUND(p.price_per_kwh, 3)
+                FROM tesla_place p
+                WHERE p.price_per_kwh &gt; 0 AND p.price_per_kwh &lt;= 2
+                  AND 6371000 * SQRT(POW(RADIANS(f.lat - p.latitude), 2)
+                      + POW(RADIANS(f.lon - p.longitude) * COS(RADIANS((f.lat + p.latitude) / 2)), 2))
+                      &lt;= p.radius_meters
+                ORDER BY 6371000 * SQRT(POW(RADIANS(f.lat - p.latitude), 2)
+                      + POW(RADIANS(f.lon - p.longitude) * COS(RADIANS((f.lat + p.latitude) / 2)), 2))
+                LIMIT 1)
+            WHERE f.direct_price_per_kwh IS NULL
+              AND f.station_id NOT LIKE 'sc-%'
+              AND EXISTS (
+                SELECT 1 FROM tesla_place p
+                WHERE p.price_per_kwh &gt; 0 AND p.price_per_kwh &lt;= 2
+                  AND 6371000 * SQRT(POW(RADIANS(f.lat - p.latitude), 2)
+                      + POW(RADIANS(f.lon - p.longitude) * COS(RADIANS((f.lat + p.latitude) / 2)), 2))
+                      &lt;= p.radius_meters)
+        </sql>
+        <rollback/>
+    </changeSet>
+
+</databaseChangeLog>

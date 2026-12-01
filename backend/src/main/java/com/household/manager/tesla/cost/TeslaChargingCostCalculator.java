@@ -21,11 +21,14 @@ public final class TeslaChargingCostCalculator {
     public enum Group { WEEK, MONTH, YEAR }
 
     /**
-     * One charge. {@code placeId}/{@code placeName}/{@code chargerPowerKw} come from a saved place ({@code null}
-     * without one); {@code pricePerKwh} is the resolved price, {@code null} = unknown.
+     * One charge. {@code stationId} is the charging favorite, {@code placeId} the saved Tesla place (each
+     * {@code null} without one); {@code placeName} is the favorite's name, else the place's name;
+     * {@code chargerPowerKw} comes from the favorite; {@code pricePerKwh} is the resolved price, {@code null} =
+     * unknown.
      */
-    public record Charge(LocalDate day, TeslaCostForecastCalculator.Kind kind, Long placeId, String placeName,
-                         Double chargerPowerKw, boolean ac, double energyAddedKwh, Double pricePerKwh) {
+    public record Charge(LocalDate day, TeslaCostForecastCalculator.Kind kind, String stationId, Long placeId,
+                         String placeName, Double chargerPowerKw, boolean ac, double energyAddedKwh,
+                         Double pricePerKwh) {
     }
 
     public record Drive(LocalDate day, double distanceKm) {
@@ -48,10 +51,11 @@ public final class TeslaChargingCostCalculator {
     }
 
     /**
-     * A place in the ranking. Without a saved place the key is the kind (HOME, SUPERCHARGER, OTHER) and
-     * {@code placeId} is {@code null}. {@code sharePercent} is the share of all grid energy.
+     * A place in the ranking: a charging favorite ({@code stationId}), else a saved Tesla place
+     * ({@code placeId}), else the kind (HOME, SUPERCHARGER, OTHER, both ids {@code null}).
+     * {@code sharePercent} is the share of all grid energy.
      */
-    public record Place(String key, Long placeId, String name, TeslaCostForecastCalculator.Kind kind,
+    public record Place(String key, String stationId, Long placeId, String name, TeslaCostForecastCalculator.Kind kind,
                         Double chargerPowerKw, int sessions, double gridKwh, Double cost, boolean priceMissing,
                         Double pricePerKwh, double sharePercent) {
     }
@@ -100,7 +104,8 @@ public final class TeslaChargingCostCalculator {
             Acc period = periods.get(periodStart(c.day(), group));
             period.addCharge(c, grid);
             total.addCharge(c, grid);
-            String key = c.placeId() != null ? "place:" + c.placeId() : c.kind().name();
+            String key = c.stationId() != null ? "station:" + c.stationId()
+                    : c.placeId() != null ? "place:" + c.placeId() : c.kind().name();
             places.computeIfAbsent(key, k -> new PlaceAcc(k, c)).add(c, grid);
         }
         for (Drive d : drives) {
@@ -171,6 +176,7 @@ public final class TeslaChargingCostCalculator {
 
     private static final class PlaceAcc {
         final String key;
+        final String stationId;
         final Long placeId;
         final String name;
         final TeslaCostForecastCalculator.Kind kind;
@@ -183,8 +189,10 @@ public final class TeslaChargingCostCalculator {
 
         PlaceAcc(String key, Charge first) {
             this.key = key;
-            this.placeId = first.placeId();
-            this.name = first.placeId() != null ? first.placeName() : kindName(first.kind());
+            this.stationId = first.stationId();
+            this.placeId = first.stationId() != null ? null : first.placeId();
+            this.name = first.stationId() != null || first.placeId() != null ? first.placeName()
+                    : kindName(first.kind());
             this.kind = first.kind();
             this.chargerPowerKw = first.chargerPowerKw();
         }
@@ -201,7 +209,7 @@ public final class TeslaChargingCostCalculator {
         }
 
         Place toPlace(double totalGrid) {
-            return new Place(key, placeId, name, kind, chargerPowerKw, sessions, round(grid, 1),
+            return new Place(key, stationId, placeId, name, kind, chargerPowerKw, sessions, round(grid, 1),
                     pricedGrid > 0 ? round(cost, 2) : null, missing,
                     pricedGrid > 0 ? round(cost / pricedGrid, 3) : null,
                     totalGrid > 0 ? round(grid / totalGrid * 100, 1) : 0);

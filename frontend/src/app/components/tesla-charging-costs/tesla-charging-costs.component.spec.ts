@@ -29,7 +29,7 @@ describe('TeslaChargingCostsComponent', () => {
     periods: [{ start: '2026-11-01', sum: { ...sum, sessions: 0, cost: 0, gridKwh: 0, distanceKm: 0 } },
       { start: '2026-12-01', sum: { ...sum, cost: 12.34 } }],
     places: [
-      { key: 'place:1', placeId: 1, name: 'Garage', kind: 'HOME', chargerPowerKw: 11, sessions: 2, gridKwh: 55,
+      { key: 'station:1', stationId: '1', name: 'Garage', kind: 'HOME', chargerPowerKw: 11, sessions: 2, gridKwh: 55,
         cost: 16.5, priceMissing: false, pricePerKwh: 0.3, sharePercent: 85.7 },
       { key: 'OTHER', name: 'Unterwegs (ohne Ort)', kind: 'OTHER', sessions: 1, gridKwh: 10, priceMissing: true,
         sharePercent: 14.3 }

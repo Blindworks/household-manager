@@ -21,38 +21,34 @@ public class TeslaPlaceController {
 
     private final TeslaPlaceService placeService;
 
-    public record PlaceRequest(String name, Double latitude, Double longitude, Integer radiusMeters,
-                               Double pricePerKwh, Double chargerPowerKw) {
+    public record PlaceRequest(String name, Double latitude, Double longitude, Integer radiusMeters) {
     }
 
-    public record PlaceResponse(long id, String name, double latitude, double longitude, int radiusMeters,
-                                Double pricePerKwh, Double chargerPowerKw) {
+    public record PlaceResponse(long id, String name, double latitude, double longitude, int radiusMeters) {
     }
 
     public record PlacesResponse(List<PlaceResponse> places, int minRadiusMeters, int maxRadiusMeters,
-                                 int defaultRadiusMeters, double maxPrice, double minChargerPowerKw,
-                                 double maxChargerPowerKw) {
+                                 int defaultRadiusMeters) {
     }
 
     @GetMapping("/v1/tesla/settings/places")
     public PlacesResponse list() {
         return new PlacesResponse(placeService.list().stream().map(TeslaPlaceController::toResponse).toList(),
                 TeslaPlaceService.MIN_RADIUS_METERS, TeslaPlaceService.MAX_RADIUS_METERS,
-                TeslaPlaceService.DEFAULT_RADIUS_METERS, TeslaPlaceService.MAX_PRICE,
-                TeslaPlaceService.MIN_CHARGER_POWER_KW, TeslaPlaceService.MAX_CHARGER_POWER_KW);
+                TeslaPlaceService.DEFAULT_RADIUS_METERS);
     }
 
     @PostMapping("/v1/tesla/settings/places")
     @ResponseStatus(HttpStatus.CREATED)
     public PlaceResponse create(@RequestBody PlaceRequest request) {
         return toResponse(placeService.create(request.name(), request.latitude(), request.longitude(),
-                request.radiusMeters(), request.pricePerKwh(), request.chargerPowerKw()));
+                request.radiusMeters()));
     }
 
     @PutMapping("/v1/tesla/settings/places/{id}")
     public PlaceResponse update(@PathVariable long id, @RequestBody PlaceRequest request) {
         return toResponse(placeService.update(id, request.name(), request.latitude(), request.longitude(),
-                request.radiusMeters(), request.pricePerKwh(), request.chargerPowerKw()));
+                request.radiusMeters()));
     }
 
     @DeleteMapping("/v1/tesla/settings/places/{id}")
@@ -62,7 +58,6 @@ public class TeslaPlaceController {
     }
 
     private static PlaceResponse toResponse(TeslaPlace p) {
-        return new PlaceResponse(p.getId(), p.getName(), p.getLatitude(), p.getLongitude(), p.getRadiusMeters(),
-                p.getPricePerKwh(), p.getChargerPowerKw());
+        return new PlaceResponse(p.getId(), p.getName(), p.getLatitude(), p.getLongitude(), p.getRadiusMeters());
     }
 }
