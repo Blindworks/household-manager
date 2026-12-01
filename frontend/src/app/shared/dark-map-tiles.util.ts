@@ -6,7 +6,7 @@ import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
  *
  * Primary: OpenFreeMap "dark" vector style (no key, OpenMapTiles data), rendered with MapLibre
  * inside Leaflet. It shows street names down to house level and no POI icons; the one-way arrow
- * layers are removed. Fallback (no WebGL, style not loadable): Esri "Dark Gray Canvas" raster
+ * layers are removed and buildings only appear when zoomed in close. Fallback (no WebGL, style not loadable): Esri "Dark Gray Canvas" raster
  * tiles, which only label streets up to zoom 16.
  */
 export const DARK_MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
@@ -27,8 +27,28 @@ export function isUnwantedLayer(layer: LayerSpecification): boolean {
   return layer.id.includes('oneway');
 }
 
+/**
+ * Buildings appear only when zoomed in close; at street level they make the map look busy.
+ * MapLibre zoom inside Leaflet is one less than the Leaflet zoom (512-px tiles).
+ */
+export const BUILDING_MIN_ZOOM = 16;
+
+function isBuildingLayer(layer: LayerSpecification): boolean {
+  return 'source-layer' in layer && layer['source-layer'] === 'building';
+}
+
+function withBuildingMinZoom(layer: LayerSpecification): LayerSpecification {
+  if (!isBuildingLayer(layer)) {
+    return layer;
+  }
+  return { ...layer, minzoom: Math.max(layer.minzoom ?? 0, BUILDING_MIN_ZOOM) };
+}
+
 export function withoutUnwantedLayers(style: StyleSpecification): StyleSpecification {
-  return { ...style, layers: style.layers.filter(layer => !isUnwantedLayer(layer)) };
+  return {
+    ...style,
+    layers: style.layers.filter(layer => !isUnwantedLayer(layer)).map(withBuildingMinZoom)
+  };
 }
 
 export function addDarkMapTiles(map: L.Map): void {
