@@ -1,10 +1,11 @@
 <section class="tire-settings">
-  <h2>Kostenprognose</h2>
+  <h2>Kostenprognose und Ladekosten</h2>
   <p class="tire-settings__hint">
     Strompreise für die Kostenprognose auf der Tesla-Seite. Ohne Preis für Zuhause gilt der Strompreis aus den
     Versorgerpreisen. Supercharger werden am Standort erkannt (DC-Ladung an einem bekannten Supercharger), alles
     andere unterwegs zählt als „Unterwegs“. Die Ladeverluste werden bei AC-Ladungen auf die geladene Energie
-    aufgeschlagen. Leer lassen = nicht gesetzt.
+    aufgeschlagen. Mit Spritpreis und Verbrauch eines vergleichbaren Verbrenners zeigt die Karte „Ladekosten“ die
+    Ersparnis. Leer lassen = nicht gesetzt.
   </p>
   @if (settings) {
     <form class="tire-settings__row" (ngSubmit)="save()">
@@ -28,10 +29,21 @@
         <input type="number" name="acLossPercent" step="0.5"
                [min]="settings.minLossPercent" [max]="settings.maxLossPercent" [(ngModel)]="acLoss">
       </label>
+      <label class="tire-settings__field">
+        <span>Verbrenner: Sprit (€/l)</span>
+        <input type="number" name="fuelPricePerLiter" step="0.01"
+               [min]="settings.minFuelPrice" [max]="settings.maxFuelPrice" [(ngModel)]="fuelPrice">
+      </label>
+      <label class="tire-settings__field">
+        <span>Verbrenner: Verbrauch (l/100 km)</span>
+        <input type="number" name="fuelConsumptionLPer100Km" step="0.1"
+               [min]="settings.minFuelConsumption" [max]="settings.maxFuelConsumption" [(ngModel)]="fuelConsumption">
+      </label>
       <button type="submit" [disabled]="!canSave">Speichern</button>
     </form>
     <p class="tire-settings__hint tire-settings__hint--small">
-      Erlaubt: {{ settings.minPrice }} bis {{ settings.maxPrice }} €/kWh, {{ settings.minLossPercent }} bis {{ settings.maxLossPercent }} % (leer = 10 %).
+      Erlaubt: {{ settings.minPrice }} bis {{ settings.maxPrice }} €/kWh, {{ settings.minLossPercent }} bis {{ settings.maxLossPercent }} % (leer = 10 %),
+      Sprit {{ settings.minFuelPrice }} bis {{ settings.maxFuelPrice }} €/l, Verbrauch {{ settings.minFuelConsumption }} bis {{ settings.maxFuelConsumption }} l/100 km.
     </p>
   }
   @if (message) {

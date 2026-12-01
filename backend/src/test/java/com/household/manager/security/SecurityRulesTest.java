@@ -221,6 +221,8 @@ class SecurityRulesTest {
     @MockitoBean
     private com.household.manager.tesla.cost.TeslaCostSettingsService teslaCostSettingsService;
     @MockitoBean
+    private com.household.manager.tesla.cost.TeslaChargingCostService teslaChargingCostService;
+    @MockitoBean
     private com.household.manager.tesla.place.TeslaPlaceService teslaPlaceService;
     @MockitoBean
     private com.household.manager.tesla.range.TeslaRealRangeService teslaRealRangeService;
@@ -597,6 +599,8 @@ class SecurityRulesTest {
     void teslaEinstellungenSindFuerAdminErlaubt() throws Exception {
         when(teslaSettingsService.current())
                 .thenReturn(new com.household.manager.tesla.TeslaSettings(null, null, 5));
+        when(teslaSettingsService.activePolling())
+                .thenReturn(new com.household.manager.tesla.TeslaActivePolling(2, 5));
         mockMvc.perform(get("/v1/tesla/settings")).andExpect(status().isOk());
     }
 
@@ -747,6 +751,12 @@ class SecurityRulesTest {
     }
 
     @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaLadekostenSindFuerKioskLesbar() throws Exception {
+        mockMvc.perform(get("/v1/tesla/charging-costs")).andExpect(status().isOk());
+    }
+
+    @Test
     @WithMockUser(roles = "MEMBER")
     void teslaStrompreiseSindFuerMemberVerboten() throws Exception {
         mockMvc.perform(get("/v1/tesla/settings/cost")).andExpect(status().isForbidden());
@@ -758,9 +768,9 @@ class SecurityRulesTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void teslaStrompreiseSindFuerAdminErlaubt() throws Exception {
-        var values = new com.household.manager.tesla.cost.TeslaCostSettingsService.Values(0.3, null, null, 10);
+        var values = new com.household.manager.tesla.cost.TeslaCostSettingsService.Values(0.3, null, null, 10, null, null);
         when(teslaCostSettingsService.current()).thenReturn(values);
-        when(teslaCostSettingsService.update(0.3, null, null, null)).thenReturn(values);
+        when(teslaCostSettingsService.update(0.3, null, null, null, null, null)).thenReturn(values);
         mockMvc.perform(get("/v1/tesla/settings/cost")).andExpect(status().isOk());
         mockMvc.perform(put("/v1/tesla/settings/cost").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"homePricePerKwh\":0.3}"))

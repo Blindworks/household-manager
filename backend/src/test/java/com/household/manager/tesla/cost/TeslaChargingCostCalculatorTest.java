@@ -1,0 +1,75 @@
+package com.household.manager.tesla.cost;
+
+import com.household.manager.tesla.cost.TeslaChargingCostCalculator.Charge;
+import com.household.manager.tesla.cost.TeslaChargingCostCalculator.Drive;
+import com.household.manager.tesla.cost.TeslaChargingCostCalculator.Fuel;
+import com.household.manager.tesla.cost.TeslaChargingCostCalculator.Group;
+import com.household.manager.tesla.cost.TeslaCostForecastCalculator.Kind;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TeslaChargingCostCalculatorTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 1);
+    private static final Fuel FUEL = new Fuel(1.80, 7.0);
+
+    @Test
+    void periodStartsAndWindow() {
+        assertThat(TeslaChargingCostCalculator.periodStart(TODAY, Group.WEEK)).isEqualTo(LocalDate.of(2026, 11, 30));
+        assertThat(TeslaChargingCostCalculator.periodStart(TODAY, Group.MONTH)).isEqualTo(LocalDate.of(2026, 12, 1));
+        assertThat(TeslaChargingCostCalculator.periodStart(TODAY, Group.YEAR)).isEqualTo(LocalDate.of(2026, 1, 1));
+        assertThat(TeslaChargingCostCalculator.windowStart(TODAY, Group.MONTH, 3)).isEqualTo(LocalDate.of(2026, 10, 1));
+    }
+
+    @Test
+    void sumsCostPerPeriodWithAcLossAndSavings() {
+        LocalDate from = TeslaChargingCostCalculator.windowStart(TODAY, Group.MONTH, 3);
+        var r = TeslaChargingCostCalculator.calculate(List.of(
+                        new Charge(LocalDate.of(2026, 10, 5), Kind.HOME, 1L, "Garage", 11.0, true, 50, 0.30),
+                        new Charge(LocalDate.of(2026, 11, 7), Kind.SUPERCHARGER, null, null, null, false, 40, 0.50),
+                        new Charge(LocalDate.of(2026, 9, 30), Kind.HOME, 1L, "Garage", 11.0, true, 99, 0.30)),
+                List.of(new Drive(LocalDate.of(2026, 10, 6), 300), new Drive(LocalDate.of(2026, 11, 8), 200)),
+                Group.MONTH, from, TODAY, 10, FUEL);
+
+        assertThat(r.periods()).extracting(TeslaChargingCostCalculator.Period::start)
+                .containsExactly(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 1));
+        var october = r.periods().get(0).sum();
+        // 50 kWh AC + 10 % loss = 55 kWh × 0.30 = 16.50 €; combustion 300 km × 7 l × 1.80 € = 37.80 €
+        assertThat(october.gridKwh()).isEqualTo(55.0);
+        assertThat(october.cost()).isEqualTo(16.5);
+        assertThat(october.combustionCost()).isEqualTo(37.8);
+        assertThat(october.savings()).isEqualTo(21.3);
+        assertThat(october.costPer100Km()).isEqualTo(5.5);
+        assertThat(r.periods().get(2).sum().sessions()).isZero();
+
+        assertThat(r.total().cost()).isEqualTo(36.5);
+        assertThat(r.total().distanceKm()).isEqualTo(500.0);
+        assertThat(r.total().savings()).isEqualTo(26.5);
+    }
+
+    @Test
+    void ranksPlacesByEnergyAndFlagsMissingPrices() {
+        var r = TeslaChargingCostCalculator.calculate(List.of(
+                        new Charge(TODAY, Kind.OTHER, null, null, null, false, 10, null),
+                        new Charge(TODAY, Kind.HOME, 1L, "Garage", 11.0, false, 30, 0.30),
+                        new Charge(TODAY, Kind.HOME, 1L, "Garage", 11.0, false, 30, 0.30)),
+                List.of(), Group.YEAR, LocalDate.of(2026, 1, 1), TODAY, 0, new Fuel(null, null));
+
+        assertThat(r.places()).extracting(TeslaChargingCostCalculator.Place::name)
+                .containsExactly("Garage", "Unterwegs (ohne Ort)");
+        var garage = r.places().get(0);
+        assertThat(garage.sessions()).isEqualTo(2);
+        assertThat(garage.chargerPowerKw()).isEqualTo(11.0);
+        assertThat(garage.sharePercent()).isEqualTo(85.7);
+        var other = r.places().get(1);
+        assertThat(other.cost()).isNull();
+        assertThat(other.priceMissing()).isTrue();
+        assertThat(r.total().priceMissing()).isTrue();
+        assertThat(r.total().combustionCost()).isNull();
+        assertThat(r.total().savings()).isNull();
+    }
+}

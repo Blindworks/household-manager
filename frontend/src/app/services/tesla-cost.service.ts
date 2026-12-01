@@ -2,7 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { TeslaCostForecast, TeslaCostSettings, TeslaCostSettingsRequest } from '../models/tesla-cost.model';
+import {
+  TeslaChargingCostGroup, TeslaChargingCosts, TeslaCostForecast, TeslaCostSettings, TeslaCostSettingsRequest
+} from '../models/tesla-cost.model';
 
 /** Charging cost forecast of the Tesla, derived by the backend from recorded charges (never a Tesla request). */
 @Injectable({ providedIn: 'root' })
@@ -13,6 +15,11 @@ export class TeslaCostService {
   getForecast(days: number): Observable<TeslaCostForecast> {
     const params = new HttpParams().set('days', days);
     return this.http.get<TeslaCostForecast>(`${this.baseUrl}/cost-forecast`, { params }).pipe(catchError(toError));
+  }
+
+  getChargingCosts(group: TeslaChargingCostGroup): Observable<TeslaChargingCosts> {
+    const params = new HttpParams().set('group', group);
+    return this.http.get<TeslaChargingCosts>(`${this.baseUrl}/charging-costs`, { params }).pipe(catchError(toError));
   }
 
   getSettings(): Observable<TeslaCostSettings> {

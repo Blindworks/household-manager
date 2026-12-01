@@ -1,0 +1,78 @@
+<article class="tesla-consumption tesla-charging-costs">
+  <header class="tesla-consumption__head">
+    <span class="tesla-consumption__title">
+      <span class="material-symbols-outlined" aria-hidden="true">ev_station</span>
+      Ladekosten
+    </span>
+    <div class="tesla-consumption__ranges" role="group" aria-label="Zeitraum">
+      @for (g of groups; track g.group) {
+        <button type="button" class="tesla-consumption__range" [class.tesla-consumption__range--active]="g === group"
+                (click)="selectGroup(g)">{{ g.label }}</button>
+      }
+    </div>
+  </header>
+
+  @if (error) {
+    <p class="tesla-consumption__error">{{ error }}</p>
+  } @else if (!costs) {
+    <p class="tesla-consumption__empty">Lade Ladekosten …</p>
+  } @else if (hint) {
+    <p class="tesla-consumption__hint">{{ hint }}</p>
+  } @else {
+    <dl class="tesla-consumption__stats">
+      @if (current) {
+        <div>
+          <dt>{{ currentTitle }}</dt>
+          <dd>{{ euro(current.sum.cost) }}
+            <small>{{ kwh(current.sum.gridKwh) }} · {{ km(current.sum.distanceKm) }}</small>
+          </dd>
+        </div>
+      }
+      <div>
+        <dt>Gesamt</dt>
+        <dd>{{ euro(costs.total.cost) }}
+          <small>{{ costs.total.sessions }} {{ costs.total.sessions === 1 ? 'Ladung' : 'Ladungen' }} · {{ kwh(costs.total.gridKwh) }}</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Ersparnis</dt>
+        <dd class="tesla-charging-costs__savings">{{ euro(costs.total.savings) }}
+          @if (costs.total.combustionCost !== undefined) {
+            <small>Verbrenner {{ euro(costs.total.combustionCost) }}</small>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Pro 100 km</dt>
+        <dd>{{ euro(costs.total.costPer100Km) }}
+          <small>Ø {{ price(costs.total.pricePerKwh) }}</small>
+        </dd>
+      </div>
+    </dl>
+
+    @if (chartOptions) {
+      <div class="tesla-charging-costs__chart" echarts [options]="chartOptions" [autoResize]="true"></div>
+    }
+
+    @if (costs.places.length) {
+      <h3 class="tesla-charging-costs__subtitle">Wo geladen wird</h3>
+      <ul class="tesla-cost__buckets">
+        @for (p of costs.places; track p.key) {
+          <li class="tesla-cost__bucket">
+            <span class="tesla-cost__bucket-name">
+              {{ p.name }} <span class="tesla-charging-costs__share">{{ share(p.sharePercent) }}</span>
+              <small>{{ meta(p) }}</small>
+            </span>
+            <span class="tesla-cost__bucket-cost" [class.tesla-cost__bucket-cost--missing]="p.priceMissing">
+              {{ euro(p.cost) }}
+            </span>
+          </li>
+        }
+      </ul>
+    }
+
+    @for (note of notes; track note) {
+      <p class="tesla-consumption__small">{{ note }}</p>
+    }
+  }
+</article>

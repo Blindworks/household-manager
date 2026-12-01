@@ -12,7 +12,8 @@ describe('TeslaPlaceSettingsComponent', () => {
 
   const data = {
     places: [{ id: 3, name: 'Arbeit', latitude: 50.1, longitude: 8.7, radiusMeters: 200, pricePerKwh: 0.39 }],
-    minRadiusMeters: 25, maxRadiusMeters: 10000, defaultRadiusMeters: 150, maxPrice: 2
+    minRadiusMeters: 25, maxRadiusMeters: 10000, defaultRadiusMeters: 150, maxPrice: 2,
+    minChargerPowerKw: 1, maxChargerPowerKw: 400
   };
 
   beforeEach(() => {
@@ -57,7 +58,7 @@ describe('TeslaPlaceSettingsComponent', () => {
     component.radius = null;
     component.save();
     expect(service.create).toHaveBeenCalledWith(
-      { name: 'Eltern', latitude: 50.2, longitude: 8.8, radiusMeters: null, pricePerKwh: null });
+      { name: 'Eltern', latitude: 50.2, longitude: 8.8, radiusMeters: null, pricePerKwh: null, chargerPowerKw: null });
   });
 
   it('updates the place being edited', () => {
