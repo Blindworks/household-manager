@@ -81,6 +81,9 @@ export interface TeslaChargingCostPeriod {
 
 export interface TeslaChargingCostPlace {
   key: string;
+  /** Charging favorite (/charging) the sessions happened at. */
+  stationId?: string;
+  /** Saved Tesla place, only without a charging favorite. */
   placeId?: number;
   name: string;
   kind: TeslaCostKind;

@@ -29,9 +29,9 @@ class TeslaChargingCostCalculatorTest {
     void sumsCostPerPeriodWithAcLossAndSavings() {
         LocalDate from = TeslaChargingCostCalculator.windowStart(TODAY, Group.MONTH, 3);
         var r = TeslaChargingCostCalculator.calculate(List.of(
-                        new Charge(LocalDate.of(2026, 10, 5), Kind.HOME, 1L, "Garage", 11.0, true, 50, 0.30),
-                        new Charge(LocalDate.of(2026, 11, 7), Kind.SUPERCHARGER, null, null, null, false, 40, 0.50),
-                        new Charge(LocalDate.of(2026, 9, 30), Kind.HOME, 1L, "Garage", 11.0, true, 99, 0.30)),
+                        new Charge(LocalDate.of(2026, 10, 5), Kind.HOME, null, 1L, "Garage", null, true, 50, 0.30),
+                        new Charge(LocalDate.of(2026, 11, 7), Kind.SUPERCHARGER, null, null, null, null, false, 40, 0.50),
+                        new Charge(LocalDate.of(2026, 9, 30), Kind.HOME, null, 1L, "Garage", null, true, 99, 0.30)),
                 List.of(new Drive(LocalDate.of(2026, 10, 6), 300), new Drive(LocalDate.of(2026, 11, 8), 200)),
                 Group.MONTH, from, TODAY, 10, FUEL);
 
@@ -54,17 +54,20 @@ class TeslaChargingCostCalculatorTest {
     @Test
     void ranksPlacesByEnergyAndFlagsMissingPrices() {
         var r = TeslaChargingCostCalculator.calculate(List.of(
-                        new Charge(TODAY, Kind.OTHER, null, null, null, false, 10, null),
-                        new Charge(TODAY, Kind.HOME, 1L, "Garage", 11.0, false, 30, 0.30),
-                        new Charge(TODAY, Kind.HOME, 1L, "Garage", 11.0, false, 30, 0.30)),
+                        new Charge(TODAY, Kind.OTHER, null, null, null, null, false, 10, null),
+                        new Charge(TODAY, Kind.OTHER, "123", 1L, "Aldi Süd", 11.0, false, 30, 0.30),
+                        new Charge(TODAY, Kind.OTHER, "123", 1L, "Aldi Süd", 11.0, false, 30, 0.30)),
                 List.of(), Group.YEAR, LocalDate.of(2026, 1, 1), TODAY, 0, new Fuel(null, null));
 
         assertThat(r.places()).extracting(TeslaChargingCostCalculator.Place::name)
-                .containsExactly("Garage", "Unterwegs (ohne Ort)");
-        var garage = r.places().get(0);
-        assertThat(garage.sessions()).isEqualTo(2);
-        assertThat(garage.chargerPowerKw()).isEqualTo(11.0);
-        assertThat(garage.sharePercent()).isEqualTo(85.7);
+                .containsExactly("Aldi Süd", "Unterwegs (ohne Ort)");
+        var favorite = r.places().get(0);
+        assertThat(favorite.key()).isEqualTo("station:123");
+        assertThat(favorite.stationId()).isEqualTo("123");
+        assertThat(favorite.placeId()).isNull();
+        assertThat(favorite.sessions()).isEqualTo(2);
+        assertThat(favorite.chargerPowerKw()).isEqualTo(11.0);
+        assertThat(favorite.sharePercent()).isEqualTo(85.7);
         var other = r.places().get(1);
         assertThat(other.cost()).isNull();
         assertThat(other.priceMissing()).isTrue();

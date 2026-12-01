@@ -5,10 +5,6 @@ export interface TeslaPlace {
   latitude: number;
   longitude: number;
   radiusMeters: number;
-  /** Own electricity price at this place; used by the cost forecast instead of the price of the kind. */
-  pricePerKwh?: number | null;
-  /** Charger power at this place in kW, maintained by hand. */
-  chargerPowerKw?: number | null;
 }
 
 export interface TeslaPlaces {
@@ -16,9 +12,6 @@ export interface TeslaPlaces {
   minRadiusMeters: number;
   maxRadiusMeters: number;
   defaultRadiusMeters: number;
-  maxPrice: number;
-  minChargerPowerKw: number;
-  maxChargerPowerKw: number;
 }
 
 export interface TeslaPlaceRequest {
@@ -26,6 +19,4 @@ export interface TeslaPlaceRequest {
   latitude: number;
   longitude: number;
   radiusMeters: number | null;
-  pricePerKwh: number | null;
-  chargerPowerKw: number | null;
 }

@@ -32,8 +32,6 @@ export class TeslaPlaceSettingsComponent implements OnInit, AfterViewInit, OnDes
   latitude: number | null = null;
   longitude: number | null = null;
   radius: number | null = null;
-  price: number | null = null;
-  power: number | null = null;
   readonly busy = signal(false);
   message: string | null = null;
   messageIsError = false;
@@ -76,11 +74,7 @@ export class TeslaPlaceSettingsComponent implements OnInit, AfterViewInit, OnDes
       return false;
     }
     const radius = normalize(this.radius);
-    const price = normalize(this.price);
-    const power = normalize(this.power);
-    return (radius === null || (radius >= d.minRadiusMeters && radius <= d.maxRadiusMeters))
-      && (price === null || (price >= 0 && price <= d.maxPrice))
-      && (power === null || (power >= d.minChargerPowerKw && power <= d.maxChargerPowerKw));
+    return radius === null || (radius >= d.minRadiusMeters && radius <= d.maxRadiusMeters);
   }
 
   edit(place: TeslaPlace): void {
@@ -89,8 +83,6 @@ export class TeslaPlaceSettingsComponent implements OnInit, AfterViewInit, OnDes
     this.latitude = place.latitude;
     this.longitude = place.longitude;
     this.radius = place.radiusMeters;
-    this.price = place.pricePerKwh ?? null;
-    this.power = place.chargerPowerKw ?? null;
     this.message = null;
     this.drawEdit();
     this.map?.setView([place.latitude, place.longitude], 15);
@@ -102,8 +94,6 @@ export class TeslaPlaceSettingsComponent implements OnInit, AfterViewInit, OnDes
     this.latitude = null;
     this.longitude = null;
     this.radius = this.data?.defaultRadiusMeters ?? null;
-    this.price = null;
-    this.power = null;
     this.drawEdit();
   }
 
@@ -135,9 +125,7 @@ export class TeslaPlaceSettingsComponent implements OnInit, AfterViewInit, OnDes
       name: this.name.trim(),
       latitude: this.latitude,
       longitude: this.longitude,
-      radiusMeters: normalize(this.radius),
-      pricePerKwh: normalize(this.price),
-      chargerPowerKw: normalize(this.power)
+      radiusMeters: normalize(this.radius)
     };
     this.busy.set(true);
     this.message = null;
@@ -173,14 +161,6 @@ export class TeslaPlaceSettingsComponent implements OnInit, AfterViewInit, OnDes
         this.show(err.message, true);
       }
     });
-  }
-
-  formatPrice(place: TeslaPlace): string {
-    return place.pricePerKwh == null ? '–' : `${place.pricePerKwh.toFixed(3).replace('.', ',')} €/kWh`;
-  }
-
-  formatPower(place: TeslaPlace): string {
-    return place.chargerPowerKw == null ? '–' : `${String(place.chargerPowerKw).replace('.', ',')} kW`;
   }
 
   private load(resetForm = false): void {

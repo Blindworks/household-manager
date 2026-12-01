@@ -251,5 +251,8 @@
     <include file="db/changelog/changes/20261130-0145-create-tesla-command-log.xml"/>
     <include file="db/changelog/changes/20261130-0146-index-tesla-command-log.xml"/>
     <include file="db/changelog/changes/20261201-0147-add-tesla-place-charger-power.xml"/>
+    <include file="db/changelog/changes/20261201-0148-move-tesla-place-prices-to-charging-favorites.xml"/>
+    <include file="db/changelog/changes/20261201-0149-drop-tesla-place-price-per-kwh.xml"/>
+    <include file="db/changelog/changes/20261201-0150-drop-tesla-place-charger-power-kw.xml"/>
 
 </databaseChangeLog>
