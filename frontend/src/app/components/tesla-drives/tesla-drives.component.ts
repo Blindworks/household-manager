@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
+import { teslaMarkerHtml } from '../../shared/tesla-map.util';
 import { TeslaDrivesService } from '../../services/tesla-drives.service';
 import { TeslaDrive, TeslaDrives } from '../../models/tesla-drives.model';
 import { driveDayLabel, driveFacts, driveRouteLabel, driveTimeLabel, formatKm } from '../../shared/tesla-drives.util';
@@ -105,7 +106,8 @@ export class TeslaDrivesComponent implements OnInit {
       return;
     }
     if (!this.map) {
-      this.map = L.map(container);
+      // Same look as the location map: dark tiles (SCSS), no zoom buttons (pinch/scroll zoom stays).
+      this.map = L.map(container, { zoomControl: false });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
         maxZoom: 19
@@ -115,12 +117,13 @@ export class TeslaDrivesComponent implements OnInit {
     this.map.invalidateSize();
     this.layer!.clearLayers();
     const points = drive.route.map(([lat, lon]) => L.latLng(lat, lon));
-    L.polyline(points, { color: '#e31937', weight: 4, dashArray: drive.observed ? undefined : '6 8' })
+    L.polyline(points, { color: '#e82127', weight: 4, dashArray: drive.observed ? undefined : '6 8' })
       .addTo(this.layer!);
     L.circleMarker(points[0], { radius: 6, color: '#fff', fillColor: '#2e7d32', fillOpacity: 1, weight: 2 })
       .addTo(this.layer!);
-    L.circleMarker(points[points.length - 1], { radius: 6, color: '#fff', fillColor: '#e31937', fillOpacity: 1, weight: 2 })
-      .addTo(this.layer!);
+    // End of the drive as the red Tesla marker of the location map.
+    const endIcon = L.divIcon({ className: 'tesla-marker', html: teslaMarkerHtml(null), iconSize: [28, 28], iconAnchor: [14, 14] });
+    L.marker(points[points.length - 1], { icon: endIcon, keyboard: false }).addTo(this.layer!);
     if (points.length === 1) {
       this.map.setView(points[0], 15);
     } else {
