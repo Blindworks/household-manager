@@ -125,7 +125,7 @@ export class TeslaSentryComponent implements OnInit {
       return;
     }
     if (!this.map) {
-      // Same look as the location map: dark CARTO tiles, no zoom buttons (pinch/scroll zoom stays).
+      // Same look as the location map: dark Esri tiles, no zoom buttons (pinch/scroll zoom stays).
       this.map = L.map(container, { zoomControl: false });
       addDarkMapTiles(this.map);
       this.layer = L.layerGroup().addTo(this.map);

@@ -108,7 +108,7 @@ export class TeslaMapComponent implements OnInit, AfterViewInit, OnDestroy {
       iconAnchor: [14, 14]
     });
     if (!this.map) {
-      // Same look as the map in /tablet/charging: dark CARTO tiles,
+      // Same look as the map in /tablet/charging: dark Esri tiles,
       // no zoom buttons (pinch/scroll zoom stays).
       this.map = L.map(container, { zoomControl: false }).setView(latLng, 16);
       addDarkMapTiles(this.map);

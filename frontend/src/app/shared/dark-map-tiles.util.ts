@@ -2,15 +2,22 @@ import * as L from 'leaflet';
 
 /**
  * Single definition of the dark base map used by the Tesla maps and /tablet/charging:
- * CARTO "Dark Matter" raster tiles (streets, street and place names, no one-way arrows or POI icons).
- * Free without an API key for low-volume use, attribution to OpenStreetMap and CARTO is required.
+ * Esri "Dark Gray Canvas" (base layer plus a separate label layer with street and place names,
+ * no one-way arrows or POI icons). Works without an API key; CARTO's dark tiles now return an
+ * "API key required" placeholder. Attribution to Esri and its data providers is required.
  */
-export const DARK_MAP_TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const ESRI_CANVAS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
+export const DARK_MAP_TILE_URL = `${ESRI_CANVAS}/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
+export const DARK_MAP_LABEL_URL = `${ESRI_CANVAS}/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`;
+
+const MAX_NATIVE_ZOOM = 16;
 
 export function addDarkMapTiles(map: L.Map): L.TileLayer {
-  return L.tileLayer(DARK_MAP_TILE_URL, {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
-    maxZoom: 20
+  const base = L.tileLayer(DARK_MAP_TILE_URL, {
+    attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+    maxNativeZoom: MAX_NATIVE_ZOOM,
+    maxZoom: 19
   }).addTo(map);
+  L.tileLayer(DARK_MAP_LABEL_URL, { maxNativeZoom: MAX_NATIVE_ZOOM, maxZoom: 19 }).addTo(map);
+  return base;
 }
