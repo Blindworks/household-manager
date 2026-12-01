@@ -25,9 +25,9 @@ export class SwitchListComponent {
   @Input() variant: 'tile' | 'dialog' = 'tile';
 
   /**
-   * Anordnung: untereinander (Default) oder zweispaltig. Zweispaltig nutzt
-   * die Tablet-Kachel, in der die Schalter sonst ueber die volle Breite des
-   * Wandtablets laufen.
+   * Arrangement: stacked (default) or a grid of three columns (two on phones).
+   * The dashboard tile uses the grid, otherwise the switches would run across
+   * the full width of the wall tablet.
    */
   @Input() layout: 'list' | 'grid' = 'list';
 
