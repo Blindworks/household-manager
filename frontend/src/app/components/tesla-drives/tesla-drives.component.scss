@@ -1,3 +1,5 @@
+@use '../../shared/styles/tesla-map';
+
 // Own styles, colours only via lumina tokens (the component sits inside the .lumina root).
 :host {
   display: block;
@@ -124,7 +126,8 @@
   height: 18rem;
   border-radius: 0.9rem;
   overflow: hidden;
-  background: var(--surface-raised);
+  border: 1px solid var(--card-border);
+  background: tesla-map.$map-placeholder;
 
   &[hidden] {
     display: none;
@@ -145,4 +148,10 @@
   justify-content: center;
   margin: 0;
   color: var(--on-surface-variant);
+}
+
+// Same map look as the location map (dark tiles, red Tesla marker).
+:host ::ng-deep {
+  @include tesla-map.dark-leaflet;
+  @include tesla-map.tesla-marker;
 }

@@ -1,6 +1,7 @@
 import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
+import { teslaMarkerHtml } from '../../shared/tesla-map.util';
 import { TeslaChargesService } from '../../services/tesla-charges.service';
 import { TeslaCharge, TeslaCharges } from '../../models/tesla-charges.model';
 import {
@@ -108,7 +109,8 @@ export class TeslaChargesComponent implements OnInit {
       return;
     }
     if (!this.map) {
-      this.map = L.map(container);
+      // Same look as the location map: dark tiles (SCSS), no zoom buttons (pinch/scroll zoom stays).
+      this.map = L.map(container, { zoomControl: false });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
         maxZoom: 19
@@ -118,8 +120,9 @@ export class TeslaChargesComponent implements OnInit {
     this.map.invalidateSize();
     this.layer!.clearLayers();
     const point = L.latLng(charge.latitude, charge.longitude);
-    L.circleMarker(point, { radius: 8, color: '#fff', fillColor: '#2e7d32', fillOpacity: 1, weight: 2 })
-      .addTo(this.layer!);
+    // Red Tesla marker of the location map.
+    const icon = L.divIcon({ className: 'tesla-marker', html: teslaMarkerHtml(null), iconSize: [28, 28], iconAnchor: [14, 14] });
+    L.marker(point, { icon, keyboard: false }).addTo(this.layer!);
     this.map.setView(point, 16);
   }
 }
