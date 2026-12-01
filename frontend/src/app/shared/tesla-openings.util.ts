@@ -165,3 +165,48 @@ export function teslaSideMarkers(openings: TeslaOpenings | undefined): TeslaSide
       label: open.map(part => TESLA_OPENING_LABELS[part]).join(', ')
     }));
 }
+
+/** Static top view of a Model 3 (Tesla render, car facing right, driver side on top). */
+export const TESLA_MODEL3_TOP_IMAGE = 'assets/tesla/model3-top.png';
+
+/** True when the static top view fits the car (Model 3 only; other bodies differ too much). */
+export function teslaHasTopView(carType: string | undefined): boolean {
+  return (carType ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') === 'model3';
+}
+
+/** One marker per part on the top view, so driver and passenger side are told apart. */
+export interface TeslaTopMarker {
+  part: TeslaOpeningPart;
+  /** Position in percent of the top image */
+  x: number;
+  y: number;
+  tone: 'door' | 'window';
+  label: string;
+}
+
+/**
+ * Only definition of where a part sits on the top view (assets/tesla/model3-top.png, 800 × 363).
+ * Doors on the outer edge, windows just inside them.
+ */
+const TOP_SPOTS: { part: TeslaOpeningPart; x: number; y: number; tone: 'door' | 'window' }[] = [
+  { part: 'frunk', x: 86, y: 50, tone: 'door' },
+  { part: 'trunk', x: 8, y: 50, tone: 'door' },
+  { part: 'driverFrontDoor', x: 54, y: 9, tone: 'door' },
+  { part: 'driverRearDoor', x: 34, y: 9, tone: 'door' },
+  { part: 'passengerFrontDoor', x: 54, y: 91, tone: 'door' },
+  { part: 'passengerRearDoor', x: 34, y: 91, tone: 'door' },
+  { part: 'driverFrontWindow', x: 54, y: 22, tone: 'window' },
+  { part: 'driverRearWindow', x: 34, y: 22, tone: 'window' },
+  { part: 'passengerFrontWindow', x: 54, y: 78, tone: 'window' },
+  { part: 'passengerRearWindow', x: 34, y: 78, tone: 'window' }
+];
+
+/** Markers for the open parts on the top view; empty when nothing is known to be open. */
+export function teslaTopMarkers(openings: TeslaOpenings | undefined): TeslaTopMarker[] {
+  if (!openings) {
+    return [];
+  }
+  return TOP_SPOTS
+    .filter(spot => openings[spot.part] === true)
+    .map(spot => ({ ...spot, label: TESLA_OPENING_LABELS[spot.part] }));
+}

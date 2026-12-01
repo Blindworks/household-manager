@@ -5,21 +5,26 @@ import { TeslaService } from '../../services/tesla.service';
 import { TeslaOpenings, TeslaStatus, TeslaVehicle } from '../../models/tesla.model';
 import {
   TeslaOpeningButton,
+  TESLA_MODEL3_TOP_IMAGE,
   TeslaSideMarker,
+  TeslaTopMarker,
+  teslaHasTopView,
   teslaIsDriving,
   teslaLockLabel,
   teslaOpeningButtons,
   teslaOpeningStillApplies,
   teslaOpeningsKnown,
   teslaOpeningsSummary,
-  teslaSideMarkers
+  teslaSideMarkers,
+  teslaTopMarkers
 } from '../../shared/tesla-openings.util';
 
 /**
- * Doors, frunk, trunk and windows of the car in the Tesla view: the side photo from Tesla's
- * configurator with markers on the open parts (the configurator has no top view), a summary line
- * and buttons (frunk, trunk, vent/close windows). Without a photo, or when it fails to load, the
- * schematic top view is shown instead.
+ * Doors, frunk, trunk and windows of the car in the Tesla view: a picture of the car with a marker
+ * on every open part, a summary line and buttons (frunk, trunk, vent/close windows).
+ * Picture: a Model 3 gets the bundled top view (Tesla render, one marker per door and window);
+ * other models get the side photo from Tesla's configurator (it has no top view). If that is
+ * missing or fails to load, the schematic drawing is shown instead.
  * Reads GET /v1/tesla/vehicle every 60 s (the backend's memory, no extra call to Tesla);
  * a failed read keeps the last state. Hidden while no vehicle is known.
  *
@@ -42,6 +47,9 @@ export class TeslaOpeningsComponent implements OnInit {
   busy: TeslaOpeningButton | null = null;
   confirming: TeslaOpeningButton | null = null;
   commandError: string | null = null;
+  readonly topImageSrc = TESLA_MODEL3_TOP_IMAGE;
+  /** The bundled top view failed to load: side photo or drawing from then on */
+  topImageFailed = false;
   /** Side image version that failed to load: drawing until the version changes */
   failedSideImageVersion: string | null = null;
 
@@ -69,8 +77,24 @@ export class TeslaOpeningsComponent implements OnInit {
     return !!this.vehicle && teslaIsDriving(this.vehicle);
   }
 
-  /** URL of the side photo, or null (no configurator image, or it failed to load). */
+  /** Model 3 with a loadable top view. */
+  get showTopView(): boolean {
+    return !this.topImageFailed && teslaHasTopView(this.vehicle?.carType);
+  }
+
+  get topMarkers(): TeslaTopMarker[] {
+    return teslaTopMarkers(this.vehicle?.openings);
+  }
+
+  onTopImageError(): void {
+    this.topImageFailed = true;
+  }
+
+  /** URL of the side photo, or null (top view shown, no configurator image, or it failed to load). */
   get sideImageSrc(): string | null {
+    if (this.showTopView) {
+      return null;
+    }
     const version = this.vehicle ? this.status?.sideImageVersion : undefined;
     if (!version || version === this.failedSideImageVersion) {
       return null;

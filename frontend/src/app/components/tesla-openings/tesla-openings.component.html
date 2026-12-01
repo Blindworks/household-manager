@@ -1,10 +1,26 @@
 @if (vehicle) {
   <article class="tesla-openings" [class.tesla-openings--busy]="busy !== null"
-           [class.tesla-openings--photo]="sideImageSrc">
-    @if (sideImageSrc; as src) {
+           [class.tesla-openings--photo]="showTopView || sideImageSrc">
+    @if (showTopView) {
+    <div class="tesla-openings__top" role="img" [attr.aria-label]="summary">
+      <img class="tesla-openings__image" [src]="topImageSrc" alt="" (error)="onTopImageError()" />
+      @for (marker of topMarkers; track marker.part) {
+        <span
+          class="tesla-openings__marker"
+          aria-hidden="true"
+          [class.tesla-openings__marker--window]="marker.tone === 'window'"
+          [attr.title]="marker.label"
+          [style.left.%]="marker.x"
+          [style.top.%]="marker.y"
+          [attr.data-part]="marker.part"
+        >
+        </span>
+      }
+    </div>
+    } @else if (sideImageSrc) {
     <div class="tesla-openings__photo" role="img" [attr.aria-label]="summary">
       <div class="tesla-openings__frame">
-        <img class="tesla-openings__image" [src]="src" alt="" (error)="onSideImageError()" />
+        <img class="tesla-openings__image" [src]="sideImageSrc" alt="" (error)="onSideImageError()" />
         @for (marker of sideMarkers; track marker.spot) {
           <span
             class="tesla-openings__marker"

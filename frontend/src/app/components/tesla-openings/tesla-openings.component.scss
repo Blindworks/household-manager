@@ -42,6 +42,15 @@
   overflow: hidden;
 }
 
+.tesla-openings__top {
+  grid-area: car;
+  position: relative;
+  width: 100%;
+  max-width: 30rem;
+  justify-self: center;
+  aspect-ratio: 800 / 363;
+}
+
 .tesla-openings__frame {
   position: absolute;
   left: 0;

@@ -61,6 +61,34 @@ describe('TeslaOpeningsComponent', () => {
     expect(el.querySelector('[data-spot="frunk"]')).toBeNull();
   });
 
+  it('shows the Model 3 top view with one marker per open part', () => {
+    create({
+      configured: true,
+      sideImageVersion: 'abc',
+      vehicle: {
+        vin: 'V1', carType: 'model3',
+        openings: { passengerFrontDoor: true, driverRearWindow: true, frunk: false }
+      }
+    });
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.tesla-openings__top .tesla-openings__image')?.getAttribute('src'))
+      .toBe('assets/tesla/model3-top.png');
+    expect(el.querySelector('[data-spot]')).toBeNull();
+    expect(el.querySelector('[data-part="passengerFrontDoor"]')?.getAttribute('title')).toBe('Beifahrertür');
+    expect(el.querySelector('[data-part="driverRearWindow"]')?.classList)
+      .toContain('tesla-openings__marker--window');
+    expect(el.querySelector('[data-part="driverFrontDoor"]')).toBeNull();
+    expect(el.querySelector('[data-part="frunk"]')).toBeNull();
+  });
+
+  it('falls back to the side photo when the top view fails to load', () => {
+    create({ ...closed, sideImageVersion: 'abc', vehicle: { ...closed.vehicle!, carType: 'model3' } });
+    const img: HTMLImageElement = fixture.nativeElement.querySelector('.tesla-openings__top img');
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.tesla-openings__image')?.getAttribute('src')).toBe('/side?v=abc');
+  });
+
   it('falls back to the drawing when the side photo fails to load', () => {
     create({ ...closed, sideImageVersion: 'abc' });
     const img: HTMLImageElement = fixture.nativeElement.querySelector('.tesla-openings__image');
