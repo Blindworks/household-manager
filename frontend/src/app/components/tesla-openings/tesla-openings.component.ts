@@ -5,17 +5,21 @@ import { TeslaService } from '../../services/tesla.service';
 import { TeslaOpenings, TeslaStatus, TeslaVehicle } from '../../models/tesla.model';
 import {
   TeslaOpeningButton,
+  TeslaSideMarker,
   teslaIsDriving,
   teslaLockLabel,
   teslaOpeningButtons,
   teslaOpeningStillApplies,
   teslaOpeningsKnown,
-  teslaOpeningsSummary
+  teslaOpeningsSummary,
+  teslaSideMarkers
 } from '../../shared/tesla-openings.util';
 
 /**
- * Doors, frunk, trunk and windows of the car in the Tesla view: a top view with the open parts
- * highlighted, a summary line and buttons (frunk, trunk, vent/close windows).
+ * Doors, frunk, trunk and windows of the car in the Tesla view: the side photo from Tesla's
+ * configurator with markers on the open parts (the configurator has no top view), a summary line
+ * and buttons (frunk, trunk, vent/close windows). Without a photo, or when it fails to load, the
+ * schematic top view is shown instead.
  * Reads GET /v1/tesla/vehicle every 60 s (the backend's memory, no extra call to Tesla);
  * a failed read keeps the last state. Hidden while no vehicle is known.
  *
@@ -38,6 +42,8 @@ export class TeslaOpeningsComponent implements OnInit {
   busy: TeslaOpeningButton | null = null;
   confirming: TeslaOpeningButton | null = null;
   commandError: string | null = null;
+  /** Side image version that failed to load: drawing until the version changes */
+  failedSideImageVersion: string | null = null;
 
   get vehicle(): TeslaVehicle | undefined {
     return this.status?.configured ? this.status.vehicle : undefined;
@@ -61,6 +67,23 @@ export class TeslaOpeningsComponent implements OnInit {
 
   get driving(): boolean {
     return !!this.vehicle && teslaIsDriving(this.vehicle);
+  }
+
+  /** URL of the side photo, or null (no configurator image, or it failed to load). */
+  get sideImageSrc(): string | null {
+    const version = this.vehicle ? this.status?.sideImageVersion : undefined;
+    if (!version || version === this.failedSideImageVersion) {
+      return null;
+    }
+    return this.service.sideImageUrl(version);
+  }
+
+  get sideMarkers(): TeslaSideMarker[] {
+    return teslaSideMarkers(this.vehicle?.openings);
+  }
+
+  onSideImageError(): void {
+    this.failedSideImageVersion = this.status?.sideImageVersion ?? null;
   }
 
   get buttons(): TeslaOpeningButton[] {

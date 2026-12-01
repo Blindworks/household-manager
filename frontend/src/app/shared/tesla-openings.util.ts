@@ -120,3 +120,48 @@ export function teslaOpeningStillApplies(vehicle: TeslaVehicle | undefined, butt
   return !!vehicle && !teslaIsDriving(vehicle)
     && teslaOpeningButtons(vehicle).some(b => b.command === button.command && b.active === button.active);
 }
+
+/** Spot on the side photo (STUD_SIDE, car facing left, driver side visible). */
+export type TeslaSideSpot = 'frunk' | 'frontDoor' | 'rearDoor' | 'frontWindow' | 'rearWindow' | 'trunk';
+
+export interface TeslaSideMarker {
+  spot: TeslaSideSpot;
+  /** Position in percent of the full compositor image (720 × 405) */
+  x: number;
+  y: number;
+  /** Doors and lids red, windows yellow (like the drawing) */
+  tone: 'door' | 'window';
+  /** Names the open part(s), as tooltip; the summary line below the photo says the same */
+  label: string;
+}
+
+/**
+ * Only definition of where a part sits on the side photo. Measured on the Model 3 profile of
+ * the compositor (2026-12-01); the photo shows the driver side, so a spot stands for both sides.
+ * The photo shows dots only (labels overlapped); the summary line names the exact parts.
+ */
+const SIDE_SPOTS: { spot: TeslaSideSpot; x: number; y: number; tone: 'door' | 'window'; parts: TeslaOpeningPart[] }[] = [
+  { spot: 'frunk', x: 23, y: 44, tone: 'door', parts: ['frunk'] },
+  { spot: 'frontWindow', x: 48, y: 33, tone: 'window', parts: ['driverFrontWindow', 'passengerFrontWindow'] },
+  { spot: 'rearWindow', x: 64, y: 33, tone: 'window', parts: ['driverRearWindow', 'passengerRearWindow'] },
+  { spot: 'frontDoor', x: 44, y: 52, tone: 'door', parts: ['driverFrontDoor', 'passengerFrontDoor'] },
+  { spot: 'rearDoor', x: 62, y: 52, tone: 'door', parts: ['driverRearDoor', 'passengerRearDoor'] },
+  { spot: 'trunk', x: 81, y: 38, tone: 'door', parts: ['trunk'] }
+];
+
+/** Markers for the open parts on the side photo; empty when nothing is known to be open. */
+export function teslaSideMarkers(openings: TeslaOpenings | undefined): TeslaSideMarker[] {
+  if (!openings) {
+    return [];
+  }
+  return SIDE_SPOTS
+    .map(spot => ({ spot, open: spot.parts.filter(part => openings[part] === true) }))
+    .filter(entry => entry.open.length > 0)
+    .map(({ spot, open }) => ({
+      spot: spot.spot,
+      x: spot.x,
+      y: spot.y,
+      tone: spot.tone,
+      label: open.map(part => TESLA_OPENING_LABELS[part]).join(', ')
+    }));
+}

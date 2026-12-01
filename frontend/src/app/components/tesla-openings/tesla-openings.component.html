@@ -1,5 +1,25 @@
 @if (vehicle) {
-  <article class="tesla-openings" [class.tesla-openings--busy]="busy !== null">
+  <article class="tesla-openings" [class.tesla-openings--busy]="busy !== null"
+           [class.tesla-openings--photo]="sideImageSrc">
+    @if (sideImageSrc; as src) {
+    <div class="tesla-openings__photo" role="img" [attr.aria-label]="summary">
+      <div class="tesla-openings__frame">
+        <img class="tesla-openings__image" [src]="src" alt="" (error)="onSideImageError()" />
+        @for (marker of sideMarkers; track marker.spot) {
+          <span
+            class="tesla-openings__marker"
+            aria-hidden="true"
+            [class.tesla-openings__marker--window]="marker.tone === 'window'"
+            [attr.title]="marker.label"
+            [style.left.%]="marker.x"
+            [style.top.%]="marker.y"
+            [attr.data-spot]="marker.spot"
+          >
+          </span>
+        }
+      </div>
+    </div>
+    } @else {
     <svg class="tesla-openings__car" viewBox="0 0 120 220" role="img" [attr.aria-label]="summary">
       <rect x="20" y="10" width="80" height="200" rx="30" class="tesla-openings__body" />
       <path d="M28 28 Q60 8 92 28 L92 56 L28 56 Z" class="tesla-openings__part"
@@ -24,6 +44,7 @@
       <line x1="90" y1="118" x2="90" y2="152" class="tesla-openings__window"
             [class.tesla-openings__window--open]="openings.passengerRearWindow" data-part="passengerRearWindow" />
     </svg>
+    }
 
     <div class="tesla-openings__info">
       <span class="tesla-openings__title">Türen und Fenster</span>

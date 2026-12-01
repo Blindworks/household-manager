@@ -27,7 +27,8 @@ describe('TeslaOpeningsComponent', () => {
   }
 
   beforeEach(() => {
-    service = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'sendCommand']);
+    service = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'sendCommand', 'sideImageUrl']);
+    service.sideImageUrl.and.callFake((v: string) => `/side?v=${v}`);
     TestBed.configureTestingModule({
       imports: [TeslaOpeningsComponent],
       providers: [{ provide: TeslaService, useValue: service }]
@@ -44,6 +45,29 @@ describe('TeslaOpeningsComponent', () => {
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('Türen, Klappen und Fenster zu');
     expect(text).toContain('Verriegelt');
+  });
+
+  it('shows the side photo with markers on the open parts', () => {
+    create({
+      configured: true,
+      sideImageVersion: 'abc',
+      vehicle: { vin: 'V1', openings: { passengerFrontDoor: true, driverFrontDoor: true, trunk: true, frunk: false } }
+    });
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.tesla-openings__image')?.getAttribute('src')).toBe('/side?v=abc');
+    expect(el.querySelector('svg.tesla-openings__car')).toBeNull();
+    expect(el.querySelector('[data-spot="frontDoor"]')?.getAttribute('title')).toBe('Fahrertür, Beifahrertür');
+    expect(el.querySelector('[data-spot="trunk"]')).toBeTruthy();
+    expect(el.querySelector('[data-spot="frunk"]')).toBeNull();
+  });
+
+  it('falls back to the drawing when the side photo fails to load', () => {
+    create({ ...closed, sideImageVersion: 'abc' });
+    const img: HTMLImageElement = fixture.nativeElement.querySelector('.tesla-openings__image');
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.tesla-openings__image')).toBeNull();
+    expect(fixture.nativeElement.querySelector('svg.tesla-openings__car')).toBeTruthy();
   });
 
   it('highlights open parts on the top view', () => {

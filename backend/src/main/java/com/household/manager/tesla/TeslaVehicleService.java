@@ -197,7 +197,7 @@ public class TeslaVehicleService {
         return new TeslaStatusResponse(true,
                 sameVehicle ? toView(vehicle, atHome) : null,
                 sameVehicle ? local(polledAt) : null,
-                lastError, null, asleep ? Boolean.TRUE : null);
+                lastError, null, null, asleep ? Boolean.TRUE : null);
     }
 
     /**
