@@ -11,6 +11,7 @@ import {
   teslaParkingLabel,
   teslaPositionAgeLabel
 } from '../../shared/tesla-map.util';
+import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
 
 /**
  * Map with the last known position of the car (from the regular poll, no extra Tesla request),
@@ -107,13 +108,10 @@ export class TeslaMapComponent implements OnInit, AfterViewInit, OnDestroy {
       iconAnchor: [14, 14]
     });
     if (!this.map) {
-      // Same look as the map in /tablet/charging: OSM tiles darkened per CSS filter (see SCSS),
+      // Same look as the map in /tablet/charging: dark CARTO tiles,
       // no zoom buttons (pinch/scroll zoom stays).
       this.map = L.map(container, { zoomControl: false }).setView(latLng, 16);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-        maxZoom: 19
-      }).addTo(this.map);
+      addDarkMapTiles(this.map);
     } else {
       this.map.invalidateSize();
     }

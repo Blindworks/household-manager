@@ -8,6 +8,7 @@ import { formatDuration } from '../../shared/tesla-charges.util';
 import {
   formatBatteryLost, idleDayLabel, idleFacts, idleMeasuredNote, idlePlaceLabel, idleSocLabel, idleTimeLabel
 } from '../../shared/tesla-idles.util';
+import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
 
 /**
  * Recorded parking periods (phantom drain) of the Tesla, own history only (never a Tesla request):
@@ -123,12 +124,9 @@ export class TeslaIdlesComponent implements OnInit {
       return;
     }
     if (!this.map) {
-      // Same look as the location map: dark tiles (SCSS), no zoom buttons (pinch/scroll zoom stays).
+      // Same look as the location map: dark CARTO tiles, no zoom buttons (pinch/scroll zoom stays).
       this.map = L.map(container, { zoomControl: false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-        maxZoom: 19
-      }).addTo(this.map);
+      addDarkMapTiles(this.map);
       this.layer = L.layerGroup().addTo(this.map);
     }
     this.map.invalidateSize();

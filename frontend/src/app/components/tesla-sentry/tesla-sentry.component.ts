@@ -8,6 +8,7 @@ import {
   formatBatteryUsed, sentryDayLabel, sentryFacts, sentryPlaceLabel, sentryPlaceSplit, sentryTimeLabel
 } from '../../shared/tesla-sentry.util';
 import { teslaMarkerHtml } from '../../shared/tesla-map.util';
+import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
 
 /**
  * Sentry mode history of the Tesla, own history only (never a Tesla request): the running period
@@ -124,12 +125,9 @@ export class TeslaSentryComponent implements OnInit {
       return;
     }
     if (!this.map) {
-      // Same look as the location map: dark tiles (SCSS), no zoom buttons (pinch/scroll zoom stays).
+      // Same look as the location map: dark CARTO tiles, no zoom buttons (pinch/scroll zoom stays).
       this.map = L.map(container, { zoomControl: false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-        maxZoom: 19
-      }).addTo(this.map);
+      addDarkMapTiles(this.map);
       this.layer = L.layerGroup().addTo(this.map);
     }
     this.map.invalidateSize();

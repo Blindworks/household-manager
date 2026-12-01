@@ -7,6 +7,7 @@ import { TeslaCharge, TeslaCharges } from '../../models/tesla-charges.model';
 import {
   chargeDayLabel, chargeFacts, chargePlaceLabel, chargeSocLabel, chargeTimeLabel, formatKwh
 } from '../../shared/tesla-charges.util';
+import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
 
 /**
  * Recorded charging sessions of the Tesla (own history, never a Tesla request): period 7/30/90
@@ -109,12 +110,9 @@ export class TeslaChargesComponent implements OnInit {
       return;
     }
     if (!this.map) {
-      // Same look as the location map: dark tiles (SCSS), no zoom buttons (pinch/scroll zoom stays).
+      // Same look as the location map: dark CARTO tiles, no zoom buttons (pinch/scroll zoom stays).
       this.map = L.map(container, { zoomControl: false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-        maxZoom: 19
-      }).addTo(this.map);
+      addDarkMapTiles(this.map);
       this.layer = L.layerGroup().addTo(this.map);
     }
     this.map.invalidateSize();

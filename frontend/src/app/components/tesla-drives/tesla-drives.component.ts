@@ -5,6 +5,7 @@ import { teslaMarkerHtml } from '../../shared/tesla-map.util';
 import { TeslaDrivesService } from '../../services/tesla-drives.service';
 import { TeslaDrive, TeslaDrives } from '../../models/tesla-drives.model';
 import { driveDayLabel, driveFacts, driveRouteLabel, driveTimeLabel, formatKm } from '../../shared/tesla-drives.util';
+import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
 
 /**
  * Recorded drives of the Tesla (own history, never a Tesla request): period 7/30/90 days, totals,
@@ -106,12 +107,9 @@ export class TeslaDrivesComponent implements OnInit {
       return;
     }
     if (!this.map) {
-      // Same look as the location map: dark tiles (SCSS), no zoom buttons (pinch/scroll zoom stays).
+      // Same look as the location map: dark CARTO tiles, no zoom buttons (pinch/scroll zoom stays).
       this.map = L.map(container, { zoomControl: false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-        maxZoom: 19
-      }).addTo(this.map);
+      addDarkMapTiles(this.map);
       this.layer = L.layerGroup().addTo(this.map);
     }
     this.map.invalidateSize();

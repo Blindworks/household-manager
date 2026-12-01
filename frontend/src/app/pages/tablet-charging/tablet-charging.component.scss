@@ -81,9 +81,8 @@
     border-radius: 1rem;
     overflow: hidden;
     border: 1px solid var(--card-border);
-    // Bleibt in beiden Designs dunkel: die Tesla-Navigationskarte darunter ist per
-    // Filter fest dunkel eingefaerbt (siehe .leaflet-tile-pane), dieser Platzhalter
-    // vor dem ersten Kachel-Laden soll nicht heller aufblitzen.
+    // Stays dark in both designs: the base map uses dark CARTO tiles
+    // (dark-map-tiles.util.ts), this placeholder must not flash brighter before the first tile.
     background: #1e293b;
   }
 
@@ -104,7 +103,7 @@
   }
 
   &__search-btn {
-    // Akzentfarbe statt Kartenflaeche: dunkelgrau auf der dunkel gefilterten Karte war kaum
+    // Akzentfarbe statt Kartenflaeche: dunkelgrau auf der dunklen Karte war kaum
     // zu sehen. --surface-solid als Schrift ist im Dunklen fast schwarz, im Hellen weiss -
     // passt in beiden Designs zum jeweiligen --primary.
     border: none;
@@ -521,12 +520,6 @@
   .leaflet-container {
     background: #0b0d10;
     font-family: inherit;
-  }
-
-  // Helle OSM-Kacheln invertiert und entsaettigt: ergibt die dunkle Karte der Tesla-Navigation
-  // ohne einen Kachel-Anbieter mit API-Key. Nur die Kachelebene, Marker bleiben unberuehrt.
-  .leaflet-tile-pane {
-    filter: invert(1) hue-rotate(180deg) saturate(0.25) brightness(0.75) contrast(1.05);
   }
 
   .leaflet-control-attribution {

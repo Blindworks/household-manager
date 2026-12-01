@@ -23,6 +23,7 @@ import {
 import { homeIcon, initialViewRadiusMeters, stationIcon, stationPopupText } from '../../shared/charging-map.util';
 import { useLocalLeafletIcons } from '../../shared/leaflet-icons.util';
 import { SearchBox, SearchButtonState, searchButtonState } from '../../shared/charging-search.util';
+import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
 
 useLocalLeafletIcons();
 
@@ -645,11 +646,8 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
       this.map = L.map(container, { zoomControl: false });
       // Vor dem ersten fitBounds anmelden, damit schon der Startausschnitt die Liste filtert.
       this.map.on('moveend', () => this.rememberVisibleBounds());
-      // OSM-Standardkacheln; die dunkle Tesla-Optik entsteht per CSS-Filter auf der Kachelebene
-      // (siehe SCSS). Dunkle Kachel-Anbieter (CARTO) verlangen inzwischen einen API-Key.
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap', maxZoom: 19
-      }).addTo(this.map);
+      // Dark CARTO tiles, the same base map as the Tesla maps.
+      addDarkMapTiles(this.map);
       this.homeLayer = L.layerGroup().addTo(this.map);
       this.markerLayer = L.layerGroup().addTo(this.map);
       const radiusMeters = (this.data.radiusKm ?? 10) * 1000;
