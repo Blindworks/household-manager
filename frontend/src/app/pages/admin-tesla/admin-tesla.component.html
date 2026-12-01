@@ -79,6 +79,25 @@
               </small>
             }
           </label>
+          <label class="admin-tesla__field">
+            <span>Beim Fahren alle … Minuten</span>
+            <input type="number" name="drivingPollIntervalMinutes" required
+                   [min]="settings.minPollIntervalMinutes" [max]="settings.maxPollIntervalMinutes"
+                   [(ngModel)]="drivingPollIntervalMinutes">
+          </label>
+          <label class="admin-tesla__field">
+            <span>Beim Laden alle … Minuten</span>
+            <input type="number" name="chargingPollIntervalMinutes" required
+                   [min]="settings.minPollIntervalMinutes" [max]="settings.maxPollIntervalMinutes"
+                   [(ngModel)]="chargingPollIntervalMinutes">
+          </label>
+          <small class="admin-tesla__hint admin-tesla__hint--small admin-tesla__field--wide">
+            Fährt oder lädt das Auto beim letzten Abruf, wird so oft abgefragt. Geparkt oder schlafend gilt das normale
+            Intervall, das Auto wird dafür nie geweckt. Ein Fahrtbeginn fällt erst beim nächsten normalen Abruf auf.
+            @if (source === 'FLEET') {
+              Jeder Abruf kostet 0,002 $: eine Stunde Fahren mit 2 Minuten sind 30 Abrufe (0,06 $).
+            }
+          </small>
           <label class="admin-tesla__field admin-tesla__field--wide">
             <span>Eigene Bildadresse (optional)</span>
             <input type="url" name="imageUrl" maxlength="2000" [(ngModel)]="imageUrl"

@@ -57,6 +57,7 @@ class TeslaVehicleServiceTest {
         when(places.matcher()).thenReturn(com.household.manager.tesla.place.TeslaPlaceMatcher.EMPTY);
         when(fleet.kind()).thenReturn(TeslaSource.FLEET);
         when(settings.current()).thenReturn(new TeslaSettings("token", null, 5));
+        when(settings.activePolling()).thenReturn(new TeslaActivePolling(2, 5));
         when(client.listVehicles("token")).thenReturn(List.of(new TeslaVehicleSummary(VIN, "Blitz")));
         when(home.getSettings()).thenReturn(new TractiveHomeSettings(50.18, 8.73, 50, 300, 60, 40, "Zuhause"));
     }
@@ -195,6 +196,64 @@ class TeslaVehicleServiceTest {
         service.refresh();
 
         assertThat(service.isDue()).isFalse();
+    }
+
+    @Test
+    void fleetPollsFasterWhileDriving() {
+        useFleet();
+        when(settings.current()).thenReturn(new TeslaSettings(null, null, 15, null, TeslaSource.FLEET));
+        when(fleet.fetchState(VIN)).thenReturn(snapshot(true).toBuilder().shiftState("D").build());
+
+        service.refresh();
+
+        assertThat(service.currentPollInterval()).isEqualTo(java.time.Duration.ofMinutes(2));
+        assertThat(service.pollInterval()).isEqualTo(java.time.Duration.ofMinutes(15));
+    }
+
+    @Test
+    void fleetPollsFasterWhileCharging() {
+        useFleet();
+        when(settings.current()).thenReturn(new TeslaSettings(null, null, 15, null, TeslaSource.FLEET));
+        when(fleet.fetchState(VIN)).thenReturn(snapshot(true).toBuilder().chargingState("Charging").build());
+
+        service.refresh();
+
+        assertThat(service.currentPollInterval()).isEqualTo(java.time.Duration.ofMinutes(5));
+    }
+
+    @Test
+    void parkedCarKeepsRegularInterval() {
+        useFleet();
+        when(settings.current()).thenReturn(new TeslaSettings(null, null, 15, null, TeslaSource.FLEET));
+        when(fleet.fetchState(VIN)).thenReturn(snapshot(true).toBuilder().shiftState("P")
+                .chargingState("Disconnected").build());
+
+        service.refresh();
+
+        assertThat(service.currentPollInterval()).isEqualTo(java.time.Duration.ofMinutes(15));
+    }
+
+    @Test
+    void sleepingCarKeepsRegularIntervalEvenIfLastStateWasDriving() {
+        useFleet();
+        when(settings.current()).thenReturn(new TeslaSettings(null, null, 15, null, TeslaSource.FLEET));
+        when(fleet.fetchState(VIN)).thenReturn(snapshot(true).toBuilder().shiftState("D").build())
+                .thenThrow(new TeslaVehicleAsleepException("schläft"));
+        service.refresh();
+
+        service.refresh();
+
+        assertThat(service.currentPollInterval()).isEqualTo(java.time.Duration.ofMinutes(15));
+    }
+
+    @Test
+    void activeIntervalNeverLongerThanRegular() {
+        when(settings.activePolling()).thenReturn(new TeslaActivePolling(10, 10));
+        when(client.getState("token", VIN)).thenReturn(snapshot(true).toBuilder().shiftState("D").build());
+
+        service.refresh();
+
+        assertThat(service.currentPollInterval()).isEqualTo(java.time.Duration.ofMinutes(5));
     }
 
     @Test

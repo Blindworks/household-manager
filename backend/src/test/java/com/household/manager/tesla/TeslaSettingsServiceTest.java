@@ -96,4 +96,37 @@ class TeslaSettingsServiceTest {
     void tokenStehtNieImToString() {
         assertThat(new TeslaSettings("geheim", null, 5).toString()).doesNotContain("geheim");
     }
+
+    @Test
+    void activePollingDefaultsAndNeverThrows() {
+        when(settings.getSettingsByCategory("TESLA")).thenThrow(new RuntimeException("DB weg"));
+
+        assertThat(service.activePolling()).isEqualTo(new TeslaActivePolling(2, 5));
+    }
+
+    @Test
+    void activePollingReadsStoredValuesAndFallsBackPerValue() {
+        when(settings.getSettingsByCategory("TESLA")).thenReturn(Map.of(
+                "driving_poll_interval_minutes", "1", "charging_poll_interval_minutes", "0"));
+
+        assertThat(service.activePolling()).isEqualTo(new TeslaActivePolling(1, 5));
+    }
+
+    @Test
+    void updateActivePollingSavesOnlyGivenValues() {
+        when(settings.getSettingsByCategory("TESLA")).thenReturn(Map.of());
+
+        service.updateActivePolling(3, null);
+
+        verify(settings).saveSettings(eq("TESLA"), argThat(values ->
+                "3".equals(values.get("driving_poll_interval_minutes"))
+                        && !values.containsKey("charging_poll_interval_minutes")));
+        verify(audit).record(eq("tesla.settings.update"), anyString());
+    }
+
+    @Test
+    void updateActivePollingRejectsOutOfRange() {
+        assertThatThrownBy(() -> service.updateActivePolling(null, 61))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
