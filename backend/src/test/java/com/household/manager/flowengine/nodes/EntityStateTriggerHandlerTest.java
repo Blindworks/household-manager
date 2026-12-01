@@ -8,6 +8,7 @@ import com.household.manager.flowengine.NodeContext;
 import com.household.manager.flowengine.model.NodeConfig;
 import com.household.manager.model.entity.EntityState;
 import com.household.manager.systemlog.FlowPendingRunTracker;
+import com.household.manager.systemlog.SystemHeartbeat;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,7 +17,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.scheduling.TaskScheduler;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +42,11 @@ class EntityStateTriggerHandlerTest {
     private TaskScheduler taskScheduler;
     @Mock
     private FlowPendingRunTracker tracker;
+    @Mock
+    private SystemHeartbeat heartbeat;
+
+    private static final Instant NOW = Instant.parse("2026-12-01T07:04:00Z");
+    private final Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 
     private EntityStateTriggerHandler handler;
     private final ConcurrentMap<String, Object> state = new ConcurrentHashMap<>();
@@ -46,7 +55,7 @@ class EntityStateTriggerHandlerTest {
 
     @BeforeEach
     void setUp() {
-        handler = new EntityStateTriggerHandler(entityStateService, tracker);
+        handler = new EntityStateTriggerHandler(entityStateService, tracker, heartbeat, clock);
         ctx = new NodeContext() {
             public long flowId() { return 1L; }
             public String nodeId() { return "t"; }
@@ -319,5 +328,151 @@ class EntityStateTriggerHandlerTest {
         verify(tracker, times(2)).register(eq(1L), eq("t"), runIds.capture());
         assertNotEquals(runIds.getAllValues().get(0), runIds.getAllValues().get(1));
         verify(tracker).complete(runIds.getAllValues().get(0));
+    }
+
+    // --- Re-arm after restart / re-deploy -------------------------------------------------
+
+    private static final String CONTACT = "binary_sensor.window_contact";
+
+    private NodeConfig windowOpenFor15Min() {
+        return config(Map.of("entityId", CONTACT, "operator", "==", "value", "on", "forSeconds", 900));
+    }
+
+    private void entityIs(String entityState, Instant lastChanged) {
+        EntityState entity = EntityState.builder().entityId(CONTACT).state(entityState)
+                .lastChanged(LocalDateTime.ofInstant(lastChanged, ZoneId.systemDefault())).build();
+        when(entityStateService.getByEntityId(CONTACT)).thenReturn(Optional.of(entity));
+    }
+
+    private Instant scheduledAt() {
+        ArgumentCaptor<Instant> at = ArgumentCaptor.forClass(Instant.class);
+        verify(taskScheduler).schedule(any(Runnable.class), at.capture());
+        return at.getValue();
+    }
+
+    @Test
+    void register_schedulesRearmCheckOnlyForEqualsWithDwellTime() {
+        handler.register(windowOpenFor15Min(), ctx);
+        handler.register(config(Map.of("entityId", "sensor.x", "operator", "<", "value", "5", "forSeconds", 600)), ctx);
+        handler.register(config(Map.of("entityId", CONTACT, "operator", "==", "value", "on")), ctx);
+
+        verify(taskScheduler).schedule(any(Runnable.class),
+                eq(NOW.plus(EntityStateTriggerHandler.REARM_DELAY)));
+    }
+
+    @Test
+    void rearm_windowOpenedBeforeRestart_schedulesRemainingDwellTime() {
+        entityIs("on", NOW.minusSeconds(600));
+        doReturn(mock(ScheduledFuture.class)).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+
+        handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, true);
+
+        assertEquals(NOW.plusSeconds(300), scheduledAt());
+        verify(tracker).register(eq(1L), eq("t"), any());
+    }
+
+    @Test
+    void rearm_deadlineFellIntoDowntime_firesRightAway() {
+        // Toilet window on 2026-12-01: opened 14 min before the restart, back up 2 min later.
+        entityIs("on", NOW.minusSeconds(960));
+        when(heartbeat.lastAliveBeforeStart()).thenReturn(Optional.of(NOW.minusSeconds(120)));
+        doReturn(mock(ScheduledFuture.class)).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+
+        handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, true);
+
+        assertEquals(NOW, scheduledAt());
+    }
+
+    @Test
+    void rearm_deadlineBeforeLastHeartbeat_alreadyFiredAndStaysQuiet() {
+        entityIs("on", NOW.minusSeconds(7200));
+        when(heartbeat.lastAliveBeforeStart()).thenReturn(Optional.of(NOW.minusSeconds(120)));
+
+        handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, true);
+
+        verifyNoInteractions(taskScheduler);
+    }
+
+    @Test
+    void rearm_withoutHeartbeat_doesNotGuessAMissedDeadline() {
+        entityIs("on", NOW.minusSeconds(960));
+        when(heartbeat.lastAliveBeforeStart()).thenReturn(Optional.empty());
+
+        handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, true);
+
+        verifyNoInteractions(taskScheduler);
+    }
+
+    @Test
+    void rearm_onRedeployInSameProcess_passedDeadlineHasFiredAlready() {
+        entityIs("on", NOW.minusSeconds(960));
+
+        handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, false);
+
+        verifyNoInteractions(taskScheduler);
+        verifyNoInteractions(heartbeat);
+    }
+
+    @Test
+    void rearm_onRedeployInSameProcess_restoresRunningDwellTime() {
+        entityIs("on", NOW.minusSeconds(100));
+        doReturn(mock(ScheduledFuture.class)).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+
+        handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, false);
+
+        assertEquals(NOW.plusSeconds(800), scheduledAt());
+    }
+
+    @Test
+    void rearm_conditionNotHolding_doesNothing() {
+        entityIs("off", NOW.minusSeconds(100));
+
+        handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, true);
+
+        verifyNoInteractions(taskScheduler);
+    }
+
+    @Test
+    void rearm_unavailableEntity_doesNothing() {
+        entityIs("unavailable", NOW.minusSeconds(100));
+
+        handler.rearmIfAlreadyMatching(config(Map.of("entityId", CONTACT, "operator", "==",
+                "value", "unavailable", "forSeconds", 900)), ctx, true);
+
+        verifyNoInteractions(taskScheduler);
+    }
+
+    @Test
+    void rearm_afterCleanup_doesNothing() {
+        Runnable cleanup = handler.register(windowOpenFor15Min(), ctx);
+        cleanup.run();
+        clearInvocations(taskScheduler);
+
+        handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, true);
+
+        verifyNoInteractions(entityStateService);
+        verifyNoInteractions(taskScheduler);
+    }
+
+    @Test
+    void rearm_lookupFails_neverThrows() {
+        when(entityStateService.getByEntityId(CONTACT)).thenThrow(new IllegalStateException("db down"));
+
+        assertDoesNotThrow(() -> handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, true));
+        verifyNoInteractions(taskScheduler);
+    }
+
+    @Test
+    void rearm_timerExpiry_emitsWhenWindowStillOpen() {
+        entityIs("on", NOW.minusSeconds(600));
+        ArgumentCaptor<Runnable> task = ArgumentCaptor.forClass(Runnable.class);
+        doReturn(mock(ScheduledFuture.class)).when(taskScheduler).schedule(task.capture(), any(Instant.class));
+
+        handler.rearmIfAlreadyMatching(windowOpenFor15Min(), ctx, true);
+        task.getValue().run();
+
+        assertEquals(1, emitted.size());
+        assertEquals(CONTACT, emitted.get(0).get("entityId"));
+        assertEquals("on", emitted.get(0).get("newState"));
     }
 }

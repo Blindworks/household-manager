@@ -43,7 +43,8 @@ class FlowImportExampleTest {
         EntityStateService entityStateService = mock(EntityStateService.class);
         when(entityStateService.getByEntityId(anyString())).thenReturn(Optional.empty());
         List<NodeHandler> handlers = List.of(
-                new EntityStateTriggerHandler(entityStateService, mock(FlowPendingRunTracker.class)),
+                new EntityStateTriggerHandler(entityStateService, mock(FlowPendingRunTracker.class),
+                        mock(com.household.manager.systemlog.SystemHeartbeat.class), java.time.Clock.systemUTC()),
                 new ScheduleTriggerHandler(java.time.Clock.systemUTC()),
                 new EntityConditionHandler(entityStateService),
                 new DelayNodeHandler(mock(FlowPendingRunTracker.class)),
