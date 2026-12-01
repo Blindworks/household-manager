@@ -81,7 +81,7 @@
     border-radius: 1rem;
     overflow: hidden;
     border: 1px solid var(--card-border);
-    // Stays dark in both designs: the base map uses dark CARTO tiles
+    // Stays dark in both designs: the base map uses dark Esri tiles
     // (dark-map-tiles.util.ts), this placeholder must not flash brighter before the first tile.
     background: #1e293b;
   }

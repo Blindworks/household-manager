@@ -1,5 +1,5 @@
 // Single definition of the Tesla map look (copied from /tablet/charging, Tesla navigation style):
-// dark map (dark CARTO tiles, see dark-map-tiles.util.ts), dark attribution, red Tesla marker. Map, tiles and marker stay dark
+// dark map (dark Esri tiles, see dark-map-tiles.util.ts), dark attribution, red Tesla marker. Map, tiles and marker stay dark
 // in both designs. Use inside `:host ::ng-deep { … }` (Leaflet renders outside the encapsulation).
 
 /** Placeholder colour of the map area before the first tile load (must not flash brighter). */

@@ -646,7 +646,7 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
       this.map = L.map(container, { zoomControl: false });
       // Vor dem ersten fitBounds anmelden, damit schon der Startausschnitt die Liste filtert.
       this.map.on('moveend', () => this.rememberVisibleBounds());
-      // Dark CARTO tiles, the same base map as the Tesla maps.
+      // Dark Esri tiles, the same base map as the Tesla maps.
       addDarkMapTiles(this.map);
       this.homeLayer = L.layerGroup().addTo(this.map);
       this.markerLayer = L.layerGroup().addTo(this.map);
