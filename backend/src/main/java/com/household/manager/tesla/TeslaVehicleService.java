@@ -29,7 +29,8 @@ import java.util.Objects;
 /**
  * Einzige Stelle mit dem Fahrzeugstand: holt ihn bei der eingestellten Quelle (Tessie oder Fleet API,
  * dort zusätzlich live über Fleet Telemetry), hält den letzten Erfolg im
- * Speicher (nach einem Neustart leer bis zum ersten Abruf), meldet die Entitäten und führt
+ * Speicher (nach einem Neustart leer bis zum ersten Abruf; schläft das Auto dann, gilt der zuletzt
+ * gespeicherte Stand aus {@link TeslaLastStateStore}), meldet die Entitäten und führt
  * Befehle aus. Ein gescheiterter Abruf lässt den letzten Stand stehen, die Entitäten werden
  * {@code unavailable} mit erhaltenen Attributen.
  */
@@ -56,6 +57,7 @@ public class TeslaVehicleService {
     private final Clock clock;
     private final ApplicationEventPublisher eventPublisher;
     private final TeslaCommandLogService commandLog;
+    private final TeslaLastStateStore lastStateStore;
 
     private TeslaVehicleSnapshot vehicle;
     private Boolean atHome;
@@ -170,6 +172,7 @@ public class TeslaVehicleService {
             parking.update(snapshot, polledAt);
             lastError = null;
             asleep = false;
+            lastStateStore.save(snapshot, polledAt, home);
             reportEntities(snapshot, home);
             publishRefreshed(snapshot, home);
             tirePressureService.record(snapshot.vin(), snapshot.tirePressure());
@@ -517,6 +520,9 @@ public class TeslaVehicleService {
         asleep = true;
         publishAsleep(vin);
         if (vehicle == null) {
+            restoreLastState(vin);
+        }
+        if (vehicle == null) {
             lastError = "Das Auto schläft – Daten kommen, sobald es aufwacht.";
             return;
         }
@@ -525,6 +531,21 @@ public class TeslaVehicleService {
             vehicle = vehicle.toBuilder().vehicleState("asleep").build();
             reportEntities(vehicle, atHome);
         }
+    }
+
+    /**
+     * After a restart the sleeping car sends nothing; the last stored read keeps the tile with its
+     * buttons (a command wakes the car itself). Only the same car counts.
+     */
+    private void restoreLastState(String vin) {
+        lastStateStore.load()
+                .filter(stored -> vin != null && vin.equalsIgnoreCase(stored.vehicle().vin()))
+                .ifPresent(stored -> {
+                    vehicle = stored.vehicle();
+                    atHome = stored.atHome();
+                    polledAt = stored.polledAt();
+                    log.info("Tesla schläft: letzter gespeicherter Stand von {} übernommen", polledAt);
+                });
     }
 
     /** Wird beim Speichern der Einstellungen gerufen: neuer Token, andere Quelle oder anderes Fahrzeug. */
