@@ -1,5 +1,5 @@
 // Single definition of the Tesla map look (copied from /tablet/charging, Tesla navigation style):
-// dark map, darkened OSM tiles, dark attribution, red Tesla marker. Map, tiles and marker stay dark
+// dark map (dark CARTO tiles, see dark-map-tiles.util.ts), dark attribution, red Tesla marker. Map, tiles and marker stay dark
 // in both designs. Use inside `:host ::ng-deep { … }` (Leaflet renders outside the encapsulation).
 
 /** Placeholder colour of the map area before the first tile load (must not flash brighter). */
@@ -9,10 +9,6 @@ $map-placeholder: #1e293b;
   .leaflet-container {
     background: #0b0d10;
     font-family: inherit;
-  }
-
-  .leaflet-tile-pane {
-    filter: invert(1) hue-rotate(180deg) saturate(0.25) brightness(0.75) contrast(1.05);
   }
 
   .leaflet-control-attribution {
