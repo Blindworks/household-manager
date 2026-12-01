@@ -7,6 +7,7 @@ import { formatDuration } from '../../shared/tesla-charges.util';
 import {
   formatBatteryUsed, sentryDayLabel, sentryFacts, sentryPlaceLabel, sentryPlaceSplit, sentryTimeLabel
 } from '../../shared/tesla-sentry.util';
+import { teslaMarkerHtml } from '../../shared/tesla-map.util';
 
 /**
  * Sentry mode history of the Tesla, own history only (never a Tesla request): the running period
@@ -123,7 +124,8 @@ export class TeslaSentryComponent implements OnInit {
       return;
     }
     if (!this.map) {
-      this.map = L.map(container);
+      // Same look as the location map: dark tiles (SCSS), no zoom buttons (pinch/scroll zoom stays).
+      this.map = L.map(container, { zoomControl: false });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
         maxZoom: 19
@@ -135,9 +137,16 @@ export class TeslaSentryComponent implements OnInit {
     const selectedKey = this.selectedKey;
     for (const session of placed) {
       const active = this.keyOf(session) === selectedKey;
-      L.circleMarker(L.latLng(session.latitude!, session.longitude!), {
-        radius: active ? 9 : 6, color: '#fff', weight: 2, fillOpacity: 1,
-        fillColor: active ? '#c62828' : session.ongoing ? '#2e7d32' : '#1565c0'
+      // Selected and running period as the full Tesla marker, the other places muted.
+      const prominent = active || (selectedKey === null && session.ongoing);
+      const icon = L.divIcon({
+        className: prominent ? 'tesla-marker' : 'tesla-marker tesla-sentry-marker--muted',
+        html: teslaMarkerHtml(null),
+        iconSize: prominent ? [28, 28] : [18, 18],
+        iconAnchor: prominent ? [14, 14] : [9, 9]
+      });
+      L.marker(L.latLng(session.latitude!, session.longitude!), {
+        icon, keyboard: false, zIndexOffset: prominent ? 1000 : 0
       }).addTo(this.layer!);
     }
     const selected = this.selected;
