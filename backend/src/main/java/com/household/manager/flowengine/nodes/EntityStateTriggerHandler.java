@@ -10,17 +10,24 @@ import com.household.manager.flowengine.NodeFieldType;
 import com.household.manager.flowengine.StateComparator;
 import com.household.manager.flowengine.TriggerNodeHandler;
 import com.household.manager.flowengine.model.NodeConfig;
+import com.household.manager.model.entity.EntityState;
 import com.household.manager.systemlog.FlowPendingRunTracker;
-import lombok.RequiredArgsConstructor;
+import com.household.manager.systemlog.SystemHeartbeat;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 
 /**
@@ -38,9 +45,23 @@ import java.util.concurrent.ScheduledFuture;
  * {@link FlowPendingRunTracker} vermerkt und beim Ablauf als {@code _runId} weitergereicht.
  * Verwirft der Timer regulär (Bereich verlassen, Bedingung beim Ablauf nicht mehr erfüllt),
  * wird der Vermerk still gelöscht.
+ * <p>
+ * A dwell timer lives only in memory, so a backend restart or a re-deploy used to drop it: a
+ * window that was already open when the flow was registered never fired, because the trigger only
+ * reacts to transitions. {@link #register} therefore re-arms the timer for {@code ==} conditions
+ * that already hold, using the entity's {@code lastChanged} as the start of the dwell time (exact
+ * only for {@code ==}: for range operators a value change inside the range moves lastChanged, so
+ * a washing machine idling below 5 W would fire a false "finished" on every restart). A deadline
+ * still ahead is scheduled as is. A deadline already passed fires right away only on the first
+ * registration of the node in this process and only if it lies after the last heartbeat before
+ * this start, i.e. it fell into the downtime; anything older already fired before the restart, and
+ * on a re-deploy within the same process a passed deadline has fired already, too.
+ * The check runs {@link #REARM_DELAY} after registration: the registry swaps the new graph in (and
+ * aborts the old flow's pending runs) only after all triggers registered, so an immediate emit or
+ * pending-run entry would hit the old graph.
  */
+@Slf4j
 @Component
-@RequiredArgsConstructor
 public class EntityStateTriggerHandler implements TriggerNodeHandler {
 
     static final String STATE_KEY_TIMER = "pendingTimer";
@@ -48,8 +69,24 @@ public class EntityStateTriggerHandler implements TriggerNodeHandler {
     private static final String OP_CHANGED = "changed";
     private static final String STATE_UNAVAILABLE = "unavailable";
 
+    private static final String OP_EQUALS = "==";
+    static final String STATE_KEY_REGISTRATION_CANCELLED = "registrationCancelled";
+    static final Duration REARM_DELAY = Duration.ofSeconds(2);
+
     private final EntityStateService entityStateService;
     private final FlowPendingRunTracker pendingRuns;
+    private final SystemHeartbeat heartbeat;
+    private final Clock clock;
+    /** Nodes (flowId:nodeId) registered at least once in this process; see class comment. */
+    private final Set<String> registeredNodes = ConcurrentHashMap.newKeySet();
+
+    public EntityStateTriggerHandler(EntityStateService entityStateService, FlowPendingRunTracker pendingRuns,
+                                     SystemHeartbeat heartbeat, Clock clock) {
+        this.entityStateService = entityStateService;
+        this.pendingRuns = pendingRuns;
+        this.heartbeat = heartbeat;
+        this.clock = clock;
+    }
 
     @Override
     public String type() {
@@ -93,9 +130,14 @@ public class EntityStateTriggerHandler implements TriggerNodeHandler {
 
     @Override
     public Runnable register(NodeConfig config, NodeContext ctx) {
+        boolean firstInProcess = registeredNodes.add(ctx.flowId() + ":" + ctx.nodeId());
+        scheduleRearmCheck(config, ctx, firstInProcess);
         // Cleanup beim Undeploy/Re-Deploy: laufenden Verweildauer-Timer stornieren,
         // damit er nicht verwaist in einen neuen Graphen feuert.
-        return () -> cancelTimer(ctx);
+        return () -> {
+            ctx.state().put(STATE_KEY_REGISTRATION_CANCELLED, Boolean.TRUE);
+            cancelTimer(ctx);
+        };
     }
 
     @Override
@@ -138,7 +180,7 @@ public class EntityStateTriggerHandler implements TriggerNodeHandler {
             if (forSeconds == null || forSeconds <= 0) {
                 ctx.emit(0, toMessage(event, ctx));
             } else {
-                startTimer(event, config, ctx, operator, value, forSeconds);
+                startTimer(event, config, ctx, operator, value, Instant.now(clock).plusSeconds(forSeconds));
             }
         } else if (!nowMatches) {
             cancelTimer(ctx);
@@ -146,7 +188,7 @@ public class EntityStateTriggerHandler implements TriggerNodeHandler {
     }
 
     private void startTimer(EntityStateChangedEvent event, NodeConfig config, NodeContext ctx,
-                            String operator, String value, int forSeconds) {
+                            String operator, String value, Instant fireAt) {
         synchronized (ctx.state()) {
             cancelTimerLocked(ctx);
             String entityId = config.string("entityId").orElseThrow();
@@ -156,7 +198,7 @@ public class EntityStateTriggerHandler implements TriggerNodeHandler {
             try {
                 future = ctx.scheduler().schedule(
                         () -> onTimerExpired(event, ctx, entityId, operator, value, runId),
-                        Instant.now().plusSeconds(forSeconds));
+                        fireAt);
             } catch (RuntimeException ex) {
                 pendingRuns.complete(runId);
                 throw ex;
@@ -164,6 +206,75 @@ public class EntityStateTriggerHandler implements TriggerNodeHandler {
             ctx.state().put(STATE_KEY_TIMER, future);
             ctx.state().put(STATE_KEY_TIMER_RUN_ID, runId);
         }
+    }
+
+    /** Schedules {@link #rearmIfAlreadyMatching} for {@code ==} triggers with a dwell time. Never throws. */
+    private void scheduleRearmCheck(NodeConfig config, NodeContext ctx, boolean firstInProcess) {
+        if (config.integer("forSeconds").orElse(0) <= 0
+                || !OP_EQUALS.equals(config.string("operator").orElse(null))) {
+            return;
+        }
+        try {
+            ctx.scheduler().schedule(() -> rearmIfAlreadyMatching(config, ctx, firstInProcess),
+                    Instant.now(clock).plus(REARM_DELAY));
+        } catch (RuntimeException ex) {
+            log.warn("Flow {} node {}: dwell timer re-arm check could not be scheduled: {}",
+                    ctx.flowId(), ctx.nodeId(), ex.getMessage());
+        }
+    }
+
+    /**
+     * Re-arms the dwell timer when the condition already holds at registration (see class comment).
+     * Never throws: a failed lookup must not break the flow.
+     */
+    void rearmIfAlreadyMatching(NodeConfig config, NodeContext ctx, boolean firstInProcess) {
+        try {
+            if (ctx.state().containsKey(STATE_KEY_REGISTRATION_CANCELLED)
+                    || ctx.state().containsKey(STATE_KEY_TIMER)) {
+                return; // undeployed meanwhile, or a real transition already started a timer
+            }
+            Integer forSeconds = config.integer("forSeconds").orElse(null);
+            String operator = config.string("operator").orElse(null);
+            String value = config.string("value").orElse(null);
+            String entityId = config.string("entityId").orElse(null);
+            if (forSeconds == null || forSeconds <= 0 || !OP_EQUALS.equals(operator)
+                    || value == null || entityId == null) {
+                return;
+            }
+            EntityState entity = entityStateService.getByEntityId(entityId).orElse(null);
+            if (entity == null || entity.getLastChanged() == null
+                    || STATE_UNAVAILABLE.equals(entity.getState())
+                    || !StateComparator.matches(entity.getState(), operator, value)) {
+                return;
+            }
+            // lastChanged is written with LocalDateTime.now(), i.e. in the JVM default zone.
+            Instant since = entity.getLastChanged().atZone(ZoneId.systemDefault()).toInstant();
+            Instant deadline = since.plusSeconds(forSeconds);
+            Instant now = Instant.now(clock);
+            Instant fireAt;
+            if (deadline.isAfter(now)) {
+                fireAt = deadline;
+            } else if (firstInProcess && missedDuringDowntime(deadline)) {
+                fireAt = now;
+            } else {
+                return;
+            }
+            EntityStateChangedEvent event = new EntityStateChangedEvent(
+                    entityId, null, entity.getState(), Map.of(), entity.getLastChanged());
+            startTimer(event, config, ctx, operator, value, fireAt);
+            log.info("Flow {} node {}: {} is already '{}' since {}, dwell timer re-armed for {}",
+                    ctx.flowId(), ctx.nodeId(), entityId, entity.getState(), since, fireAt);
+        } catch (RuntimeException ex) {
+            log.warn("Flow {} node {}: dwell timer could not be re-armed: {}",
+                    ctx.flowId(), ctx.nodeId(), ex.getMessage());
+        }
+    }
+
+    /** The deadline lies after the last heartbeat before this start, so it could not fire back then. */
+    private boolean missedDuringDowntime(Instant deadline) {
+        return heartbeat.lastAliveBeforeStart()
+                .map(lastAlive -> deadline.isAfter(lastAlive))
+                .orElse(false);
     }
 
     /** Ohne Emit (Bedingung nicht mehr erfuellt, Fehler) wird der wartende Lauf still abgeschlossen. */

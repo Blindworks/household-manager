@@ -16,7 +16,7 @@ class NodeCatalogFieldsTest {
 
     @Test
     void entityStateTriggerFieldsAndPorts() {
-        var h = new EntityStateTriggerHandler(null, null);
+        var h = new EntityStateTriggerHandler(null, null, null, java.time.Clock.systemUTC());
         var fields = h.fields();
         assertEquals(NodeFieldType.ENTITY_REF, field(fields, "entityId").type());
         assertTrue(field(fields, "entityId").required());
