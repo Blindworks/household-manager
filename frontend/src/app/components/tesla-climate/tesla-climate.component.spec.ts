@@ -41,7 +41,7 @@ describe('TeslaClimateComponent', () => {
   }
 
   beforeEach(async () => {
-    tesla = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'sendClimate']);
+    tesla = jasmine.createSpyObj<TeslaService>('TeslaService', ['getStatus', 'sendClimate', 'sendCommand']);
     await TestBed.configureTestingModule({
       imports: [TeslaClimateComponent],
       providers: [{ provide: TeslaService, useValue: tesla }]
@@ -104,6 +104,33 @@ describe('TeslaClimateComponent', () => {
     click('wheel');
 
     expect(fixture.nativeElement.querySelector('.tesla-climate__error').textContent).toContain('Auto nicht erreichbar');
+  });
+
+  describe('defrost', () => {
+    function withDefrost(on: boolean): TeslaStatus {
+      const base = status({});
+      return { ...base, vehicle: { ...base.vehicle!, defrostOn: on } } as TeslaStatus;
+    }
+
+    it('starts defrosting when it is off', () => {
+      create(withDefrost(false));
+      tesla.sendCommand.and.returnValue(of(withDefrost(true)));
+
+      click('defrost');
+
+      expect(tesla.sendCommand).toHaveBeenCalledOnceWith('START_DEFROST');
+      expect(fixture.nativeElement.querySelector('[data-control="defrost"]').classList)
+        .toContain('tesla-climate__btn--active');
+    });
+
+    it('stops defrosting when it is on', () => {
+      create(withDefrost(true));
+      tesla.sendCommand.and.returnValue(of(withDefrost(false)));
+
+      click('defrost');
+
+      expect(tesla.sendCommand).toHaveBeenCalledOnceWith('STOP_DEFROST');
+    });
   });
 
   describe('Model 3 top view', () => {

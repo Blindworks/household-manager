@@ -109,6 +109,11 @@ export class TeslaClimateComponent implements OnInit {
     this.topImageFailed = true;
   }
 
+  /** Defrost state of the car (max heat on windscreen and windows), unknown before a read. */
+  get defrostOn(): boolean | undefined {
+    return this.status?.vehicle?.defrostOn;
+  }
+
   get shownTemp(): number | undefined {
     return this.pendingTemp ?? this.climate?.driverTemp;
   }
@@ -155,6 +160,22 @@ export class TeslaClimateComponent implements OnInit {
 
   toggleSteeringWheel(): void {
     this.send('wheel', { action: 'STEERING_WHEEL_HEATER', on: !this.climate?.steeringWheelHeater });
+  }
+
+  /** Same command as the defrost button of the vehicle card (Tessie and Fleet). */
+  toggleDefrost(): void {
+    if (this.busy) {
+      return;
+    }
+    this.error = null;
+    this.busy = 'defrost';
+    this.service.sendCommand(this.defrostOn ? 'STOP_DEFROST' : 'START_DEFROST').subscribe({
+      next: status => {
+        this.busy = null;
+        this.status = status;
+      },
+      error: (error: Error) => this.fail(error)
+    });
   }
 
   toggleBioweapon(): void {
