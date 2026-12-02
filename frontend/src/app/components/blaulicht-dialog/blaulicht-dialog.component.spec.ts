@@ -25,6 +25,7 @@ describe('BlaulichtDialogComponent', () => {
   }
 
   beforeEach(() => {
+    localStorage.removeItem('blaulicht.hiddenEvents');
     service = jasmine.createSpyObj<BlaulichtService>('BlaulichtService', ['getEvents']);
     service.getEvents.and.returnValue(of([
       event(1),
@@ -65,6 +66,36 @@ describe('BlaulichtDialogComponent', () => {
     service.getEvents.and.returnValue(throwError(() => new Error('x')));
     const el = create();
     expect(el.textContent).toContain('Meldungen nicht abrufbar');
+  });
+
+  it('hides an event, remembers it and restores all hidden events', () => {
+    const el = create();
+    (el.querySelector('[data-test="blaulicht-hide"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('[data-test="blaulicht-item"]').length).toBe(2);
+    expect(el.querySelector('[data-test="blaulicht-restore"]')!.textContent).toContain('1 ausgeblendet');
+    expect(JSON.parse(localStorage.getItem('blaulicht.hiddenEvents')!)).toEqual({ '1': jasmine.any(Number) });
+
+    fixture.destroy();
+    const reopened = create();
+    expect(reopened.querySelectorAll('[data-test="blaulicht-item"]').length).toBe(2);
+
+    (reopened.querySelector('[data-test="blaulicht-restore"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(reopened.querySelectorAll('[data-test="blaulicht-item"]').length).toBe(3);
+    expect(reopened.querySelector('[data-test="blaulicht-restore"]')).toBeNull();
+  });
+
+  it('drops the category filter once its last event is hidden', () => {
+    const el = create();
+    const unfall = Array.from(el.querySelectorAll<HTMLButtonElement>('[data-test="blaulicht-filter"]'))
+      .find(b => b.textContent!.includes('Unfall'))!;
+    unfall.click();
+    fixture.detectChanges();
+    (el.querySelector('[data-test="blaulicht-hide"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.filter).toBeNull();
+    expect(el.querySelectorAll('[data-test="blaulicht-item"]').length).toBe(2);
   });
 
   it('schliesst beim Tipp auf den Hintergrund', () => {
