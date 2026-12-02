@@ -56,6 +56,8 @@
   // bei beiden obendrauf), dasselbe 20-px-Symbol, dieselbe Beschriftung und
   // dasselbe seitliche Polster.
   --btn-icon-size: 20px;
+  // Square buttons of the left rail (same value in tablet-shell.component.scss).
+  --rail-btn-size: 56px;
   --collapsed-card-padding: calc((var(--btn-height) - var(--btn-icon-size)) / 2) 24px;
   --btn-bg: #f4f4f4;
   --btn-fg: #393c41;
@@ -74,7 +76,9 @@
   flex-direction: column;
   gap: var(--gutter);
   flex: 1;
-  padding: 40px;
+  // Less vertical padding than before: the left rail needs the full height on
+  // the 800 px wall tablet (eleven buttons plus the view toggle).
+  padding: 24px 40px 24px 24px;
   color: var(--on-surface);
   font-family: 'Geist', 'Segoe UI', system-ui, sans-serif;
   background: var(--lumina-bg);
@@ -1216,8 +1220,7 @@
   }
 }
 
-// Beschriftung der eingeklappten Footer-Kacheln - Schrift und Abstand wie
-// .lumina__viewbar-label. Aufgeklappt verschwindet sie: dort traegt der
+// Beschriftung der eingeklappten Footer-Kacheln. Aufgeklappt verschwindet sie: dort traegt der
 // Inhalt seinen eigenen Titel.
 .lumina__card-label {
   margin-left: 8px;
@@ -1310,72 +1313,89 @@
   flex: none;
 }
 
-// ---- Leiste mit den Tablet-Unteransichten --------------------------------
-// Steht in der linken Spalte unter den Schaltern (nicht mehr vollbreit unter
-// dem Raster, wo ein wachsender Intelligence Hub sie aus dem Bild schob). In
-// der schmaleren Spalte passen nicht alle Knoepfe in eine Zeile, deshalb darf
-// sie hier - anders als die Kopie in tablet-shell.component.scss, die
-// vollbreit steht und seitwaerts scrollt - auf zwei Zeilen umbrechen.
+// ---- Left rail with the tablet sub-views ---------------------------------
+// Icon-only square buttons in a column left of the whole layout. Before, the
+// labelled buttons sat below the switches and took one to two rows of height.
+// The name of each view is in title/aria-label. If the screen is too low for
+// all buttons the rail scrolls vertically instead of pushing the toggle out.
+.lumina__frame {
+  display: flex;
+  gap: var(--gutter);
+  flex: 1;
+  min-height: 0;
+}
+
+.lumina__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lumina__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-height: 0;
+
+  // The subtle view toggle sits at the bottom of the rail.
+  .lumina__view-toggle {
+    position: static;
+    flex: 0 0 auto;
+    margin-top: auto;
+  }
+}
+
 .lumina__viewbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  // Unten in der Spalte, buendig mit der Unterkante von Hub/Energiefluss:
-  // .lumina__main ist eine Flex-Spalte, die sich auf die Rasterhoehe streckt.
-  margin-top: auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .lumina__viewbar-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   flex: 0 0 auto;
-  white-space: nowrap;
-  min-height: var(--btn-height);
-  padding: var(--btn-padding);
-  border-radius: var(--radius-btn);
+  width: var(--rail-btn-size);
+  height: var(--rail-btn-size);
+  border-radius: 6px;
   background: var(--btn-bg);
   color: var(--btn-fg);
   border: 1px solid var(--btn-border);
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   text-decoration: none;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 
-  .lumina__viewbar-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: inherit;
-
-    .material-symbols-outlined {
-      font-size: 20px;
-    }
+  .material-symbols-outlined {
+    font-size: 28px;
   }
 
   &:hover {
     background: #ffffff;
-    border-color: var(--btn-border);
-    box-shadow: none;
+  }
+
+  // The open view is a selected state - the only blue.
+  &--active,
+  &--active:hover {
+    background: var(--btn-selected-bg);
+    border-color: var(--btn-selected-bg);
+    color: var(--btn-selected-fg);
   }
 
   &:active {
-    transform: scale(0.98);
+    transform: scale(0.96);
   }
-}
-
-.lumina__viewbar-label {
-  font: var(--btn-font);
-  letter-spacing: 0;
-}
-
-.lumina__viewbar-label {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
-  transition: color 0.3s ease;
 }
 
 .lumina__secured-icon {
@@ -1832,7 +1852,8 @@
 
   .lumina {
     --gutter: 14px;
-    padding: 14px 14px 28px;
+    // No bottom padding: the view row sticks there and brings its own.
+    padding: 14px 14px 0;
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -1940,17 +1961,48 @@
     gap: 12px;
   }
 
-  // Zwei Knoepfe je Zeile statt eines langen Umbruchs; 44 px sind das
-  // uebliche Mindestmass fuer ein Touch-Ziel.
+  // On the phone the rail becomes one icon row stuck to the bottom edge (same
+  // as in the tablet shell): the body comes first, the toggle goes back to the
+  // top right corner of .lumina.
+  .lumina__frame {
+    flex-direction: column;
+  }
+
+  .lumina__rail {
+    display: contents;
+
+    .lumina__view-toggle {
+      position: absolute;
+      margin-top: 0;
+    }
+  }
+
+  .lumina__body {
+    order: 1;
+  }
+
   .lumina__viewbar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    order: 2;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-direction: row;
+    gap: 4px;
+    margin: 0 -14px;
+    padding: 10px 14px 14px;
+    overflow: visible;
+    background: var(--surface-solid);
   }
 
   .lumina__viewbar-btn {
-    min-height: 44px;
-    padding: 4px 12px;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: 44px;
+
+    .material-symbols-outlined {
+      font-size: 22px;
+    }
   }
 
   // Alle Footer-Kacheln in voller Breite untereinander, auch die Modus-Leiste

@@ -1,19 +1,46 @@
 <div class="lumina" [class.lumina--light]="lightTheme$ | async">
-  <!-- Dezenter Umschalter: blendet die obere Navigationsleiste aus/ein -->
-  <button
-    type="button"
-    class="lumina__view-toggle"
-    [class.lumina__view-toggle--active]="viewMode.isTabletView()"
-    (click)="viewMode.toggle()"
-    [attr.aria-pressed]="viewMode.isTabletView()"
-    [title]="viewMode.isTabletView() ? 'Menü einblenden (Website-Ansicht)' : 'Menü ausblenden (Tablet-Ansicht)'"
-  >
-    <span class="material-symbols-outlined">
-      {{ viewMode.isTabletView() ? 'web' : 'tablet_mac' }}
-    </span>
-  </button>
+  <!-- Left rail: entry points to the tablet sub-views (the header is hidden in
+       tablet mode, so this is the only navigation) plus the subtle view toggle
+       at the bottom. Icon-only, the name sits in title/aria-label. -->
+  <div class="lumina__frame">
+  <div class="lumina__rail lumina__fade" style="--delay: 0.4s">
+    <nav class="lumina__viewbar" aria-label="Weitere Ansichten">
+      <a
+        class="lumina__viewbar-btn lumina__viewbar-btn--active"
+        routerLink="/"
+        aria-label="Dashboard"
+        title="Dashboard"
+        aria-current="page"
+      >
+        <span class="material-symbols-outlined">dashboard</span>
+      </a>
+      <a
+        *ngFor="let view of tabletViews"
+        class="lumina__viewbar-btn"
+        [routerLink]="view.route"
+        [attr.aria-label]="view.label"
+        [title]="view.label"
+      >
+        <span class="material-symbols-outlined">{{ view.icon }}</span>
+      </a>
+    </nav>
+    <!-- Subtle toggle: shows/hides the top navigation bar -->
+    <button
+      type="button"
+      class="lumina__view-toggle"
+      [class.lumina__view-toggle--active]="viewMode.isTabletView()"
+      (click)="viewMode.toggle()"
+      [attr.aria-pressed]="viewMode.isTabletView()"
+      [title]="viewMode.isTabletView() ? 'Menü einblenden (Website-Ansicht)' : 'Menü ausblenden (Tablet-Ansicht)'"
+    >
+      <span class="material-symbols-outlined">
+        {{ viewMode.isTabletView() ? 'web' : 'tablet_mac' }}
+      </span>
+    </button>
+  </div>
 
   <!-- Hauptbereich -->
+  <div class="lumina__body">
   <div class="lumina__grid">
     <!-- Uhr/Wetter & Raum-Kacheln; kein vollbreiter Header mehr, damit der
          Intelligence Hub rechts ganz oben beginnt -->
@@ -139,26 +166,6 @@
         </div>
       </div>
 
-      <!-- Einstiege in die Tablet-Unteransichten. Im Tablet-Modus fehlt der
-           Header und damit jede andere Navigation. Steht bewusst in
-           der linken Spalte unter den Schaltern: vollbreit unter dem Raster
-           schob ein wachsender Intelligence Hub die Leiste aus dem Bild. -->
-      <nav
-        class="lumina__viewbar lumina__fade"
-        style="--delay: 0.4s"
-        aria-label="Weitere Ansichten"
-      >
-        <a
-          *ngFor="let view of tabletViews"
-          class="lumina-card lumina__viewbar-btn"
-          [routerLink]="view.route"
-        >
-          <span class="lumina__viewbar-icon">
-            <span class="material-symbols-outlined">{{ view.icon }}</span>
-          </span>
-          <span class="lumina__viewbar-label">{{ view.label }}</span>
-        </a>
-      </nav>
     </section>
 
     <!-- Intelligence Hub & Energie -->
@@ -535,6 +542,8 @@
       </div>
     </div>
   </footer>
+  </div>
+  </div>
 
   <!-- Energiefluss-Dialog (oeffnet sich beim Klick auf die Energiefluss-Kachel) -->
   <div

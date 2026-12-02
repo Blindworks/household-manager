@@ -1,4 +1,24 @@
 <div class="lumina" [class.lumina--light]="!forceDark && (lightTheme$ | async)">
+  <!-- Left rail: icon-only links to the dashboard and every tablet view. The
+       name sits in title/aria-label. On the phone it becomes a sticky row at
+       the bottom (CSS order). -->
+  <nav class="lumina__viewbar" aria-label="Ansichten">
+    <a class="lumina__viewbar-btn" routerLink="/" aria-label="Dashboard" title="Dashboard">
+      <span class="material-symbols-outlined">dashboard</span>
+    </a>
+    <a
+      *ngFor="let view of views"
+      class="lumina__viewbar-btn"
+      [routerLink]="view.route"
+      routerLinkActive="lumina__viewbar-btn--active"
+      [attr.aria-label]="view.label"
+      [title]="view.label"
+    >
+      <span class="material-symbols-outlined">{{ view.icon }}</span>
+    </a>
+  </nav>
+
+  <div class="lumina__body">
   <header class="lumina__clock">
     <h1 class="lumina__time">{{ clockTime }}</h1>
     <div class="lumina__clock-meta">
@@ -28,28 +48,8 @@
   <div class="lumina__content">
     <ng-content></ng-content>
   </div>
+  </div>
 
-  <nav class="lumina__viewbar" aria-label="Ansichten">
-    <a class="lumina-card lumina__viewbar-btn" routerLink="/" aria-label="Dashboard" title="Dashboard">
-      <span class="lumina__viewbar-icon">
-        <span class="material-symbols-outlined">home</span>
-      </span>
-      <span class="lumina__viewbar-label">Dashboard</span>
-    </a>
-    <a
-      *ngFor="let view of views"
-      class="lumina-card lumina__viewbar-btn"
-      [routerLink]="view.route"
-      routerLinkActive="lumina__viewbar-btn--active"
-      [attr.aria-label]="view.label"
-      [title]="view.label"
-    >
-      <span class="lumina__viewbar-icon">
-        <span class="material-symbols-outlined">{{ view.icon }}</span>
-      </span>
-      <span class="lumina__viewbar-label">{{ view.label }}</span>
-    </a>
-  </nav>
 
   @if (viewMode.showWallTabletOverlays()) {
     <app-laundry-prompt></app-laundry-prompt>
