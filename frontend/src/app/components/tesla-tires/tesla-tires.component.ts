@@ -18,12 +18,13 @@ import {
   tireStaleLabel,
   tireViews
 } from '../../shared/tesla-tires.util';
+import { TESLA_MODEL3_TOP_IMAGE } from '../../shared/tesla-openings.util';
 
 echarts.use([LineChart, GridComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent,
   CanvasRenderer]);
 
 /**
- * Tire pressures of the Tesla: four values on a car outline (low ones red) and, on demand,
+ * Tire pressures of the Tesla: four values around the Model 3 top view (front up, low ones red) and, on demand,
  * the history per tire with recommended pressure, warning threshold and tolerance band.
  * Reads the backend every 60 s (memory only, no Tesla request); hidden until a value exists.
  * A failed refresh keeps the last values. Colours only via lumina tokens.
@@ -39,6 +40,8 @@ echarts.use([LineChart, GridComponent, LegendComponent, MarkAreaComponent, MarkL
 export class TeslaTiresComponent implements OnInit {
   static readonly REFRESH_MS = 60_000;
   readonly rangeOptions = [7, 30, 90];
+  /** Same top view as the openings card, rotated in CSS so the front points up. */
+  readonly topImage = TESLA_MODEL3_TOP_IMAGE;
 
   private readonly service = inject(TeslaTiresService);
   private readonly destroyRef = inject(DestroyRef);
