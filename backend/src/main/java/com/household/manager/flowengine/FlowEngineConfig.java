@@ -7,6 +7,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.util.concurrent.Executor;
+import java.util.concurrent.ThreadPoolExecutor;
 
 /**
  * Eigener Thread-Pool für Flow-Ausführungen: kein Flow — egal wie langsam —
@@ -22,6 +23,23 @@ public class FlowEngineConfig {
         executor.setMaxPoolSize(4);
         executor.setQueueCapacity(500);
         executor.setThreadNamePrefix("flow-engine-");
+        executor.initialize();
+        return executor;
+    }
+
+    /**
+     * Runs the parallel nodes of one fan-out ({@link ConcurrentNodeHandler}, e.g. switching many devices
+     * at once), so one slow or unreachable device does not delay the others. A full queue runs the node
+     * on the flow thread instead of rejecting it.
+     */
+    @Bean(name = "flowParallelNodeExecutor")
+    public Executor flowParallelNodeExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(12);
+        executor.setMaxPoolSize(12);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("flow-parallel-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
         executor.initialize();
         return executor;
     }
