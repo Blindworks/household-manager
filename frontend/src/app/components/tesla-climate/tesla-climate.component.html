@@ -78,6 +78,20 @@
       </div>
     }
 
+    @if (defrostOn !== undefined) {
+      <button type="button" class="tesla-climate__btn tesla-climate__defrost"
+              [class.tesla-climate__btn--active]="defrostOn"
+              data-control="defrost" [disabled]="busy !== null" (click)="toggleDefrost()"
+              [attr.aria-pressed]="defrostOn">
+        @if (busy === 'defrost') {
+          <span class="tesla-climate__spinner" aria-hidden="true"></span>
+        } @else {
+          <span class="material-symbols-outlined" aria-hidden="true">ac_unit</span>
+        }
+        {{ defrostOn ? 'Enteisen an' : 'Enteisen' }}
+      </button>
+    }
+
     @if (!showTopView) {
       @if (frontSeats.length > 0) {
         <div class="tesla-climate__group">
