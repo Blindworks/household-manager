@@ -21,19 +21,14 @@
         }
       }
 
-      <svg class="tesla-tires__car" viewBox="0 0 100 200" aria-hidden="true">
-        <rect x="22" y="10" width="56" height="180" rx="26" class="tesla-tires__body" />
-        <rect x="30" y="52" width="40" height="34" rx="8" class="tesla-tires__glass" />
-        <rect x="30" y="120" width="40" height="26" rx="8" class="tesla-tires__glass" />
-        <rect x="10" y="34" width="12" height="30" rx="4" class="tesla-tires__wheel"
-              [class.tesla-tires__wheel--low]="view('FL')?.low" />
-        <rect x="78" y="34" width="12" height="30" rx="4" class="tesla-tires__wheel"
-              [class.tesla-tires__wheel--low]="view('FR')?.low" />
-        <rect x="10" y="136" width="12" height="30" rx="4" class="tesla-tires__wheel"
-              [class.tesla-tires__wheel--low]="view('RL')?.low" />
-        <rect x="78" y="136" width="12" height="30" rx="4" class="tesla-tires__wheel"
-              [class.tesla-tires__wheel--low]="view('RR')?.low" />
-      </svg>
+      <div class="tesla-tires__car" aria-hidden="true">
+        <img class="tesla-tires__car-image" [src]="topImage" alt="" />
+        @for (pos of ['FL', 'FR', 'RL', 'RR']; track pos) {
+          @if (view(pos)?.low) {
+            <span [class]="'tesla-tires__wheel tesla-tires__wheel--' + pos.toLowerCase()" [attr.data-wheel]="pos"></span>
+          }
+        }
+      </div>
 
       @for (pos of ['FR', 'RR']; track pos) {
         @if (view(pos); as tire) {

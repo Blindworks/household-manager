@@ -42,7 +42,7 @@
 
 .tesla-tires__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr);
   grid-template-rows: auto auto;
   grid-template-areas:
     'fl car fr'
@@ -51,27 +51,39 @@
   gap: 1.5rem 1rem;
 }
 
+// The top view is 800 x 363 with the front to the right; rotated 90° counter-clockwise the
+// front points up and the driver side lies on the left. The box has the rotated aspect ratio.
 .tesla-tires__car {
   grid-area: car;
-  width: 100%;
+  position: relative;
+  justify-self: center;
+  width: 3.5rem;
+  aspect-ratio: 363 / 800;
+}
+
+.tesla-tires__car-image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  // Width of the unrotated image = height of the box (800 / 363 of the box width).
+  width: calc(100% * 800 / 363);
   height: auto;
+  transform: translate(-50%, -50%) rotate(-90deg);
 }
 
-.tesla-tires__body {
-  fill: rgba(var(--tint-rgb, 255, 255, 255), 0.08);
-  stroke: rgba(var(--tint-rgb, 255, 255, 255), 0.3);
-}
-
-.tesla-tires__glass {
-  fill: rgba(var(--tint-rgb, 255, 255, 255), 0.12);
-}
-
+// Red marker on a low tire; wheel arches measured on the top view (front 22 %, rear 77 %).
 .tesla-tires__wheel {
-  fill: var(--on-surface-variant);
+  position: absolute;
+  width: 0.45rem;
+  height: 1.1rem;
+  border-radius: 0.3rem;
+  background: var(--error);
+  transform: translate(-50%, -50%);
 
-  &--low {
-    fill: var(--error);
-  }
+  &--fl { left: 7%; top: 22%; }
+  &--fr { left: 93%; top: 22%; }
+  &--rl { left: 7%; top: 77%; }
+  &--rr { left: 93%; top: 77%; }
 }
 
 .tesla-tires__value {

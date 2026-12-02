@@ -36,6 +36,11 @@ describe('TeslaTiresComponent', () => {
     expect(low.classList).toContain('tesla-tires__value--low');
     expect(low.textContent).toContain('2,3 bar');
     expect(fixture.nativeElement.querySelector('[data-tire="FL"]').classList).not.toContain('tesla-tires__value--low');
+    expect(fixture.nativeElement.querySelector('.tesla-tires__car-image').getAttribute('src'))
+      .toBe('assets/tesla/model3-top.png');
+    const wheels = fixture.nativeElement.querySelectorAll('[data-wheel]');
+    expect(wheels.length).toBe(1);
+    expect(wheels[0].getAttribute('data-wheel')).toBe('RL');
   });
 
   it('loads the history only when opened and shows an empty hint', () => {
