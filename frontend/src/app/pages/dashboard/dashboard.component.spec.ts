@@ -141,7 +141,7 @@ describe('DashboardComponent (Schalter)', () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
 
-    expect(switchServiceSpy.getSwitches).toHaveBeenCalledWith(8, 'tile');
+    expect(switchServiceSpy.getSwitches).toHaveBeenCalledWith(12, 'tile');
     expect(fixture.componentInstance.topSwitches.length).toBe(1);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Stehlampe');
 
@@ -200,7 +200,7 @@ describe('DashboardComponent (Schalter)', () => {
     tick();
 
     expect(fixture.componentInstance.switchDialogOpen).toBeFalse();
-    expect(switchServiceSpy.getSwitches).toHaveBeenCalledWith(8, 'tile');
+    expect(switchServiceSpy.getSwitches).toHaveBeenCalledWith(12, 'tile');
 
     discardPeriodicTasks();
   }));
@@ -1015,7 +1015,7 @@ describe('DashboardComponent (Modus-Leiste)', () => {
     fixture.componentInstance.toggleMode(fixture.componentInstance.modes[0]);
     tick(1500);
 
-    expect(switchSpy.getSwitches).toHaveBeenCalledOnceWith(8, 'tile');
+    expect(switchSpy.getSwitches).toHaveBeenCalledOnceWith(12, 'tile');
     expect(fixture.componentInstance.topSwitches).toEqual([flurlicht]);
 
     tick(3500);
