@@ -67,6 +67,8 @@ public class TeslaVehicleService {
     private String lastError;
     /** The last read found the car asleep (offers the wake-up button). */
     private boolean asleep;
+    /** The one automatic wake per process (car asleep, nothing stored) was already tried. */
+    private boolean bootstrapAttempted;
     /** VIN, die ohne Auswahl im Admin automatisch genommen wurde (erstes Fahrzeug des Kontos). */
     private String resolvedVin;
     /** First car of the Fleet account, for Fleet-only reads while Tessie is the active source. */
@@ -247,6 +249,27 @@ public class TeslaVehicleService {
     public TeslaStatusResponse wakeUp() {
         return run("tesla.wake", false, "wake_up", TeslaCommandLogInfo.wakeUp(), known -> { },
                 TeslaVehicleSource::wakeUp);
+    }
+
+    /**
+     * Fills an empty tile once: when the car is asleep and no read of it is known (nothing stored for
+     * this VIN, e.g. right after the deploy of the last-state store), wakes it a single time per process
+     * so one full read can be stored. Every later restart restores that stored state without waking.
+     * Never throws.
+     */
+    public void bootstrapLastStateIfMissing() {
+        synchronized (this) {
+            if (bootstrapAttempted || !asleep || vehicle != null || !isConfigured()) {
+                return;
+            }
+            bootstrapAttempted = true;
+        }
+        try {
+            log.info("Tesla schläft und kein Stand bekannt: einmaliges Aufwecken für den ersten Stand");
+            wakeUp();
+        } catch (RuntimeException ex) {
+            log.warn("Einmaliges Aufwecken des Tesla fehlgeschlagen: {}", ex.getMessage());
+        }
     }
 
     /**
@@ -554,6 +577,7 @@ public class TeslaVehicleService {
         fleetVin = null;
         lastAttemptAt = null;
         asleep = false;
+        bootstrapAttempted = false;
         if (!Objects.equals(settingsService.current().vin(), vehicle == null ? null : vehicle.vin())) {
             lastError = null;
         }

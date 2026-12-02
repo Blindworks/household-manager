@@ -391,6 +391,58 @@ class TeslaVehicleServiceTest {
     }
 
     @Test
+    void sleepingCarWithoutAnyKnownStateIsWokenOnceToFillTheTile() {
+        useFleet();
+        when(fleet.fetchState(VIN)).thenThrow(new TeslaVehicleAsleepException("schläft"))
+                .thenReturn(snapshot(true));
+        service.refresh();
+
+        service.bootstrapLastStateIfMissing();
+        service.bootstrapLastStateIfMissing();
+
+        verify(fleet, org.mockito.Mockito.times(1)).wakeUp(VIN);
+        verify(lastStateStore).save(eq(snapshot(true)), any(), any());
+        assertThat(service.status().vehicle().batteryLevel()).isEqualTo(55);
+    }
+
+    @Test
+    void bootstrapWakesOnlyOncePerProcessEvenWhenTheWakeFails() {
+        useFleet();
+        when(fleet.fetchState(VIN)).thenThrow(new TeslaVehicleAsleepException("schläft"));
+        org.mockito.Mockito.doThrow(new TeslaException("weg")).when(fleet).wakeUp(VIN);
+        service.refresh();
+
+        service.bootstrapLastStateIfMissing();
+        service.refresh();
+        service.bootstrapLastStateIfMissing();
+
+        verify(fleet, org.mockito.Mockito.times(1)).wakeUp(VIN);
+    }
+
+    @Test
+    void bootstrapDoesNotWakeWhenAStoredStateWasRestored() {
+        useFleet();
+        when(lastStateStore.load()).thenReturn(java.util.Optional.of(
+                new TeslaLastStateStore.StoredState(snapshot(true), Instant.parse("2026-11-27T06:00:00Z"), true)));
+        when(fleet.fetchState(VIN)).thenThrow(new TeslaVehicleAsleepException("schläft"));
+        service.refresh();
+
+        service.bootstrapLastStateIfMissing();
+
+        verify(fleet, org.mockito.Mockito.never()).wakeUp(any());
+    }
+
+    @Test
+    void bootstrapDoesNotWakeAnAwakeCar() {
+        when(client.getState("token", VIN)).thenReturn(snapshot(true));
+        service.refresh();
+
+        service.bootstrapLastStateIfMissing();
+
+        verify(client, org.mockito.Mockito.never()).wake(any(), any());
+    }
+
+    @Test
     void wakeUpWithTessieCallsTessieWake() {
         when(client.getState("token", VIN)).thenReturn(snapshot(true));
 

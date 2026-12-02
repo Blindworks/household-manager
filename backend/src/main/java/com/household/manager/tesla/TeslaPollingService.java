@@ -29,6 +29,7 @@ public class TeslaPollingService {
         }
         try {
             vehicleService.refresh();
+            vehicleService.bootstrapLastStateIfMissing();
         } catch (Exception ex) {
             log.warn("Tesla-Abruf fehlgeschlagen: {}", ex.getMessage());
             jobMonitor.reportFailure(ex.getMessage());
