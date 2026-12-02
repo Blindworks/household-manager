@@ -105,4 +105,43 @@ describe('TeslaClimateComponent', () => {
 
     expect(fixture.nativeElement.querySelector('.tesla-climate__error').textContent).toContain('Auto nicht erreichbar');
   });
+
+  describe('Model 3 top view', () => {
+    function model3(climate: Partial<TeslaClimateState>): TeslaStatus {
+      const base = status(climate);
+      return { ...base, vehicle: { ...base.vehicle!, carType: 'model3', insideTemp: 11, outsideTemp: 4 } } as TeslaStatus;
+    }
+
+    it('places heat icons on the seats and the wheel, lit when on', () => {
+      create(model3({ seatHeaterFrontLeft: 2, steeringWheelHeater: true, seatHeaterRearCenter: 0 }));
+      const el: HTMLElement = fixture.nativeElement;
+
+      expect(el.querySelector('.tesla-climate__car-image')).not.toBeNull();
+      expect(el.querySelector('[data-control="heater-FRONT_LEFT"]')!.classList).toContain('tesla-climate__spot--on');
+      expect(el.querySelector('[data-control="heater-FRONT_RIGHT"]')!.classList).not.toContain('tesla-climate__spot--on');
+      expect(el.querySelector('[data-control="heater-REAR_CENTER"]')).not.toBeNull();
+      expect(el.querySelector('[data-control="wheel"]')!.classList).toContain('tesla-climate__spot--on');
+      expect(el.querySelector('.tesla-climate__seat')).toBeNull();
+      expect(el.querySelector('.tesla-climate__temps')!.textContent).toContain('Innenraum 11,0 °C');
+      expect(el.querySelector('.tesla-climate__temps')!.textContent).toContain('Außen 4,0 °C');
+    });
+
+    it('cycles a seat heater when its icon is tapped', () => {
+      create(model3({ seatHeaterFrontRight: 1 }));
+      tesla.sendClimate.and.returnValue(of(model3({ seatHeaterFrontRight: 2 })));
+
+      click('heater-FRONT_RIGHT');
+
+      expect(tesla.sendClimate).toHaveBeenCalledOnceWith({ action: 'SEAT_HEATER', seat: 'FRONT_RIGHT', level: 2 });
+    });
+
+    it('falls back to the button grid when the image fails to load', () => {
+      create(model3({}));
+      fixture.nativeElement.querySelector('.tesla-climate__car-image').dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.tesla-climate__car')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.tesla-climate__seat')).not.toBeNull();
+    });
+  });
 });

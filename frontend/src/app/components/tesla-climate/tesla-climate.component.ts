@@ -16,6 +16,8 @@ import {
   KEEPER_OPTIONS,
   OVERHEAT_OPTIONS,
   TeslaClimateSeat,
+  TeslaClimateSpot,
+  climateTopSpot,
   frontSeatHeaters,
   hasClimateControls,
   nextSeatLevel,
@@ -25,6 +27,7 @@ import {
   stepTemperature,
   temperatureLabel
 } from '../../shared/tesla-climate.util';
+import { TESLA_MODEL3_TOP_IMAGE, teslaHasTopView } from '../../shared/tesla-openings.util';
 
 /**
  * Climate control of the Tesla view: target temperature, seat and steering wheel heaters,
@@ -54,6 +57,8 @@ export class TeslaClimateComponent implements OnInit {
   readonly copOptions = COP_TEMPERATURE_OPTIONS;
   readonly seatLevelLabel = seatLevelLabel;
   readonly temperatureLabel = temperatureLabel;
+  readonly topImage = TESLA_MODEL3_TOP_IMAGE;
+  readonly levelSteps = [1, 2, 3];
 
   status: TeslaStatus | null = null;
   /** Key of the control whose command is running; all controls are locked meanwhile. */
@@ -63,6 +68,8 @@ export class TeslaClimateComponent implements OnInit {
   pendingTemp: number | null = null;
   /** Leaving dog mode waits for a confirmation (the dog may still be in the car). */
   confirmKeeper: TeslaKeeperMode | null = null;
+  /** The bundled top view failed to load: fall back to the button grid. */
+  topImageFailed = false;
   private tempTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -76,6 +83,30 @@ export class TeslaClimateComponent implements OnInit {
 
   get insideTemp(): number | undefined {
     return this.status?.vehicle?.insideTemp;
+  }
+
+  get outsideTemp(): number | undefined {
+    return this.status?.vehicle?.outsideTemp;
+  }
+
+  /** Model 3 gets the top view with a heat icon on each seat and the wheel (like the Tesla app). */
+  get showTopView(): boolean {
+    return !this.topImageFailed && teslaHasTopView(this.status?.vehicle?.carType);
+  }
+
+  /** Heated seats placed on the top view (front and rear). */
+  get seatSpots(): { seat: TeslaClimateSeat; spot: TeslaClimateSpot }[] {
+    return [...this.frontSeats, ...this.rearSeats]
+      .map(seat => ({ seat, spot: climateTopSpot(seat.seat) }))
+      .filter((entry): entry is { seat: TeslaClimateSeat; spot: TeslaClimateSpot } => !!entry.spot);
+  }
+
+  get wheelSpot(): TeslaClimateSpot | undefined {
+    return this.climate?.steeringWheelHeater !== undefined ? climateTopSpot('WHEEL') : undefined;
+  }
+
+  onTopImageError(): void {
+    this.topImageFailed = true;
   }
 
   get shownTemp(): number | undefined {
