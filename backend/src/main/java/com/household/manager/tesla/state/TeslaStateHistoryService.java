@@ -1,12 +1,13 @@
 package com.household.manager.tesla.state;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.TeslaStatePoint;
 import com.household.manager.repository.TeslaStatePointRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
 import com.household.manager.tesla.TeslaVehicleRefreshedEvent;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 import com.household.manager.tesla.dto.TeslaStatesResponse;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -25,11 +26,11 @@ import java.util.function.Function;
 
 /**
  * State history of the Tesla (Tessie "historical states"): every regular read and every "asleep"
- * answer is stored as one row in {@code tesla_state_point} with the state and the key values. Uses
- * only the existing poll (no extra Tesla request, never wakes the car). Recording never throws.
+ * answer is stored as one row in {@code tesla_state_point} with the state, the key values as columns
+ * (for analyses in SQL) and the complete parsed read as JSON in {@code snapshot}. Uses only the
+ * existing poll (no extra Tesla request, never wakes the car). Recording never throws.
  */
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class TeslaStateHistoryService {
 
@@ -41,6 +42,13 @@ public class TeslaStateHistoryService {
 
     private final TeslaStatePointRepository repository;
     private final Clock clock;
+    private final ObjectMapper snapshotMapper;
+
+    public TeslaStateHistoryService(TeslaStatePointRepository repository, Clock clock, ObjectMapper objectMapper) {
+        this.repository = repository;
+        this.clock = clock;
+        this.snapshotMapper = objectMapper.copy().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    }
 
     @EventListener
     public void onRefreshed(TeslaVehicleRefreshedEvent event) {
@@ -60,6 +68,20 @@ public class TeslaStateHistoryService {
                     .odometerKm(vehicle.odometerKm())
                     .chargerPowerKw(vehicle.chargerPowerKw())
                     .speedKmh(vehicle.speedKmh())
+                    .chargingState(vehicle.chargingState())
+                    .chargeLimit(vehicle.chargeLimit())
+                    .pluggedIn(vehicle.pluggedIn())
+                    .locked(vehicle.locked())
+                    .sentryMode(vehicle.sentryMode())
+                    .climateOn(vehicle.climateOn())
+                    .shiftState(vehicle.shiftState())
+                    .latitude(vehicle.latitude())
+                    .longitude(vehicle.longitude())
+                    .heading(vehicle.heading())
+                    .atHome(event.atHome())
+                    .softwareVersion(vehicle.softwareVersion())
+                    .measuredAt(vehicle.measuredAt() == null ? null : local(vehicle.measuredAt()))
+                    .snapshot(snapshotJson(vehicle))
                     .build());
         } catch (Exception ex) {
             log.warn("Tesla state point not recorded: {}", ex.getMessage());
@@ -79,6 +101,16 @@ public class TeslaStateHistoryService {
                     .build());
         } catch (Exception ex) {
             log.warn("Tesla state point not recorded: {}", ex.getMessage());
+        }
+    }
+
+    /** The complete parsed read as compact JSON, {@code null} if it cannot be written. */
+    private String snapshotJson(TeslaVehicleSnapshot vehicle) {
+        try {
+            return snapshotMapper.writeValueAsString(vehicle);
+        } catch (Exception ex) {
+            log.warn("Tesla state snapshot not serialized: {}", ex.getMessage());
+            return null;
         }
     }
 

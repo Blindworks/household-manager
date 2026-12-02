@@ -1,5 +1,6 @@
 package com.household.manager.tesla.state;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.TeslaStatePoint;
 import com.household.manager.repository.TeslaStatePointRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
@@ -32,7 +33,8 @@ class TeslaStateHistoryServiceTest {
     private static final LocalDateTime LOCAL_NOW = LocalDateTime.of(2026, 11, 30, 19, 0);
     private final TeslaStatePointRepository repository = mock(TeslaStatePointRepository.class);
     private final Clock clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"));
-    private final TeslaStateHistoryService service = new TeslaStateHistoryService(repository, clock);
+    private final TeslaStateHistoryService service = new TeslaStateHistoryService(repository, clock,
+            new ObjectMapper().findAndRegisterModules());
 
     @Test
     void storesEveryReadWithStateAndValuesInLocalTime() {
@@ -48,6 +50,33 @@ class TeslaStateHistoryServiceTest {
         assertThat(saved.getValue().getRecordedAt()).isEqualTo(LOCAL_NOW);
         assertThat(saved.getValue().getBatteryLevel()).isEqualTo(80);
         assertThat(saved.getValue().getOdometerKm()).isEqualTo(12345.6);
+    }
+
+    @Test
+    void storesTheAnalysisColumnsAndTheCompleteReadAsJson() {
+        TeslaVehicleSnapshot vehicle = TeslaVehicleSnapshot.builder().vin("VIN").vehicleState("online")
+                .chargingState("Charging").chargeLimit(80).pluggedIn(true).locked(true).sentryMode(false)
+                .climateOn(true).latitude(50.19).longitude(8.73).heading(90).softwareVersion("2026.38.4")
+                .measuredAt(NOW.minusSeconds(60)).batteryLevel(55).build();
+
+        service.onRefreshed(new TeslaVehicleRefreshedEvent(vehicle, true));
+
+        ArgumentCaptor<TeslaStatePoint> saved = ArgumentCaptor.forClass(TeslaStatePoint.class);
+        verify(repository).save(saved.capture());
+        TeslaStatePoint point = saved.getValue();
+        assertThat(point.getChargingState()).isEqualTo("Charging");
+        assertThat(point.getChargeLimit()).isEqualTo(80);
+        assertThat(point.getPluggedIn()).isTrue();
+        assertThat(point.getLocked()).isTrue();
+        assertThat(point.getSentryMode()).isFalse();
+        assertThat(point.getClimateOn()).isTrue();
+        assertThat(point.getLatitude()).isEqualTo(50.19);
+        assertThat(point.getHeading()).isEqualTo(90);
+        assertThat(point.getAtHome()).isTrue();
+        assertThat(point.getSoftwareVersion()).isEqualTo("2026.38.4");
+        assertThat(point.getMeasuredAt()).isEqualTo(LOCAL_NOW.minusMinutes(1));
+        assertThat(point.getSnapshot()).contains("\"batteryLevel\":55").contains("\"chargingState\":\"Charging\"")
+                .doesNotContain("null");
     }
 
     @Test
