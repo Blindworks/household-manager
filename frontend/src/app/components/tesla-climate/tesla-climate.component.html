@@ -2,6 +2,58 @@
   <section class="tesla-climate" [class.tesla-climate--busy]="busy !== null" aria-label="Klima">
     <h2 class="tesla-climate__title">Klima</h2>
 
+    @if (showTopView) {
+      <div class="tesla-climate__car">
+        <img class="tesla-climate__car-image" [src]="topImage" alt="" (error)="onTopImageError()" />
+        @if (wheelSpot; as spot) {
+          <button type="button" class="tesla-climate__spot tesla-climate__spot--wheel"
+                  [class.tesla-climate__spot--on]="c.steeringWheelHeater"
+                  [style.left.%]="spot.x" [style.top.%]="spot.y"
+                  data-control="wheel" [disabled]="busy !== null" (click)="toggleSteeringWheel()"
+                  [attr.aria-label]="'Lenkradheizung ' + (c.steeringWheelHeater ? 'an' : 'aus')">
+            @if (busy === 'wheel') {
+              <span class="tesla-climate__spinner" aria-hidden="true"></span>
+            } @else {
+              <span class="material-symbols-outlined" aria-hidden="true">steering_wheel_heat</span>
+            }
+          </button>
+        }
+        @for (entry of seatSpots; track entry.seat.seat) {
+          <button type="button" class="tesla-climate__spot"
+                  [class.tesla-climate__spot--on]="entry.seat.level > 0"
+                  [style.left.%]="entry.spot.x" [style.top.%]="entry.spot.y"
+                  [attr.data-control]="'heater-' + entry.seat.seat"
+                  [disabled]="busy !== null" (click)="tapSeatHeater(entry.seat)"
+                  [attr.aria-label]="entry.seat.label + ': ' + seatLevelLabel(entry.seat.level)">
+            @if (busy === 'heater-' + entry.seat.seat) {
+              <span class="tesla-climate__spinner" aria-hidden="true"></span>
+            } @else {
+              <span class="material-symbols-outlined" aria-hidden="true">heat</span>
+            }
+            <span class="tesla-climate__levels" aria-hidden="true">
+              @for (step of levelSteps; track step) {
+                <span class="tesla-climate__level tesla-climate__level--dot"
+                      [class.tesla-climate__level--on]="entry.seat.level >= step"></span>
+              }
+            </span>
+          </button>
+        }
+      </div>
+      @if (insideTemp !== undefined || outsideTemp !== undefined) {
+        <p class="tesla-climate__temps tesla-climate__muted">
+          @if (insideTemp !== undefined) {
+            <span>Innenraum {{ temperatureLabel(insideTemp) }}</span>
+          }
+          @if (insideTemp !== undefined && outsideTemp !== undefined) {
+            <span aria-hidden="true">·</span>
+          }
+          @if (outsideTemp !== undefined) {
+            <span>Außen {{ temperatureLabel(outsideTemp) }}</span>
+          }
+        </p>
+      }
+    }
+
     @if (shownTemp !== undefined) {
       <div class="tesla-climate__temp">
         <button type="button" class="tesla-climate__btn tesla-climate__btn--round" aria-label="Kälter"
@@ -15,7 +67,7 @@
             }
             {{ temperatureLabel(shownTemp) }}
           </span>
-          @if (insideTemp !== undefined) {
+          @if (!showTopView && insideTemp !== undefined) {
             <span class="tesla-climate__muted">innen {{ temperatureLabel(insideTemp) }}</span>
           }
         </div>
@@ -26,35 +78,37 @@
       </div>
     }
 
-    @if (frontSeats.length > 0) {
-      <div class="tesla-climate__group">
-        <span class="tesla-climate__label">Sitzheizung</span>
-        <div class="tesla-climate__seats">
-          @for (seat of frontSeats; track seat.seat) {
-            <ng-container *ngTemplateOutlet="seatButton; context: { seat, kind: 'heater' }"></ng-container>
-          }
-          @if (c.steeringWheelHeater !== undefined) {
-            <button type="button" class="tesla-climate__btn tesla-climate__seat"
-                    [class.tesla-climate__btn--active]="c.steeringWheelHeater"
-                    data-control="wheel" [disabled]="busy !== null" (click)="toggleSteeringWheel()">
-              @if (busy === 'wheel') {
-                <span class="tesla-climate__spinner" aria-hidden="true"></span>
-              } @else {
-                <span class="material-symbols-outlined" aria-hidden="true">trip_origin</span>
-              }
-              <span>Lenkrad</span>
-              <small>{{ c.steeringWheelHeater ? 'An' : 'Aus' }}</small>
-            </button>
-          }
-        </div>
-        @if (rearSeats.length > 0) {
+    @if (!showTopView) {
+      @if (frontSeats.length > 0) {
+        <div class="tesla-climate__group">
+          <span class="tesla-climate__label">Sitzheizung</span>
           <div class="tesla-climate__seats">
-            @for (seat of rearSeats; track seat.seat) {
+            @for (seat of frontSeats; track seat.seat) {
               <ng-container *ngTemplateOutlet="seatButton; context: { seat, kind: 'heater' }"></ng-container>
             }
+            @if (c.steeringWheelHeater !== undefined) {
+              <button type="button" class="tesla-climate__btn tesla-climate__seat"
+                      [class.tesla-climate__btn--active]="c.steeringWheelHeater"
+                      data-control="wheel" [disabled]="busy !== null" (click)="toggleSteeringWheel()">
+                @if (busy === 'wheel') {
+                  <span class="tesla-climate__spinner" aria-hidden="true"></span>
+                } @else {
+                  <span class="material-symbols-outlined" aria-hidden="true">trip_origin</span>
+                }
+                <span>Lenkrad</span>
+                <small>{{ c.steeringWheelHeater ? 'An' : 'Aus' }}</small>
+              </button>
+            }
           </div>
-        }
-      </div>
+          @if (rearSeats.length > 0) {
+            <div class="tesla-climate__seats">
+              @for (seat of rearSeats; track seat.seat) {
+                <ng-container *ngTemplateOutlet="seatButton; context: { seat, kind: 'heater' }"></ng-container>
+              }
+            </div>
+          }
+        </div>
+      }
     }
 
     @if (coolers.length > 0) {

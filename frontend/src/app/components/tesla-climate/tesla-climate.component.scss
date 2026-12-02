@@ -61,6 +61,66 @@
   }
 }
 
+// The top view is 800 x 363 with the front to the right; rotated 90° counter-clockwise the
+// front points up and the driver sits on the left. The box has the rotated aspect ratio,
+// hotspot positions are percent of this box (climateTopSpot).
+.tesla-climate__car {
+  position: relative;
+  align-self: center;
+  width: min(13rem, 60%);
+  aspect-ratio: 363 / 800;
+}
+
+.tesla-climate__car-image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% * 800 / 363);
+  height: auto;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  pointer-events: none;
+}
+
+// Heat icon on a seat or the wheel: grey when off, red when on (like the Tesla app).
+// Fixed colours on purpose: they sit on the dark car render in both themes.
+.tesla-climate__spot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.3rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+
+  .material-symbols-outlined {
+    font-size: 1.75rem;
+  }
+
+  &--on {
+    color: #ef4b3c;
+  }
+
+  &--wheel {
+    border-radius: 50%;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.tesla-climate__temps {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
 .tesla-climate__seats,
 .tesla-climate__segments {
   display: flex;
@@ -137,6 +197,16 @@
   &--on {
     opacity: 1;
     background: #e8711c;
+  }
+
+  &--dot {
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+  }
+
+  &--dot.tesla-climate__level--on {
+    background: #ef4b3c;
   }
 
   &--on.tesla-climate__level--cool {

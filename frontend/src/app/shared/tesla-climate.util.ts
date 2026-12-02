@@ -99,6 +99,32 @@ export function seatLevelLabel(level: number): string {
   return level <= 0 ? 'Aus' : `Stufe ${level}`;
 }
 
+/** A heater hotspot on the Model 3 top view (assets/tesla/model3-top.png rotated so the front points up). */
+export interface TeslaClimateSpot {
+  /** Seat, or 'WHEEL' for the steering wheel heater */
+  target: TeslaSeat | 'WHEEL';
+  /** Position in percent of the rotated top view (x across, y from the front) */
+  x: number;
+  y: number;
+}
+
+/**
+ * Only definition of where a heater sits on the rotated top view; measured on the image
+ * (driver on the left, front up).
+ */
+const CLIMATE_TOP_SPOTS: TeslaClimateSpot[] = [
+  { target: 'WHEEL', x: 32, y: 41 },
+  { target: 'FRONT_LEFT', x: 32, y: 50 },
+  { target: 'FRONT_RIGHT', x: 67, y: 50 },
+  { target: 'REAR_LEFT', x: 33, y: 66 },
+  { target: 'REAR_CENTER', x: 50, y: 66 },
+  { target: 'REAR_RIGHT', x: 67, y: 66 }
+];
+
+export function climateTopSpot(target: TeslaSeat | 'WHEEL'): TeslaClimateSpot | undefined {
+  return CLIMATE_TOP_SPOTS.find(spot => spot.target === target);
+}
+
 /** True when the view has anything to show for this car. */
 export function hasClimateControls(climate: TeslaClimateState | undefined): climate is TeslaClimateState {
   return !!climate && (climate.driverTemp !== undefined
