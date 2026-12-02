@@ -41,9 +41,18 @@
             <a *ngIf="showLinks && e.url" class="bl-link" [href]="e.url" target="_blank" rel="noopener">
               {{ e.source === 'NINA' ? 'Warnung bei NINA' : 'Meldung der Polizei' }}<span class="material-symbols-outlined">open_in_new</span>
             </a>
+            <button type="button" class="bl-hide" data-test="blaulicht-hide"
+                    [attr.aria-label]="e.title + ' ausblenden'" (click)="hide(e)">
+              <span class="material-symbols-outlined">visibility_off</span>Ausblenden
+            </button>
           </div>
         </li>
       </ul>
+      <p *ngIf="!loading && !error && events.length > 0 && shownEvents.length === 0" class="bl-hint">Alle Meldungen sind ausgeblendet.</p>
+      <button *ngIf="hiddenCount > 0" type="button" class="bl-hide bl-restore" data-test="blaulicht-restore"
+              (click)="restoreHidden()">
+        <span class="material-symbols-outlined">visibility</span>{{ hiddenCount }} ausgeblendet – wieder anzeigen
+      </button>
       <p class="bl-source">Quellen: Polizeipräsidium Mittelhessen (presseportal.de), NINA (BBK)</p>
     </div>
   </div>

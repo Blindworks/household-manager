@@ -6,6 +6,9 @@ import { BlaulichtService } from '../../services/blaulicht.service';
 import {
   BLAULICHT_CATEGORIES, categoryIcon, categoryLabel, formatEventTime
 } from '../../shared/blaulicht-view.util';
+import {
+  HiddenBlaulichtEvents, loadHiddenBlaulichtEvents, saveHiddenBlaulichtEvents
+} from '../../shared/blaulicht-hidden.util';
 
 /**
  * Dialog „Blaulicht Bad Vilbel“: Briefing oben, darunter die Meldungen der letzten 7 Tage mit
@@ -13,6 +16,9 @@ import {
  * sind in beiden Designs weiß.
  *
  * Links zur Quelle fehlen in der Tablet-Ansicht: das Wandtablet hätte von dort keinen Rückweg.
+ *
+ * Read events can be hidden per device (localStorage, by event id); the filter chips and the
+ * list only count visible events.
  */
 @Component({
   selector: 'app-blaulicht-dialog',
@@ -33,14 +39,38 @@ export class BlaulichtDialogComponent implements OnInit {
   filter: BlaulichtCategory | null = null;
   loading = true;
   error = false;
+  private hidden: HiddenBlaulichtEvents = loadHiddenBlaulichtEvents();
   private request?: Subscription;
 
   ngOnInit(): void {
     this.load();
   }
 
+  /** Events not hidden on this device. */
+  get shownEvents(): BlaulichtEvent[] {
+    return this.events.filter(e => !this.isHidden(e));
+  }
+
   get visibleEvents(): BlaulichtEvent[] {
-    return this.filter ? this.events.filter(e => e.category === this.filter) : this.events;
+    const shown = this.shownEvents;
+    return this.filter ? shown.filter(e => e.category === this.filter) : shown;
+  }
+
+  get hiddenCount(): number {
+    return this.events.filter(e => this.isHidden(e)).length;
+  }
+
+  /** Hides an event on this device; the dialog stays open so a mistake can be undone at once. */
+  hide(event: BlaulichtEvent): void {
+    this.setHidden({ ...this.hidden, [event.id]: Date.now() });
+    if (this.filter && this.count(this.filter) === 0) {
+      this.filter = null;
+    }
+  }
+
+  /** Brings back all hidden events. */
+  restoreHidden(): void {
+    this.setHidden({});
   }
 
   get briefingText(): string | null {
@@ -57,7 +87,7 @@ export class BlaulichtDialogComponent implements OnInit {
   }
 
   count(category: BlaulichtCategory): number {
-    return this.events.filter(e => e.category === category).length;
+    return this.shownEvents.filter(e => e.category === category).length;
   }
 
   icon(event: BlaulichtEvent): string {
@@ -74,6 +104,15 @@ export class BlaulichtDialogComponent implements OnInit {
 
   trackEvent(_index: number, event: BlaulichtEvent): number {
     return event.id;
+  }
+
+  private isHidden(event: BlaulichtEvent): boolean {
+    return String(event.id) in this.hidden;
+  }
+
+  private setHidden(hidden: HiddenBlaulichtEvents): void {
+    this.hidden = hidden;
+    saveHiddenBlaulichtEvents(hidden);
   }
 
   load(): void {

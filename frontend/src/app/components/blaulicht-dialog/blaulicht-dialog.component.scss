@@ -203,6 +203,30 @@
   }
 }
 
+.bl-hide {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  .material-symbols-outlined {
+    font-size: 1.1rem;
+  }
+}
+
+.bl-restore {
+  margin-top: 16px;
+}
+
 .bl-source {
   margin: 16px 0 0;
   font-size: 0.75rem;
