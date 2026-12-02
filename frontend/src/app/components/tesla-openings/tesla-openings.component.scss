@@ -42,12 +42,22 @@
   overflow: hidden;
 }
 
-.tesla-openings__top {
+// The bundled render is a black car: on the dark card it would vanish, so it sits on a light
+// stage in both themes (fixed colours, like the markers).
+.tesla-openings__stage {
   grid-area: car;
+  width: 100%;
+  max-width: 32rem;
+  justify-self: center;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-lg, 1rem);
+  background: radial-gradient(ellipse at center, #f4f6f8 0%, #d5dbe1 100%);
+}
+
+.tesla-openings__top {
   position: relative;
   width: 100%;
-  max-width: 30rem;
-  justify-self: center;
   aspect-ratio: 800 / 363;
 }
 
