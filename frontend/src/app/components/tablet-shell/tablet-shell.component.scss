@@ -32,12 +32,16 @@
   --btn-selected-bg: #3e6ae1;
   --btn-selected-fg: #ffffff;
 
+  // Square buttons of the left rail (same value in dashboard.component.scss).
+  --rail-btn-size: 56px;
+
+  // Row: left rail, then the page body (header and content).
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: var(--gutter);
   flex: 1;
   min-height: 0;
-  padding: 24px 40px 28px;
+  padding: 24px 40px 24px 24px;
   color: var(--on-surface);
   font-family: 'Geist', 'Segoe UI', system-ui, sans-serif;
   background: var(--lumina-bg);
@@ -170,6 +174,21 @@
   color: var(--text-strong);
 }
 
+// Header and content of the page, right of the rail.
+.lumina__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+// The prompt is a fixed overlay; without a box of its own it adds no gap.
+app-laundry-prompt {
+  display: contents;
+}
+
 // ---- Inhaltsbereich ------------------------------------------------------
 .lumina__content {
   flex: 1 1 auto;
@@ -178,18 +197,17 @@
   flex-direction: column;
 }
 
-// ---- Ansichtsleiste ------------------------------------------------------
-// Bewusst NICHT umbrechend: mit fuenf Unteransichten (+ "Dashboard") kippt eine
-// umbrechende Leiste bei schmalem Bildschirm zweizeilig und stiehlt dem
-// Kachelraster darunter Hoehe - die Graphen schrumpfen. Stattdessen bleibt die
-// Leiste einzeilig und scrollt bei Bedarf seitwaerts; die Knoepfe sind dafuer
-// kompakter als vorher.
+// ---- Left rail -----------------------------------------------------------
+// Icon-only square buttons in a column, same look as in the dashboard. Before,
+// a labelled row at the bottom took a full row of height from the content. If
+// the screen is too low the rail scrolls vertically.
 .lumina__viewbar {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   flex: 0 0 auto;
-  overflow-x: auto;
+  min-height: 0;
+  overflow-y: auto;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -201,71 +219,35 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   flex: 0 0 auto;
-  white-space: nowrap;
-  min-height: var(--btn-height);
-  // Kompakt: mit acht Unteransichten plus Dashboard passt die Leiste bei 1280 px
-  // sonst nicht mehr in eine Zeile und die aktive Ansicht laege ausserhalb.
-  padding: 4px 10px;
-  border-radius: var(--radius-btn);
+  width: var(--rail-btn-size);
+  height: var(--rail-btn-size);
+  border-radius: 6px;
   background: var(--btn-bg);
   color: var(--btn-fg);
   border: 1px solid var(--btn-border);
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   text-decoration: none;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 
-  .lumina__viewbar-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: inherit;
-
-    .material-symbols-outlined {
-      font-size: 20px;
-    }
+  .material-symbols-outlined {
+    font-size: 28px;
   }
 
   &:hover {
     background: #ffffff;
-    border-color: var(--btn-border);
-    box-shadow: none;
   }
 
-  // Die geoeffnete Ansicht ist ein ausgewaehlter Zustand - das einzige Blau.
-  &--active {
+  // The open view is a selected state - the only blue.
+  &--active,
+  &--active:hover {
     background: var(--btn-selected-bg);
     border-color: var(--btn-selected-bg);
     color: var(--btn-selected-fg);
   }
 
   &:active {
-    transform: scale(0.98);
+    transform: scale(0.96);
   }
-}
-
-.lumina__viewbar-label {
-  font: var(--btn-font);
-  letter-spacing: 0;
-}
-
-.lumina__viewbar-label {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
-  transition: color 0.3s ease;
-}
-
-.lumina__viewbar-label {
-  font-family: 'Space Grotesk', 'Geist', sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  transition: color 0.3s ease;
 }
 
 // ---- Handy (bis 600 px) --------------------------------------------------
@@ -277,12 +259,18 @@
 @media (max-width: 600px) {
   .lumina {
     --gutter: 14px;
+    flex-direction: column;
     gap: 12px;
     // Unten kein Polster: die Ansichtsleiste klebt dort und bringt ihr eigenes mit.
     padding: 14px 14px 0;
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .lumina__body {
+    flex: 0 0 auto;
+    order: 1;
   }
 
   .lumina__content {
@@ -347,35 +335,30 @@
     }
   }
 
-  // Die Ansichtsleiste klebt am unteren Rand, damit man die Ansicht wechseln
-  // kann, ohne erst ans Seitenende zu scrollen. Deckender Grund, sonst scheint
-  // der Inhalt durch.
+  // The rail becomes one icon row stuck to the bottom edge, so the view can
+  // be changed without scrolling to the end. Opaque background, otherwise the
+  // content shows through. All views share the width, no sideways scrolling.
   .lumina__viewbar {
+    order: 2;
     position: sticky;
     bottom: 0;
     z-index: 2;
+    flex-direction: row;
+    gap: 4px;
     margin: 0 -14px;
     padding: 10px 14px 14px;
+    overflow: visible;
     background: var(--surface-solid);
-  }
-
-  // Nur Symbole, alle Ansichten in EINER Zeile ohne Seitwaerts-Scrollen: mit
-  // Beschriftung lief die Leiste rechts aus dem Bild, und die letzten Ansichten
-  // sah man nur, wenn man zufaellig seitwaerts wischte. Die Eintraege teilen
-  // sich die Breite gleichmaessig; das Wort steht im aria-label/title der Links.
-  .lumina__viewbar {
-    gap: 4px;
-    overflow-x: visible;
   }
 
   .lumina__viewbar-btn {
     flex: 1 1 0;
     min-width: 0;
-    min-height: 44px;
-    padding: 4px 0;
-  }
+    width: auto;
+    height: 44px;
 
-  .lumina__viewbar-label {
-    display: none;
+    .material-symbols-outlined {
+      font-size: 22px;
+    }
   }
 }

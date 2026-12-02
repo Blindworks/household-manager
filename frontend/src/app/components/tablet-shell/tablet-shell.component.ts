@@ -12,7 +12,7 @@ import { TABLET_VIEWS } from '../../shared/tablet-views';
 
 /**
  * Rahmen der Tablet-Unteransichten: oben dieselbe Uhr-/Wetterzeile wie im
- * Dashboard, unten dieselbe Ansichtsleiste, dazwischen der Seiteninhalt.
+ * Dashboard, links dieselbe Ansichtsleiste (nur Symbole), daneben der Seiteninhalt.
  *
  * Die `lumina`-Styles des Dashboards sind in dessen SCSS gekapselt und greifen
  * hier nicht - diese Komponente bringt die Kopf- und Leistenstile deshalb

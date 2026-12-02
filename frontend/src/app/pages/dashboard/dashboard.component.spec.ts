@@ -2169,21 +2169,24 @@ describe('DashboardComponent (Kachel-Layout)', () => {
     expect(fixture.componentInstance.viewMode.isTabletView()).toBeFalse();
     const links: HTMLAnchorElement[] =
       Array.from(fixture.nativeElement.querySelectorAll('.lumina__viewbar-btn'));
-    expect(links.length).toBe(fixture.componentInstance.tabletViews.length);
-    expect(links[0].getAttribute('href')).toBe('/tablet/house');
-    expect(links[0].textContent).toContain('Haus');
+    expect(links.length).toBe(fixture.componentInstance.tabletViews.length + 1);
+    expect(links[0].getAttribute('href')).toBe('/');
+    expect(links[0].classList).toContain('lumina__viewbar-btn--active');
+    expect(links[1].getAttribute('href')).toBe('/tablet/house');
+    expect(links[1].getAttribute('aria-label')).toBe('Haus');
 
     discardPeriodicTasks();
   }));
 
-  it('stellt die Ansichtsleiste in die linke Spalte, nicht unter Hub und Energiefluss', fakeAsync(() => {
+  it('puts the view bar into the left rail, outside the tile grid', fakeAsync(() => {
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.componentInstance.viewMode.toggle();
     fixture.detectChanges();
 
     const viewbar: HTMLElement = fixture.nativeElement.querySelector('.lumina__viewbar');
-    expect(viewbar.closest('.lumina__main')).not.toBeNull();
-    expect(viewbar.closest('.lumina__side')).toBeNull();
+    expect(viewbar.closest('.lumina__rail')).not.toBeNull();
+    expect(viewbar.closest('.lumina__grid')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.lumina__rail .lumina__view-toggle')).not.toBeNull();
 
     discardPeriodicTasks();
   }));
@@ -3535,13 +3538,14 @@ describe('DashboardComponent (Footer-Kacheln: Hoehe und Klappen)', () => {
     return CARDS.map(selector => (fixture.nativeElement as HTMLElement).querySelector(selector) as HTMLElement);
   }
 
-  it('sind eingeklappt so hoch wie die Ansichtsknoepfe', fakeAsync(() => {
+  it('are as high as a standard button when collapsed', fakeAsync(() => {
     const fixture = TestBed.createComponent(DashboardComponent);
     (fixture.nativeElement as HTMLElement).style.width = '1400px';
     fixture.detectChanges();
 
-    const button = (fixture.nativeElement as HTMLElement).querySelector('.lumina__viewbar-btn') as HTMLElement;
-    const buttonHeight = Math.round(button.getBoundingClientRect().height);
+    const root = (fixture.nativeElement as HTMLElement).querySelector('.lumina') as HTMLElement;
+    // --btn-height plus the 1 px border on top and bottom.
+    const buttonHeight = parseInt(getComputedStyle(root).getPropertyValue('--btn-height'), 10) + 2;
     cards(fixture).forEach(card =>
       expect(Math.round(card.getBoundingClientRect().height)).withContext(card.className).toBe(buttonHeight));
 

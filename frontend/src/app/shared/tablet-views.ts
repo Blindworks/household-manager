@@ -1,8 +1,8 @@
 /**
  * Die Unteransichten des Wandtablets.
  *
- * Im Tablet-Modus blendet die App den Header aus, deshalb ist die Leiste am
- * unteren Rand der einzige Weg zwischen den Ansichten. Diese Liste ist ihre
+ * In tablet mode the app hides the header, so the icon rail on the left is
+ * the only way between the views (the label is its tooltip). Diese Liste ist ihre
  * einzige Definition - Dashboard und Tablet-Shell lesen dieselbe Konstante,
  * damit die Leiste ueberall gleich aussieht.
  */
