@@ -1,3 +1,5 @@
+@use '../../shared/styles/tesla-top-view';
+
 // Colours only via lumina tokens (inherited from the .lumina root), so the panel works in
 // light and dark. Buttons are the light standard buttons (--btn-*), like the Tesla card.
 :host {
@@ -42,23 +44,14 @@
   overflow: hidden;
 }
 
-// The bundled render is a black car: on the dark card it would vanish, so it sits on a light
-// stage in both themes (fixed colours, like the markers).
-.tesla-openings__stage {
+// Top view of the car without a backdrop, the same as on the climate and tire cards.
+.tesla-openings__top {
   grid-area: car;
-  width: 100%;
-  max-width: 32rem;
-  justify-self: center;
-  box-sizing: border-box;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-lg, 1rem);
-  background: radial-gradient(ellipse at center, #f4f6f8 0%, #d5dbe1 100%);
+  @include tesla-top-view.box;
 }
 
-.tesla-openings__top {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 800 / 363;
+.tesla-openings__top .tesla-openings__image {
+  @include tesla-top-view.image;
 }
 
 .tesla-openings__frame {

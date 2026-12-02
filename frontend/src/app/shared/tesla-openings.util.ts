@@ -185,20 +185,22 @@ export interface TeslaTopMarker {
 }
 
 /**
- * Only definition of where a part sits on the top view (assets/tesla/model3-top.png, 800 × 363).
- * Doors on the outer edge, windows just inside them.
+ * Only definition of where a part sits on the top view (assets/tesla/model3-top.png, 800 × 363),
+ * shown rotated so the front points up and the driver sits on the left, like the climate and
+ * tire cards. Percent of the rotated view (x across, y from the front). Doors on the outer edge,
+ * windows just inside them.
  */
 const TOP_SPOTS: { part: TeslaOpeningPart; x: number; y: number; tone: 'door' | 'window' }[] = [
-  { part: 'frunk', x: 86, y: 50, tone: 'door' },
-  { part: 'trunk', x: 8, y: 50, tone: 'door' },
-  { part: 'driverFrontDoor', x: 54, y: 9, tone: 'door' },
-  { part: 'driverRearDoor', x: 34, y: 9, tone: 'door' },
-  { part: 'passengerFrontDoor', x: 54, y: 91, tone: 'door' },
-  { part: 'passengerRearDoor', x: 34, y: 91, tone: 'door' },
-  { part: 'driverFrontWindow', x: 54, y: 22, tone: 'window' },
-  { part: 'driverRearWindow', x: 34, y: 22, tone: 'window' },
-  { part: 'passengerFrontWindow', x: 54, y: 78, tone: 'window' },
-  { part: 'passengerRearWindow', x: 34, y: 78, tone: 'window' }
+  { part: 'frunk', x: 50, y: 14, tone: 'door' },
+  { part: 'trunk', x: 50, y: 92, tone: 'door' },
+  { part: 'driverFrontDoor', x: 9, y: 46, tone: 'door' },
+  { part: 'driverRearDoor', x: 9, y: 66, tone: 'door' },
+  { part: 'passengerFrontDoor', x: 91, y: 46, tone: 'door' },
+  { part: 'passengerRearDoor', x: 91, y: 66, tone: 'door' },
+  { part: 'driverFrontWindow', x: 22, y: 46, tone: 'window' },
+  { part: 'driverRearWindow', x: 22, y: 66, tone: 'window' },
+  { part: 'passengerFrontWindow', x: 78, y: 46, tone: 'window' },
+  { part: 'passengerRearWindow', x: 78, y: 66, tone: 'window' }
 ];
 
 /** Markers for the open parts on the top view; empty when nothing is known to be open. */

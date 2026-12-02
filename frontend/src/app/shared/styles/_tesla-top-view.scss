@@ -1,0 +1,28 @@
+// Single definition of how the bundled Model 3 top view (assets/tesla/model3-top.png, 800 × 363,
+// front to the right) is shown on /tesla: rotated 90° counter-clockwise so the front points up
+// and the driver sits on the left, directly on the card without a backdrop. The box has the
+// rotated aspect ratio, so marker and hotspot percentages refer to the rotated view.
+
+// Width of the car on the large cards (climate, doors and windows) and on the compact tire card.
+$tesla-top-view-width: 10rem;
+$tesla-top-view-width-compact: 5rem;
+
+@mixin box($width: $tesla-top-view-width) {
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  width: $width;
+  max-width: 60%;
+  aspect-ratio: 363 / 800;
+}
+
+@mixin image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  // Width of the unrotated image = height of the box (800 / 363 of the box width).
+  width: calc(100% * 800 / 363);
+  height: auto;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  pointer-events: none;
+}
