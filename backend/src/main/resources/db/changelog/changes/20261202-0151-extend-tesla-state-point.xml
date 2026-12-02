@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261202-0151-extend-tesla-state-point" author="claude">
+        <comment>Store more values of every Tesla read for analyses, plus the complete parsed read as JSON. One ALTER TABLE (MariaDB autocommit).</comment>
+        <addColumn tableName="tesla_state_point">
+            <column name="charging_state" type="VARCHAR(32)"/>
+            <column name="charge_limit" type="INT"/>
+            <column name="plugged_in" type="BOOLEAN"/>
+            <column name="locked" type="BOOLEAN"/>
+            <column name="sentry_mode" type="BOOLEAN"/>
+            <column name="climate_on" type="BOOLEAN"/>
+            <column name="shift_state" type="VARCHAR(8)"/>
+            <column name="latitude" type="DOUBLE"/>
+            <column name="longitude" type="DOUBLE"/>
+            <column name="heading" type="INT"/>
+            <column name="at_home" type="BOOLEAN"/>
+            <column name="software_version" type="VARCHAR(32)"/>
+            <column name="measured_at" type="DATETIME"/>
+            <column name="snapshot" type="LONGTEXT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="tesla_state_point" columnName="snapshot"/>
+            <dropColumn tableName="tesla_state_point" columnName="measured_at"/>
+            <dropColumn tableName="tesla_state_point" columnName="software_version"/>
+            <dropColumn tableName="tesla_state_point" columnName="at_home"/>
+            <dropColumn tableName="tesla_state_point" columnName="heading"/>
+            <dropColumn tableName="tesla_state_point" columnName="longitude"/>
+            <dropColumn tableName="tesla_state_point" columnName="latitude"/>
+            <dropColumn tableName="tesla_state_point" columnName="shift_state"/>
+            <dropColumn tableName="tesla_state_point" columnName="climate_on"/>
+            <dropColumn tableName="tesla_state_point" columnName="sentry_mode"/>
+            <dropColumn tableName="tesla_state_point" columnName="locked"/>
+            <dropColumn tableName="tesla_state_point" columnName="plugged_in"/>
+            <dropColumn tableName="tesla_state_point" columnName="charge_limit"/>
+            <dropColumn tableName="tesla_state_point" columnName="charging_state"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
