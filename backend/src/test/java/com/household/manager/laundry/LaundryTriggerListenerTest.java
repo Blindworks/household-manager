@@ -3,6 +3,7 @@ package com.household.manager.laundry;
 import com.household.manager.audit.AuditActor;
 import com.household.manager.audit.AuditActorContext;
 import com.household.manager.entitystate.EntityStateChangedEvent;
+import com.household.manager.washerdryer.WasherDryerDetector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,9 +30,10 @@ class LaundryTriggerListenerTest {
     private final LaundryProperties properties = new LaundryProperties();
     private final LaundryClimateReader climateReader = mock(LaundryClimateReader.class);
     private final LaundryDryingService service = mock(LaundryDryingService.class);
+    private final WasherDryerDetector washerDryer = mock(WasherDryerDetector.class);
     private final MutableClock clock = new MutableClock(T0);
     private final LaundryTriggerListener listener =
-            new LaundryTriggerListener(properties, climateReader, service, clock);
+            new LaundryTriggerListener(properties, climateReader, service, washerDryer, clock);
 
     @BeforeEach
     void climate() {
@@ -57,6 +59,19 @@ class LaundryTriggerListenerTest {
         listener.onStateChanged(event(properties.getSwitchEntity(), "on", "off"));
 
         verify(service, never()).ask(any(), anyDouble());
+    }
+
+    @Test
+    void dryerFinishedDoesNotAsk() {
+        when(washerDryer.isDryerRunOrJustFinished()).thenReturn(true);
+
+        listener.onStateChanged(event(properties.getSwitchEntity(), "on", "off"));
+        listener.onStateChanged(event(properties.getFinishedHelper(), "off", "on"));
+        clock.advanceMinutes(30);
+        listener.onStateChanged(event(properties.getHumidityEntity(), "60", "65"));
+
+        verify(service, never()).ask(any(), anyDouble());
+        verify(service, never()).onNewWash();
     }
 
     @Test

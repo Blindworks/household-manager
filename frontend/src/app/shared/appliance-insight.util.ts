@@ -1,6 +1,7 @@
 import { EntityState } from '../models/entity-state.model';
 import { HubInsight } from './hub-insight.model';
 import { elapsedText, sinceText } from './insight-time.util';
+import { detectedMachine } from './washer-dryer.util';
 
 /** Eine im Hub ueberwachte Maschine: Helfer-Entity-ID plus Anzeige. */
 interface ApplianceHelper {
@@ -9,7 +10,11 @@ interface ApplianceHelper {
   readonly icon: string;
   /** Leistungssensor der Steckdose, an der die Maschine haengt (nur Lauf-Helfer). */
   readonly powerEntityId?: string;
+  /** The washer plug also powers the dryer: title and icon follow the washer/dryer detection. */
+  readonly sharedWithDryer?: boolean;
 }
+
+const DRYER_ICON = 'dry_cleaning';
 
 /**
  * Ueberwachte Fertig-Helfer: Entity-ID des INPUT_BOOLEAN → Anzeige im Hub.
@@ -26,7 +31,8 @@ const FINISHED_HELPERS: ReadonlyArray<ApplianceHelper> = [
   {
     entityId: 'input_boolean.manual_waschmaschine_fertig',
     title: 'Waschmaschine fertig',
-    icon: 'local_laundry_service'
+    icon: 'local_laundry_service',
+    sharedWithDryer: true
   },
   {
     entityId: 'input_boolean.manual_spuelmaschine_fertig',
@@ -50,7 +56,8 @@ const RUNNING_HELPERS: ReadonlyArray<ApplianceHelper> = [
     entityId: 'input_boolean.manual_waschmaschine_laeuft',
     title: 'Waschmaschine läuft',
     icon: 'local_laundry_service',
-    powerEntityId: 'sensor.meross_2112156531504590863548e1e9817420_power'
+    powerEntityId: 'sensor.meross_2112156531504590863548e1e9817420_power',
+    sharedWithDryer: true
   },
   {
     entityId: 'input_boolean.manual_spuelmaschine_laeuft',
@@ -117,10 +124,11 @@ export function buildApplianceInsights(entities: EntityState[], nowMs: number): 
     if (!entity) {
       continue;
     }
+    const display = displayFor(appliance, entities, false);
     insights.push({
-      icon: appliance.icon,
+      icon: display.icon,
       tone: 'primary',
-      title: appliance.title,
+      title: display.title,
       text: sinceText(entity.lastChanged, nowMs, 'Fertig', 'Die Maschine ist fertig.'),
       dismissEntityId: appliance.entityId
     });
@@ -139,15 +147,24 @@ export function buildApplianceInsights(entities: EntityState[], nowMs: number): 
     } else if (watts !== null) {
       text = `${running} Aktuell ${formatWatts(watts)}.`;
     }
+    const display = displayFor(appliance, entities, true);
     insights.push({
-      icon: appliance.icon,
+      icon: display.icon,
       tone: offline ? 'tertiary' : 'secondary',
-      title: appliance.title,
+      title: display.title,
       text,
       checkApplianceEntityId: appliance.entityId
     });
   }
   return insights;
+}
+
+/** Title and icon of a card; the washer card becomes a dryer card when the detection says so. */
+function displayFor(appliance: ApplianceHelper, entities: EntityState[], running: boolean): { title: string; icon: string } {
+  if (appliance.sharedWithDryer && detectedMachine(entities, running) === 'dryer') {
+    return { title: running ? 'Trockner läuft' : 'Trockner fertig', icon: DRYER_ICON };
+  }
+  return { title: appliance.title, icon: appliance.icon };
 }
 
 /** Liefert den Helfer nur, wenn er tatsaechlich auf `on` steht. */

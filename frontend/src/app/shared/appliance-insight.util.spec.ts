@@ -238,3 +238,46 @@ describe('checkApplianceRun', () => {
     expect(checkApplianceRun('input_boolean.manual_nachtmodus', [power('0', NOW_MS)], NOW_MS)).toBe('unknown');
   });
 });
+
+describe('buildApplianceInsights — washer/dryer detection', () => {
+
+  function detection(state: string, lastFinished?: string): EntityState {
+    return helper('sensor.washer_dryer', {
+      domain: 'SENSOR',
+      source: 'WASHER_DRYER',
+      state,
+      attributes: lastFinished ? { lastFinished } : {}
+    });
+  }
+
+  it('titles the running washer card as dryer while the detection sees the dryer', () => {
+    const insights = buildApplianceInsights(
+      [helper('input_boolean.manual_waschmaschine_laeuft', { state: 'on' }), detection('dryer')], NOW_MS);
+
+    expect(insights[0].title).toBe('Trockner läuft');
+    expect(insights[0].icon).toBe('dry_cleaning');
+  });
+
+  it('titles the finished card as dryer when the last finished run was the dryer', () => {
+    const insights = buildApplianceInsights(
+      [helper('input_boolean.manual_waschmaschine_fertig', { state: 'on' }), detection('off', 'dryer')], NOW_MS);
+
+    expect(insights[0].title).toBe('Trockner fertig');
+  });
+
+  it('keeps the washer title without a detection or for the washer', () => {
+    expect(buildApplianceInsights(
+      [helper('input_boolean.manual_waschmaschine_laeuft', { state: 'on' })], NOW_MS)[0].title)
+      .toBe('Waschmaschine läuft');
+    expect(buildApplianceInsights(
+      [helper('input_boolean.manual_waschmaschine_fertig', { state: 'on' }), detection('off', 'washer')], NOW_MS)[0].title)
+      .toBe('Waschmaschine fertig');
+  });
+
+  it('never retitles the dishwasher', () => {
+    const insights = buildApplianceInsights(
+      [helper('input_boolean.manual_spuelmaschine_laeuft', { state: 'on' }), detection('dryer')], NOW_MS);
+
+    expect(insights[0].title).toBe('Spülmaschine läuft');
+  });
+});

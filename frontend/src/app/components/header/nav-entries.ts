@@ -177,6 +177,7 @@ export const NAV_ENTRIES: NavEntry[] = [
       { path: '/admin/groceries', label: 'Supermärkte', section: 'Integrationen' },
       { path: '/admin/blaulicht', label: 'Blaulicht', section: 'Integrationen' },
       { path: '/admin/house-devices', label: 'Geräteplätze', section: 'Haus & Dashboard' },
+      { path: '/admin/washer-dryer', label: 'Waschmaschine/Trockner', section: 'Haus & Dashboard' },
       { path: '/admin/mode-quick-access', label: 'Modus-Schnellzugriff', section: 'Haus & Dashboard' },
       { path: '/admin/calendar-categories', label: 'Kalender-Kategorien', section: 'Haus & Dashboard' },
       { path: '/admin/agent', label: 'Hausverstand', section: 'Haus & Dashboard' }

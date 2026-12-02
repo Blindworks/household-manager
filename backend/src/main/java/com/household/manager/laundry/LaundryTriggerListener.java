@@ -3,6 +3,7 @@ package com.household.manager.laundry;
 import com.household.manager.audit.AuditActor;
 import com.household.manager.audit.AuditActorContext;
 import com.household.manager.entitystate.EntityStateChangedEvent;
+import com.household.manager.washerdryer.WasherDryerDetector;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -24,6 +25,7 @@ public class LaundryTriggerListener {
     private final LaundryProperties properties;
     private final LaundryClimateReader climateReader;
     private final LaundryDryingService service;
+    private final WasherDryerDetector washerDryer;
     private final Clock clock;
 
     // Erinnerung an das letzte "fertig"; Zugriff nur ueber this, Events kommen von mehreren Threads
@@ -53,7 +55,8 @@ public class LaundryTriggerListener {
     }
 
     private void onSwitch(EntityStateChangedEvent event) {
-        if (!STATE_ON.equals(event.oldState()) || !STATE_OFF.equals(event.newState()) || isFlowDriven()) {
+        if (!STATE_ON.equals(event.oldState()) || !STATE_OFF.equals(event.newState()) || isFlowDriven()
+                || washerDryer.isDryerRunOrJustFinished()) {
             return;
         }
         climateReader.current().ifPresent(
@@ -67,6 +70,12 @@ public class LaundryTriggerListener {
 
     private synchronized void onFinished(EntityStateChangedEvent event) {
         if (!STATE_ON.equals(event.newState())) {
+            return;
+        }
+        // The dryer shares the washer's plug, so the "finished" flow also fires after a dryer run:
+        // no laundry was hung up then.
+        if (washerDryer.isDryerRunOrJustFinished()) {
+            finishedKnown = false;
             return;
         }
         // Ein spaeteres "fertig" ist ein neuer Waschgang: ein frueheres "Nein" sperrt nicht mehr
