@@ -1,3 +1,5 @@
+@use '../../shared/styles/tesla-top-view';
+
 // Colours only via lumina tokens (inherited from the .lumina root of the tablet shell).
 :host {
   display: block;
@@ -51,24 +53,14 @@
   gap: 1.5rem 1rem;
 }
 
-// The top view is 800 x 363 with the front to the right; rotated 90° counter-clockwise the
-// front points up and the driver side lies on the left. The box has the rotated aspect ratio.
+// Same top view as the climate and doors/windows cards, smaller between the tire values.
 .tesla-tires__car {
   grid-area: car;
-  position: relative;
-  justify-self: center;
-  width: 3.5rem;
-  aspect-ratio: 363 / 800;
+  @include tesla-top-view.box(tesla-top-view.$tesla-top-view-width-compact);
 }
 
 .tesla-tires__car-image {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  // Width of the unrotated image = height of the box (800 / 363 of the box width).
-  width: calc(100% * 800 / 363);
-  height: auto;
-  transform: translate(-50%, -50%) rotate(-90deg);
+  @include tesla-top-view.image;
 }
 
 // Red marker on a low tire; wheel arches measured on the top view (front 22 %, rear 77 %).
