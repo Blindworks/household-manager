@@ -83,8 +83,10 @@
 
 .tesla-card__head-side {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .tesla-card__asleep {
@@ -270,8 +272,32 @@
   color: var(--on-surface-variant, inherit);
 }
 
-.tesla-card__wake {
-  margin-top: 0.75rem;
+.tesla-card__btn--wake {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid rgba(var(--tint-rgb, 255, 255, 255), 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-surface-variant, inherit);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  .material-symbols-outlined {
+    font-size: 1rem;
+  }
+
+  .tesla-card__spinner {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
 }
 
 .tesla-card__error--command {

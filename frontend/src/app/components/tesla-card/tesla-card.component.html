@@ -30,6 +30,22 @@
               Schläft
             </span>
           }
+          @if (canWake) {
+            <button
+              type="button"
+              class="tesla-card__btn--wake"
+              [disabled]="waking || busyCommand !== null"
+              (click)="wake()"
+            >
+              @if (waking) {
+                <span class="tesla-card__spinner" aria-hidden="true"></span>
+                <span>Wird geweckt …</span>
+              } @else {
+                <span class="material-symbols-outlined" aria-hidden="true">alarm</span>
+                <span>Aufwecken</span>
+              }
+            </button>
+          }
           @if (staleLabel) {
             <span class="tesla-card__stale">{{ staleLabel }}</span>
           }
@@ -64,24 +80,6 @@
         </ul>
       } @else {
         <p class="tesla-card__error" [class.tesla-card__error--asleep]="canWake">{{ status?.error }}</p>
-      }
-      @if (canWake) {
-        <div class="tesla-card__wake">
-          <button
-            type="button"
-            class="tesla-card__btn tesla-card__btn--wake"
-            [disabled]="waking || busyCommand !== null"
-            (click)="wake()"
-          >
-            @if (waking) {
-              <span class="tesla-card__spinner" aria-hidden="true"></span>
-              <span>Wird geweckt …</span>
-            } @else {
-              <span class="material-symbols-outlined" aria-hidden="true">alarm</span>
-              <span>Aufwecken</span>
-            }
-          </button>
-        </div>
       }
     </div>
 
