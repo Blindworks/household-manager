@@ -1,0 +1,83 @@
+<div class="admin-washer-dryer">
+  <h1>Waschmaschine/Trockner</h1>
+  <p class="admin-washer-dryer__hint">
+    Beide Maschinen hängen an derselben Steckdose. Die Erkennung unterscheidet sie an der
+    Stromkurve: Der Trockner heizt mit fast 3000 W, die Waschmaschine mit rund 2000 W und
+    danach lange mit unter 300 W. Ergebnis: <code>sensor.washer_dryer</code>
+    (off / starting / washer / dryer) sowie <code>binary_sensor.washer_running</code> und
+    <code>binary_sensor.dryer_running</code> für Flows.
+  </p>
+
+  @if (status(); as current) {
+    <section class="admin-washer-dryer__status">
+      <h2>Aktuell</h2>
+      <p><strong>{{ modeLabel(current.mode) }}</strong>
+        @if (current.runningSince) { · seit {{ current.runningSince | date:'dd.MM. HH:mm' }} }
+      </p>
+      @if (current.lastFinished) {
+        <p>Zuletzt fertig: {{ current.lastFinished === 'dryer' ? 'Trockner' : 'Waschmaschine' }}
+          @if (current.lastFinishedAt) { · {{ current.lastFinishedAt | date:'dd.MM. HH:mm' }} }
+        </p>
+      }
+    </section>
+  }
+
+  @if (loadError()) {
+    <div class="admin-washer-dryer__error" role="alert">{{ loadError() }}</div>
+  }
+
+  @if (settings(); as s) {
+    <form class="admin-washer-dryer__form" (ngSubmit)="save()">
+      <label class="admin-washer-dryer__check">
+        <input type="checkbox" name="enabled" [(ngModel)]="s.enabled">
+        <span>Erkennung eingeschaltet</span>
+      </label>
+
+      <label class="admin-washer-dryer__field">
+        <span>Steckdose (Leistungssensor)</span>
+        <select name="powerEntityId" [(ngModel)]="s.powerEntityId">
+          @for (option of sensorOptions(); track option.entityId) {
+            <option [value]="option.entityId">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="admin-washer-dryer__grid">
+        <label class="admin-washer-dryer__field">
+          <span>Start ab (W)</span>
+          <input type="number" name="startWatts" [(ngModel)]="s.startWatts" min="1" max="500">
+        </label>
+        <label class="admin-washer-dryer__field">
+          <span>Trockner ab (W)</span>
+          <input type="number" name="dryerWatts" [(ngModel)]="s.dryerWatts" min="500" max="5000">
+        </label>
+        <label class="admin-washer-dryer__field">
+          <span>Aus unter (W)</span>
+          <input type="number" name="offWatts" [(ngModel)]="s.offWatts" min="0.5" max="100" step="0.5">
+        </label>
+        <label class="admin-washer-dryer__field">
+          <span>Aus nach (Minuten)</span>
+          <input type="number" name="offMinutes" [(ngModel)]="s.offMinutes" min="1" max="120">
+        </label>
+        <label class="admin-washer-dryer__field">
+          <span>Waschmaschine nach (Minuten)</span>
+          <input type="number" name="classifyMinutes" [(ngModel)]="s.classifyMinutes" min="1" max="30">
+        </label>
+      </div>
+      <p class="admin-washer-dryer__hint">
+        Erreicht ein Lauf die Trockner-Schwelle, ist es der Trockner. Erreicht er sie in den ersten
+        Minuten („Waschmaschine nach“) nicht, gilt er als Waschmaschine. Fertig ist ein Lauf, wenn
+        die Leistung so lange unter „Aus unter“ bleibt.
+      </p>
+
+      <div class="admin-washer-dryer__actions">
+        <button type="submit" [disabled]="saving()">Speichern</button>
+        @if (message()) {
+          <span class="admin-washer-dryer__message" [class.admin-washer-dryer__message--error]="messageIsError()">
+            {{ message() }}
+          </span>
+        }
+      </div>
+    </form>
+  }
+</div>

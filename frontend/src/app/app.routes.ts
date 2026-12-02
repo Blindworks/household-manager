@@ -302,6 +302,13 @@ export const routes: Routes = [
     title: 'Modus-Schnellzugriff - Household Manager'
   },
   {
+    path: 'admin/washer-dryer',
+    loadComponent: () => import('./pages/admin-washer-dryer/admin-washer-dryer.component')
+      .then(m => m.AdminWasherDryerComponent),
+    canActivate: [adminGuard],
+    title: 'Waschmaschine/Trockner - Household Manager'
+  },
+  {
     path: 'admin/house-devices',
     loadComponent: () => import('./pages/admin-house-devices/admin-house-devices.component')
       .then(m => m.AdminHouseDevicesComponent),

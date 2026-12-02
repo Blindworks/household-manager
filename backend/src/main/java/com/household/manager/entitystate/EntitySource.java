@@ -59,5 +59,7 @@ public enum EntitySource {
     /** Anmeldungen bei externen Diensten (Tractive, Blink, Alexa, Dirigera), je Dienst binary_sensor.account_login_<dienst>. */
     ACCOUNT_LOGIN,
     /** Tesla-Fahrzeug über Tessie (Akku, Reichweite, Laden, Schloss), Id hängt an der VIN. */
-    TESLA
+    TESLA,
+    /** Washer and dryer on one plug, told apart from the power curve (sensor.washer_dryer). */
+    WASHER_DRYER
 }

@@ -404,6 +404,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private accountLoginInsights: HubInsight[] = [];
   /** Meross-Leistungssensoren: zeigen auf der Lauf-Karte, ob die Steckdose erreichbar ist. */
   private appliancePowerSensors: EntityState[] = [];
+  /** `sensor.washer_dryer`: tells the washer card whether the shared plug runs the dryer. */
+  private washerDryerEntities: EntityState[] = [];
 
   /** Haus-Modi der Fussleiste, vom Backend geladen. */
   modes: ModeEntity[] = [];
@@ -2093,7 +2095,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private refreshApplianceInsights(): void {
     this.applianceInsights = buildApplianceInsights(
-      [...this.applianceEntities, ...this.appliancePowerSensors], Date.now());
+      [...this.applianceEntities, ...this.appliancePowerSensors, ...this.washerDryerEntities], Date.now());
     this.rebuildInsights();
   }
 
@@ -2183,11 +2185,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       helpers: this.entityStateService.getEntities('INPUT_BOOLEAN', 'MANUAL').pipe(catchError(() => of([]))),
       // Ein Fehler hier behaelt den letzten Stand: die Karten haengen an den Helfern.
       sensors: this.entityStateService.getEntities('SENSOR', 'MEROSS')
-        .pipe(catchError(() => of(this.appliancePowerSensors)))
+        .pipe(catchError(() => of(this.appliancePowerSensors))),
+      washerDryer: this.entityStateService.getEntities('SENSOR', 'WASHER_DRYER')
+        .pipe(catchError(() => of(this.washerDryerEntities)))
     }).pipe(
-      map(({ helpers, sensors }) => {
+      map(({ helpers, sensors, washerDryer }) => {
         this.applianceEntities = helpers;
         this.appliancePowerSensors = sensors;
+        this.washerDryerEntities = washerDryer;
         this.refreshApplianceInsights();
       })
     );
