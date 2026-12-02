@@ -191,17 +191,17 @@ export class TabletAirQualityComponent implements OnInit, OnDestroy {
    * ohne dass die Kachel eine eigene Signalfarbe traegt.
    */
   chartOptionsFor(tile: ChartTile): Record<string, unknown> {
-    // Handy: kleinere Schrift, weniger Teilstriche und eine Randberechnung, die
-    // die Achsenbeschriftung einrechnet. Sonst wird der lange Wert links
-    // abgeschnitten und die Zeitachse beschriftet sich uebereinander. Das Tablet
-    // behaelt seine festen Raender.
+    // Both layouts let ECharts reserve room for the axis labels (containLabel):
+    // a fixed left margin cut off long labels such as "10 µg/m³" on the tablet.
+    // Phones additionally get a smaller font and fewer ticks so the time axis
+    // labels don't overlap.
     const compact = window.matchMedia('(max-width: 600px)').matches;
     const axisLabel = { color: AXIS_COLOR, fontSize: compact ? 11 : 13 };
 
     return {
       grid: compact
         ? { left: 8, right: 8, top: 12, bottom: 4, containLabel: true }
-        : { left: 56, right: 16, top: 12, bottom: 28, containLabel: false },
+        : { left: 8, right: 16, top: 12, bottom: 4, containLabel: true },
       tooltip: { trigger: 'axis' },
       xAxis: {
         type: 'time',
