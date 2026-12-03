@@ -231,6 +231,8 @@ class SecurityRulesTest {
     @MockitoBean
     private com.household.manager.tesla.navigation.TeslaNavigationService teslaNavigationService;
     @MockitoBean
+    private com.household.manager.tesla.navigation.TeslaAddressSearchService teslaAddressSearchService;
+    @MockitoBean
     private com.household.manager.tesla.nearby.TeslaNearbyChargingService teslaNearbyChargingService;
     @MockitoBean
     private com.household.manager.tesla.weather.TeslaWeatherService teslaWeatherService;
@@ -562,6 +564,7 @@ class SecurityRulesTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"address\":\"Berlin\"}"))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/v1/tesla/navigation/places")).andExpect(status().isOk());
+        mockMvc.perform(get("/v1/tesla/navigation/search").param("q", "Hauptstr")).andExpect(status().isOk());
     }
 
     @Test
