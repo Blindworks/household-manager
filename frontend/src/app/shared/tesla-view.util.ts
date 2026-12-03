@@ -153,6 +153,23 @@ export function teslaStaleLabel(measuredAt: string | undefined, now: Date): stri
   return `Stand ${date}${timeOf(measuredAt)}`;
 }
 
+/**
+ * Time of the last update for the card headers, always shown: "Stand 08:12" today,
+ * "Stand 30.11. 20:42" on another day; null without a valid time.
+ */
+export function teslaUpdatedLabel(measuredAt: string | undefined, now: Date, prefix = 'Stand'): string | null {
+  if (!measuredAt) {
+    return null;
+  }
+  const time = new Date(measuredAt);
+  if (Number.isNaN(time.getTime())) {
+    return null;
+  }
+  const sameDay = time.toDateString() === now.toDateString();
+  const date = sameDay ? '' : `${String(time.getDate()).padStart(2, '0')}.${String(time.getMonth() + 1).padStart(2, '0')}. `;
+  return `${prefix} ${date}${timeOf(measuredAt)}`;
+}
+
 /** Grobe Lackfarbe für die Zeichnung; unbekannt = hellgrau. */
 export function teslaPaint(exteriorColor: string | undefined): string {
   const color = (exteriorColor ?? '').toLowerCase();

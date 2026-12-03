@@ -1,5 +1,5 @@
 import { TeslaTires } from '../models/tesla-tires.model';
-import { formatBar, hasAnyPressure, recommendedLabel, tireHistoryChart, tireStaleLabel, tireViews } from './tesla-tires.util';
+import { formatBar, hasAnyPressure, recommendedLabel, tireHistoryChart, tireViews } from './tesla-tires.util';
 
 describe('tesla-tires.util', () => {
   const tires: TeslaTires = {
@@ -31,13 +31,6 @@ describe('tesla-tires.util', () => {
     expect(recommendedLabel(2.9, 2.9)).toBe('Empfohlen 2,9 bar');
     expect(recommendedLabel(2.9, 3)).toBe('Empfohlen vorne 2,9 · hinten 3,0 bar');
     expect(recommendedLabel(undefined, undefined)).toBeNull();
-  });
-
-  it('shows the measuring time only for old readings', () => {
-    const now = new Date('2026-11-29T12:00:00');
-    expect(tireStaleLabel('2026-11-29T08:00:00', now)).toBeNull();
-    expect(tireStaleLabel('2026-11-28T18:05:00', now)).toBe('Gemessen 28.11. 18:05');
-    expect(tireStaleLabel(undefined, now)).toBeNull();
   });
 
   it('draws threshold, recommended line and tolerance band', () => {

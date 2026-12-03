@@ -9,9 +9,6 @@ export interface TireView {
   low: boolean;
 }
 
-/** Readings older than this are marked with their time (the car only measures while driving). */
-export const TIRE_STALE_AFTER_HOURS = 12;
-
 const LABELS: Record<TirePosition, string> = {
   FL: 'Vorne links',
   FR: 'Vorne rechts',
@@ -61,20 +58,6 @@ export function recommendedLabel(front: number | undefined, rear: number | undef
   }
   const short = (v: number) => v.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
   return `Empfohlen vorne ${short(front)} · hinten ${short(rear)} bar`;
-}
-
-/** "Gemessen 28.11. 18:05" when the reading is older than {@link TIRE_STALE_AFTER_HOURS}, else null. */
-export function tireStaleLabel(measuredAt: string | undefined, now: Date): string | null {
-  if (!measuredAt) {
-    return null;
-  }
-  const time = new Date(measuredAt);
-  if (Number.isNaN(time.getTime()) || now.getTime() - time.getTime() < TIRE_STALE_AFTER_HOURS * 3_600_000) {
-    return null;
-  }
-  const date = time.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
-  const clock = time.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  return `Gemessen ${date} ${clock}`;
 }
 
 const SERIES: { position: TirePosition; color: string }[] = [

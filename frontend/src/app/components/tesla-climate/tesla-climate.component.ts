@@ -3,6 +3,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, interval, startWith, switchMap } from 'rxjs';
 import { TeslaService } from '../../services/tesla.service';
+import { TeslaPanelHeaderComponent } from '../tesla-panel-header/tesla-panel-header.component';
+import { teslaUpdatedLabel } from '../../shared/tesla-view.util';
 import {
   TeslaClimateCommand,
   TeslaCommand,
@@ -42,7 +44,7 @@ import { TESLA_MODEL3_TOP_IMAGE, teslaHasTopView } from '../../shared/tesla-open
 @Component({
   selector: 'app-tesla-climate',
   standalone: true,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, TeslaPanelHeaderComponent],
   templateUrl: './tesla-climate.component.html',
   styleUrls: ['./tesla-climate.component.scss']
 })
@@ -75,6 +77,11 @@ export class TeslaClimateComponent implements OnInit {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.clearTempTimer());
+  }
+
+  /** Last update of the car's state, shown in the card header. */
+  get updatedLabel(): string | null {
+    return teslaUpdatedLabel(this.status?.vehicle?.measuredAt, new Date());
   }
 
   get climate(): TeslaClimateState | undefined {

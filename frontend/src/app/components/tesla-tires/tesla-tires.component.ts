@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subscription, catchError, interval, startWith, switchMap } from 'rxjs';
+import { TeslaPanelHeaderComponent } from '../tesla-panel-header/tesla-panel-header.component';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
 import * as echarts from 'echarts/core';
 import { LineChart } from 'echarts/charts';
@@ -15,10 +16,10 @@ import {
   hasAnyPressure,
   recommendedLabel,
   tireHistoryChart,
-  tireStaleLabel,
   tireViews
 } from '../../shared/tesla-tires.util';
 import { TESLA_MODEL3_TOP_IMAGE } from '../../shared/tesla-openings.util';
+import { teslaUpdatedLabel } from '../../shared/tesla-view.util';
 
 echarts.use([LineChart, GridComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent,
   CanvasRenderer]);
@@ -32,7 +33,7 @@ echarts.use([LineChart, GridComponent, LegendComponent, MarkAreaComponent, MarkL
 @Component({
   selector: 'app-tesla-tires',
   standalone: true,
-  imports: [NgxEchartsDirective],
+  imports: [NgxEchartsDirective, TeslaPanelHeaderComponent],
   providers: [provideEchartsCore({ echarts })],
   templateUrl: './tesla-tires.component.html',
   styleUrls: ['./tesla-tires.component.scss']
@@ -77,8 +78,8 @@ export class TeslaTiresComponent implements OnInit {
     return `Warnung unter ${formatBar(this.tires?.lowPressureBar)}`;
   }
 
-  get staleLabel(): string | null {
-    return tireStaleLabel(this.tires?.measuredAt, this.now);
+  get updatedLabel(): string | null {
+    return teslaUpdatedLabel(this.tires?.measuredAt, this.now, 'Gemessen');
   }
 
   get hasHistoryPoints(): boolean {
