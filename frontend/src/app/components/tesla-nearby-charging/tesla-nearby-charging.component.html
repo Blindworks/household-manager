@@ -18,15 +18,15 @@
     } @else if (loadError) {
       <p class="tesla-nearby__error">{{ loadError }}</p>
     } @else if (!result) {
-      <p class="tesla-nearby__status">Supercharger und Ziel-Lader rund um das Auto, mit freien Plätzen. Antippen sendet das Ziel ans Auto.</p>
+      <p class="tesla-nearby__status">Supercharger und Ziel-Lader rund um das Auto, mit freien Plätzen. Antippen zeigt die Station auf der Karte, der Pfeil sendet sie als Ziel ans Auto.</p>
     } @else if (result.sites.length === 0) {
       <p class="tesla-nearby__status">Tesla meldet keine Ladestationen in der Nähe.</p>
     } @else {
       <ul class="tesla-nearby__list">
         @for (site of result.sites; track key(site)) {
-          <li>
-            <button type="button" class="tesla-nearby__site" [disabled]="sendingKey !== null"
-                    (click)="navigate(site)" [attr.aria-label]="'Ziel senden: ' + site.name">
+          <li class="tesla-nearby__row" [class.tesla-nearby__row--selected]="selectedKey === key(site)">
+            <button type="button" class="tesla-nearby__site" (click)="select(site)"
+                    [attr.aria-expanded]="selectedKey === key(site)" [attr.aria-label]="'Auf Karte zeigen: ' + site.name">
               <span class="material-symbols-outlined tesla-nearby__icon" aria-hidden="true">
                 {{ site.kind === 'SUPERCHARGER' ? 'bolt' : 'ev_charger' }}
               </span>
@@ -35,7 +35,10 @@
               <span class="tesla-nearby__badge" [class]="'tesla-nearby__badge tesla-nearby__badge--' + tone(site)">
                 {{ availability(site) }}
               </span>
-              <span class="material-symbols-outlined tesla-nearby__go" aria-hidden="true">
+            </button>
+            <button type="button" class="tesla-nearby__send" [disabled]="sendingKey !== null"
+                    (click)="navigate(site)" [attr.aria-label]="'Ziel senden: ' + site.name" title="Ans Auto senden">
+              <span class="material-symbols-outlined" aria-hidden="true">
                 {{ sendingKey === key(site) ? 'hourglass_top' : 'near_me' }}
               </span>
             </button>
@@ -43,6 +46,10 @@
         }
       </ul>
     }
+
+    <div class="tesla-nearby__map-area" [hidden]="!selectedSite">
+      <div #mapContainer class="tesla-nearby__map"></div>
+    </div>
 
     @if (sendError) {
       <p class="tesla-nearby__error">{{ sendError }}</p>
