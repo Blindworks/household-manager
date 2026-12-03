@@ -3,9 +3,8 @@
 // and the driver sits on the left, directly on the card without a backdrop. The box has the
 // rotated aspect ratio, so marker and hotspot percentages refer to the rotated view.
 
-// Width of the car on the large cards (climate, doors and windows) and on the compact tire card.
+// Width of the car on all cards (climate, doors and windows, tire pressure).
 $tesla-top-view-width: 10rem;
-$tesla-top-view-width-compact: 5rem;
 
 @mixin box($width: $tesla-top-view-width) {
   position: relative;

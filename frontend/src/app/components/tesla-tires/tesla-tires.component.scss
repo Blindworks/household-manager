@@ -46,7 +46,7 @@
 
 .tesla-tires__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 10rem minmax(0, 1fr);
   grid-template-rows: auto auto;
   grid-template-areas:
     'fl car fr'
@@ -55,10 +55,11 @@
   gap: 1.5rem 1rem;
 }
 
-// Same top view as the climate and doors/windows cards, smaller between the tire values.
+// Same top view and size as the climate and doors/windows cards; the column fits it exactly.
 .tesla-tires__car {
   grid-area: car;
-  @include tesla-top-view.box(tesla-top-view.$tesla-top-view-width-compact);
+  @include tesla-top-view.box;
+  max-width: 100%;
 }
 
 .tesla-tires__car-image {
