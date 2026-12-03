@@ -5,6 +5,7 @@ import { catchError, tap } from 'rxjs/operators';
 import {
   TeslaClimateCommand,
   TeslaCommand,
+  TeslaAddressSuggestion,
   TeslaDestinationPlace,
   TeslaFleetSettingsUpdate,
   TeslaFleetStatus,
@@ -58,6 +59,12 @@ export class TeslaService {
   /** Saved places (names only) to send as navigation destination. */
   getDestinationPlaces(): Observable<TeslaDestinationPlace[]> {
     return this.http.get<TeslaDestinationPlace[]>(`${this.baseUrl}/navigation/places`).pipe(catchError(toError));
+  }
+
+  /** Address suggestions while typing a destination (no Tesla request). */
+  searchAddresses(query: string): Observable<TeslaAddressSuggestion[]> {
+    return this.http.get<TeslaAddressSuggestion[]>(`${this.baseUrl}/navigation/search`, { params: { q: query } })
+      .pipe(catchError(toError));
   }
 
   /** Sends a destination to the car's navigation (one command, wakes the car). */

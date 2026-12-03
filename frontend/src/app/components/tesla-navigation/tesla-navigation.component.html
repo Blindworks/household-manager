@@ -19,11 +19,31 @@
     }
 
     <form class="tesla-navigation__form" (ngSubmit)="sendAddress()">
-      <input class="tesla-navigation__input" type="text" name="address" [(ngModel)]="address"
-             [maxlength]="maxLength" placeholder="Adresse, z. B. Hauptstraße 1, Bad Vilbel"
+      <input class="tesla-navigation__input" type="text" name="address" [ngModel]="address"
+             (ngModelChange)="onAddressChange($event)"
+             [maxlength]="maxLength" placeholder="Adresse oder Ort suchen, z. B. Hauptstraße 1, Bad Vilbel"
              aria-label="Adresse" autocomplete="off">
       <button type="submit" class="tesla-navigation__send" [disabled]="!canSendAddress">An Auto senden</button>
     </form>
+
+    @if (suggestions.length > 0) {
+      <ul class="tesla-navigation__suggestions" aria-label="Adressvorschläge">
+        @for (suggestion of suggestions; track suggestion.label) {
+          <li>
+            <button type="button" class="tesla-navigation__suggestion" (click)="pick(suggestion)">
+              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+              {{ suggestion.label }}
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (searchFailed) {
+      <p class="tesla-navigation__hint">Adressvorschläge gerade nicht verfügbar.</p>
+    }
+
+    @if (selected) {
+      <div class="tesla-navigation__map" #mapContainer></div>
+    }
 
     @if (busy) {
       <p class="tesla-navigation__status">Wird gesendet …</p>

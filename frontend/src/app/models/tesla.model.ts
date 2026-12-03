@@ -248,6 +248,13 @@ export interface TeslaDestinationPlace {
   name: string;
 }
 
+/** One address suggestion while typing a destination (GET /v1/tesla/navigation/search). */
+export interface TeslaAddressSuggestion {
+  label: string;
+  latitude: number;
+  longitude: number;
+}
+
 /** Destination to send to the car: a free-text address, the id of a saved place or coordinates. */
 export type TeslaNavigationRequest =
   | { address: string }

@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import { TeslaNavigationComponent } from './tesla-navigation.component';
 import { TeslaService } from '../../services/tesla.service';
@@ -8,13 +8,15 @@ describe('TeslaNavigationComponent', () => {
   let fixture: ComponentFixture<TeslaNavigationComponent>;
   let service: jasmine.SpyObj<TeslaService>;
   let updates: ReplaySubject<TeslaStatus>;
+  const suggestion = { label: 'Frankfurter Straße 5, 61118 Bad Vilbel', latitude: 50.19, longitude: 8.74 };
 
   beforeEach(() => {
     updates = new ReplaySubject<TeslaStatus>(1);
-    service = jasmine.createSpyObj<TeslaService>('TeslaService', ['getDestinationPlaces', 'sendDestination'],
+    service = jasmine.createSpyObj<TeslaService>('TeslaService', ['getDestinationPlaces', 'sendDestination', 'searchAddresses'],
       { statusUpdates$: updates.asObservable() });
     service.getDestinationPlaces.and.returnValue(of([{ id: 7, name: 'Büro' }]));
     service.sendDestination.and.returnValue(of({ configured: true } as TeslaStatus));
+    service.searchAddresses.and.returnValue(of([suggestion]));
     TestBed.configureTestingModule({
       imports: [TeslaNavigationComponent],
       providers: [{ provide: TeslaService, useValue: service }]
@@ -63,4 +65,52 @@ describe('TeslaNavigationComponent', () => {
     fixture.detectChanges();
     expect(el('.tesla-navigation__error')?.textContent).toContain('nicht übernommen');
   });
+
+  it('suggests addresses after a pause and only from three characters', fakeAsync(() => {
+    updates.next({ configured: true } as TeslaStatus);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.onAddressChange('Fr');
+    tick(400);
+    expect(service.searchAddresses).not.toHaveBeenCalled();
+
+    component.onAddressChange('Frank');
+    component.onAddressChange('Frankfurter');
+    tick(400);
+    fixture.detectChanges();
+    expect(service.searchAddresses).toHaveBeenCalledOnceWith('Frankfurter');
+    expect(el('.tesla-navigation__suggestion')?.textContent).toContain('Frankfurter Straße 5');
+  }));
+
+  it('shows the picked address on a map and sends it as coordinates', fakeAsync(() => {
+    updates.next({ configured: true, vehicle: { latitude: 50.2, longitude: 8.7 } } as TeslaStatus);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.onAddressChange('Frankfurter');
+    tick(400);
+    fixture.detectChanges();
+    (el('.tesla-navigation__suggestion') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el('.tesla-navigation__suggestions')).toBeNull();
+    expect(el('.tesla-navigation__map')).not.toBeNull();
+
+    component.sendAddress();
+    expect(service.sendDestination).toHaveBeenCalledOnceWith(
+      { latitude: 50.19, longitude: 8.74, name: 'Frankfurter Straße 5, 61118 Bad Vilbel' });
+
+    component.onAddressChange('Frankfurter Straße 7');
+    fixture.detectChanges();
+    expect(el('.tesla-navigation__map')).toBeNull();
+    tick(400);
+  }));
+
+  it('hints when suggestions are unavailable', fakeAsync(() => {
+    updates.next({ configured: true } as TeslaStatus);
+    fixture.detectChanges();
+    service.searchAddresses.and.returnValue(throwError(() => new Error('down')));
+    fixture.componentInstance.onAddressChange('Berlin');
+    tick(400);
+    fixture.detectChanges();
+    expect(el('.tesla-navigation__hint')?.textContent).toContain('nicht verfügbar');
+  }));
 });

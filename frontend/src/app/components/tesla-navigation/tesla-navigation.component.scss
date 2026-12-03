@@ -1,3 +1,5 @@
+@use '../../shared/styles/tesla-map';
+
 // Colours only via lumina tokens (provided by the /tesla page).
 :host {
   display: block;
@@ -94,4 +96,73 @@
 .tesla-navigation__error {
   margin: 0;
   color: var(--error, #ffb4ab);
+}
+
+.tesla-navigation__suggestions {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--card-border);
+  border-radius: 0.75rem;
+  background: var(--surface-raised, var(--surface-solid));
+}
+
+.tesla-navigation__suggestion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(var(--tint-rgb, 255, 255, 255), 0.08);
+  }
+
+  .material-symbols-outlined {
+    flex: none;
+    font-size: 1.1rem;
+    color: var(--on-surface-variant);
+  }
+}
+
+.tesla-navigation__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+
+.tesla-navigation__map {
+  height: 15rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: tesla-map.$map-placeholder;
+}
+
+// Map look shared with the other Tesla maps (shared/styles/_tesla-map.scss).
+:host ::ng-deep {
+  @include tesla-map.dark-leaflet;
+  @include tesla-map.tesla-marker;
+
+  .tesla-destination-marker {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    .material-symbols-outlined {
+      font-size: 36px;
+      font-variation-settings: 'FILL' 1;
+      color: #3e6ae1;
+      filter: drop-shadow(0 0 1px #ffffff) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    }
+  }
 }
