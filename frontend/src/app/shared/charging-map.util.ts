@@ -3,6 +3,7 @@ import { ChargePoint, ChargingStation } from '../models/charging.model';
 import {
   formatOccupiedDuration, formatPower, formatPrice, stationTone, superchargerMeta
 } from './charging-status.util';
+import { SuperchargerAvailability } from './supercharger-availability.util';
 
 /**
  * Marker-Icon einer Ladesaeule: farbiger Kreis mit der Zahl freier Ladepunkte, Stern bei
@@ -46,9 +47,13 @@ export function stationIcon(station: ChargingStation, shape: MarkerShape = 'dot'
  * (Leaflet rendert Popups ausserhalb der Komponenten-Kapselung). Alle Texte der Quelle
  * werden escaped - Betreiber- und Adresstexte kommen von einem Fremdsystem.
  */
-export function stationPopupText(station: ChargingStation, now: Date = new Date()): string {
+export function stationPopupText(
+  station: ChargingStation,
+  now: Date = new Date(),
+  availability?: SuperchargerAvailability
+): string {
   if (station.supercharger) {
-    return superchargerPopupText(station);
+    return superchargerPopupText(station, availability);
   }
   const tone = stationTone(station);
   const facts = [
@@ -74,8 +79,8 @@ export function stationPopupText(station: ChargingStation, now: Date = new Date(
 }
 
 /** Supercharger: Name, Adresse und eine Zeile Standortdaten - keine Freizahl, die gibt es nicht. */
-function superchargerPopupText(station: ChargingStation): string {
-  const meta = superchargerMeta(station) + (station.teslaOnly ? ' · nur Tesla' : '');
+function superchargerPopupText(station: ChargingStation, availability?: SuperchargerAvailability): string {
+  const meta = superchargerMeta(station, availability) + (station.teslaOnly ? ' · nur Tesla' : '');
   return `<div class="charging-popup">`
     + `<div class="charging-popup__title">${escapeHtml(station.name)}</div>`
     + (station.address ? `<div class="charging-popup__subtitle">${escapeHtml(station.address)}</div>` : '')
