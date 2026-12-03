@@ -106,6 +106,33 @@ describe('TeslaClimateComponent', () => {
     expect(fixture.nativeElement.querySelector('.tesla-climate__error').textContent).toContain('Auto nicht erreichbar');
   });
 
+  describe('climate', () => {
+    function withClimate(on: boolean): TeslaStatus {
+      const base = status({});
+      return { ...base, vehicle: { ...base.vehicle!, climateOn: on } } as TeslaStatus;
+    }
+
+    it('switches the climate on when it is off', () => {
+      create(withClimate(false));
+      tesla.sendCommand.and.returnValue(of(withClimate(true)));
+
+      click('climate');
+
+      expect(tesla.sendCommand).toHaveBeenCalledOnceWith('START_CLIMATE');
+      expect(fixture.nativeElement.querySelector('[data-control="climate"]').classList)
+        .toContain('tesla-climate__btn--active');
+    });
+
+    it('switches the climate off when it is on', () => {
+      create(withClimate(true));
+      tesla.sendCommand.and.returnValue(of(withClimate(false)));
+
+      click('climate');
+
+      expect(tesla.sendCommand).toHaveBeenCalledOnceWith('STOP_CLIMATE');
+    });
+  });
+
   describe('defrost', () => {
     function withDefrost(on: boolean): TeslaStatus {
       const base = status({});

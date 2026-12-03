@@ -5,6 +5,7 @@ import { EMPTY, catchError, interval, startWith, switchMap } from 'rxjs';
 import { TeslaService } from '../../services/tesla.service';
 import {
   TeslaClimateCommand,
+  TeslaCommand,
   TeslaClimateState,
   TeslaCopTemperature,
   TeslaKeeperMode,
@@ -109,6 +110,11 @@ export class TeslaClimateComponent implements OnInit {
     this.topImageFailed = true;
   }
 
+  /** Whether the HVAC runs, unknown before a read. */
+  get climateOn(): boolean | undefined {
+    return this.status?.vehicle?.climateOn;
+  }
+
   /** Defrost state of the car (max heat on windscreen and windows), unknown before a read. */
   get defrostOn(): boolean | undefined {
     return this.status?.vehicle?.defrostOn;
@@ -162,14 +168,23 @@ export class TeslaClimateComponent implements OnInit {
     this.send('wheel', { action: 'STEERING_WHEEL_HEATER', on: !this.climate?.steeringWheelHeater });
   }
 
+  /** Same command as the climate button of the vehicle card (Tessie and Fleet). */
+  toggleClimate(): void {
+    this.sendVehicleCommand('climate', this.climateOn ? 'STOP_CLIMATE' : 'START_CLIMATE');
+  }
+
   /** Same command as the defrost button of the vehicle card (Tessie and Fleet). */
   toggleDefrost(): void {
+    this.sendVehicleCommand('defrost', this.defrostOn ? 'STOP_DEFROST' : 'START_DEFROST');
+  }
+
+  private sendVehicleCommand(control: string, command: TeslaCommand): void {
     if (this.busy) {
       return;
     }
     this.error = null;
-    this.busy = 'defrost';
-    this.service.sendCommand(this.defrostOn ? 'STOP_DEFROST' : 'START_DEFROST').subscribe({
+    this.busy = control;
+    this.service.sendCommand(command).subscribe({
       next: status => {
         this.busy = null;
         this.status = status;

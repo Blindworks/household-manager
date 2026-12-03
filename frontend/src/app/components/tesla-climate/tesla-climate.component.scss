@@ -185,8 +185,11 @@
   }
 }
 
-.tesla-climate__defrost {
-  align-self: center;
+.tesla-climate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 .tesla-climate__seat {

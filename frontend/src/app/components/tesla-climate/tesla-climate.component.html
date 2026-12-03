@@ -78,18 +78,35 @@
       </div>
     }
 
-    @if (defrostOn !== undefined) {
-      <button type="button" class="tesla-climate__btn tesla-climate__defrost"
-              [class.tesla-climate__btn--active]="defrostOn"
-              data-control="defrost" [disabled]="busy !== null" (click)="toggleDefrost()"
-              [attr.aria-pressed]="defrostOn">
-        @if (busy === 'defrost') {
-          <span class="tesla-climate__spinner" aria-hidden="true"></span>
-        } @else {
-          <span class="material-symbols-outlined" aria-hidden="true">ac_unit</span>
+    @if (climateOn !== undefined || defrostOn !== undefined) {
+      <div class="tesla-climate__actions">
+        @if (climateOn !== undefined) {
+          <button type="button" class="tesla-climate__btn"
+                  [class.tesla-climate__btn--active]="climateOn"
+                  data-control="climate" [disabled]="busy !== null" (click)="toggleClimate()"
+                  [attr.aria-pressed]="climateOn">
+            @if (busy === 'climate') {
+              <span class="tesla-climate__spinner" aria-hidden="true"></span>
+            } @else {
+              <span class="material-symbols-outlined" aria-hidden="true">mode_fan</span>
+            }
+            {{ climateOn ? 'Klima an' : 'Klima' }}
+          </button>
         }
-        {{ defrostOn ? 'Enteisen an' : 'Enteisen' }}
-      </button>
+        @if (defrostOn !== undefined) {
+          <button type="button" class="tesla-climate__btn"
+                  [class.tesla-climate__btn--active]="defrostOn"
+                  data-control="defrost" [disabled]="busy !== null" (click)="toggleDefrost()"
+                  [attr.aria-pressed]="defrostOn">
+            @if (busy === 'defrost') {
+              <span class="tesla-climate__spinner" aria-hidden="true"></span>
+            } @else {
+              <span class="material-symbols-outlined" aria-hidden="true">ac_unit</span>
+            }
+            {{ defrostOn ? 'Enteisen an' : 'Enteisen' }}
+          </button>
+        }
+      </div>
     }
 
     @if (!showTopView) {
