@@ -1,8 +1,10 @@
 @if (vehicle) {
   <article class="tesla-openings" [class.tesla-openings--busy]="busy !== null"
            [class.tesla-openings--photo]="showTopView || sideImageSrc">
-    <app-tesla-panel-header class="tesla-openings__head" icon="sensor_door" heading="Türen und Fenster"
-                            [stamp]="updatedLabel"></app-tesla-panel-header>
+    @if (!embedded) {
+      <app-tesla-panel-header class="tesla-openings__head" icon="sensor_door" heading="Türen und Fenster"
+                              [stamp]="updatedLabel"></app-tesla-panel-header>
+    }
     @if (showTopView) {
     <div class="tesla-openings__top" role="img" [attr.aria-label]="summary">
       <img class="tesla-openings__image" [src]="topImageSrc" alt="" (error)="onTopImageError()" />

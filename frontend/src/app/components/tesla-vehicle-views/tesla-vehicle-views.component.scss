@@ -1,0 +1,99 @@
+// Colours only via lumina tokens (inherited from the .lumina root / the Tesla page).
+:host {
+  display: block;
+}
+
+.tesla-vehicle-views {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-xl, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  color: var(--on-surface);
+
+  // The panels stay mounted (they keep polling), only the frame disappears without data.
+  &--empty {
+    display: none;
+  }
+}
+
+.tesla-vehicle-views__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+// Segmented control like the Tesla app: one rounded track, the active segment filled.
+.tesla-vehicle-views__tabs {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-full, 9999px);
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.08);
+  overflow-x: auto;
+}
+
+.tesla-vehicle-views__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: none;
+  color: var(--on-surface-variant);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  .material-symbols-outlined {
+    font-size: 1.15rem;
+  }
+
+  &:hover:not(.tesla-vehicle-views__tab--active) {
+    color: var(--text-strong);
+  }
+
+  &--active {
+    background: var(--btn-selected-bg, #3e6ae1);
+    color: var(--btn-selected-fg, #ffffff);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--btn-selected-bg, #3e6ae1);
+    outline-offset: 2px;
+  }
+}
+
+// Narrow screens: icons only, so the three tabs and the stamp fit.
+@media (max-width: 480px) {
+  .tesla-vehicle-views__tab-label {
+    display: none;
+  }
+}
+
+.tesla-vehicle-views__alert {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--error);
+}
+
+.tesla-vehicle-views__stamp {
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
+
+.tesla-vehicle-views__panel--hidden {
+  display: none;
+}

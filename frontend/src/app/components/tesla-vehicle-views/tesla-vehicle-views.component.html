@@ -1,0 +1,33 @@
+@let shownTabs = tabs(climate, openings, tires);
+@let view = active(shownTabs);
+<article class="tesla-vehicle-views" [class.tesla-vehicle-views--empty]="view === null">
+  <header class="tesla-vehicle-views__head">
+    <div class="tesla-vehicle-views__tabs" role="tablist" aria-label="Ansicht">
+      @for (tab of shownTabs; track tab.view) {
+        <button type="button" role="tab" class="tesla-vehicle-views__tab"
+                [class.tesla-vehicle-views__tab--active]="tab.view === view"
+                [attr.aria-selected]="tab.view === view" [attr.data-view]="tab.view"
+                (click)="select(tab.view)">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ tab.icon }}</span>
+          <span class="tesla-vehicle-views__tab-label">{{ tab.label }}</span>
+          @if (tab.view === 'tires' && tires.anyLow) {
+            <span class="tesla-vehicle-views__alert" aria-label="Reifendruck zu niedrig"></span>
+          }
+        </button>
+      }
+    </div>
+    @if (stamp(view, climate, openings, tires); as label) {
+      <span class="tesla-vehicle-views__stamp">{{ label }}</span>
+    }
+  </header>
+
+  <div class="tesla-vehicle-views__panel" [class.tesla-vehicle-views__panel--hidden]="view !== 'climate'">
+    <app-tesla-climate #climate [embedded]="true"></app-tesla-climate>
+  </div>
+  <div class="tesla-vehicle-views__panel" [class.tesla-vehicle-views__panel--hidden]="view !== 'openings'">
+    <app-tesla-openings #openings [embedded]="true"></app-tesla-openings>
+  </div>
+  <div class="tesla-vehicle-views__panel" [class.tesla-vehicle-views__panel--hidden]="view !== 'tires'">
+    <app-tesla-tires #tires [embedded]="true"></app-tesla-tires>
+  </div>
+</article>
