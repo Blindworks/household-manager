@@ -1,6 +1,8 @@
 @if (visible) {
   <article class="tesla-tires" [class.tesla-tires--low]="anyLow">
-    <app-tesla-panel-header icon="tire_repair" heading="Reifendruck" [stamp]="updatedLabel"></app-tesla-panel-header>
+    @if (!embedded) {
+      <app-tesla-panel-header icon="tire_repair" heading="Reifendruck" [stamp]="updatedLabel"></app-tesla-panel-header>
+    }
 
     <div class="tesla-tires__layout">
       @for (pos of ['FL', 'RL']; track pos) {

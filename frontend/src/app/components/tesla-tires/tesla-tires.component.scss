@@ -142,3 +142,12 @@
 .tesla-tires__error {
   color: var(--error);
 }
+
+// Inside the combined vehicle card the parent draws the frame.
+:host(.tesla-embedded) .tesla-tires {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}

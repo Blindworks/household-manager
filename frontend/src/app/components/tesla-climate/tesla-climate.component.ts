@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, HostBinding, Input, OnInit, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, interval, startWith, switchMap } from 'rxjs';
@@ -50,6 +50,8 @@ import { TESLA_MODEL3_TOP_IMAGE, teslaHasTopView } from '../../shared/tesla-open
 })
 export class TeslaClimateComponent implements OnInit {
   static readonly REFRESH_MS = 60_000;
+  /** Inside the combined vehicle card: no own frame and header, the parent card shows them. */
+  @Input() @HostBinding('class.tesla-embedded') embedded = false;
   static readonly TEMPERATURE_DEBOUNCE_MS = 1500;
 
   private readonly service = inject(TeslaService);

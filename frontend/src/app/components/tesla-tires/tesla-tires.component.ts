@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, HostBinding, Input, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subscription, catchError, interval, startWith, switchMap } from 'rxjs';
 import { TeslaPanelHeaderComponent } from '../tesla-panel-header/tesla-panel-header.component';
@@ -40,6 +40,8 @@ echarts.use([LineChart, GridComponent, LegendComponent, MarkAreaComponent, MarkL
 })
 export class TeslaTiresComponent implements OnInit {
   static readonly REFRESH_MS = 60_000;
+  /** Inside the combined vehicle card: no own frame and header, the parent card shows them. */
+  @Input() @HostBinding('class.tesla-embedded') embedded = false;
   readonly rangeOptions = [7, 30, 90];
   /** Same top view as the openings card, rotated in CSS so the front points up. */
   readonly topImage = TESLA_MODEL3_TOP_IMAGE;
