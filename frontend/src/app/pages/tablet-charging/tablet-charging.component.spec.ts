@@ -8,6 +8,8 @@ import { ChargingService } from '../../services/charging.service';
 import { LaundryService } from '../../services/laundry.service';
 import { ViewModeService } from '../../services/view-mode.service';
 import { WeatherService } from '../../services/weather.service';
+import { TeslaService } from '../../services/tesla.service';
+import { TeslaNearbyCharging } from '../../models/tesla.model';
 import { WeatherOverview } from '../../models/weather.model';
 import { ChargingForecast, ChargingSearchResponse, ChargingStationsResponse } from '../../models/charging.model';
 
@@ -16,6 +18,7 @@ describe('TabletChargingComponent', () => {
   let component: TabletChargingComponent;
   let chargingSpy: jasmine.SpyObj<ChargingService>;
   let weatherSpy: jasmine.SpyObj<WeatherService>;
+  let teslaSpy: jasmine.SpyObj<TeslaService>;
 
   const response: ChargingStationsResponse = {
     configured: true,
@@ -64,6 +67,8 @@ describe('TabletChargingComponent', () => {
     chargingSpy.getStations.and.returnValue(of(forecastResponse));
     chargingSpy.getForecast.and.returnValue(of(forecast));
     weatherSpy = jasmine.createSpyObj('WeatherService', ['getOverview']);
+    teslaSpy = jasmine.createSpyObj('TeslaService', ['findNearbyCharging']);
+    teslaSpy.findNearbyCharging.and.returnValue(of({ fetchedAt: '2026-09-19T12:00:00', cached: false, sites: [] }));
     weatherSpy.getOverview.and.returnValue(
       of({ current: { temperature: 18, icon: 1 } } as unknown as WeatherOverview));
 
@@ -74,6 +79,7 @@ describe('TabletChargingComponent', () => {
         { provide: ChargingService, useValue: chargingSpy },
         { provide: LaundryService, useValue: { getState: () => of({ status: 'idle', prompt: 'NONE', startedAt: null, predictedDryAt: null, estimatePaused: false, requiredLoad: 0 }) } },
         { provide: WeatherService, useValue: weatherSpy },
+        { provide: TeslaService, useValue: teslaSpy },
         { provide: AppearanceService, useValue: { isLight$: of(false) } }
       ]
     }).compileComponents();
@@ -219,6 +225,44 @@ describe('TabletChargingComponent', () => {
       expect(chargingSpy.getForecast).not.toHaveBeenCalled();
       expect(component.detailStationId).toBeNull();
       expect(component.selectedStationId).toBe('sc-7');
+    });
+
+    it('fragt beim Antippen die Belegung bei Tesla ab und zeigt sie in der Zeile', () => {
+      const answer: TeslaNearbyCharging = {
+        fetchedAt: '2026-09-19T12:00:00', cached: false,
+        sites: [{ kind: 'SUPERCHARGER', name: 'Pfungstadt', latitude: 50.0301, longitude: 8.0002,
+          distanceKm: 3, availableStalls: 4, totalStalls: 15, closed: false }]
+      };
+      teslaSpy.findNearbyCharging.and.returnValue(of(answer));
+
+      scRow().click();
+      fixture.detectChanges();
+
+      expect(teslaSpy.findNearbyCharging).toHaveBeenCalledTimes(1);
+      expect(scRow().textContent).toContain('4/15 frei (Tesla, 12:00)');
+      expect(scRow().getAttribute('data-tone')).toBe('free');
+    });
+
+    it('sagt, wenn Tesla den Standort nicht kennt (zu weit vom Auto)', () => {
+      scRow().click();
+      fixture.detectChanges();
+
+      expect(scRow().textContent).toContain('nur für Supercharger in der Nähe des Autos');
+      expect(scRow().getAttribute('data-tone')).toBe('unknown');
+    });
+
+    it('zeigt den Fehler der Tesla-Abfrage', () => {
+      teslaSpy.findNearbyCharging.and.returnValue(throwError(() => new Error('Tesla direkt fehlt')));
+
+      scRow().click();
+      fixture.detectChanges();
+
+      expect(scRow().textContent).toContain('Belegung nicht abrufbar: Tesla direkt fehlt');
+    });
+
+    it('fragt Tesla nicht beim Antippen anderer Stationen', () => {
+      component.select('other');
+      expect(teslaSpy.findNearbyCharging).not.toHaveBeenCalled();
     });
 
     it('nennt unter der Liste die Datenquelle, aber nur mit mindestens einem Supercharger', () => {

@@ -24,6 +24,10 @@ import { homeIcon, initialViewRadiusMeters, stationIcon, stationPopupText } from
 import { useLocalLeafletIcons } from '../../shared/leaflet-icons.util';
 import { SearchBox, SearchButtonState, searchButtonState } from '../../shared/charging-search.util';
 import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
+import { TeslaService } from '../../services/tesla.service';
+import {
+  SuperchargerAvailability, availabilityFrom, availabilityTone
+} from '../../shared/supercharger-availability.util';
 
 useLocalLeafletIcons();
 
@@ -44,6 +48,7 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
   private static readonly TICK_INTERVAL_MS = 60_000;
 
   private readonly chargingService = inject(ChargingService);
+  private readonly teslaService = inject(TeslaService);
   /** Ohne Tablet-Modus fehlt die feste Bildschirmhoehe der Hoehenkette - die Seite setzt dann selbst eine. */
   readonly viewMode = inject(ViewModeService);
 
@@ -61,6 +66,14 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
    */
   private loadedChargePoints = new Map<string, ChargePoint[]>();
   private loadingChargePoints = new Set<string>();
+  /**
+   * Supercharger-Belegung laut Tesla, je Station; abgefragt nur beim Antippen (jede Abfrage kostet
+   * und kann das Auto wecken), nie beim 60-s-Refresh. Bleibt bis zum naechsten Antippen stehen.
+   */
+  private superchargerAvailability = new Map<string, SuperchargerAvailability>();
+  private teslaRequest: Subscription | null = null;
+  /** Angetippte Supercharger, auf die die laufende Tesla-Abfrage antworten soll. */
+  private teslaPendingIds = new Set<string>();
   private homeLayer?: L.LayerGroup;
   private viewInitialized = false;
   /** Zuletzt sichtbarer Kartenausschnitt; null, solange die Karte noch nicht steht. */
@@ -131,6 +144,7 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
     this.searchRequest?.unsubscribe();
     this.forecastRequest?.unsubscribe();
     this.watchesRequest?.unsubscribe();
+    this.teslaRequest?.unsubscribe();
     this.map?.remove();
     this.map = undefined;
   }
@@ -289,6 +303,7 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
     this.selectedStationId = stationId;
     this.applySelectionToMarkers();
     this.loadChargePoints(stationId);
+    this.loadSuperchargerAvailability(stationId);
     const marker = this.markers.get(stationId);
     if (!marker || !this.map) {
       return;
@@ -444,6 +459,53 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
     });
   }
 
+  /**
+   * Fragt Tesla nach Superchargern in der Naehe des Autos und uebernimmt die Belegung des
+   * angetippten Standorts. Eine Antwort traegt alle Supercharger in der Naehe, deshalb werden
+   * die uebrigen bekannten Standorte gleich mit aktualisiert.
+   */
+  private loadSuperchargerAvailability(stationId: string): void {
+    const station = this.baseStations.find(s => s.stationId === stationId);
+    if (!station?.supercharger) {
+      return;
+    }
+    this.superchargerAvailability.set(stationId, { state: 'loading' });
+    this.teslaPendingIds.add(stationId);
+    this.refreshPopup(stationId);
+    if (this.teslaRequest) {
+      return;
+    }
+    this.teslaRequest = this.teslaService.findNearbyCharging().subscribe({
+      next: response => {
+        const pending = this.takePendingTeslaIds();
+        for (const candidate of this.baseStations.filter(s => s.supercharger)) {
+          const availability = availabilityFrom(candidate, response.sites, response.fetchedAt);
+          if (pending.has(candidate.stationId) || availability.state === 'ok') {
+            this.superchargerAvailability.set(candidate.stationId, availability);
+            this.refreshPopup(candidate.stationId);
+          }
+        }
+      },
+      error: (err: Error) => {
+        for (const id of this.takePendingTeslaIds()) {
+          this.superchargerAvailability.set(id, { state: 'error', message: err.message });
+          this.refreshPopup(id);
+        }
+      }
+    });
+  }
+
+  private takePendingTeslaIds(): Set<string> {
+    const pending = new Set(this.teslaPendingIds);
+    this.teslaPendingIds.clear();
+    this.teslaRequest = null;
+    return pending;
+  }
+
+  availabilityOf(station: ChargingStation): SuperchargerAvailability | undefined {
+    return this.superchargerAvailability.get(station.stationId);
+  }
+
   private reloadChargePoints(): void {
     [...this.loadedChargePoints.keys()].forEach(stationId => this.loadChargePoints(stationId));
   }
@@ -452,7 +514,7 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
     const marker = this.markers.get(stationId);
     const station = this.stations.find(s => s.stationId === stationId);
     if (marker && station) {
-      marker.setPopupContent(stationPopupText(station, this.now));
+      marker.setPopupContent(stationPopupText(station, this.now, this.availabilityOf(station)));
       // Die Zahl im Pin stammt aus der Umkreisliste; nach dem Nachladen zaehlt die frische.
       marker.setIcon(stationIcon(station, 'pin'));
       this.applySelectionToMarkers();
@@ -474,11 +536,11 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   superchargerText(station: ChargingStation): string {
-    return superchargerMeta(station);
+    return superchargerMeta(station, this.availabilityOf(station));
   }
 
   tone(station: ChargingStation): string {
-    return stationTone(station);
+    return station.supercharger ? availabilityTone(this.availabilityOf(station)) : stationTone(station);
   }
 
   pointTone(point: ChargePoint): string {
@@ -660,7 +722,7 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
     this.markers.clear();
     for (const station of this.stations) {
       const marker = L.marker([station.lat, station.lon], { icon: stationIcon(station, 'pin') })
-        .bindPopup(stationPopupText(station, this.now))
+        .bindPopup(stationPopupText(station, this.now, this.availabilityOf(station)))
         .on('click', () => this.select(station.stationId, { fromMap: true }))
         .addTo(this.markerLayer!);
       this.markers.set(station.stationId, marker);

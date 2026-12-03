@@ -1,4 +1,5 @@
 import { ChargePoint, ChargingStation } from '../models/charging.model';
+import { SuperchargerAvailability, availabilityText } from './supercharger-availability.util';
 
 /**
  * Einzige Definition von Farbe, Dauerformat und Sortierung der Ladesaeulen - Tablet und
@@ -14,13 +15,19 @@ export function stationTone(station: Pick<ChargingStation, 'free' | 'total' | 's
   return station.free > 0 ? 'free' : 'busy';
 }
 
-/** "15 Plätze · bis 250 kW · Belegung unbekannt" - alles, was ein Supercharger-Standort hergibt. */
-export function superchargerMeta(station: Pick<ChargingStation, 'total' | 'maxPowerKw'>): string {
+/**
+ * "15 Plätze · bis 250 kW · Belegung unbekannt" - alles, was ein Supercharger-Standort hergibt;
+ * nach einer Tesla-Abfrage steht deren Ergebnis statt "Belegung unbekannt" da.
+ */
+export function superchargerMeta(
+  station: Pick<ChargingStation, 'total' | 'maxPowerKw'>,
+  availability?: SuperchargerAvailability
+): string {
   const parts = [`${station.total} Plätze`];
   if (station.maxPowerKw !== undefined && station.maxPowerKw !== null) {
     parts.push(`bis ${Math.round(station.maxPowerKw)} kW`);
   }
-  parts.push('Belegung unbekannt');
+  parts.push(availability ? availabilityText(availability) : 'Belegung unbekannt');
   return parts.join(' · ');
 }
 
