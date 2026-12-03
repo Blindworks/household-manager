@@ -1,3 +1,5 @@
+@use '../../shared/styles/tesla-map';
+
 // Colours only via lumina tokens (provided by the /tesla page).
 :host {
   display: block;
@@ -66,9 +68,61 @@
   list-style: none;
 }
 
+.tesla-nearby__row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.tesla-nearby__row--selected .tesla-nearby__site {
+  border-color: var(--primary, #adc6ff);
+}
+
+.tesla-nearby__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.9rem;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.04);
+  color: var(--primary, #adc6ff);
+  cursor: pointer;
+
+  .material-symbols-outlined {
+    font-size: 1.3rem;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.tesla-nearby__map-area {
+  position: relative;
+  height: 16rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background: tesla-map.$map-placeholder;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.tesla-nearby__map {
+  position: absolute;
+  inset: 0;
+}
+
 .tesla-nearby__site {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.6rem;
   width: 100%;
@@ -86,8 +140,7 @@
   }
 }
 
-.tesla-nearby__icon,
-.tesla-nearby__go {
+.tesla-nearby__icon {
   font-size: 1.2rem;
   color: var(--on-surface-variant);
 }
@@ -137,8 +190,27 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .tesla-nearby__distance,
-  .tesla-nearby__go {
+  .tesla-nearby__distance {
     display: none;
+  }
+}
+
+// Map stays dark in both designs (Leaflet renders outside the encapsulation).
+:host ::ng-deep {
+  @include tesla-map.dark-leaflet;
+
+  .tesla-nearby-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e82127;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    box-shadow: 0 0 0 5px rgba(232, 33, 39, 0.25);
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
   }
 }

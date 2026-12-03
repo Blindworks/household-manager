@@ -65,11 +65,29 @@ describe('TeslaNearbyChargingComponent', () => {
     expect(el('.tesla-nearby__stamp')?.textContent).toContain('Stand 18:04');
   });
 
-  it('sends a tapped site as destination by coordinates', () => {
+  it('shows a tapped site on the map without sending it to the car', () => {
     showCard();
     (el('.tesla-nearby__search') as HTMLButtonElement).click();
     fixture.detectChanges();
+    expect((el('.tesla-nearby__map-area') as HTMLElement).hidden).toBeTrue();
+
     (el('.tesla-nearby__site') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(service.sendDestination).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.selectedSite?.name).toBe('Bad Vilbel');
+    expect((el('.tesla-nearby__map-area') as HTMLElement).hidden).toBeFalse();
+
+    (el('.tesla-nearby__site') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect((el('.tesla-nearby__map-area') as HTMLElement).hidden).toBeTrue();
+  });
+
+  it('sends a site as destination by coordinates only via the arrow button', () => {
+    showCard();
+    (el('.tesla-nearby__search') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (el('.tesla-nearby__send') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(service.sendDestination).toHaveBeenCalledOnceWith({ latitude: 50.21, longitude: 8.70, name: 'Bad Vilbel' });
