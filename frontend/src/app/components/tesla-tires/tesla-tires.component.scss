@@ -23,27 +23,6 @@
   }
 }
 
-.tesla-tires__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.tesla-tires__title {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-weight: 600;
-  font-size: 1.1rem;
-  color: var(--text-strong);
-}
-
-.tesla-tires__stale {
-  font-size: 0.85rem;
-  color: var(--on-surface-variant);
-}
-
 .tesla-tires__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 10rem minmax(0, 1fr);

@@ -1,14 +1,6 @@
 @if (visible) {
   <article class="tesla-tires" [class.tesla-tires--low]="anyLow">
-    <header class="tesla-tires__head">
-      <span class="tesla-tires__title">
-        <span class="material-symbols-outlined" aria-hidden="true">tire_repair</span>
-        Reifendruck
-      </span>
-      @if (staleLabel) {
-        <span class="tesla-tires__stale">{{ staleLabel }}</span>
-      }
-    </header>
+    <app-tesla-panel-header icon="tire_repair" heading="Reifendruck" [stamp]="updatedLabel"></app-tesla-panel-header>
 
     <div class="tesla-tires__layout">
       @for (pos of ['FL', 'RL']; track pos) {

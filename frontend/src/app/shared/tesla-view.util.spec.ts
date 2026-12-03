@@ -4,7 +4,8 @@ import {
   teslaCommandStillApplies,
   teslaRangeLabel,
   teslaStaleLabel,
-  teslaStatusItems
+  teslaStatusItems,
+  teslaUpdatedLabel
 } from './tesla-view.util';
 import { TeslaVehicle } from '../models/tesla.model';
 
@@ -72,5 +73,14 @@ describe('tesla-view.util', () => {
     expect(teslaStaleLabel('2026-11-27T08:50:00', now)).toBeNull();
     expect(teslaStaleLabel('2026-11-27T08:30:00', now)).toBe('Stand 08:30');
     expect(teslaStaleLabel('2026-11-26T18:05:00', now)).toBe('Stand 26.11. 18:05');
+  });
+
+  it('always names the last update for the card headers', () => {
+    const now = new Date('2026-11-27T09:00:00');
+    expect(teslaUpdatedLabel('2026-11-27T08:58:00', now)).toBe('Stand 08:58');
+    expect(teslaUpdatedLabel('2026-11-26T18:05:00', now, 'Gemessen')).toBe('Gemessen 26.11. 18:05');
+    expect(teslaUpdatedLabel('2026-11-03T07:04:00', now)).toBe('Stand 03.11. 07:04');
+    expect(teslaUpdatedLabel(undefined, now)).toBeNull();
+    expect(teslaUpdatedLabel('kaputt', now)).toBeNull();
   });
 });

@@ -1,0 +1,27 @@
+// Colours only via lumina tokens (inherited from the .lumina root).
+:host {
+  display: block;
+}
+
+.tesla-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tesla-panel-header__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-strong);
+}
+
+.tesla-panel-header__stamp {
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}

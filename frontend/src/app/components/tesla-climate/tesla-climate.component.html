@@ -1,6 +1,6 @@
 @if (climate; as c) {
   <section class="tesla-climate" [class.tesla-climate--busy]="busy !== null" aria-label="Klima">
-    <h2 class="tesla-climate__title">Klima</h2>
+    <app-tesla-panel-header icon="thermostat" heading="Klima" [stamp]="updatedLabel"></app-tesla-panel-header>
 
     @if (showTopView) {
       <div class="tesla-climate__car">

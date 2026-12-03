@@ -2,6 +2,8 @@ import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, interval, startWith, switchMap } from 'rxjs';
 import { TeslaService } from '../../services/tesla.service';
+import { TeslaPanelHeaderComponent } from '../tesla-panel-header/tesla-panel-header.component';
+import { teslaUpdatedLabel } from '../../shared/tesla-view.util';
 import { TeslaOpenings, TeslaStatus, TeslaVehicle } from '../../models/tesla.model';
 import {
   TeslaOpeningButton,
@@ -34,6 +36,7 @@ import {
 @Component({
   selector: 'app-tesla-openings',
   standalone: true,
+  imports: [TeslaPanelHeaderComponent],
   templateUrl: './tesla-openings.component.html',
   styleUrls: ['./tesla-openings.component.scss']
 })
@@ -52,6 +55,11 @@ export class TeslaOpeningsComponent implements OnInit {
   topImageFailed = false;
   /** Side image version that failed to load: drawing until the version changes */
   failedSideImageVersion: string | null = null;
+
+  /** Last update of the car's state, shown in the card header. */
+  get updatedLabel(): string | null {
+    return teslaUpdatedLabel(this.status?.vehicle?.measuredAt, new Date());
+  }
 
   get vehicle(): TeslaVehicle | undefined {
     return this.status?.configured ? this.status.vehicle : undefined;
