@@ -3,10 +3,13 @@
 // Colours only via lumina tokens (inherited from the .lumina root), so the panel works in
 // light and dark. Buttons are the light standard buttons (--btn-*), like the Tesla card.
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
 }
 
 .tesla-openings {
+  flex: 1 1 auto;
+  align-content: start;
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);
   grid-template-areas:

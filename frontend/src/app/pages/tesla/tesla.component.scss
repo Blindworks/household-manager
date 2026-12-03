@@ -53,6 +53,11 @@
   min-width: 0;
 }
 
+.tesla-page__card--stretch {
+  // Cards side by side in one row share its height.
+  align-self: stretch;
+}
+
 .tesla-page__card--wide {
   grid-column: 1 / -1;
 }
