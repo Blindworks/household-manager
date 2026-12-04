@@ -81,4 +81,13 @@ public interface MeterReadingRepository extends JpaRepository<MeterReading, Long
      * @return true if a reading exists, false otherwise
      */
     boolean existsByMeterTypeAndReadingDate(MeterType meterType, LocalDateTime readingDate);
+
+    /**
+     * Check if a reading of the given type exists at or after the given time.
+     *
+     * @param meterType the type of meter
+     * @param from      earliest reading date (inclusive)
+     * @return true if such a reading exists
+     */
+    boolean existsByMeterTypeAndReadingDateGreaterThanEqual(MeterType meterType, LocalDateTime from);
 }

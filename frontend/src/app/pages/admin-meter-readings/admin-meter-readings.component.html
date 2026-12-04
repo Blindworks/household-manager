@@ -1,0 +1,73 @@
+<div class="admin-meter-readings">
+  <h1>Zählerstände</h1>
+  <p class="admin-meter-readings__hint">
+    Zur Ablesezeit übernimmt der Household Manager den Stromzählerstand selbst aus dem Sensor.
+    Für die übrigen Zähler erscheint in der App ein Dialog, bis sie eingetragen sind
+    („Später“ blendet ihn eine Stunde aus).
+  </p>
+
+  @if (loadError()) {
+    <div class="admin-meter-readings__error" role="alert">{{ loadError() }}</div>
+  }
+
+  @if (settings(); as s) {
+    <form class="admin-meter-readings__form" (ngSubmit)="save()">
+      <div class="admin-meter-readings__grid">
+        <label class="admin-meter-readings__field">
+          <span>Wochentag</span>
+          <select name="dayOfWeek" [(ngModel)]="s.dayOfWeek">
+            @for (day of weekdays; track day.value) {
+              <option [value]="day.value">{{ day.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="admin-meter-readings__field">
+          <span>Uhrzeit</span>
+          <input type="time" name="time" [(ngModel)]="s.time" required>
+        </label>
+      </div>
+
+      <label class="admin-meter-readings__check">
+        <input type="checkbox" name="autoElectricity" [(ngModel)]="s.autoElectricity">
+        <span>Stromzählerstand automatisch eintragen</span>
+      </label>
+      <label class="admin-meter-readings__field">
+        <span>Sensor des Stromzählers (kWh)</span>
+        <input type="text" name="electricityEntityId" [(ngModel)]="s.electricityEntityId" required>
+      </label>
+      @if (electricity(); as e) {
+        <p class="admin-meter-readings__hint">
+          Aktuell:
+          @if (e.value !== null) { <strong>{{ e.value | number:'1.2-2':'de-DE' }} kWh</strong> }
+          @if (e.updatedAt) { · {{ e.updatedAt | date:'dd.MM. HH:mm' }} }
+          @if (e.problem) { <span class="admin-meter-readings__problem">· {{ e.problem }}</span> }
+        </p>
+      }
+
+      <fieldset class="admin-meter-readings__reminders">
+        <legend>Erinnern an</legend>
+        <label class="admin-meter-readings__check">
+          <input type="checkbox" name="remindGas" [(ngModel)]="s.remindGas">
+          <span>Gas</span>
+        </label>
+        <label class="admin-meter-readings__check">
+          <input type="checkbox" name="remindWater" [(ngModel)]="s.remindWater">
+          <span>Wasser</span>
+        </label>
+      </fieldset>
+      <p class="admin-meter-readings__hint">
+        Strom fragt der Dialog nur ab, wenn er nicht automatisch eingetragen wird oder 15 Minuten
+        nach der Ablesezeit noch fehlt (Sensor gestört).
+      </p>
+
+      <div class="admin-meter-readings__actions">
+        <button type="submit" [disabled]="saving()">Speichern</button>
+        @if (message()) {
+          <span class="admin-meter-readings__message" [class.admin-meter-readings__message--error]="messageIsError()">
+            {{ message() }}
+          </span>
+        }
+      </div>
+    </form>
+  }
+</div>

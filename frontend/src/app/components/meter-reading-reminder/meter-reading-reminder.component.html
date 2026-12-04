@@ -1,0 +1,27 @@
+@if (visible && reminder; as current) {
+  <div class="meter-reminder__backdrop">
+    <section class="meter-reminder" role="dialog" aria-modal="true" aria-label="Zählerstände eintragen">
+      <h2 class="meter-reminder__title">Zählerstände eintragen</h2>
+      <p class="meter-reminder__text">Bitte jetzt die Zählerstände ablesen und eintragen.</p>
+      <form class="meter-reminder__form" (ngSubmit)="save()">
+        @for (type of current.missing; track type) {
+          <label class="meter-reminder__field">
+            <span>{{ labels[type].label }} ({{ labels[type].unit }})</span>
+            <input type="number" inputmode="decimal" step="0.01" min="0" [name]="type"
+                   [(ngModel)]="values[type]" [disabled]="busy">
+            @if (lastValueText(type); as last) {
+              <small>Zuletzt: {{ last }}</small>
+            }
+          </label>
+        }
+        @if (error) {
+          <p class="meter-reminder__error" role="alert">{{ error }}</p>
+        }
+        <div class="meter-reminder__actions">
+          <button type="submit" class="meter-reminder__btn meter-reminder__btn--primary" [disabled]="!canSave">Speichern</button>
+          <button type="button" class="meter-reminder__btn" [disabled]="busy" (click)="later()">Später</button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
