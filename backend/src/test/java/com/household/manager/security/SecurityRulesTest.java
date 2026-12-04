@@ -1861,6 +1861,20 @@ class SecurityRulesTest {
 
     @Test
     @WithMockUser(roles = "KIOSK")
+    void kioskMayReadTheMeterReadingReminder() throws Exception {
+        mockMvc.perform(get("/v1/meter-readings/reminder")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void meterReadingScheduleSettingsAreForbiddenForMember() throws Exception {
+        mockMvc.perform(get("/v1/admin/meter-reading-schedule/settings")).andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/admin/meter-reading-schedule/settings").with(csrf())
+                .contentType("application/json").content("{}")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
     void kioskDarfDenRegenradarVerlaufLesen() throws Exception {
         mockMvc.perform(get("/v1/rain-radar/forecast")).andExpect(status().isNotFound());
     }

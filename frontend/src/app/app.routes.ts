@@ -302,6 +302,13 @@ export const routes: Routes = [
     title: 'Modus-Schnellzugriff - Household Manager'
   },
   {
+    path: 'admin/meter-readings',
+    loadComponent: () => import('./pages/admin-meter-readings/admin-meter-readings.component')
+      .then(m => m.AdminMeterReadingsComponent),
+    canActivate: [adminGuard],
+    title: 'Zählerstände - Household Manager'
+  },
+  {
     path: 'admin/washer-dryer',
     loadComponent: () => import('./pages/admin-washer-dryer/admin-washer-dryer.component')
       .then(m => m.AdminWasherDryerComponent),
