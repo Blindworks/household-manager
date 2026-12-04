@@ -27,6 +27,15 @@
 
     @if (isMobileMenuOpen()) {
       <nav class="header__nav header__nav--mobile">
+        @if (auth.isMember()) {
+          <!-- Phone-only shortcut: the wall tablet has no header, the desktop nav keeps it under Haushalt. -->
+          <a routerLink="/communicator"
+             class="header__communicator"
+             (click)="closeSubmenu(); closeMobileMenu()">
+            <span class="material-symbols-outlined" aria-hidden="true">mic</span>
+            Communicator
+          </a>
+        }
         <ng-container *ngTemplateOutlet="navList; context: { mobile: true }"></ng-container>
         <ng-container *ngTemplateOutlet="userBox"></ng-container>
       </nav>

@@ -91,6 +91,25 @@
     }
   }
 
+  &__communicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    margin: 0 var(--spacing-md) var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 600;
+    font-size: var(--font-size-lg);
+    text-decoration: none;
+
+    .material-symbols-outlined {
+      font-size: 1.5rem;
+    }
+  }
+
   &__nav-list {
     list-style: none;
     display: flex;

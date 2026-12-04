@@ -86,4 +86,20 @@ describe('HeaderComponent', () => {
     const el = loginAs('KIOSK');
     expect(topLabels(el)).toEqual(['Home', 'Haushalt', 'Energie', 'Umwelt', 'Smart Home', 'Tesla']);
   });
+  it('shows the Communicator shortcut only in the phone menu, for members', () => {
+    const el = loginAs('MEMBER');
+    expect(el.querySelector('.header__communicator')).toBeNull();
+    component.toggleMobileMenu();
+    fixture.detectChanges();
+    const link = el.querySelector('.header__nav--mobile .header__communicator');
+    expect(link?.getAttribute('href')).toBe('/communicator');
+    expect(el.querySelector('.header__nav--desktop .header__communicator')).toBeNull();
+  });
+
+  it('hides the Communicator shortcut for the kiosk role', () => {
+    const el = loginAs('KIOSK');
+    component.toggleMobileMenu();
+    fixture.detectChanges();
+    expect(el.querySelector('.header__communicator')).toBeNull();
+  });
 });
