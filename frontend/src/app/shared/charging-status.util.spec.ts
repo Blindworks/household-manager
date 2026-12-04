@@ -180,15 +180,28 @@ describe('charging-status.util', () => {
       expect(html).not.toContain('0,34');
     });
 
-    it('zeigt bei Superchargern Standortdaten statt frei/gesamt und markiert nur-Tesla', () => {
+    it('zeigt bei Superchargern ohne Tesla-Antwort einen Strich statt einer geratenen Freizahl', () => {
       const html = stationPopupText(station({
         name: 'Tesla Supercharger Pfungstadt', operator: 'Tesla', address: 'Hahnstr. 1, Pfungstadt',
         supercharger: true, teslaOnly: true, total: 15, free: 0, maxPowerKw: 250
       }));
       expect(html).toContain('Tesla Supercharger Pfungstadt');
-      expect(html).toContain('15 Plätze · bis 250 kW · Belegung unbekannt');
-      expect(html).toContain('nur Tesla');
-      expect(html).not.toContain('frei');
+      expect(html).toContain('–<small>/15</small>');
+      expect(html).toContain('charging-popup__value--unknown');
+      expect(html).toContain('250 kW');
+      expect(html).toContain('Belegung unbekannt · nur Tesla');
+      expect(html).not.toContain('Supercharger-Preis');
+    });
+
+    it('zeigt bei Superchargern die Tesla-Freizahl und den Preis aus den Einstellungen', () => {
+      const html = stationPopupText(station({
+        supercharger: true, total: 8, free: 0, maxPowerKw: 250, pricePerKwh: 0.52
+      }), NOW, { state: 'ok', available: 7, total: 8, closed: false, fetchedAt: '2026-12-04T07:49:00' });
+      expect(html).toContain('7<small>/8</small>');
+      expect(html).toContain('charging-popup__value--free');
+      expect(html).toContain('Supercharger-Preis');
+      expect(html).toContain('0,52');
+      expect(html).toContain('7/8 frei (Tesla, 07:49)');
     });
 
     it('laesst "nur Tesla" bei offenen Superchargern weg', () => {
@@ -227,6 +240,20 @@ describe('charging-status.util', () => {
     it('zeigt statt einer Freizahl einen Strich im neutralen Ton', () => {
       const icon = stationIcon(station({ supercharger: true, total: 15, free: 0 }), 'pin').options;
       expect(icon.className).toContain('charging-marker--unknown');
+      expect(icon.html as string).toContain('–');
+    });
+
+    it('zeigt nach Teslas Antwort die Freizahl in deren Farbe', () => {
+      const icon = stationIcon(station({ supercharger: true, total: 8, free: 0 }), 'pin',
+        { state: 'ok', available: 7, total: 8, closed: false, fetchedAt: '2026-12-04T07:49:00' }).options;
+      expect(icon.className).toContain('charging-marker--free');
+      expect(icon.html as string).toContain('>7<');
+    });
+
+    it('zeigt einen geschlossenen Supercharger belegt mit Strich', () => {
+      const icon = stationIcon(station({ supercharger: true, total: 8, free: 0 }), 'pin',
+        { state: 'ok', available: 3, total: 8, closed: true, fetchedAt: '2026-12-04T07:49:00' }).options;
+      expect(icon.className).toContain('charging-marker--busy');
       expect(icon.html as string).toContain('–');
     });
   });

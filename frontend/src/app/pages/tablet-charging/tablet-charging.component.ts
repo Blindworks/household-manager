@@ -516,7 +516,7 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
     if (marker && station) {
       marker.setPopupContent(stationPopupText(station, this.now, this.availabilityOf(station)));
       // Die Zahl im Pin stammt aus der Umkreisliste; nach dem Nachladen zaehlt die frische.
-      marker.setIcon(stationIcon(station, 'pin'));
+      marker.setIcon(stationIcon(station, 'pin', this.availabilityOf(station)));
       this.applySelectionToMarkers();
     }
   }
@@ -721,7 +721,7 @@ export class TabletChargingComponent implements OnInit, AfterViewInit, OnDestroy
     this.markerLayer!.clearLayers();
     this.markers.clear();
     for (const station of this.stations) {
-      const marker = L.marker([station.lat, station.lon], { icon: stationIcon(station, 'pin') })
+      const marker = L.marker([station.lat, station.lon], { icon: stationIcon(station, 'pin', this.availabilityOf(station)) })
         .bindPopup(stationPopupText(station, this.now, this.availabilityOf(station)))
         .on('click', () => this.select(station.stationId, { fromMap: true }))
         .addTo(this.markerLayer!);

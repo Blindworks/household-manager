@@ -5,6 +5,7 @@ import com.household.manager.model.entity.ChargingPointOccupancy;
 import com.household.manager.charging.forecast.ChargingForecast;
 import com.household.manager.charging.forecast.ChargingForecastService;
 import com.household.manager.charging.supercharger.SuperchargerCatalog;
+import com.household.manager.tesla.cost.TeslaCostSettingsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -40,6 +41,7 @@ public class ChargingQueryService {
     private final ChargingSnapshot snapshot;
     private final ChargingForecastService forecastService;
     private final SuperchargerCatalog superchargerCatalog;
+    private final TeslaCostSettingsService teslaCostSettings;
     private final Clock clock;
 
     public ChargingDtos.StationsResponse stations() {
@@ -50,6 +52,7 @@ public class ChargingQueryService {
         }
         double homeLat = settings.homeLatitude();
         double homeLon = settings.homeLongitude();
+        Double superchargerPrice = teslaCostSettings.current().superchargerPricePerKwh();
 
         Map<String, ChargingFavorite> favorites = new LinkedHashMap<>();
         favoriteService.list().forEach(f -> favorites.put(f.getStationId(), f));
@@ -66,7 +69,7 @@ public class ChargingQueryService {
                                 .map(s -> ChargingStationRows.area(s, homeLat, homeLon, false)),
                         ChargingAreaFilter.filterSites(superchargerCatalog.sites(), homeLat, homeLon,
                                         settings.radiusKm(), settings.minPowerKw()).stream()
-                                .map(s -> ChargingStationRows.supercharger(s, homeLat, homeLon)))
+                                .map(s -> ChargingStationRows.supercharger(s, homeLat, homeLon, superchargerPrice)))
                 .sorted(Comparator.comparingLong(ChargingDtos.StationResponse::distanceMeters))
                 .toList();
 

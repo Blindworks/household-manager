@@ -9,6 +9,7 @@ import com.household.manager.charging.forecast.ChargingForecast;
 import com.household.manager.charging.forecast.ChargingForecastService;
 import com.household.manager.charging.supercharger.SuperchargerCatalog;
 import com.household.manager.charging.supercharger.SuperchargerSite;
+import com.household.manager.tesla.cost.TeslaCostSettingsService;
 import org.mockito.Mock;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,6 +25,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -43,6 +45,8 @@ class ChargingQueryServiceTest {
     private ChargingForecastService forecastService;
     @Mock
     private SuperchargerCatalog superchargerCatalog;
+    @Mock
+    private TeslaCostSettingsService teslaCostSettings;
 
     private ChargingSnapshot snapshot;
     private ChargingQueryService service;
@@ -51,7 +55,9 @@ class ChargingQueryServiceTest {
     void setUp() {
         snapshot = new ChargingSnapshot();
         service = new ChargingQueryService(settingsService, favoriteService, tracker, snapshot,
-                forecastService, superchargerCatalog, Clock.fixed(NOW, BERLIN));
+                forecastService, superchargerCatalog, teslaCostSettings, Clock.fixed(NOW, BERLIN));
+        lenient().when(teslaCostSettings.current()).thenReturn(
+                new TeslaCostSettingsService.Values(null, null, null, 10, null, null));
     }
 
     @Test
@@ -170,10 +176,25 @@ class ChargingQueryServiceTest {
         assertThat(row.favorite()).isFalse();
         assertThat(row.chargePoints()).isNull();
         assertThat(row.pricePerKwh()).isNull();
+        assertThat(row.priceNote()).isNull();
         assertThat(row.forecast()).isNull();
         assertThat(row.supercharger()).isTrue();
         assertThat(row.teslaOnly()).isTrue();
         assertThat(row.distanceMeters()).isPositive();
+    }
+
+    @Test
+    void superchargerZeileTraegtDenPreisAusDenTeslaKosten() {
+        when(settingsService.getSettings()).thenReturn(new ChargingSettings(50.0, 8.0, 10.0, 0.0));
+        when(favoriteService.list()).thenReturn(List.of());
+        when(teslaCostSettings.current()).thenReturn(new TeslaCostSettingsService.Values(null, 0.52, null, 10, null, null));
+        when(superchargerCatalog.sites()).thenReturn(List.of(
+                sc("7", "Pfungstadt, Germany", "Pfungstadt", 50.03, 250, false)));
+
+        ChargingDtos.StationResponse row = service.stations().stations().get(0);
+
+        assertThat(row.pricePerKwh()).isEqualTo(0.52);
+        assertThat(row.priceNote()).isEqualTo(ChargingStationRows.SUPERCHARGER_PRICE_NOTE);
     }
 
     @Test
