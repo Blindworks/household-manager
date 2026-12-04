@@ -1,9 +1,9 @@
 import * as L from 'leaflet';
 import { ChargePoint, ChargingStation } from '../models/charging.model';
 import {
-  formatOccupiedDuration, formatPower, formatPrice, stationTone, superchargerMeta
+  formatOccupiedDuration, formatPower, formatPrice, stationTone
 } from './charging-status.util';
-import { SuperchargerAvailability } from './supercharger-availability.util';
+import { SuperchargerAvailability, availabilityText, availabilityTone } from './supercharger-availability.util';
 
 /**
  * Marker-Icon einer Ladesaeule: farbiger Kreis mit der Zahl freier Ladepunkte, Stern bei
@@ -27,9 +27,15 @@ export const MARKER_GEOMETRY: Record<MarkerShape, { size: [number, number]; anch
  * Die Klassen `charging-marker--*` stylt jede Seite in ihrer eigenen SCSS (Leaflet rendert
  * divIcons ausserhalb der Komponenten-Kapselung, deshalb per ::ng-deep).
  */
-export function stationIcon(station: ChargingStation, shape: MarkerShape = 'dot'): L.DivIcon {
-  const tone = stationTone(station);
-  const label = station.total > 0 && !station.supercharger ? String(station.free) : '–';
+export function stationIcon(
+  station: ChargingStation,
+  shape: MarkerShape = 'dot',
+  availability?: SuperchargerAvailability
+): L.DivIcon {
+  const tone = station.supercharger ? availabilityTone(availability) : stationTone(station);
+  const label = station.supercharger
+    ? superchargerFreeLabel(availability)
+    : station.total > 0 ? String(station.free) : '–';
   const geometry = MARKER_GEOMETRY[shape];
   return L.divIcon({
     className: `charging-marker charging-marker--${shape} charging-marker--${tone}`
@@ -78,13 +84,37 @@ export function stationPopupText(
     + `</div>`;
 }
 
-/** Supercharger: Name, Adresse und eine Zeile Standortdaten - keine Freizahl, die gibt es nicht. */
+/** Free stalls Tesla reported, '–' while unknown or closed. */
+function superchargerFreeLabel(availability?: SuperchargerAvailability): string {
+  return availability?.state === 'ok' && !availability.closed && availability.available !== null
+    ? String(availability.available) : '–';
+}
+
+/**
+ * Supercharger: same facts as an EnBW station (free stalls from Tesla once asked, power, the
+ * Supercharger price set under Admin → Tesla), then a status line saying where the count comes
+ * from. Without Tesla's answer the free count stays '–', never a guessed 0.
+ */
 function superchargerPopupText(station: ChargingStation, availability?: SuperchargerAvailability): string {
-  const meta = superchargerMeta(station, availability) + (station.teslaOnly ? ' · nur Tesla' : '');
+  const tone = availabilityTone(availability);
+  const total = availability?.state === 'ok' && availability.total !== null ? availability.total : station.total;
+  const facts = [
+    `<div class="charging-popup__fact"><span class="charging-popup__value charging-popup__value--${tone}">`
+      + `${superchargerFreeLabel(availability)}<small>/${total}</small></span><span class="charging-popup__label">frei</span></div>`,
+    `<div class="charging-popup__fact"><span class="charging-popup__value">${escapeHtml(formatPower(station.maxPowerKw))}`
+      + `</span><span class="charging-popup__label">Leistung</span></div>`
+  ];
+  if (station.pricePerKwh !== undefined && station.pricePerKwh !== null) {
+    facts.push(`<div class="charging-popup__fact"><span class="charging-popup__value">`
+      + `${escapeHtml(formatPrice(station.pricePerKwh))}</span><span class="charging-popup__label">Supercharger-Preis</span></div>`);
+  }
+  const status = (availability ? availabilityText(availability) : 'Belegung unbekannt')
+    + (station.teslaOnly ? ' · nur Tesla' : '');
   return `<div class="charging-popup">`
     + `<div class="charging-popup__title">${escapeHtml(station.name)}</div>`
     + (station.address ? `<div class="charging-popup__subtitle">${escapeHtml(station.address)}</div>` : '')
-    + `<div class="charging-popup__subtitle">${escapeHtml(meta)}</div>`
+    + `<div class="charging-popup__facts">${facts.join('')}</div>`
+    + `<div class="charging-popup__subtitle">${escapeHtml(status)}</div>`
     + `</div>`;
 }
 

@@ -20,13 +20,24 @@ final class ChargingStationRows {
                 distance, s.maxPowerKw(), null, null, s.total(), s.free(), favorite, null, null, null, null);
     }
 
-    /** Supercharger kennen nur den Standort: keine Belegung, kein Preis, keine Ladepunkte, kein Favorit. */
-    static ChargingDtos.StationResponse supercharger(SuperchargerSite s, double homeLat, double homeLon) {
+    /**
+     * Note on the Supercharger price: it is the flat price set under Admin → Tesla (cost settings), not a live
+     * price of the site - neither supercharge.info nor Tesla's nearby-charging answer carries one.
+     */
+    static final String SUPERCHARGER_PRICE_NOTE = "Preis aus Admin → Tesla";
+
+    /**
+     * Supercharger kennen nur den Standort: keine Belegung, keine Ladepunkte, kein Favorit. Der Preis ist der
+     * unter Admin → Tesla hinterlegte Supercharger-Preis ({@code null} = nicht gesetzt).
+     */
+    static ChargingDtos.StationResponse supercharger(SuperchargerSite s, double homeLat, double homeLon,
+                                                     Double pricePerKwh) {
         long distance = Math.round(ChargingAreaFilter.distanceMeters(homeLat, homeLon, s.lat(), s.lon()));
         return new ChargingDtos.StationResponse(ChargingQueryService.SUPERCHARGER_ID_PREFIX + s.id(),
                 "Tesla Supercharger " + place(s),
                 "Tesla", address(s), s.lat(), s.lon(), distance,
-                s.powerKw() == null ? null : s.powerKw().doubleValue(), null, null, s.stallCount(), 0, false, null,
+                s.powerKw() == null ? null : s.powerKw().doubleValue(), pricePerKwh,
+                pricePerKwh == null ? null : SUPERCHARGER_PRICE_NOTE, s.stallCount(), 0, false, null,
                 null, true, s.otherEvs() ? null : Boolean.TRUE);
     }
 

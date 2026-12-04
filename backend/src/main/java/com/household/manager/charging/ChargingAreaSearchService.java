@@ -1,6 +1,7 @@
 package com.household.manager.charging;
 
 import com.household.manager.charging.supercharger.SuperchargerCatalog;
+import com.household.manager.tesla.cost.TeslaCostSettingsService;
 import com.household.manager.model.entity.ChargingFavorite;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ public class ChargingAreaSearchService {
     private final ChargingSettingsService settingsService;
     private final ChargingFavoriteService favoriteService;
     private final SuperchargerCatalog superchargerCatalog;
+    private final TeslaCostSettingsService teslaCostSettings;
     private final ChargingSearchResults searchResults;
     private final Clock clock;
 
@@ -57,6 +59,7 @@ public class ChargingAreaSearchService {
 
         double homeLat = settings.homeLatitude();
         double homeLon = settings.homeLongitude();
+        Double superchargerPrice = teslaCostSettings.current().superchargerPricePerKwh();
         Set<String> favoriteIds = favoriteService.list().stream()
                 .map(ChargingFavorite::getStationId).collect(Collectors.toSet());
         List<ChargingDtos.StationResponse> rows = Stream.concat(
@@ -64,7 +67,7 @@ public class ChargingAreaSearchService {
                                 favoriteIds.contains(s.stationId()))),
                         ChargingAreaFilter.filterSitesInBox(superchargerCatalog.sites(), box,
                                         settings.minPowerKw()).stream()
-                                .map(s -> ChargingStationRows.supercharger(s, homeLat, homeLon)))
+                                .map(s -> ChargingStationRows.supercharger(s, homeLat, homeLon, superchargerPrice)))
                 .sorted(Comparator.comparingLong(ChargingDtos.StationResponse::distanceMeters))
                 .toList();
         return new ChargingDtos.SearchResponse(LocalDateTime.ofInstant(now, clock.getZone()), rows);

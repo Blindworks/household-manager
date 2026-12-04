@@ -1,6 +1,7 @@
 package com.household.manager.charging;
 
 import com.household.manager.charging.supercharger.SuperchargerCatalog;
+import com.household.manager.tesla.cost.TeslaCostSettingsService;
 import com.household.manager.charging.supercharger.SuperchargerSite;
 import com.household.manager.exception.TooManyRequestsException;
 import com.household.manager.model.entity.ChargingFavorite;
@@ -40,6 +41,8 @@ class ChargingAreaSearchServiceTest {
     private ChargingFavoriteService favoriteService;
     @Mock
     private SuperchargerCatalog superchargerCatalog;
+    @Mock
+    private TeslaCostSettingsService teslaCostSettings;
 
     private ChargingProperties properties;
     private ChargingSearchResults results;
@@ -52,7 +55,9 @@ class ChargingAreaSearchServiceTest {
         clock = new ChargingSearchResultsTest.MutableClock(NOW, BERLIN);
         results = new ChargingSearchResults(clock);
         service = new ChargingAreaSearchService(properties, source, settingsService, favoriteService,
-                superchargerCatalog, results, clock);
+                superchargerCatalog, teslaCostSettings, results, clock);
+        lenient().when(teslaCostSettings.current()).thenReturn(
+                new TeslaCostSettingsService.Values(null, 0.49, null, 10, null, null));
         lenient().when(settingsService.getSettings()).thenReturn(new ChargingSettings(50.0, 8.0, 10.0, 50.0));
         lenient().when(superchargerCatalog.sites()).thenReturn(List.of());
         lenient().when(favoriteService.list()).thenReturn(List.of());
@@ -188,6 +193,7 @@ class ChargingAreaSearchServiceTest {
                 .containsExactly("nah", "sc-7", "fern");
         assertThat(response.stations().get(0).distanceMeters()).isBetween(100L, 120L);
         assertThat(response.stations().get(1).supercharger()).isTrue();
+        assertThat(response.stations().get(1).pricePerKwh()).isEqualTo(0.49);
         assertThat(response.stations().get(1).name()).isEqualTo("Tesla Supercharger Mitte");
     }
 
