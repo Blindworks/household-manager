@@ -21,7 +21,7 @@ from REST `vehicle_data` polling. Consequences for every item below:
 - Field names marked `API` below are reference names; map each one to the
   actual `vehicle_data` key (e.g. `charge_state.battery_level`) when building it.
 
-Status: inventory as of 2026-11-29. Sources:
+Status: inventory as of 2026-11-29, checked against main on 2026-12-01. Sources:
 
 - Tessie API reference (`developer.tessie.com/reference`, full endpoint list)
 - Tessie help center, categories *Features* and *Integrations*
@@ -107,11 +107,11 @@ be checked against Tesla's current documentation when the item is implemented
 - [ ] **Flash lights / honk** — HHM: ❌ · Needs: CMD `flash_lights`, `honk_horn` · Effort: S
 - [x] **Map with live location** — HHM: ✅ (map in `/tablet/tesla`, from the regular poll) · Needs: API `Location`, `GpsHeading` · Effort: M
   Reuse Leaflet (`shared/leaflet-icons.util.ts`), heading arrow, "parked since".
-- [ ] **Tire pressure (TPMS)** — HHM: ❌ · Needs: API `TpmsPressureFl/Fr/Rl/Rr` + HHM history · Effort: M
+- [x] **Tire pressure (TPMS)** — HHM: ✅ (card "Reifen" on `/tesla`, threshold on Admin → Tesla, history 7/30/90 days; no CSV export on purpose) · Needs: API `TpmsPressureFl/Fr/Rl/Rr` + HHM history · Effort: M
   Tessie dashboard: four values on a car outline, 30-day history chart per
   tire with the recommended pressure and a tolerance band, CSV export.
   Warning threshold on an admin page.
-- [ ] **Odometer, software version, gear, speed** — HHM: ❌ · Needs: API `Odometer`, `Version`, `Gear`, `VehicleSpeed` · Effort: S
+- [ ] **Odometer, software version, gear, speed** — HHM: 🟡 (all read by the poll; software on the "Software" card, odometer/speed in "Zustandsverlauf", driving as entity; no live odometer/speed line on the status card) · Needs: API `Odometer`, `Version`, `Gear`, `VehicleSpeed` · Effort: S
 - [x] **Alerts / notifications** (via our Web Push + Telegram, configurable per alert on an admin page) — HHM: 🟡 (built 2026-11-29, Admin → Tesla → Warnungen; open items below) · Needs: API + HHM · Effort: L
   Tessie dashboard: one settings page with switches, split into General,
   Driving, Charging, Maintenance. Rebuild each as a built-in alert with its own
@@ -142,7 +142,7 @@ be checked against Tesla's current documentation when the item is implemented
     - [x] Brake caliper cleaning (yearly, winter regions)
     - [x] Cabin air filter (every 2 years)
     - [x] A/C desiccant bag (every 6 years)
-- [x] **Command result feedback and command log** — HHM: 🟡 · Needs: CMD responses + HHM · Effort: M
+- [x] **Command result feedback and command log** — HHM: ✅ (2026-11-30, card "Befehle" on `/tesla`, retention on Admin → Tesla) · Needs: CMD responses + HHM · Effort: M
   Map Vehicle Command Protocol errors (asleep, key missing, not allowed) to clear
   UI text; never 401 (auth interceptor). Tessie dashboard ("Activity → Commands"):
   table of every command with time, command, source (app, automation, schedule,
