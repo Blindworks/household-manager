@@ -20,8 +20,9 @@ export class TeslaChargesService {
   }
 
   /** Stores the price at the station of the session (favorites it if needed); null removes the price. */
-  setPrice(chargeId: number, pricePerKwh: number | null, note: string | null): Observable<TeslaChargeStation> {
-    return this.http.put<TeslaChargeStation>(`/api/v1/tesla/charges/${chargeId}/price`, { pricePerKwh, note })
+  setPrice(chargeId: number, pricePerKwh: number | null, note: string | null,
+           name: string | null): Observable<TeslaChargeStation> {
+    return this.http.put<TeslaChargeStation>(`/api/v1/tesla/charges/${chargeId}/price`, { pricePerKwh, note, name })
       .pipe(catchError(e => toError(e, 'Preis konnte nicht gespeichert werden.')));
   }
 }

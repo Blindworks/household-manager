@@ -88,7 +88,8 @@ public class ChargingQueryService {
 
         double lat = area.map(ChargingStation::lat).orElse(favorite.getLat());
         double lon = area.map(ChargingStation::lon).orElse(favorite.getLon());
-        String name = area.map(ChargingStation::name).orElse(favorite.getDisplayName());
+        String name = favorite.getCustomName() != null ? favorite.getCustomName()
+                : area.map(ChargingStation::name).orElse(favorite.getDisplayName());
         String operator = area.map(ChargingStation::operator).orElse(favorite.getOperator());
         String address = area.map(ChargingStation::address).orElse(null);
         long distance = Math.round(ChargingAreaFilter.distanceMeters(homeLat, homeLon, lat, lon));

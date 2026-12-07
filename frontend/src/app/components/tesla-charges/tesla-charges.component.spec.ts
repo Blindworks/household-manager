@@ -85,8 +85,9 @@ describe('TeslaChargesComponent', () => {
     expect(host.querySelector('.tesla-charges__station')?.textContent).toContain('In der Alböhn 9 · ELECTRA SAS · 8 m');
 
     fixture.componentInstance.priceInput = '0,59';
+    fixture.componentInstance.nameInput = ' Electra ';
     (host.querySelector('.tesla-charges__price-form button[type="submit"]') as HTMLButtonElement).click();
-    expect(service.setPrice).toHaveBeenCalledWith(2, 0.59, null);
+    expect(service.setPrice).toHaveBeenCalledWith(2, 0.59, null, 'Electra');
     expect(service.getCharges).toHaveBeenCalledTimes(2);
   });
 

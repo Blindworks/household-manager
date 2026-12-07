@@ -68,7 +68,7 @@ public class ChargingController {
     @GetMapping("/favorites")
     public ResponseEntity<List<ChargingDtos.FavoriteResponse>> favorites() {
         return ResponseEntity.ok(favoriteService.list().stream()
-                .map(f -> new ChargingDtos.FavoriteResponse(f.getStationId(), f.getDisplayName(), f.getOperator(),
+                .map(f -> new ChargingDtos.FavoriteResponse(f.getStationId(), f.effectiveName(), f.getOperator(),
                         f.getLat(), f.getLon()))
                 .toList());
     }

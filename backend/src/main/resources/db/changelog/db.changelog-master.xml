@@ -255,5 +255,6 @@
     <include file="db/changelog/changes/20261201-0149-drop-tesla-place-price-per-kwh.xml"/>
     <include file="db/changelog/changes/20261201-0150-drop-tesla-place-charger-power-kw.xml"/>
     <include file="db/changelog/changes/20261202-0151-extend-tesla-state-point.xml"/>
+    <include file="db/changelog/changes/20261207-0152-add-charging-favorite-custom-name.xml"/>
 
 </databaseChangeLog>

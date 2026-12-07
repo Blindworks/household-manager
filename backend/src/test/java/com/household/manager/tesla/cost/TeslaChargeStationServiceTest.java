@@ -82,7 +82,7 @@ class TeslaChargeStationServiceTest {
         when(source.searchArea(any(), anyDouble())).thenReturn(List.of(FAR));
 
         assertThat(service.station(2L).found()).isFalse();
-        assertThatThrownBy(() -> service.setPrice(2L, 0.59, null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.setPrice(2L, 0.59, null, null)).isInstanceOf(IllegalArgumentException.class);
         verify(favoriteService, never()).setDirectPrice(any(), any(), any());
     }
 
@@ -98,10 +98,11 @@ class TeslaChargeStationServiceTest {
             return null;
         }).when(favoriteService).setDirectPrice("3378031", 0.59, null);
 
-        TeslaChargeStationResponse result = service.setPrice(2L, 0.59, null);
+        TeslaChargeStationResponse result = service.setPrice(2L, 0.59, null, "Electra");
 
         verify(favoriteService).addStation(ELECTRA);
         verify(favoriteService).setDirectPrice(eq("3378031"), eq(0.59), eq(null));
+        verify(favoriteService).setCustomName("3378031", "Electra");
         assertThat(result.favorite()).isTrue();
         assertThat(result.pricePerKwh()).isEqualTo(0.59);
         verify(source, times(1)).searchArea(any(), anyDouble());

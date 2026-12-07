@@ -57,7 +57,7 @@ public class TeslaChargePricing {
 
     private ChargingFavoriteMatcher favoriteMatcher() {
         return new ChargingFavoriteMatcher(favoriteRepository.findAllByOrderByCreatedAtAscIdAsc().stream()
-                .map(f -> new ChargingFavoriteMatcher.Favorite(f.getStationId(), f.getDisplayName(), f.getLat(),
+                .map(f -> new ChargingFavoriteMatcher.Favorite(f.getStationId(), f.effectiveName(), f.getLat(),
                         f.getLon(), f.getDirectPricePerKwh() == null ? null : f.getDirectPricePerKwh().doubleValue(),
                         chargerPowerKw(f)))
                 .toList());

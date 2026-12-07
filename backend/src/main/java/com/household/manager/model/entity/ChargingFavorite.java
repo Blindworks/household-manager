@@ -53,4 +53,13 @@ public class ChargingFavorite {
 
     @Column(name = "direct_price_note", length = 60)
     private String directPriceNote;
+
+    /** Own name of the charger set by the user (e.g. "Aldi"); null = the name of the charging source. */
+    @Column(name = "custom_name", length = 60)
+    private String customName;
+
+    /** Name to show: the own name, else the name stored when favoriting. */
+    public String effectiveName() {
+        return customName != null && !customName.isBlank() ? customName : displayName;
+    }
 }
