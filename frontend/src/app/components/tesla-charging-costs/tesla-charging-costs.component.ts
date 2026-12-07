@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, Input, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, EMPTY, catchError, combineLatest, interval, startWith, switchMap } from 'rxjs';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
@@ -19,8 +19,7 @@ echarts.use([BarChart, GridComponent, LegendComponent, TooltipComponent, CanvasR
 
 /**
  * Charging costs of the Tesla (page /tesla): cost per week, month or year of the recorded charges, the savings
- * against a combustion car and the places charged at most (with price and charger power from Admin → Tesla →
- * Orte). Reloads every 10 min, a failed reload keeps the last values. Colours only via lumina tokens.
+ * against a combustion car and the places charged at most (price from the charging favorites or Admin → Tesla). Reloads every 10 min, a failed reload keeps the last values. Colours only via lumina tokens.
  */
 @Component({
   selector: 'app-tesla-charging-costs',
@@ -40,6 +39,9 @@ export class TeslaChargingCostsComponent implements OnInit {
   private readonly service = inject(TeslaCostService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly group$ = new BehaviorSubject<ChargingCostGroupOption>(CHARGING_COST_GROUPS[1]);
+
+  /** Inside the combined charging card: no own frame and title. */
+  @Input() embedded = false;
 
   readonly groups = CHARGING_COST_GROUPS;
   readonly euro = formatEuro;

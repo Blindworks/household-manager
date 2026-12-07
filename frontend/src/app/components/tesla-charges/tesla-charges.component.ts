@@ -1,18 +1,22 @@
-import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Input, OnInit, ViewChild, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 import { teslaMarkerHtml } from '../../shared/tesla-map.util';
 import { TeslaChargesService } from '../../services/tesla-charges.service';
-import { TeslaCharge, TeslaCharges } from '../../models/tesla-charges.model';
+import { TeslaCharge, TeslaChargeStation, TeslaCharges } from '../../models/tesla-charges.model';
 import {
-  chargeDayLabel, chargeFacts, chargePlaceLabel, chargeSocLabel, chargeTimeLabel, formatKwh
+  chargeCostLabel, chargeDayLabel, chargeFacts, chargePlaceLabel, chargePriceSourceLabel, chargeSocLabel,
+  chargeStationLabel, chargeTimeLabel, formatKwh
 } from '../../shared/tesla-charges.util';
+import { kindLabel } from '../../shared/tesla-cost.util';
 import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
 
 /**
  * Recorded charging sessions of the Tesla (own history, never a Tesla request): period 7/30/90
  * days, totals, one row per session; tapping a row shows the place on a map. Reloads every
  * 5 minutes; a failed reload keeps the last list. The map container is always in the DOM.
+ * The selected session shows its charging station; a price stored there (charging favorite) prices every
+ * session at that station.
  */
 @Component({
   selector: 'app-tesla-charges',
@@ -32,6 +36,9 @@ export class TeslaChargesComponent implements OnInit {
 
   @ViewChild('mapContainer') private mapContainer?: ElementRef<HTMLDivElement>;
 
+  /** Inside the combined charging card: no own frame and title. */
+  @Input() embedded = false;
+
   days = 30;
   data: TeslaCharges | null = null;
   error: string | null = null;
@@ -44,6 +51,18 @@ export class TeslaChargesComponent implements OnInit {
   readonly placeLabel = chargePlaceLabel;
   readonly socLabel = chargeSocLabel;
   readonly facts = chargeFacts;
+  readonly costLabel = chargeCostLabel;
+  readonly priceSourceLabel = chargePriceSourceLabel;
+  readonly stationLabel = chargeStationLabel;
+  readonly kindLabel = kindLabel;
+
+  station: TeslaChargeStation | null = null;
+  stationLoading = false;
+  stationError: string | null = null;
+  saving = false;
+  priceInput = '';
+  noteInput = '';
+  private stationRequest: Subscription | null = null;
 
   get charges(): TeslaCharge[] {
     return this.data?.charges ?? [];
@@ -59,6 +78,7 @@ export class TeslaChargesComponent implements OnInit {
     this.destroyRef.onDestroy(() => {
       clearInterval(timer);
       this.request?.unsubscribe();
+      this.stationRequest?.unsubscribe();
       this.map?.remove();
     });
   }
@@ -77,9 +97,70 @@ export class TeslaChargesComponent implements OnInit {
     this.select(this.selectedId === charge.id ? null : charge.id);
   }
 
+  savePrice(event: Event): void {
+    event.preventDefault();
+    const price = Number(String(this.priceInput).replace(',', '.'));
+    if (!this.priceInput || !Number.isFinite(price) || price <= 0 || price > 2) {
+      this.stationError = 'Bitte einen Preis zwischen 0 und 2 €/kWh eingeben.';
+      return;
+    }
+    this.storePrice(price, this.noteInput.trim() || null);
+  }
+
+  removePrice(): void {
+    this.storePrice(null, null);
+  }
+
+  private storePrice(price: number | null, note: string | null): void {
+    const id = this.selectedId;
+    if (id === null || this.saving) {
+      return;
+    }
+    this.saving = true;
+    this.service.setPrice(id, price, note).subscribe({
+      next: station => {
+        this.saving = false;
+        this.stationError = null;
+        this.applyStation(station);
+        this.load();
+      },
+      error: (error: Error) => {
+        this.saving = false;
+        this.stationError = error.message;
+      }
+    });
+  }
+
   private select(id: number | null): void {
     this.selectedId = id;
+    this.loadStation(id);
     setTimeout(() => this.renderPlace());
+  }
+
+  private loadStation(id: number | null): void {
+    this.stationRequest?.unsubscribe();
+    this.station = null;
+    this.stationError = null;
+    this.stationLoading = id !== null;
+    if (id === null) {
+      return;
+    }
+    this.stationRequest = this.service.getStation(id).subscribe({
+      next: station => {
+        this.stationLoading = false;
+        this.applyStation(station);
+      },
+      error: (error: Error) => {
+        this.stationLoading = false;
+        this.stationError = error.message;
+      }
+    });
+  }
+
+  private applyStation(station: TeslaChargeStation): void {
+    this.station = station;
+    this.priceInput = station.pricePerKwh != null ? String(station.pricePerKwh) : '';
+    this.noteInput = station.priceNote ?? '';
   }
 
   private load(): void {

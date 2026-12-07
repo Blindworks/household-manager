@@ -118,6 +118,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.activity.TeslaActivityController.class,
         com.household.manager.tesla.battery.TeslaBatteryController.class,
         com.household.manager.tesla.cost.TeslaCostController.class,
+        com.household.manager.tesla.cost.TeslaChargeStationController.class,
         com.household.manager.tesla.place.TeslaPlaceController.class,
         com.household.manager.tesla.range.TeslaRealRangeController.class,
         com.household.manager.tesla.consumption.TeslaConsumptionController.class,
@@ -198,6 +199,8 @@ class SecurityRulesTest {
     private com.household.manager.tesla.drive.TeslaDriveService teslaDriveService;
     @MockitoBean
     private com.household.manager.tesla.charge.TeslaChargeService teslaChargeService;
+    @MockitoBean
+    private com.household.manager.tesla.cost.TeslaChargeStationService teslaChargeStationService;
     @MockitoBean
     private com.household.manager.tesla.idle.TeslaIdleService teslaIdleService;
     @MockitoBean
@@ -571,6 +574,28 @@ class SecurityRulesTest {
     @WithMockUser(roles = "KIOSK")
     void teslaLadenInDerNaeheIstFuerKioskVerboten() throws Exception {
         mockMvc.perform(post("/v1/tesla/vehicle/nearby-charging").with(csrf())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaLadepreisSetzenIstFuerKioskVerboten() throws Exception {
+        mockMvc.perform(put("/v1/tesla/charges/1/price").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"pricePerKwh\":0.59}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaLadepreisSetzenIstFuerMemberErlaubt() throws Exception {
+        mockMvc.perform(put("/v1/tesla/charges/1/price").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"pricePerKwh\":0.59}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaLadestationLesenIstFuerKioskErlaubt() throws Exception {
+        mockMvc.perform(get("/v1/tesla/charges/1/station")).andExpect(status().isOk());
     }
 
     @Test

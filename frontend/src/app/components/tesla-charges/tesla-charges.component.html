@@ -1,9 +1,11 @@
-<article class="tesla-charges">
+<article class="tesla-charges" [class.tesla-charges--embedded]="embedded">
   <header class="tesla-charges__head">
-    <span class="tesla-charges__title">
-      <span class="material-symbols-outlined" aria-hidden="true">ev_station</span>
-      Ladevorgänge
-    </span>
+    @if (!embedded) {
+      <span class="tesla-charges__title">
+        <span class="material-symbols-outlined" aria-hidden="true">ev_station</span>
+        Ladevorgänge
+      </span>
+    }
     <div class="tesla-charges__ranges">
       @for (option of rangeOptions; track option) {
         <button type="button" class="tesla-charges__range" [class.tesla-charges__range--active]="option === days"
@@ -41,7 +43,10 @@
               }
               <small>{{ facts(charge).join(' · ') }}</small>
             </span>
-            <strong class="tesla-charges__energy">{{ formatKwh(charge.energyAddedKwh) }}</strong>
+            <span class="tesla-charges__energy">
+              <strong>{{ formatKwh(charge.energyAddedKwh) }}</strong>
+              <small [class.tesla-charges__cost--missing]="charge.cost == null">{{ costLabel(charge) }}</small>
+            </span>
           </button>
         </li>
       }
@@ -54,5 +59,54 @@
       <p class="tesla-charges__map-empty">Keine Position aufgezeichnet.</p>
     }
   </div>
+  @if (selected; as charge) {
+    <section class="tesla-charges__price" aria-label="Preis der Ladesäule">
+      @if (stationLoading) {
+        <p class="tesla-charges__empty">Suche Ladesäule …</p>
+      } @else if (stationError) {
+        <p class="tesla-charges__error">{{ stationError }}</p>
+      } @else if (station && station.chargeId === charge.id) {
+        @if (station.found) {
+          <p class="tesla-charges__station">
+            <span class="material-symbols-outlined" aria-hidden="true">ev_station</span>
+            {{ stationLabel(station) }}
+          </p>
+          <form class="tesla-charges__price-form" (submit)="savePrice($event)">
+            <label>
+              Preis €/kWh
+              <input type="number" name="price" min="0.001" max="2" step="0.001" inputmode="decimal"
+                     [value]="priceInput" (input)="priceInput = $any($event.target).value" placeholder="0,59">
+            </label>
+            <label>
+              Notiz
+              <input type="text" name="note" maxlength="60" [value]="noteInput"
+                     (input)="noteInput = $any($event.target).value" placeholder="z. B. Electra-App">
+            </label>
+            <button type="submit" [disabled]="saving">{{ saving ? 'Speichert …' : 'Preis speichern' }}</button>
+            @if (station.favorite && station.pricePerKwh != null) {
+              <button type="button" class="ghost" [disabled]="saving" (click)="removePrice()">Preis entfernen</button>
+            }
+          </form>
+          <p class="tesla-charges__hint">
+            @if (station.favorite) {
+              Der Preis gilt für alle Ladungen an dieser Ladesäule (Favorit unter „Laden“).
+            } @else {
+              Beim Speichern wird die Ladesäule als Favorit unter „Laden“ angelegt; der Preis gilt dann für alle
+              Ladungen dort.
+            }
+          </p>
+        } @else {
+          <p class="tesla-charges__hint">
+            Hier ist keine Ladesäule bekannt. Den Preis bitte unter Admin → Tesla für
+            „{{ kindLabel(station.kind) }}“ eintragen.
+          </p>
+        }
+        @if (priceSourceLabel(charge); as source) {
+          <p class="tesla-charges__hint">Berechnet mit: {{ source }}</p>
+        }
+      }
+    </section>
+  }
+
   <p class="tesla-charges__note">Zeiten auf das Abfrageintervall genau; sehr kurze Ladungen zwischen zwei Abfragen fehlen.</p>
 </article>
