@@ -239,46 +239,4 @@ class ChargingFavoriteServiceTest {
                 .isInstanceOf(com.household.manager.exception.ResourceNotFoundException.class);
         verify(repository, never()).save(any());
     }
-
-    @Test
-    void eigenerNameWirdGespeichertUndErsetztDenQuellnamen() {
-        ChargingFavorite favorite = storedFavorite();
-
-        service.setCustomName("S1", "  Aldi Süd ");
-
-        assertThat(favorite.getCustomName()).isEqualTo("Aldi Süd");
-        assertThat(favorite.effectiveName()).isEqualTo("Aldi Süd");
-        verify(repository).save(favorite);
-        verify(auditService).record("charging.favorite.name", "S1 -> Aldi Süd");
-    }
-
-    @Test
-    void leererNameEntferntDenEigenenNamen() {
-        ChargingFavorite favorite = storedFavorite();
-        favorite.setCustomName("Aldi Süd");
-
-        service.setCustomName("S1", "  ");
-
-        assertThat(favorite.getCustomName()).isNull();
-        assertThat(favorite.effectiveName()).isEqualTo("Aldi");
-        verify(auditService).record("charging.favorite.name", "S1 -> entfernt");
-    }
-
-    @Test
-    void unveraenderterNameSchreibtNichts() {
-        storedFavorite();
-
-        service.setCustomName("S1", null);
-
-        verify(repository, never()).save(any());
-        verify(auditService, never()).record(any(), any());
-    }
-
-    @Test
-    void zuLangerNameWirdAbgelehnt() {
-        assertThatThrownBy(() -> service.setCustomName("S1", "x".repeat(61)))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("60");
-        verify(repository, never()).save(any());
-    }
 }

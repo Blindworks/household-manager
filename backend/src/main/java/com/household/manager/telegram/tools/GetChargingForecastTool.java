@@ -76,8 +76,8 @@ public class GetChargingForecastTool implements AgentTool {
             return stationError(favorites, "Bitte eine Ladesaeule angeben.");
         }
         List<ChargingFavorite> matches = favorites.stream()
-                .filter(f -> f.effectiveName() != null
-                        && f.effectiveName().toLowerCase(Locale.ROOT).contains(query))
+                .filter(f -> f.getDisplayName() != null
+                        && f.getDisplayName().toLowerCase(Locale.ROOT).contains(query))
                 .toList();
         if (matches.size() != 1) {
             return stationError(favorites,
@@ -104,7 +104,7 @@ public class GetChargingForecastTool implements AgentTool {
     private Map<String, Object> describe(ChargingFavorite favorite, Optional<LocalTime> at) {
         String stationId = favorite.getStationId();
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("station", favorite.effectiveName());
+        out.put("station", favorite.getDisplayName());
         snapshot.details(stationId).ifPresent(details -> addCounts(out, details));
 
         Optional<ChargingForecast> forecast = forecastService.latest(stationId);

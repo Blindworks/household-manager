@@ -82,7 +82,7 @@ public class TeslaChargeStationService {
                 .flatMap(f -> favoriteRepository.findByStationId(f.stationId()));
         if (favorite.isPresent()) {
             ChargingFavorite f = favorite.get();
-            return new TeslaChargeStationResponse(chargeId, true, f.getStationId(), f.effectiveName(),
+            return new TeslaChargeStationResponse(chargeId, true, f.getStationId(), f.getDisplayName(),
                     f.getOperator(), null, distance(charge, f.getLat(), f.getLon()), true,
                     f.getDirectPricePerKwh() == null ? null : f.getDirectPricePerKwh().doubleValue(),
                     f.getDirectPriceNote(), priced.kind().name());
@@ -95,11 +95,10 @@ public class TeslaChargeStationService {
     }
 
     /**
-     * Stores price and own name (e.g. "Aldi") of the charge's station: favorites the station if needed, then sets
-     * its direct price ({@code null} removes it) and name (blank removes it).
-     * 400 when no station of the charging source lies near the charge.
+     * Stores the price of the charge's station: favorites the station if needed, then sets its direct price
+     * ({@code null} removes it). 400 when no station of the charging source lies near the charge.
      */
-    public TeslaChargeStationResponse setPrice(long chargeId, Double pricePerKwh, String note, String name) {
+    public TeslaChargeStationResponse setPrice(long chargeId, Double pricePerKwh, String note) {
         TeslaChargeStationResponse current = station(chargeId);
         if (!current.found()) {
             throw new IllegalArgumentException("Am Ort dieser Ladung ist keine Ladesäule bekannt. Den Preis bitte "
@@ -111,7 +110,6 @@ public class TeslaChargeStationService {
             favoriteService.addStation(station);
         }
         favoriteService.setDirectPrice(current.stationId(), pricePerKwh, note);
-        favoriteService.setCustomName(current.stationId(), name);
         lookups.remove(chargeId);
         return station(chargeId);
     }

@@ -62,7 +62,6 @@ export class TeslaChargesComponent implements OnInit {
   saving = false;
   priceInput = '';
   noteInput = '';
-  nameInput = '';
   private stationRequest: Subscription | null = null;
 
   get charges(): TeslaCharge[] {
@@ -100,10 +99,6 @@ export class TeslaChargesComponent implements OnInit {
 
   savePrice(event: Event): void {
     event.preventDefault();
-    if (!String(this.priceInput).trim() && this.nameInput.trim() && this.station?.pricePerKwh == null) {
-      this.storePrice(null, null);
-      return;
-    }
     const price = Number(String(this.priceInput).replace(',', '.'));
     if (!this.priceInput || !Number.isFinite(price) || price <= 0 || price > 2) {
       this.stationError = 'Bitte einen Preis zwischen 0 und 2 €/kWh eingeben.';
@@ -122,7 +117,7 @@ export class TeslaChargesComponent implements OnInit {
       return;
     }
     this.saving = true;
-    this.service.setPrice(id, price, note, this.nameInput.trim() || null).subscribe({
+    this.service.setPrice(id, price, note).subscribe({
       next: station => {
         this.saving = false;
         this.stationError = null;
@@ -166,7 +161,6 @@ export class TeslaChargesComponent implements OnInit {
     this.station = station;
     this.priceInput = station.pricePerKwh != null ? String(station.pricePerKwh) : '';
     this.noteInput = station.priceNote ?? '';
-    this.nameInput = station.favorite ? station.name ?? '' : '';
   }
 
   private load(): void {

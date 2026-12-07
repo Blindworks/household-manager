@@ -95,22 +95,6 @@ public class ChargingFavoriteService {
         auditService.record("charging.favorite.price", stationId + " -> " + price.toPlainString());
     }
 
-    /**
-     * Sets the own name of a favorite (e.g. "Aldi"); blank removes it. Unknown favorite: 404. At most 60 characters.
-     */
-    @Transactional
-    public void setCustomName(String stationId, String name) {
-        String clean = cleanText(name, MAX_NOTE_LENGTH, "Der Name");
-        ChargingFavorite favorite = repository.findByStationId(stationId).orElseThrow(() ->
-                new ResourceNotFoundException("Keine Favoritenstation: " + stationId));
-        if (java.util.Objects.equals(clean, favorite.getCustomName())) {
-            return;
-        }
-        favorite.setCustomName(clean);
-        repository.save(favorite);
-        auditService.record("charging.favorite.name", stationId + " -> " + (clean == null ? "entfernt" : clean));
-    }
-
     private static BigDecimal validPrice(Double input) {
         if (input == null) {
             return null;
@@ -128,16 +112,12 @@ public class ChargingFavoriteService {
     }
 
     private static String cleanNote(String note) {
-        return cleanText(note, MAX_NOTE_LENGTH, "Die Notiz");
-    }
-
-    private static String cleanText(String text, int maxLength, String label) {
-        if (text == null || text.isBlank()) {
+        if (note == null || note.isBlank()) {
             return null;
         }
-        String trimmed = text.trim();
-        if (trimmed.length() > maxLength) {
-            throw new IllegalArgumentException(label + " darf hoechstens " + maxLength + " Zeichen lang sein.");
+        String trimmed = note.trim();
+        if (trimmed.length() > MAX_NOTE_LENGTH) {
+            throw new IllegalArgumentException("Die Notiz darf hoechstens " + MAX_NOTE_LENGTH + " Zeichen lang sein.");
         }
         return trimmed;
     }
