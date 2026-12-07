@@ -1,6 +1,7 @@
 package com.household.manager.blaulicht.source;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.blaulicht.BlaulichtFixtures;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ParsersTest {
 
     private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
 
     @Test
     void rssFeedLiefertAlleEintraege() {

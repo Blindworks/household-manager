@@ -1,6 +1,6 @@
 package com.household.manager.tesla.alert;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.tesla.TeslaChargeDetails;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 
@@ -126,6 +126,6 @@ public final class TeslaAlertInputsParser {
             return null;
         }
         JsonNode value = node.get(field);
-        return value != null && value.isTextual() ? value.asText() : null;
+        return value != null && value.isString() ? value.asString() : null;
     }
 }

@@ -1,9 +1,9 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.household.manager.model.entity.DeviceType;
 import com.household.manager.model.entity.SmartDevice;
 import com.household.manager.repository.SmartDeviceRepository;
@@ -187,7 +187,7 @@ public class TapoDeviceService {
 
     private static String firstText(JsonNode node, String... fields) {
         for (String field : fields) {
-            String value = node.path(field).asText(null);
+            String value = node.path(field).asString(null);
             if (value != null && !value.isBlank()) return value;
         }
         return null;

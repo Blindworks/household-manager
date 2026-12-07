@@ -1,7 +1,7 @@
 package com.household.manager.tesla;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.service.ApplicationSettingsService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -21,7 +21,7 @@ class TeslaLastStateStoreTest {
 
     private final ApplicationSettingsService settings = mock(ApplicationSettingsService.class);
     private final TeslaLastStateStore store =
-            new TeslaLastStateStore(settings, new ObjectMapper().registerModule(new JavaTimeModule()));
+            new TeslaLastStateStore(settings, new JsonMapper());
 
     @Test
     void savedStateReadsBack() {

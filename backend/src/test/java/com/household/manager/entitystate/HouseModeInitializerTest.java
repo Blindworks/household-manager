@@ -1,6 +1,7 @@
 package com.household.manager.entitystate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.entitystate.mapper.EntityStateResponseMapper;
 import com.household.manager.model.entity.EntityState;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +35,7 @@ class HouseModeInitializerTest {
     @BeforeEach
     void setUp() {
         initializer = new HouseModeInitializer(entityStateService,
-                new EntityStateResponseMapper(new ObjectMapper()));
+                new EntityStateResponseMapper(new JsonMapper()));
     }
 
     private EntityState modeEntity(String entityId, String state, String attributes) {

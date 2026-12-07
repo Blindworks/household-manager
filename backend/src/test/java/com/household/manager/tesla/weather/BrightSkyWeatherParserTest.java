@@ -1,6 +1,7 @@
 package com.household.manager.tesla.weather;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -12,7 +13,7 @@ class BrightSkyWeatherParserTest {
 
     static TeslaWeatherSnapshot fixture(Instant fetchedAt) throws Exception {
         try (InputStream in = BrightSkyWeatherParserTest.class.getResourceAsStream("/tesla/brightsky-weather.json")) {
-            return BrightSkyWeatherParser.parse(new ObjectMapper().readTree(in), 50.2, 8.75, fetchedAt);
+            return BrightSkyWeatherParser.parse(new JsonMapper().readTree(in), 50.2, 8.75, fetchedAt);
         }
     }
 

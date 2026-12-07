@@ -1,6 +1,6 @@
 package com.household.manager.kasa;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Derives a Kasa device's capabilities from its own {@code system.get_sysinfo} response.

@@ -1,6 +1,7 @@
 package com.household.manager.presence;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.entitystate.EntityDomain;
 import com.household.manager.entitystate.EntitySource;
 import com.household.manager.entitystate.EntityStateService;
@@ -71,7 +72,7 @@ class PresencePollingServiceTest {
     @BeforeEach
     void setUp() {
         monitor = new PresenceMonitor();
-        objectMapper = new ObjectMapper();
+        objectMapper = new JsonMapper();
         service = new PresencePollingService(deviceRepository, userRepository, probe,
                 monitor, evaluator, entityStateService, objectMapper, CLOCK, PROBE_TIMEOUT_MS);
         // Nicht jeder Test erreicht reportPersonState fuer Person 5 (z. B. UNKNOWN

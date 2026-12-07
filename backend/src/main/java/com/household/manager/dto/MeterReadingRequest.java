@@ -1,6 +1,5 @@
 package com.household.manager.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.household.manager.model.entity.MeterType;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -55,7 +54,6 @@ public class MeterReadingRequest {
      * Format: ISO 8601 (yyyy-MM-dd'T'HH:mm:ss)
      */
     @NotNull(message = "Reading date is required")
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime readingDate;
 
     /**

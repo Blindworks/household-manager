@@ -1,6 +1,7 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.ai.AiException;
 import com.household.manager.ai.AiProperties;
 import com.household.manager.ai.AnthropicApiClient;
@@ -49,7 +50,7 @@ class CommunicatorAgentServiceTest {
     @Mock
     private CommunicatorSettingsService settings;
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     private final AiProperties ai = new AiProperties();
     private final CommunicatorTrace trace = CommunicatorTrace.text();
     private CommunicatorAgentService service;

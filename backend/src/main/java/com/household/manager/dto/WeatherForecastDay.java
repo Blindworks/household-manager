@@ -1,6 +1,5 @@
 package com.household.manager.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,7 +15,6 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class WeatherForecastDay {
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate date;
 
     private BigDecimal temperatureMin; // °C

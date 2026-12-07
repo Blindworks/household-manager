@@ -1,6 +1,7 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -37,7 +38,9 @@ class ApiCatalogTest {
             public RequestMappingHandlerMapping getObject() {
                 return mapping;
             }
-        }, new ObjectMapper().findAndRegisterModules());
+        }, JsonMapper.builder()
+                .findAndAddModules()
+                .build());
     }
 
     @Test

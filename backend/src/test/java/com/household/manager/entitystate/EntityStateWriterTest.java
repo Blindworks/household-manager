@@ -1,6 +1,7 @@
 package com.household.manager.entitystate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.EntityState;
 import com.household.manager.repository.EntityStateRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.core.JacksonException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -30,7 +32,7 @@ class EntityStateWriterTest {
 
     @BeforeEach
     void setUp() {
-        writer = new EntityStateWriter(repository, new ObjectMapper());
+        writer = new EntityStateWriter(repository, new JsonMapper());
         when(repository.save(any(EntityState.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 
@@ -125,8 +127,8 @@ class EntityStateWriterTest {
     void serializationFailureStoresNullAttributesButStillSavesState() {
         ObjectMapper failingMapper = mock(ObjectMapper.class);
         try {
-            when(failingMapper.writeValueAsString(any())).thenThrow(new com.fasterxml.jackson.core.JsonProcessingException("boom") {});
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            when(failingMapper.writeValueAsString(any())).thenThrow(new JacksonException("boom") {});
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
         EntityStateWriter failingWriter = new EntityStateWriter(repository, failingMapper);

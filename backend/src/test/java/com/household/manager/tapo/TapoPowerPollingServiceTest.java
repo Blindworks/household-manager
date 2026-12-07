@@ -1,7 +1,8 @@
 package com.household.manager.tapo;
 
 import com.household.manager.systemlog.SystemJobMonitor;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.entitystate.EntitySource;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.entitystate.EntityStateUpdate;
@@ -31,7 +32,7 @@ class TapoPowerPollingServiceTest {
 
     private static final String LAUFBAND_ID = "8022ABCDEF0123456789";
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JsonMapper();
 
     @Mock
     private SystemJobMonitor jobMonitor;

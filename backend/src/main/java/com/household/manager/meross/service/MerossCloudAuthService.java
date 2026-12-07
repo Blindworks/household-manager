@@ -1,8 +1,8 @@
 package com.household.manager.meross.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.household.manager.meross.config.MerossProperties;
 import com.household.manager.meross.dto.MerossCloudDevice;
 import com.household.manager.meross.dto.MerossCloudDevicesResponse;
@@ -120,12 +120,12 @@ public class MerossCloudAuthService {
             if (devListNode.isArray()) {
                 for (JsonNode node : devListNode) {
                     devices.add(new MerossCloudDevice(
-                            node.path("uuid").asText(""),
-                            node.path("devName").asText(""),
-                            node.path("deviceType").asText(""),
-                            node.path("onlineStatus").asText(""),
-                            node.path("domain").asText(""),
-                            node.path("reservedDomain").asText("")
+                            node.path("uuid").asString(""),
+                            node.path("devName").asString(""),
+                            node.path("deviceType").asString(""),
+                            node.path("onlineStatus").asString(""),
+                            node.path("domain").asString(""),
+                            node.path("reservedDomain").asString("")
                     ));
                 }
             }
@@ -264,11 +264,11 @@ public class MerossCloudAuthService {
             String message = readMessage(responseNode);
 
             JsonNode data = responseNode.path("data");
-            String token = data.path("token").asText("");
+            String token = data.path("token").asString("");
             String userId = readUserId(data);
-            String key = data.path("key").asText("");
-            String domain = data.path("domain").asText("");
-            String mqttDomain = data.path("mqttDomain").asText("");
+            String key = data.path("key").asString("");
+            String domain = data.path("domain").asString("");
+            String mqttDomain = data.path("mqttDomain").asString("");
             Integer mfaLockExpire = readMfaLockExpire(data);
 
             if (apiStatus != 0 || token.isEmpty()) {
@@ -358,9 +358,9 @@ public class MerossCloudAuthService {
     }
 
     private static String readUserId(JsonNode data) {
-        String userId = data.path("userid").asText("");
+        String userId = data.path("userid").asString("");
         if (userId.isEmpty()) {
-            userId = data.path("userId").asText("");
+            userId = data.path("userId").asString("");
         }
         return userId;
     }
@@ -374,9 +374,9 @@ public class MerossCloudAuthService {
     }
 
     private static String readMessage(JsonNode responseNode) {
-        String message = responseNode.path("info").asText("");
+        String message = responseNode.path("info").asString("");
         if (message.isEmpty()) {
-            message = responseNode.path("message").asText("");
+            message = responseNode.path("message").asString("");
         }
         return message;
     }

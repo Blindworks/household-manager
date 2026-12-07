@@ -1,6 +1,5 @@
 package com.household.manager.zigbee.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.household.manager.entitystate.EntityDomain;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,9 +19,7 @@ public class ZigbeeDeviceEntityResponse {
     private EntityDomain domain;
     private String state;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime lastChanged;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime lastUpdated;
 }

@@ -5,7 +5,6 @@ import com.household.manager.grocery.GroceryProperties;
 import com.household.manager.grocery.pricing.BaseUnit;
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -20,7 +19,7 @@ class LogoSourceTest {
     private final GroceryProperties properties = new GroceryProperties();
 
     private static String fixture() throws Exception {
-        return Files.readString(Path.of("src/test/resources/grocery/logo/angebote.html"), StandardCharsets.UTF_8);
+        return Files.readString(Path.of("src/test/resources/grocery/logo/angebote.html"));
     }
 
     private LogoSource source(FakeHttpTransport transport) {

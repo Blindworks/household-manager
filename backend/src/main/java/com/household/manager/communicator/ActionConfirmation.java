@@ -1,6 +1,6 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -33,7 +33,7 @@ class ActionConfirmation {
             return true;
         }
         if (LOCK_ACTIONS.equals(endpoint.path())) {
-            return body == null || !"LOCK".equals(body.path("action").asText());
+            return body == null || !"LOCK".equals(body.path("action").asString());
         }
         return !memberMay(endpoint.method(), path);
     }

@@ -1,7 +1,7 @@
 package com.household.manager.tesla.state;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.TeslaStatePoint;
 import com.household.manager.repository.TeslaStatePointRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
@@ -47,7 +47,9 @@ public class TeslaStateHistoryService {
     public TeslaStateHistoryService(TeslaStatePointRepository repository, Clock clock, ObjectMapper objectMapper) {
         this.repository = repository;
         this.clock = clock;
-        this.snapshotMapper = objectMapper.copy().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        this.snapshotMapper = objectMapper.rebuild()
+                .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(JsonInclude.Include.NON_NULL))
+                .build();
     }
 
     @EventListener

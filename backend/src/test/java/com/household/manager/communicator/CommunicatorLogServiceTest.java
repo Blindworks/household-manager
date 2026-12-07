@@ -1,6 +1,7 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.ai.AnthropicResponse;
 import com.household.manager.communicator.CommunicatorLogDtos.Row;
 import com.household.manager.model.entity.CommunicatorRequest;
@@ -26,7 +27,7 @@ import static org.mockito.Mockito.when;
 class CommunicatorLogServiceTest {
 
     private final CommunicatorRequestRepository repository = mock(CommunicatorRequestRepository.class);
-    private final CommunicatorLogService service = new CommunicatorLogService(repository, new ObjectMapper(),
+    private final CommunicatorLogService service = new CommunicatorLogService(repository, new JsonMapper(),
             Clock.fixed(Instant.parse("2026-11-25T11:00:00Z"), ZoneId.of("Europe/Berlin")));
 
     @Test
@@ -47,9 +48,9 @@ class CommunicatorLogServiceTest {
                 .containsExactly(2, 2, 1);
         assertThat(List.of(request.getInputTokens(), request.getOutputTokens(), request.getCacheReadTokens(),
                 request.getCacheWriteTokens())).containsExactly(30, 12, 900, 100);
-        var step = new ObjectMapper().readTree(request.getDetails()).path("steps").get(1);
+        var step = new JsonMapper().readTree(request.getDetails()).path("steps").get(1);
         assertThat(step.path("outputChars").asInt()).isEqualTo(5000);
-        assertThat(step.path("output").asText()).hasSizeLessThan(4100);
+        assertThat(step.path("output").asString()).hasSizeLessThan(4100);
     }
 
     @Test

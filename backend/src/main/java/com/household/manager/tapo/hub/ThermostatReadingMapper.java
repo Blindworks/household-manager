@@ -1,6 +1,6 @@
 package com.household.manager.tapo.hub;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.springframework.stereotype.Component;
 
 import java.nio.ByteBuffer;
@@ -37,17 +37,17 @@ public class ThermostatReadingMapper {
     }
 
     private boolean isThermostat(JsonNode child) {
-        String category = child.path("category").asText("").toLowerCase(Locale.ROOT);
-        String model = child.path("model").asText("").toUpperCase(Locale.ROOT);
+        String category = child.path("category").asString("").toLowerCase(Locale.ROOT);
+        String model = child.path("model").asString("").toUpperCase(Locale.ROOT);
         return category.contains("thermostat") || category.contains("trv") || model.startsWith("KE100");
     }
 
     private ThermostatReading toReading(JsonNode child) {
         Double targetTemp = number(child, "target_temp");
         return new ThermostatReading(
-                child.path("device_id").asText(),
-                decodeNickname(child.path("nickname").asText(null)),
-                "online".equalsIgnoreCase(child.path("status").asText("")),
+                child.path("device_id").asString(),
+                decodeNickname(child.path("nickname").asString(null)),
+                "online".equalsIgnoreCase(child.path("status").asString("")),
                 number(child, "current_temp"),
                 targetTemp,
                 deriveMode(child, targetTemp),
@@ -67,11 +67,11 @@ public class ThermostatReadingMapper {
 
     /** Unbekannte Werte von trv_state heizen nicht: lieber "kalt" anzeigen als ein geratenes "heizt". */
     private boolean isHeating(JsonNode child) {
-        if (isHeatingState(child.path("trv_state").asText(null))) {
+        if (isHeatingState(child.path("trv_state").asString(null))) {
             return true;
         }
         for (JsonNode state : child.path("trv_states")) {
-            if (isHeatingState(state.asText(null))) {
+            if (isHeatingState(state.asString(null))) {
                 return true;
             }
         }

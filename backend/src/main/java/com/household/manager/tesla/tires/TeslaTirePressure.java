@@ -1,6 +1,6 @@
 package com.household.manager.tesla.tires;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.util.EnumSet;
@@ -88,7 +88,7 @@ public record TeslaTirePressure(
             raw = value.asDouble();
         } else {
             try {
-                raw = Double.parseDouble(value.asText());
+                raw = Double.parseDouble(value.asString());
             } catch (NumberFormatException ex) {
                 return null;
             }
@@ -101,7 +101,7 @@ public record TeslaTirePressure(
 
     private static boolean isTrue(JsonNode node, String field) {
         JsonNode value = node.get(field);
-        return value != null && (value.isBoolean() ? value.asBoolean() : "true".equalsIgnoreCase(value.asText()));
+        return value != null && (value.isBoolean() ? value.asBoolean() : "true".equalsIgnoreCase(value.asString()));
     }
 
     private static Instant epochSeconds(JsonNode node, String field) {

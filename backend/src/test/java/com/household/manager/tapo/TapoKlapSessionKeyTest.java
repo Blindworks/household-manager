@@ -3,6 +3,7 @@ package com.household.manager.tapo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Modifier;
 import java.util.HexFormat;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -41,9 +42,9 @@ class TapoKlapSessionKeyTest {
     @DisplayName("Requests auf einer Verbindung sind serialisiert (gemeinsamer Socket)")
     void requestExecutionIsSerializedPerConnection() throws Exception {
         var method = TapoKlapDeviceConnection.class
-                .getDeclaredMethod("executeRequestInternal", com.fasterxml.jackson.databind.JsonNode.class,
+                .getDeclaredMethod("executeRequestInternal", tools.jackson.databind.JsonNode.class,
                         boolean.class, boolean.class);
-        assertEquals(true, java.lang.reflect.Modifier.isSynchronized(method.getModifiers()),
+        assertEquals(true, Modifier.isSynchronized(method.getModifiers()),
                 "Parallele Requests (z.B. info + energy) teilen sich den TCP-Socket und muessen serialisiert werden");
     }
 

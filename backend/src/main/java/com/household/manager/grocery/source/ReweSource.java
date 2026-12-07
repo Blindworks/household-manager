@@ -1,8 +1,8 @@
 package com.household.manager.grocery.source;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.grocery.Chain;
 import com.household.manager.grocery.GroceryProperties;
 import com.household.manager.grocery.pricing.BasePrice;
@@ -12,6 +12,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -41,7 +42,7 @@ public class ReweSource implements OfferSource, MarketSearch {
     private static final Pattern WEEK = Pattern.compile("(\\d{4})/(\\d{1,2})");
     private static final Pattern PRICE = Pattern.compile("(\\d+(?:[.,]\\d{1,2})?)");
     private static final Pattern CITY_AFTER_ZIP = Pattern.compile("\\b\\d{5}\\s+(.+)$");
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     private final GroceryHttp http;
     private final GroceryProperties properties;
@@ -105,7 +106,7 @@ public class ReweSource implements OfferSource, MarketSearch {
     List<MarketCandidate> parseMarkets(String json) {
         try {
             return marketsOf(MAPPER.readTree(json));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("REWE: Marktsuche nicht lesbar: {}", e.getMessage());
             return List.of();
         }
@@ -128,7 +129,7 @@ public class ReweSource implements OfferSource, MarketSearch {
     List<RawOffer> parseTiles(String json, String wwIdent) {
         try {
             return offersOf(MAPPER.readTree(json), wwIdent, null, null);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("REWE: Kachelantwort nicht lesbar: {}", e.getMessage());
             return List.of();
         }
@@ -193,14 +194,14 @@ public class ReweSource implements OfferSource, MarketSearch {
     private List<MarketCandidate> marketsOf(JsonNode tree) {
         List<MarketCandidate> markets = new ArrayList<>();
         for (JsonNode node : tree.path("markets")) {
-            String wwIdent = node.path("wwIdent").asText("");
+            String wwIdent = node.path("wwIdent").asString("");
             if (wwIdent.isEmpty()) {
                 continue;
             }
             JsonNode location = node.path("location");
-            markets.add(new MarketCandidate(Chain.REWE, wwIdent, node.path("name").asText("REWE"),
-                    node.path("street").asText("") + ", " + node.path("zipCode").asText("") + " "
-                            + node.path("city").asText(""),
+            markets.add(new MarketCandidate(Chain.REWE, wwIdent, node.path("name").asString("REWE"),
+                    node.path("street").asString("") + ", " + node.path("zipCode").asString("") + " "
+                            + node.path("city").asString(""),
                     location.path("latitude").isNumber() ? location.path("latitude").doubleValue() : null,
                     location.path("longitude").isNumber() ? location.path("longitude").doubleValue() : null,
                     null));
@@ -214,7 +215,7 @@ public class ReweSource implements OfferSource, MarketSearch {
             if (tile.has("error")) {
                 continue;
             }
-            parseTile(tile.path("id").asText(""), tile.path("content").asText(""), wwIdent, from, to)
+            parseTile(tile.path("id").asString(""), tile.path("content").asString(""), wwIdent, from, to)
                     .ifPresent(offers::add);
         }
         return offers;
@@ -300,7 +301,7 @@ public class ReweSource implements OfferSource, MarketSearch {
     private static JsonNode readTree(String json, String what) throws SourceFetchException {
         try {
             return MAPPER.readTree(json);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SourceFetchException("Antwort nicht lesbar (" + what + ")", e);
         }
     }

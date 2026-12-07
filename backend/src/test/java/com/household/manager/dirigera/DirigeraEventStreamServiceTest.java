@@ -1,6 +1,7 @@
 package com.household.manager.dirigera;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dirigera.client.DirigeraCertificateMismatchException;
 import com.household.manager.dirigera.client.DirigeraHttpClient;
 import com.household.manager.entitystate.EntityStateService;
@@ -26,7 +27,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -70,7 +70,7 @@ class DirigeraEventStreamServiceTest {
     }
 
     private DirigeraEventStreamService newService(boolean enabled) {
-        return new DirigeraEventStreamService(settings, http, new DirigeraEventParser(new ObjectMapper()),
+        return new DirigeraEventStreamService(settings, http, new DirigeraEventParser(new JsonMapper()),
                 new DirigeraEntityMapper(), registry, entityStates, pollingService, jobMonitor, clock, enabled, INTERVAL_MS);
     }
 

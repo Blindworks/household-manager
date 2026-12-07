@@ -1,6 +1,7 @@
 package com.household.manager.entitystate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dto.PowerConsumerResponse;
 import com.household.manager.entitystate.mapper.EntityStateResponseMapper;
 import com.household.manager.model.entity.EntityState;
@@ -32,7 +33,7 @@ class PowerConsumerQueryServiceTest {
     @BeforeEach
     void setUp() {
         service = new PowerConsumerQueryService(
-                entityStateRepository, new EntityStateResponseMapper(new ObjectMapper()));
+                entityStateRepository, new EntityStateResponseMapper(new JsonMapper()));
     }
 
     private EntityState sensor(EntitySource source, String ref, String name, String state, String attributes) {

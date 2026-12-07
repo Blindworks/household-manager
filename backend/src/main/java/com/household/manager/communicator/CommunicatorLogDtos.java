@@ -3,7 +3,7 @@ package com.household.manager.communicator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.ai.ClaudeModels;
 import com.household.manager.model.entity.CommunicatorRequest.Status;
 

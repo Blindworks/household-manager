@@ -1,8 +1,9 @@
 package com.household.manager.tapo.hub;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.household.manager.tapo.TapoAuthProtocol;
 import com.household.manager.tapo.TapoDeviceFactory;
 import com.household.manager.tapo.TapoException;
@@ -30,7 +31,7 @@ class TapoHubClientImplTest {
 
     private static final String HUB_IP = "192.168.1.50";
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JsonMapper();
     private TapoDeviceFactory factory;
     private TapoLocalDeviceConnection connection;
     private TapoHubClientImpl client;
@@ -70,9 +71,9 @@ class TapoHubClientImplTest {
 
         ArgumentCaptor<ObjectNode> params = ArgumentCaptor.forClass(ObjectNode.class);
         verify(connection).request(eq("control_child"), params.capture());
-        assertEquals("KE100-WOHNZIMMER", params.getValue().path("device_id").asText());
+        assertEquals("KE100-WOHNZIMMER", params.getValue().path("device_id").asString());
         JsonNode inner = params.getValue().path("requestData");
-        assertEquals("set_device_info", inner.path("method").asText());
+        assertEquals("set_device_info", inner.path("method").asString());
         assertEquals(21.5, inner.path("params").path("target_temp").asDouble());
     }
 

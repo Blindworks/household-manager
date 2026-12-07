@@ -4,7 +4,6 @@ import com.household.manager.blaulicht.source.PresseportalDetailParser;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -16,7 +15,7 @@ public final class BlaulichtFixtures {
 
     public static String read(String name) {
         try {
-            return Files.readString(Path.of("src/test/resources/blaulicht", name), StandardCharsets.UTF_8);
+            return Files.readString(Path.of("src/test/resources/blaulicht", name));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

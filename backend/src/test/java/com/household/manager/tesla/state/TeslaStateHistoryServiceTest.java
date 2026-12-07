@@ -1,6 +1,7 @@
 package com.household.manager.tesla.state;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.TeslaStatePoint;
 import com.household.manager.repository.TeslaStatePointRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
@@ -34,7 +35,9 @@ class TeslaStateHistoryServiceTest {
     private final TeslaStatePointRepository repository = mock(TeslaStatePointRepository.class);
     private final Clock clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"));
     private final TeslaStateHistoryService service = new TeslaStateHistoryService(repository, clock,
-            new ObjectMapper().findAndRegisterModules());
+            JsonMapper.builder()
+                    .findAndAddModules()
+                    .build());
 
     @Test
     void storesEveryReadWithStateAndValuesInLocalTime() {

@@ -1,6 +1,7 @@
 package com.household.manager.meross.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.entitystate.EntityDomain;
 import com.household.manager.entitystate.EntitySource;
 import com.household.manager.entitystate.EntityStateService;
@@ -68,7 +69,7 @@ class MerossElectricityPollingServiceTest {
         lenient().when(merossDeviceService.isConfigured()).thenReturn(true);
         lenient().when(entityStateService.find(EntityDomain.SENSOR, EntitySource.MEROSS)).thenReturn(List.of());
         service = new MerossElectricityPollingService(properties, merossDeviceService, entityStateService,
-                jobMonitor, new EntityStateResponseMapper(new ObjectMapper()), powerHistoryRecorder, CLOCK);
+                jobMonitor, new EntityStateResponseMapper(new JsonMapper()), powerHistoryRecorder, CLOCK);
     }
 
     private MerossElectricityReading reading(String deviceId, String name, String watts) {

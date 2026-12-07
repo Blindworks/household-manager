@@ -1,6 +1,6 @@
 package com.household.manager.agent;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.AgentProposal;
 import com.household.manager.model.entity.AgentProposalMessage;
 import com.household.manager.repository.AgentProposalMessageRepository;

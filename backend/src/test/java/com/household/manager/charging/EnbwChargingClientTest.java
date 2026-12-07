@@ -1,6 +1,7 @@
 package com.household.manager.charging;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -13,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class EnbwChargingClientTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
 
     private static String fixture(String name) {
         try (var in = EnbwChargingClientTest.class.getResourceAsStream("/charging/" + name)) {
@@ -180,7 +181,7 @@ class EnbwChargingClientTest {
         private final List<String> queries = new java.util.ArrayList<>();
 
         FakeClient(Responder responder) {
-            super(properties(), new ObjectMapper());
+            super(properties(), new JsonMapper());
             this.responder = responder;
         }
 

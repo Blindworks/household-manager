@@ -1,6 +1,5 @@
 package com.household.manager.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.household.manager.model.entity.MeterType;
 import lombok.AllArgsConstructor;
@@ -46,13 +45,11 @@ public class ConsumptionResponse {
     /**
      * Date of the current reading
      */
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime currentReadingDate;
 
     /**
      * Date of the previous reading
      */
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime previousReadingDate;
 
     /**

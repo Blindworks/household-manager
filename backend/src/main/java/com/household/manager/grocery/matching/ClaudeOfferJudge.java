@@ -1,7 +1,8 @@
 package com.household.manager.grocery.matching;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.ai.AnthropicApiClient;
 import com.household.manager.ai.AnthropicMessage;
 import com.household.manager.ai.AnthropicRequest;
@@ -48,7 +49,7 @@ public class ClaudeOfferJudge {
 
     private final AnthropicApiClient client;
     private final GroceryProperties properties;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
 
     public ClaudeOfferJudge(AnthropicApiClient client, GroceryProperties properties) {
         this.client = client;
@@ -126,16 +127,16 @@ public class ClaudeOfferJudge {
     }
 
     private static Optional<Judgement> toJudgement(JsonNode node, Map<String, String> fingerprintsById) {
-        String fingerprint = fingerprintsById.get(node.path("id").asText(""));
-        Verdict verdict = enumOrNull(Verdict.class, node.path("verdict").asText(""));
+        String fingerprint = fingerprintsById.get(node.path("id").asString(""));
+        Verdict verdict = enumOrNull(Verdict.class, node.path("verdict").asString(""));
         if (fingerprint == null || verdict == null) {
             return Optional.empty();
         }
-        ReasonKind kind = enumOrNull(ReasonKind.class, node.path("reasonKind").asText(""));
+        ReasonKind kind = enumOrNull(ReasonKind.class, node.path("reasonKind").asString(""));
         if (verdict == Verdict.MAYBE && kind == null) {
             kind = ReasonKind.OTHER;
         }
-        String reason = node.path("reason").asText("").trim();
+        String reason = node.path("reason").asString("").trim();
         if (reason.length() > MAX_REASON_LENGTH) {
             reason = reason.substring(0, MAX_REASON_LENGTH).trim();
         }

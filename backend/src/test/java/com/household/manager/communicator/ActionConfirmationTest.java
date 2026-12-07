@@ -1,7 +1,8 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -33,7 +34,7 @@ class ActionConfirmationTest {
     }
 
     private boolean required(String method, String pattern, String body) throws Exception {
-        JsonNode json = body == null ? null : new ObjectMapper().readTree(body);
+        JsonNode json = body == null ? null : new JsonMapper().readTree(body);
         return confirmation.required(new ApiCatalog.Endpoint(method, PathPatternParser.defaultInstance.parse(pattern),
                 "C", "o", List.of(), null, null), pattern, json);
     }

@@ -1,6 +1,5 @@
 package com.household.manager.zigbee.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -35,7 +34,6 @@ public class ZigbeeDeviceResponse {
     private Integer lastBatteryPercent;
     private Integer lastLinkQuality;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime lastSeen;
 
     private ZigbeeDeviceHealthResponse health;

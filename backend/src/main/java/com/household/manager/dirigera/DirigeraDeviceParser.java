@@ -1,9 +1,9 @@
 package com.household.manager.dirigera;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -49,7 +49,7 @@ public class DirigeraDeviceParser {
         Map<String, List<JsonNode>> motionParts = new LinkedHashMap<>();
         List<DirigeraButton> buttons = new ArrayList<>();
         for (JsonNode device : root) {
-            String type = device.path("deviceType").asText("");
+            String type = device.path("deviceType").asString("");
             if (GATEWAY_TYPE.equals(type) && gatewayId == null) {
                 gatewayId = textOrNull(device.get("id"));
             } else if (SENSOR_TYPE.equals(type)) {
@@ -85,7 +85,7 @@ public class DirigeraDeviceParser {
         JsonNode root;
         try {
             root = mapper.readTree(json);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new DirigeraException("Geraeteliste des Hubs ist kein lesbares JSON", e);
         }
         if (root == null || !root.isArray()) {
@@ -160,7 +160,7 @@ public class DirigeraDeviceParser {
         JsonNode attributes = device.path("attributes");
         JsonNode positions = attributes.path("relativePosition");
         String position = positions.isArray() && !positions.isEmpty()
-                ? nonBlank(positions.get(0).asText())
+                ? nonBlank(positions.get(0).asString())
                 : nonBlank(textOrNull(attributes.get("switchLabel")));
         JsonNode batteryNode = attributes.get("batteryPercentage");
         String model = nonBlank(textOrNull(attributes.get("model")));
@@ -174,7 +174,7 @@ public class DirigeraDeviceParser {
         if (node == null || node.isNull() || !node.isNumber()) {
             return null;
         }
-        return new BigDecimal(node.asText()).setScale(VALUE_SCALE, RoundingMode.HALF_UP);
+        return new BigDecimal(node.asString()).setScale(VALUE_SCALE, RoundingMode.HALF_UP);
     }
 
     private static Instant instant(JsonNode node) {
@@ -190,7 +190,7 @@ public class DirigeraDeviceParser {
     }
 
     private static String textOrNull(JsonNode node) {
-        return node == null || node.isNull() ? null : node.asText();
+        return node == null || node.isNull() ? null : node.asString();
     }
 
     private static String nonBlank(String value) {

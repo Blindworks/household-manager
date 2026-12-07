@@ -1,7 +1,7 @@
 package com.household.manager.zigbee.parser;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.zigbee.model.ZigbeeBridgeDevice;
 import com.household.manager.zigbee.model.ZigbeeBridgeEvent;
 import com.household.manager.zigbee.model.ZigbeeBridgeInfo;
@@ -203,6 +203,6 @@ public class ZigbeeBridgeMessageParser {
             return null;
         }
         JsonNode value = node.get(field);
-        return (value != null && value.isTextual() && !value.asText().isBlank()) ? value.asText() : null;
+        return (value != null && value.isString() && !value.asString().isBlank()) ? value.asString() : null;
     }
 }

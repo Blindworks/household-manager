@@ -23,10 +23,8 @@ public class CalendarOccurrenceResponse {
 
     private Long eventId;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate occurrenceDate;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate recurrenceDate;
 
     private String title;
@@ -40,7 +38,6 @@ public class CalendarOccurrenceResponse {
     @JsonFormat(pattern = "HH:mm")
     private LocalTime endTime;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
 
     private boolean recurring;

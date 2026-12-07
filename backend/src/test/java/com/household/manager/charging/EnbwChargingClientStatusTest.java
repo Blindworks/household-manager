@@ -1,6 +1,7 @@
 package com.household.manager.charging;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,7 +34,7 @@ class EnbwChargingClientStatusTest {
         ChargingProperties properties = new ChargingProperties();
         properties.getEnbw().setBaseUrl("http://127.0.0.1:" + server.getAddress().getPort());
         properties.getEnbw().setApiKey("test");
-        client = new EnbwChargingClient(properties, new ObjectMapper());
+        client = new EnbwChargingClient(properties, new JsonMapper());
     }
 
     @AfterEach

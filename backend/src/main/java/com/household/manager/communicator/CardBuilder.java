@@ -1,7 +1,7 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.core.JsonPointer;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.core.JsonPointer;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.communicator.CommunicatorDtos.Action;
 import com.household.manager.communicator.CommunicatorDtos.Block;
 import com.household.manager.communicator.CommunicatorDtos.Card;
@@ -62,15 +62,15 @@ public class CardBuilder {
         }
         List<String> questions = new ArrayList<>();
         input.path("questions").forEach(question -> {
-            if (questions.size() < MAX_ACTIONS && !question.asText().isBlank()) {
-                questions.add(cut(question.asText(), 120));
+            if (questions.size() < MAX_ACTIONS && !question.asString().isBlank()) {
+                questions.add(cut(question.asString(), 120));
             }
         });
         if (blocks.isEmpty() && actions.isEmpty()) {
             throw new IllegalArgumentException("Eine Karte braucht mindestens einen Block oder eine Aktion.");
         }
-        String icon = input.path("icon").asText("");
-        return new Card(cut(input.path("title").asText(""), 60),
+        String icon = input.path("icon").asString("");
+        return new Card(cut(input.path("title").asString(""), 60),
                 icon.matches("[a-z0-9_]{1,40}") ? icon : "info", blocks, actions, questions);
     }
 
@@ -79,12 +79,12 @@ public class CardBuilder {
     }
 
     private Block block(JsonNode block, Map<String, JsonNode> results) {
-        String type = block.path("type").asText();
+        String type = block.path("type").asString();
         String label = optional(block, "label");
         return switch (type) {
-            case "text" -> Block.text(cut(block.path("text").asText(""), MAX_TEXT));
+            case "text" -> Block.text(cut(block.path("text").asString(""), MAX_TEXT));
             case "value" -> Block.value(label, format(resolve(block, results), block), optional(block, "unit"),
-                    TONES.contains(block.path("tone").asText()) ? block.path("tone").asText() : null);
+                    TONES.contains(block.path("tone").asString()) ? block.path("tone").asString() : null);
             case "list" -> Block.list(label, items(block, array(block, results)));
             case "chart" -> Block.chart(label, optional(block, "unit"), points(block, array(block, results)));
             case "slider" -> slider(label, block, results);
@@ -126,8 +126,8 @@ public class CardBuilder {
     }
 
     private List<Point> points(JsonNode block, JsonNode array) {
-        String x = block.path("x").asText("");
-        String y = block.path("y").asText("");
+        String x = block.path("x").asString("");
+        String y = block.path("y").asString("");
         List<Point> all = new ArrayList<>();
         for (JsonNode entry : array) {
             JsonNode value = at(entry, y);
@@ -147,14 +147,14 @@ public class CardBuilder {
     }
 
     private Action action(JsonNode action) {
-        String method = action.path("method").asText().toUpperCase(Locale.ROOT);
-        String path = action.path("path").asText();
+        String method = action.path("method").asString().toUpperCase(Locale.ROOT);
+        String path = action.path("path").asString();
         ApiCatalog.Endpoint endpoint = "GET".equals(method) ? null : catalog.find(method, path).orElse(null);
         if (endpoint == null) {
             throw new IllegalArgumentException("Unbekannte Aktion: " + method + " " + path);
         }
         Map<String, String> query = new HashMap<>();
-        action.path("query").fields().forEachRemaining(e -> query.put(e.getKey(), e.getValue().asText()));
+        action.path("query").properties().iterator().forEachRemaining(e -> query.put(e.getKey(), e.getValue().asString()));
         JsonNode rawBody = action.path("body");
         JsonNode body = rawBody.isMissingNode() || rawBody.isNull() ? null : rawBody;
         String label = optional(action, "label");
@@ -165,13 +165,13 @@ public class CardBuilder {
     // --- Werte ------------------------------------------------------------------------------
 
     private static JsonNode resolve(JsonNode block, Map<String, JsonNode> results) {
-        JsonNode result = results.get(block.path("ref").asText());
+        JsonNode result = results.get(block.path("ref").asString());
         if (result == null) {
-            throw new IllegalArgumentException("Unbekannte ref: " + block.path("ref").asText());
+            throw new IllegalArgumentException("Unbekannte ref: " + block.path("ref").asString());
         }
-        JsonNode value = at(result, block.path("pointer").asText(""));
+        JsonNode value = at(result, block.path("pointer").asString(""));
         if (value.isMissingNode()) {
-            throw new IllegalArgumentException("Zeiger findet nichts: " + block.path("pointer").asText());
+            throw new IllegalArgumentException("Zeiger findet nichts: " + block.path("pointer").asString());
         }
         return value;
     }
@@ -179,7 +179,7 @@ public class CardBuilder {
     private static JsonNode array(JsonNode block, Map<String, JsonNode> results) {
         JsonNode value = resolve(block, results);
         if (!value.isArray()) {
-            throw new IllegalArgumentException("Zeiger zeigt nicht auf eine Liste: " + block.path("pointer").asText());
+            throw new IllegalArgumentException("Zeiger zeigt nicht auf eine Liste: " + block.path("pointer").asString());
         }
         return value;
     }
@@ -193,7 +193,7 @@ public class CardBuilder {
         if (value.isMissingNode() || value.isNull()) {
             return "–";
         }
-        String mapped = optional(block.path("labels"), value.asText());
+        String mapped = optional(block.path("labels"), value.asString());
         if (mapped != null) {
             return cut(mapped, 60);
         }
@@ -205,7 +205,7 @@ public class CardBuilder {
         if (value.isBoolean()) {
             return value.asBoolean() ? "Ja" : "Nein";
         }
-        return cut(value.isValueNode() ? time(value.asText()) : value.toString(), 200);
+        return cut(value.isValueNode() ? time(value.asString()) : value.toString(), 200);
     }
 
     /** Zeitstempel der API (UTC oder Haushaltszeit) in lokaler Kurzform; alles andere bleibt, wie es ist. */
@@ -228,7 +228,7 @@ public class CardBuilder {
     }
 
     private static String optional(JsonNode node, String key) {
-        String text = node.path(key).asText("");
+        String text = node.path(key).asString("");
         return text.isBlank() ? null : text;
     }
 

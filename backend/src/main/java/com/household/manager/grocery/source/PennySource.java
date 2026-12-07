@@ -1,8 +1,8 @@
 package com.household.manager.grocery.source;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.grocery.Chain;
 import com.household.manager.grocery.GroceryProperties;
 import com.household.manager.grocery.pricing.BasePrice;
@@ -12,6 +12,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -49,7 +50,7 @@ public class PennySource implements OfferSource, MarketSearch {
     private static final Map<String, DayOfWeek> DAYS = Map.of(
             "montag", DayOfWeek.MONDAY, "dienstag", DayOfWeek.TUESDAY, "mittwoch", DayOfWeek.WEDNESDAY,
             "donnerstag", DayOfWeek.THURSDAY, "freitag", DayOfWeek.FRIDAY, "samstag", DayOfWeek.SATURDAY);
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     private final GroceryHttp http;
     private final GroceryProperties properties;
@@ -87,7 +88,7 @@ public class PennySource implements OfferSource, MarketSearch {
         JsonNode tree;
         try {
             tree = MAPPER.readTree(json);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SourceFetchException("Antwort nicht lesbar (Marktliste)", e);
         }
         if (!tree.isArray()) {
@@ -158,7 +159,7 @@ public class PennySource implements OfferSource, MarketSearch {
     List<MarketCandidate> parseMarkets(String json, double lat, double lng) {
         try {
             return nearest(MAPPER.readTree(json), lat, lng);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Penny: Marktliste nicht lesbar: {}", e.getMessage());
             return List.of();
         }
@@ -190,7 +191,7 @@ public class PennySource implements OfferSource, MarketSearch {
         LocalDate monday = mondayOf(week);
         try {
             return offersOf(MAPPER.readTree(json), market, monday, monday == null ? null : monday.plusDays(5));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Penny: Kategorie nicht lesbar: {}", e.getMessage());
             return List.of();
         }
@@ -209,7 +210,7 @@ public class PennySource implements OfferSource, MarketSearch {
                 throw new SourceFetchException("Antwort nicht lesbar (Kategorie)");
             }
             return tree;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SourceFetchException("Antwort nicht lesbar (Kategorie)", e);
         }
     }
@@ -219,16 +220,16 @@ public class PennySource implements OfferSource, MarketSearch {
         }
         List<Scored> scored = new ArrayList<>();
         for (JsonNode node : markets) {
-            String wwIdent = node.path("wwIdent").asText("");
+            String wwIdent = node.path("wwIdent").asString("");
             Double marketLat = coordinate(node.path("latitude"));
             Double marketLng = coordinate(node.path("longitude"));
             if (wwIdent.isEmpty() || marketLat == null || marketLng == null) {
                 continue;
             }
-            String region = node.path("sellingRegion").asText("");
-            scored.add(new Scored(new MarketCandidate(Chain.PENNY, wwIdent, node.path("marketName").asText("Penny"),
-                    node.path("streetWithHouseNumber").asText("") + ", " + node.path("zipCode").asText("") + " "
-                            + node.path("city").asText(""),
+            String region = node.path("sellingRegion").asString("");
+            scored.add(new Scored(new MarketCandidate(Chain.PENNY, wwIdent, node.path("marketName").asString("Penny"),
+                    node.path("streetWithHouseNumber").asString("") + ", " + node.path("zipCode").asString("") + " "
+                            + node.path("city").asString(""),
                     marketLat, marketLng, region.isEmpty() ? null : region),
                     haversineKm(lat, lng, marketLat, marketLng)));
         }
@@ -241,7 +242,7 @@ public class PennySource implements OfferSource, MarketSearch {
             return node.doubleValue();
         }
         try {
-            return node.isTextual() ? Double.valueOf(node.asText().trim()) : null;
+            return node.isString() ? Double.valueOf(node.asString().trim()) : null;
         } catch (NumberFormatException e) {
             return null;
         }
@@ -259,7 +260,7 @@ public class PennySource implements OfferSource, MarketSearch {
     private List<RawOffer> offersOf(JsonNode tree, MarketCandidate market, LocalDate from, LocalDate to) {
         List<RawOffer> offers = new ArrayList<>();
         for (JsonNode tile : tree.path("offerTiles")) {
-            if (OFFER_TYPES.contains(tile.path("primaryType").asText(""))) {
+            if (OFFER_TYPES.contains(tile.path("primaryType").asString(""))) {
                 parseTile(tile, market, from, to).ifPresent(offers::add);
             }
         }
@@ -275,8 +276,8 @@ public class PennySource implements OfferSource, MarketSearch {
      * Vergleichspreis.
      */
     private Optional<RawOffer> parseTile(JsonNode tile, MarketCandidate market, LocalDate from, LocalDate to) {
-        String title = tile.path("title").asText("").replaceAll("[\\s*]+$", "").trim();
-        String uuid = tile.path("uuid").asText("");
+        String title = tile.path("title").asString("").replaceAll("[\\s*]+$", "").trim();
+        String uuid = tile.path("uuid").asString("");
         BigDecimal shown = number(tile.path("price"));
         BigDecimal crossOut = number(tile.path("crossOutPrice"));
         if (title.isEmpty() || uuid.isEmpty() || shown == null) {
@@ -285,11 +286,11 @@ public class PennySource implements OfferSource, MarketSearch {
         BigDecimal price = shown;
         BigDecimal loyalty = number(tile.path("benefitPrice"));
         BigDecimal oldPrice = crossOut;
-        if ("promo".equals(tile.path("primaryType").asText()) && crossOut != null && isAppTile(tile)) {
+        if ("promo".equals(tile.path("primaryType").asString()) && crossOut != null && isAppTile(tile)) {
             price = crossOut;
             loyalty = shown;
             oldPrice = null;
-        } else if (oldPrice == null && !"uvp".equalsIgnoreCase(tile.path("originalPriceType").asText(""))) {
+        } else if (oldPrice == null && !"uvp".equalsIgnoreCase(tile.path("originalPriceType").asString(""))) {
             oldPrice = number(tile.path("originalPrice"));
         }
         if (oldPrice != null && oldPrice.compareTo(price) <= 0) {
@@ -320,7 +321,7 @@ public class PennySource implements OfferSource, MarketSearch {
     /** Nur App-Kacheln tragen einen App-Grundpreis. */
     private static boolean isAppTile(JsonNode tile) {
         JsonNode marker = tile.path("benefitGroundPrice");
-        return marker.isTextual() && !marker.asText().isBlank();
+        return marker.isString() && !marker.asString().isBlank();
     }
 
     /** Preise kommen als Text mit angehängter Fußnotenziffer ({@code "12.99²"}); es zählt die führende Zahl. */
@@ -328,10 +329,10 @@ public class PennySource implements OfferSource, MarketSearch {
         if (node.isNumber()) {
             return positive(node.decimalValue());
         }
-        if (!node.isTextual()) {
+        if (!node.isString()) {
             return null;
         }
-        Matcher matcher = NUMBER.matcher(node.asText());
+        Matcher matcher = NUMBER.matcher(node.asString());
         return matcher.find() ? positive(new BigDecimal(matcher.group(1).replace(',', '.'))) : null;
     }
 
@@ -340,7 +341,7 @@ public class PennySource implements OfferSource, MarketSearch {
     }
 
     private static String textOrNull(JsonNode node) {
-        return node.isTextual() && !node.asText().isBlank() ? node.asText().trim() : null;
+        return node.isString() && !node.asString().isBlank() ? node.asString().trim() : null;
     }
 
     /** Montag der ISO-Woche aus {@code "2026-47"}; null, wenn unlesbar. */

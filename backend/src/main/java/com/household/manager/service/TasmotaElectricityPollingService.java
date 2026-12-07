@@ -1,7 +1,7 @@
 package com.household.manager.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.dto.TasmotaElectricityPollingStatusResponse;
 import com.household.manager.dto.TasmotaStatusResponse;
 import com.household.manager.entitystate.EntityDomain;
@@ -143,14 +143,14 @@ public class TasmotaElectricityPollingService {
                 return false;
             }
 
-            String timeText = status.path("Time").asText(null);
+            String timeText = status.path("Time").asString(null);
             if (timeText == null || timeText.isBlank()) {
                 return false;
             }
             LocalDateTime readingTime = LocalDateTime.parse(timeText);
 
             JsonNode telemetryNode = null;
-            var fields = status.fields();
+            var fields = status.properties().iterator();
             while (fields.hasNext()) {
                 var entry = fields.next();
                 if ("Time".equals(entry.getKey())) {
@@ -238,7 +238,7 @@ public class TasmotaElectricityPollingService {
 
             String cmndEncoded = query.substring(query.indexOf("cmnd=") + "cmnd=".length());
             String cmndDecoded = URLDecoder.decode(cmndEncoded, StandardCharsets.UTF_8);
-            return UriComponentsBuilder.fromHttpUrl(baseUrl)
+            return UriComponentsBuilder.fromUriString(baseUrl)
                     .queryParam("cmnd", cmndDecoded)
                     .build()
                     .toUriString();

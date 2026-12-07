@@ -1,7 +1,8 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -38,11 +39,11 @@ class TapoKlapStaleSessionTest {
     void reauthenticatesWhenDeviceClosedIdleConnection() throws Exception {
         try (FakeKlapDevice device = new FakeKlapDevice(USERNAME, PASSWORD)) {
             TapoKlapDeviceConnection connection = new TapoKlapDeviceConnection(
-                    null, new ObjectMapper(), USERNAME, PASSWORD, "127.0.0.1",
+                    null, new JsonMapper(), USERNAME, PASSWORD, "127.0.0.1",
                     new int[]{device.port()});
 
             JsonNode first = connection.getDeviceInfo();
-            assertEquals("L530", first.path("model").asText(), "erster Abruf ueber frische Session");
+            assertEquals("L530", first.path("model").asString(), "erster Abruf ueber frische Session");
             assertEquals(1, device.handshakeCount(), "erster Abruf braucht genau einen Handshake");
 
             // Das Geraet schliesst die Verbindung idle-seitig (real: nach ~1-2 Minuten,
@@ -50,7 +51,7 @@ class TapoKlapStaleSessionTest {
             device.dropCurrentConnection();
 
             JsonNode second = connection.getDeviceInfo();
-            assertEquals("L530", second.path("model").asText(),
+            assertEquals("L530", second.path("model").asString(),
                     "Abruf nach geraeteseitigem Verbindungsabbau muss ueber einen neuen Handshake gelingen");
             assertEquals(2, device.handshakeCount(), "zweiter Abruf muss neu authentifizieren");
         }
@@ -61,7 +62,7 @@ class TapoKlapStaleSessionTest {
     void retriesWhenDeviceClosesConnectionWithoutResponse() throws Exception {
         try (FakeKlapDevice device = new FakeKlapDevice(USERNAME, PASSWORD)) {
             TapoKlapDeviceConnection connection = new TapoKlapDeviceConnection(
-                    null, new ObjectMapper(), USERNAME, PASSWORD, "127.0.0.1",
+                    null, new JsonMapper(), USERNAME, PASSWORD, "127.0.0.1",
                     new int[]{device.port()});
 
             connection.getDeviceInfo();
@@ -72,7 +73,7 @@ class TapoKlapStaleSessionTest {
             device.dropInsteadOfAnsweringNextRequest();
 
             JsonNode result = connection.getDeviceInfo();
-            assertEquals("L530", result.path("model").asText(),
+            assertEquals("L530", result.path("model").asString(),
                     "EOF auf der wiederverwendeten Verbindung muss einen frischen Handshake ausloesen");
             assertEquals(2, device.handshakeCount());
         }
@@ -86,7 +87,7 @@ class TapoKlapStaleSessionTest {
             // bleibt kein Port zum Ausweichen und der Abruf scheitert. Gelingt er, muss
             // auf genau diesem Port neu angemeldet worden sein.
             TapoKlapDeviceConnection connection = new TapoKlapDeviceConnection(
-                    null, new ObjectMapper(), USERNAME, PASSWORD, "127.0.0.1",
+                    null, new JsonMapper(), USERNAME, PASSWORD, "127.0.0.1",
                     new int[]{device.port()});
 
             connection.getDeviceInfo();
@@ -98,7 +99,7 @@ class TapoKlapStaleSessionTest {
             device.rejectNextRequestAs403();
 
             JsonNode result = connection.getDeviceInfo();
-            assertEquals("L530", result.path("model").asText(),
+            assertEquals("L530", result.path("model").asString(),
                     "403 auf abgelaufener Session muss per frischem Handshake auf demselben Port heilen");
             assertEquals(2, device.handshakeCount(), "genau eine erneute Anmeldung auf demselben Port");
         }
@@ -114,11 +115,11 @@ class TapoKlapStaleSessionTest {
             // muss der Client auf Port 2 ausweichen.
             denying.rejectEveryRequestAs403();
             TapoKlapDeviceConnection connection = new TapoKlapDeviceConnection(
-                    null, new ObjectMapper(), USERNAME, PASSWORD, "127.0.0.1",
+                    null, new JsonMapper(), USERNAME, PASSWORD, "127.0.0.1",
                     new int[]{denying.port(), serving.port()});
 
             JsonNode result = connection.getDeviceInfo();
-            assertEquals("L530", result.path("model").asText(),
+            assertEquals("L530", result.path("model").asString(),
                     "ein dauerhaft ablehnender Port muss zum Alternativport fuehren");
         }
     }

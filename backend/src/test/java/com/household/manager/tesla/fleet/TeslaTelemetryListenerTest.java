@@ -1,6 +1,7 @@
 package com.household.manager.tesla.fleet;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.tesla.TeslaVehicleService;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 import org.junit.jupiter.api.AfterEach;
@@ -23,7 +24,7 @@ class TeslaTelemetryListenerTest {
 
     private final TeslaVehicleService vehicleService = mock(TeslaVehicleService.class);
     private final TeslaTelemetryListener listener = new TeslaTelemetryListener(new TeslaFleetProperties(),
-            vehicleService, new ObjectMapper(),
+            vehicleService, new JsonMapper(),
             Clock.fixed(Instant.parse("2026-11-29T10:00:00Z"), ZoneId.of("Europe/Berlin")));
 
     @AfterEach

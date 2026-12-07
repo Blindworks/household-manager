@@ -1,7 +1,6 @@
 package com.household.manager.push;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.common.DeliveryResult;
 import com.household.manager.common.FailureReasons;
 import com.household.manager.model.entity.PushSubscription;
@@ -9,6 +8,7 @@ import com.household.manager.repository.PushSubscriptionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -65,7 +65,7 @@ public class PushNotificationService {
         String payload;
         try {
             payload = buildPayload(title, body);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             log.warn("Push-Payload nicht serialisierbar: {}", ex.getMessage());
             return DeliveryResult.failed("Push-Payload nicht serialisierbar: " + FailureReasons.of(ex));
         }
@@ -107,7 +107,7 @@ public class PushNotificationService {
     }
 
     /** Payload im ngsw-Notification-Schema — der Angular Service Worker zeigt sie selbst an. */
-    private String buildPayload(String title, String body) throws JsonProcessingException {
+    private String buildPayload(String title, String body) {
         Map<String, Object> notification = Map.of(
                 "title", title,
                 "body", body,

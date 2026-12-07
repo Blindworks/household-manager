@@ -1,6 +1,6 @@
 package com.household.manager.flowengine;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.Flow;
 import com.household.manager.repository.FlowRepository;
 import com.household.manager.systemlog.SystemLogEvent;

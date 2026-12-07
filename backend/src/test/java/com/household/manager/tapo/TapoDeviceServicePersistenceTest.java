@@ -1,6 +1,7 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.DeviceType;
 import com.household.manager.model.entity.SmartDevice;
 import com.household.manager.repository.SmartDeviceRepository;
@@ -39,7 +40,7 @@ class TapoDeviceServicePersistenceTest {
         properties.setEmail("test@example.com");
         properties.setPassword("secret");
         return new TapoDeviceService(cloudService, discoveryService, deviceFactory,
-                properties, repository, new ObjectMapper());
+                properties, repository, new JsonMapper());
     }
 
     @Test

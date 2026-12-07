@@ -1,8 +1,8 @@
 package com.household.manager.grocery.source;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.grocery.Chain;
 import com.household.manager.grocery.GroceryProperties;
 import com.household.manager.grocery.GrocerySettingsService;
@@ -10,6 +10,7 @@ import com.household.manager.grocery.pricing.BasePrice;
 import com.household.manager.grocery.pricing.BasePriceParser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -49,7 +50,7 @@ public class KaufdaSource implements OfferSource, MarketSearch {
             Pattern.compile("\\s+\\d+\\s*[a-zA-Z]?(\\s*[-/–]\\s*\\d+\\s*[a-zA-Z]?)*\\s*$");
     private static final Pattern ZIP = Pattern.compile("\\b(\\d{5})\\b");
     private static final Pattern LOYALTY_CONDITION = Pattern.compile("(?i)\\bapp\\b|lidl plus|kaufland card|mit karte");
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     private final GroceryHttp http;
     private final GroceryProperties properties;
@@ -149,7 +150,7 @@ public class KaufdaSource implements OfferSource, MarketSearch {
     List<Brochure> parseShelf(String json) {
         try {
             return brochuresOf(MAPPER.readTree(json));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("kaufDA: Regalantwort nicht lesbar: {}", e.getMessage());
             return List.of();
         }
@@ -159,7 +160,7 @@ public class KaufdaSource implements OfferSource, MarketSearch {
     List<RawOffer> parseOffers(String json, Brochure brochure) {
         try {
             return offersOf(MAPPER.readTree(json), brochure, null);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("kaufDA: Angebotsantwort nicht lesbar: {}", e.getMessage());
             return List.of();
         }
@@ -176,13 +177,13 @@ public class KaufdaSource implements OfferSource, MarketSearch {
                     .path("props").path("pageProps").path("pageInformation").path("offers").path("main").path("items");
             for (JsonNode item : items) {
                 JsonNode parent = item.path("parentContent");
-                String id = parent.path("id").asText("");
-                if (!id.isEmpty() && "static_brochure".equals(parent.path("type").asText(""))
-                        && chainOf(item.path("publisherName").asText("")).orElse(null) == Chain.ALDI_SUED) {
+                String id = parent.path("id").asString("");
+                if (!id.isEmpty() && "static_brochure".equals(parent.path("type").asString(""))
+                        && chainOf(item.path("publisherName").asString("")).orElse(null) == Chain.ALDI_SUED) {
                     return Optional.of(id);
                 }
             }
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("kaufDA: Aldi-Süd-Seite nicht lesbar: {}", e.getMessage());
         }
         return Optional.empty();
@@ -280,21 +281,21 @@ public class KaufdaSource implements OfferSource, MarketSearch {
     private List<Brochure> brochuresOf(JsonNode tree) {
         List<Brochure> brochures = new ArrayList<>();
         for (JsonNode entry : tree.path("contents")) {
-            String type = entry.path("contentType").asText("");
+            String type = entry.path("contentType").asString("");
             JsonNode content = entry.path("content");
             if (!type.equals("brochure") && !type.equals("brochurePremium")) {
                 continue;
             }
-            String contentId = content.path("contentId").asText("");
-            String publisher = content.path("publisher").path("name").asText("");
+            String contentId = content.path("contentId").asString("");
+            String publisher = content.path("publisher").path("name").asString("");
             Optional<Chain> chain = chainOf(publisher);
             if (contentId.isEmpty() || chain.isEmpty()) {
                 continue;
             }
             JsonNode store = content.path("closestStore");
-            String zip = store.path("zip").asText("");
-            String street = store.path("street").asText("");
-            brochures.add(new Brochure(contentId, publisher, chain.get(), store.path("name").asText(null),
+            String zip = store.path("zip").asString("");
+            String street = store.path("street").asString("");
+            brochures.add(new Brochure(contentId, publisher, chain.get(), store.path("name").asString(null),
                     zip.isEmpty() ? null : zip, street, storeCandidate(chain.get(), store, zip, street),
                     date(content.path("validFrom"), false), date(content.path("validUntil"), true)));
         }
@@ -305,13 +306,13 @@ public class KaufdaSource implements OfferSource, MarketSearch {
         if (zip.isEmpty() || street.isEmpty()) {
             return null;
         }
-        String number = store.path("streetNumber").asText("").trim();
+        String number = store.path("streetNumber").asString("").trim();
         String address = (number.isEmpty() ? street : street + " " + number) + ", " + zip + " "
-                + store.path("city").asText("");
+                + store.path("city").asString("");
         Double lat = coordinate(store, "latitude", "lat");
         Double lng = coordinate(store, "longitude", "lng");
         return new MarketCandidate(chain, "kaufda:" + zip + ":" + normalizeStreet(street),
-                store.path("name").asText(chain.displayName()), address.trim(), lat, lng, null);
+                store.path("name").asString(chain.displayName()), address.trim(), lat, lng, null);
     }
 
     private static Double coordinate(JsonNode store, String name, String shortName) {
@@ -328,8 +329,8 @@ public class KaufdaSource implements OfferSource, MarketSearch {
     }
 
     private Optional<RawOffer> parseOffer(JsonNode node, Brochure brochure, String marketExternalId) {
-        String id = node.path("id").asText("");
-        String title = node.path("title").asText("");
+        String id = node.path("id").asString("");
+        String title = node.path("title").asString("");
         JsonNode prices = node.path("prices");
         BigDecimal main = decimal(prices.path("mainPrice"));
         BigDecimal secondary = decimal(prices.path("secondaryPrice"));
@@ -372,7 +373,7 @@ public class KaufdaSource implements OfferSource, MarketSearch {
     private static boolean isLoyaltyCondition(JsonNode conditions) {
         for (JsonNode condition : conditions) {
             for (JsonNode text : condition) {
-                if (LOYALTY_CONDITION.matcher(text.asText("")).find()) {
+                if (LOYALTY_CONDITION.matcher(text.asString("")).find()) {
                     return true;
                 }
             }
@@ -385,7 +386,7 @@ public class KaufdaSource implements OfferSource, MarketSearch {
     }
 
     private static String textOrNull(JsonNode node) {
-        String text = node.asText("");
+        String text = node.asString("");
         return text.isBlank() ? null : text;
     }
 
@@ -395,11 +396,11 @@ public class KaufdaSource implements OfferSource, MarketSearch {
 
     /** kaufDA liefert UTC-Zeitstempel; Enden stehen auf Mitternacht des Folgetags und zählen zum Vortag. */
     private static LocalDate date(JsonNode node, boolean endOfValidity) {
-        if (!node.isTextual()) {
+        if (!node.isString()) {
             return null;
         }
         try {
-            var berlin = OffsetDateTime.parse(node.asText(), KAUFDA_TIMESTAMP).atZoneSameInstant(BERLIN);
+            var berlin = OffsetDateTime.parse(node.asString(), KAUFDA_TIMESTAMP).atZoneSameInstant(BERLIN);
             LocalDate date = berlin.toLocalDate();
             return endOfValidity && berlin.toLocalTime().equals(java.time.LocalTime.MIDNIGHT) ? date.minusDays(1) : date;
         } catch (DateTimeParseException e) {
@@ -410,7 +411,7 @@ public class KaufdaSource implements OfferSource, MarketSearch {
     private static JsonNode readTree(String json, String what) throws SourceFetchException {
         try {
             return MAPPER.readTree(json);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SourceFetchException("Antwort nicht lesbar (" + what + ")", e);
         }
     }

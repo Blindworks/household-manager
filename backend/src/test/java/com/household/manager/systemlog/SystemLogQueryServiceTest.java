@@ -1,6 +1,7 @@
 package com.household.manager.systemlog;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.flowengine.FlowRunRecorder;
 import com.household.manager.model.entity.SystemLogEntry;
 import com.household.manager.model.entity.Flow;
@@ -53,7 +54,7 @@ class SystemLogQueryServiceTest {
     @BeforeEach
     void setUp() {
         Clock clock = Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE);
-        service = new SystemLogQueryService(repository, jobMonitor, flowRunRecorder, flowRepository, new ObjectMapper(), clock);
+        service = new SystemLogQueryService(repository, jobMonitor, flowRunRecorder, flowRepository, new JsonMapper(), clock);
     }
 
     private void stubEmptyPage() {
@@ -167,8 +168,8 @@ class SystemLogQueryServiceTest {
                 .content();
 
         assertThat(result.get(0).details().isArray()).isTrue();
-        assertThat(result.get(1).details().isTextual()).isTrue();
-        assertThat(result.get(1).details().asText()).startsWith("java.lang.IllegalStateException");
+        assertThat(result.get(1).details().isString()).isTrue();
+        assertThat(result.get(1).details().asString()).startsWith("java.lang.IllegalStateException");
         assertThat(result.get(2).details()).isNull();
     }
 

@@ -1,12 +1,13 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -115,7 +116,7 @@ public class ApiGateway {
     private JsonNode parse(String body) {
         try {
             return body == null || body.isBlank() ? objectMapper.nullNode() : objectMapper.readTree(body);
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalArgumentException("Antwort ist kein JSON", ex);
         }
     }

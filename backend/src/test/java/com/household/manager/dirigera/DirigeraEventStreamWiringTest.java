@@ -1,6 +1,7 @@
 package com.household.manager.dirigera;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dirigera.client.DirigeraHttpClient;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.repository.DirigeraSensorRepository;
@@ -42,7 +43,7 @@ class DirigeraEventStreamWiringTest {
 
         @Bean
         ObjectMapper objectMapper() {
-            return new ObjectMapper();
+            return new JsonMapper();
         }
 
         @Bean

@@ -5,7 +5,6 @@ import com.household.manager.grocery.GroceryProperties;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -138,7 +137,7 @@ class LidlSourceTest {
     }
 
     private static String realFixture() throws Exception {
-        return Files.readString(Path.of("src/test/resources/grocery/lidl/food_items.json"), StandardCharsets.UTF_8);
+        return Files.readString(Path.of("src/test/resources/grocery/lidl/food_items.json"));
     }
 
     @Test

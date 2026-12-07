@@ -9,7 +9,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -83,7 +82,6 @@ class SpeechModelInstallerTest {
 
     @Test
     void mitSchalterUndDienstIstErAktiv() {
-        doNothing().when(client).installModel();
 
         assertTrue(installer.isActive());
         installer.install(1);

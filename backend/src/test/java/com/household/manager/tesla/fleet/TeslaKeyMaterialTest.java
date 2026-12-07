@@ -1,7 +1,8 @@
 package com.household.manager.tesla.fleet;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,7 +49,7 @@ class TeslaKeyMaterialTest {
         }).when(settings).put(anyString(), any());
         when(settings.current()).thenAnswer(inv -> new TeslaFleetSettings("id", "secret", TeslaFleetRegion.EU,
                 "home.example.org", telemetryHost, 8444));
-        keyMaterial = new TeslaKeyMaterial(settings, properties, new ObjectMapper());
+        keyMaterial = new TeslaKeyMaterial(settings, properties, new JsonMapper());
     }
 
     @Test
@@ -64,9 +65,9 @@ class TeslaKeyMaterialTest {
                 TeslaKeyMaterial.TELEMETRY_CONFIG}) {
             assertThat(dir.resolve(file)).exists();
         }
-        JsonNode config = new ObjectMapper().readTree(Files.readString(dir.resolve(TeslaKeyMaterial.TELEMETRY_CONFIG)));
-        assertThat(config.path("records").path("V").get(0).asText()).isEqualTo("mqtt");
-        assertThat(config.path("mqtt").path("password").asText()).isEqualTo("secret");
+        JsonNode config = new JsonMapper().readTree(Files.readString(dir.resolve(TeslaKeyMaterial.TELEMETRY_CONFIG)));
+        assertThat(config.path("records").path("V").get(0).asString()).isEqualTo("mqtt");
+        assertThat(config.path("mqtt").path("password").asString()).isEqualTo("secret");
     }
 
     @Test

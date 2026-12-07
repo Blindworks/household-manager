@@ -1,8 +1,8 @@
 package com.household.manager.grocery.source;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.grocery.Chain;
 import com.household.manager.grocery.GroceryProperties;
 import com.household.manager.grocery.pricing.BasePrice;
@@ -10,6 +10,7 @@ import com.household.manager.grocery.pricing.BasePriceParser;
 import com.household.manager.grocery.pricing.BaseUnit;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -42,7 +43,7 @@ public class MarktguruSource implements OfferSource {
     private static final Pattern API_KEY = Pattern.compile("\"apiKey\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern CLIENT_KEY = Pattern.compile("\"clientKey\"\\s*:\\s*\"([^\"]+)\"");
     private static final String NO_BRAND_PREFIX = "thisisnobrand";
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     private final GroceryHttp http;
     private final GroceryProperties properties;
@@ -103,7 +104,7 @@ public class MarktguruSource implements OfferSource {
     private List<String> retailerNames(String publishersJson) throws SourceFetchException {
         List<String> names = new ArrayList<>();
         for (JsonNode publisher : readTree(publishersJson, "Händlerliste").path("results")) {
-            String name = publisher.path("uniqueName").asText("");
+            String name = publisher.path("uniqueName").asString("");
             if (!name.isEmpty()) {
                 names.add(name);
             }
@@ -139,7 +140,7 @@ public class MarktguruSource implements OfferSource {
     List<RawOffer> parseRetailerOffers(String json, Chain chain) {
         try {
             return offersOf(MAPPER.readTree(json), chain);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("marktguru: Angebotsantwort nicht lesbar: {}", e.getMessage());
             return List.of();
         }
@@ -154,9 +155,9 @@ public class MarktguruSource implements OfferSource {
     }
 
     private Optional<RawOffer> parseOffer(JsonNode node, Chain chain) {
-        String id = node.path("id").asText("");
+        String id = node.path("id").asString("");
         BigDecimal price = decimal(node.path("price"));
-        String title = node.path("product").path("name").asText("");
+        String title = node.path("product").path("name").asString("");
         if (id.isEmpty() || price == null || title.isEmpty()) {
             return Optional.empty();
         }
@@ -185,7 +186,7 @@ public class MarktguruSource implements OfferSource {
         if (reference == null || reference.signum() <= 0) {
             return null;
         }
-        return switch (node.path("unit").path("shortName").asText("")) {
+        return switch (node.path("unit").path("shortName").asString("")) {
             case "l" -> new BasePrice(reference, BaseUnit.LITER);
             case "kg" -> new BasePrice(reference, BaseUnit.KILOGRAM);
             case "Stk" -> new BasePrice(reference, BaseUnit.PIECE);
@@ -194,12 +195,12 @@ public class MarktguruSource implements OfferSource {
     }
 
     private static String brand(JsonNode brand) {
-        String name = brand.path("name").asText("");
+        String name = brand.path("name").asString("");
         return name.isEmpty() || name.startsWith(NO_BRAND_PREFIX) ? null : name;
     }
 
     private static String textOrNull(JsonNode node) {
-        String text = node.asText("");
+        String text = node.asString("");
         return text.isBlank() ? null : text;
     }
 
@@ -209,7 +210,7 @@ public class MarktguruSource implements OfferSource {
 
     private static LocalDate date(JsonNode node) {
         try {
-            return node.isTextual() ? Instant.parse(node.asText()).atZone(BERLIN).toLocalDate() : null;
+            return node.isString() ? Instant.parse(node.asString()).atZone(BERLIN).toLocalDate() : null;
         } catch (DateTimeParseException e) {
             return null;
         }
@@ -218,7 +219,7 @@ public class MarktguruSource implements OfferSource {
     private static JsonNode readTree(String json, String what) throws SourceFetchException {
         try {
             return MAPPER.readTree(json);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SourceFetchException("Antwort nicht lesbar (" + what + ")", e);
         }
     }

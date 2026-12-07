@@ -1,7 +1,8 @@
 package com.household.manager.grocery.matching;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.ai.AnthropicApiClient;
 import com.household.manager.ai.AnthropicMessage;
 import com.household.manager.ai.AnthropicRequest;
@@ -41,7 +42,7 @@ public class SearchWordSuggester {
 
     private final AnthropicApiClient client;
     private final GroceryProperties properties;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
 
     public SearchWordSuggester(AnthropicApiClient client, GroceryProperties properties) {
         this.client = client;
@@ -68,13 +69,13 @@ public class SearchWordSuggester {
             JsonNode root = objectMapper.readTree(FENCE.matcher(text.trim()).replaceAll("").trim());
             LinkedHashSet<String> words = new LinkedHashSet<>();
             for (JsonNode node : root.path("searchWords")) {
-                String word = node.asText("").replace(',', ' ').trim().replaceAll("\\s+", " ")
+                String word = node.asString("").replace(',', ' ').trim().replaceAll("\\s+", " ")
                         .toLowerCase(Locale.ROOT);
                 if (!word.isEmpty() && words.size() < MAX_SEARCH_WORDS) {
                     words.add(word);
                 }
             }
-            BaseUnit unit = BaseUnit.valueOf(root.path("baseUnit").asText("").trim().toUpperCase(Locale.ROOT));
+            BaseUnit unit = BaseUnit.valueOf(root.path("baseUnit").asString("").trim().toUpperCase(Locale.ROOT));
             return words.isEmpty() ? null : new Suggestion(List.copyOf(words), unit);
         } catch (Exception ex) {
             return null;

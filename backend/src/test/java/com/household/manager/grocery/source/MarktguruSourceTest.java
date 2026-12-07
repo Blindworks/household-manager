@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -31,7 +30,7 @@ class MarktguruSourceTest {
     private final GroceryProperties properties = new GroceryProperties();
 
     private static String fixture(String name) throws IOException {
-        return Files.readString(Path.of("src/test/resources/grocery/marktguru/" + name), StandardCharsets.UTF_8);
+        return Files.readString(Path.of("src/test/resources/grocery/marktguru/" + name));
     }
 
     private MarktguruSource source(FakeHttpTransport transport) {

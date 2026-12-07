@@ -1,11 +1,11 @@
 package com.household.manager.tesla;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.service.ApplicationSettingsService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.InputStream;
 import java.time.Instant;
@@ -18,7 +18,7 @@ import static org.mockito.Mockito.*;
 class TeslaLastStateRoundTripTest {
     @Test
     void fullSnapshotRoundTrips() throws Exception {
-        ObjectMapper spring = Jackson2ObjectMapperBuilder.json().build();
+        ObjectMapper spring = JsonMapper.builder().build();
         JsonNode state;
         try (InputStream in = getClass().getResourceAsStream("/tesla/state.json")) {
             state = spring.readTree(in);

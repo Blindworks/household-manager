@@ -1,6 +1,7 @@
 package com.household.manager.zigbee.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.zigbee.model.MeasurementType;
 import com.household.manager.zigbee.parser.ParsedZigbeeMessage;
 import com.household.manager.zigbee.parser.ZigbeeAvailability;
@@ -20,7 +21,7 @@ class ZigbeeMessageParserTest {
 
     @BeforeEach
     void setUp() {
-        parser = new ZigbeeMessageParser(new ObjectMapper());
+        parser = new ZigbeeMessageParser(new JsonMapper());
     }
 
     private BigDecimal valueOf(ParsedZigbeeMessage msg, MeasurementType type) {

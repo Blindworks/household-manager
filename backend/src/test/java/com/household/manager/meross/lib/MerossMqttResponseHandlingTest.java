@@ -1,6 +1,7 @@
 package com.household.manager.meross.lib;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.hivemq.client.mqtt.mqtt3.Mqtt3BlockingClient;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ import static org.mockito.Mockito.when;
  */
 class MerossMqttResponseHandlingTest {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new JsonMapper();
 
     @Test
     @DisplayName("Geraete-Antworten mit unbekannten Header-Feldern (triggerSrc, uuid) werden geparst")

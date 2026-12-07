@@ -1,6 +1,5 @@
 package com.household.manager.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.household.manager.model.entity.MeterType;
 import lombok.AllArgsConstructor;
@@ -52,7 +51,6 @@ public class MeterReadingResponse {
     /**
      * Date and time when the meter reading was taken
      */
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime readingDate;
 
     /**
@@ -63,13 +61,11 @@ public class MeterReadingResponse {
     /**
      * Timestamp when this record was created
      */
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime createdAt;
 
     /**
      * Timestamp when this record was last updated
      */
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime updatedAt;
 
     /**

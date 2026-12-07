@@ -1,10 +1,11 @@
 package com.household.manager.tesla;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -51,11 +52,11 @@ public class TessieApiClient {
         JsonNode body = get(token, "/vehicles");
         List<TeslaVehicleSummary> vehicles = new ArrayList<>();
         for (JsonNode item : body.path("results")) {
-            String vin = item.path("vin").asText(null);
+            String vin = item.path("vin").asString(null);
             if (vin == null || vin.isBlank()) {
                 continue;
             }
-            String name = item.path("last_state").path("display_name").asText(null);
+            String name = item.path("last_state").path("display_name").asString(null);
             vehicles.add(new TeslaVehicleSummary(vin, name == null || name.isBlank() ? null : name));
         }
         return vehicles;
@@ -78,7 +79,7 @@ public class TessieApiClient {
                 .build();
         JsonNode body = send(request);
         if (!body.path("result").asBoolean(false)) {
-            String reason = body.path("reason").asText(body.path("error").asText(""));
+            String reason = body.path("reason").asString(body.path("error").asString(""));
             throw new TeslaException("Das Auto hat „" + command.getLabel() + "“ nicht ausgeführt"
                     + (reason.isBlank() ? "." : ": " + reason));
         }
@@ -96,7 +97,7 @@ public class TessieApiClient {
                 .build();
         JsonNode body = send(request);
         if (!body.path("result").asBoolean(false)) {
-            String reason = body.path("reason").asText(body.path("error").asText(""));
+            String reason = body.path("reason").asString(body.path("error").asString(""));
             throw new TeslaException("Das Auto hat das Ziel nicht übernommen"
                     + (reason.isBlank() ? "." : ": " + reason));
         }
@@ -166,7 +167,7 @@ public class TessieApiClient {
         }
         try {
             return objectMapper.readTree(response.body());
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new TeslaException("Tessie-Antwort nicht lesbar", ex);
         }
     }

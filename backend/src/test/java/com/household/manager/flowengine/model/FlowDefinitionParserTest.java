@@ -1,6 +1,7 @@
 package com.household.manager.flowengine.model;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -9,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FlowDefinitionParserTest {
 
-    private final FlowDefinitionParser parser = new FlowDefinitionParser(new ObjectMapper());
+    private final FlowDefinitionParser parser = new FlowDefinitionParser(new JsonMapper());
 
     private static final String JSON = """
             {

@@ -1,6 +1,7 @@
 package com.household.manager.dirigera;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -12,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DirigeraDeviceParserTest {
 
-    private final DirigeraDeviceParser parser = new DirigeraDeviceParser(new ObjectMapper());
+    private final DirigeraDeviceParser parser = new DirigeraDeviceParser(new JsonMapper());
 
     @Test
     void fixtureErgibtVierSensorenMitZusammengefuehrtenWerten() throws IOException {

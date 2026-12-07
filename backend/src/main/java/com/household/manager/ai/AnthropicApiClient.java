@@ -1,9 +1,10 @@
 package com.household.manager.ai;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -32,7 +33,7 @@ public class AnthropicApiClient {
 
     private final AiProperties properties;
     private final RestTemplate restTemplate;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
 
     public AnthropicApiClient(AiProperties properties, RestTemplateBuilder builder) {
         this.properties = properties;
@@ -72,7 +73,7 @@ public class AnthropicApiClient {
                     root.path("content"), new TypeReference<>() {
                     });
             JsonNode usage = root.path("usage");
-            return new AnthropicResponse(root.path("stop_reason").asText(), content,
+            return new AnthropicResponse(root.path("stop_reason").asString(), content,
                     usage.path("input_tokens").asInt(0), usage.path("output_tokens").asInt(0),
                     usage.path("cache_read_input_tokens").asInt(0),
                     usage.path("cache_creation_input_tokens").asInt(0));

@@ -2,7 +2,7 @@ package com.household.manager.communicator;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

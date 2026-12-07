@@ -1,6 +1,7 @@
 package com.household.manager.washerdryer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.entitystate.mapper.EntityStateResponseMapper;
 import com.household.manager.model.entity.EntityState;
@@ -84,7 +85,7 @@ class WasherDryerDetectorTest {
         own.setAttributes(attributes);
         when(entities.getByEntityId(WasherDryerEntityReporter.SENSOR_ENTITY_ID)).thenReturn(Optional.of(own));
         when(entities.getByEntityId(POWER)).thenReturn(Optional.of(power("80", NOW, "{}")));
-        when(mapper.parseAttributes(attributes)).thenReturn(new ObjectMapper().readValue(attributes, java.util.Map.class));
+        when(mapper.parseAttributes(attributes)).thenReturn(new JsonMapper().readValue(attributes, java.util.Map.class));
         when(mapper.parseAttributes("{}")).thenReturn(java.util.Map.of());
 
         detector.tick();

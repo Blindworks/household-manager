@@ -1,6 +1,7 @@
 package com.household.manager.thermostat;
 
 import com.household.manager.systemlog.SystemJobMonitor;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.entitystate.EntityStateUpdate;
 import com.household.manager.model.entity.Thermostat;
@@ -9,7 +10,7 @@ import com.household.manager.tapo.TapoException;
 import com.household.manager.tapo.hub.TapoHubClient;
 import com.household.manager.tapo.hub.ThermostatMode;
 import com.household.manager.tapo.hub.ThermostatReading;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -60,7 +61,7 @@ class ThermostatPollingServiceTest {
         cache = new ThermostatStateCache();
         Clock clock = Clock.fixed(Instant.parse("2026-10-09T16:30:00Z"), ZoneId.of("Europe/Berlin"));
         poller = new ThermostatPollingService(repository, hubClient, cache, new ThermostatEntityMapper(),
-                historyRecorder, entityStateService, clock, new ObjectMapper(), jobMonitor);
+                historyRecorder, entityStateService, clock, new JsonMapper(), jobMonitor);
         living = thermostat(1L, "KE-1", "Wohnzimmer", "10.0.0.1");
         bedroom = thermostat(2L, "KE-2", "Schlafzimmer", "10.0.0.1");
         otherHub = thermostat(3L, "KE-3", "Bad", "10.0.0.2");

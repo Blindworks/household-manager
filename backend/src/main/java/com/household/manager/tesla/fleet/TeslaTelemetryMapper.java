@@ -1,6 +1,6 @@
 package com.household.manager.tesla.fleet;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 
 import java.time.Instant;
@@ -143,9 +143,9 @@ public final class TeslaTelemetryMapper {
             double value = node.asDouble();
             return Double.isFinite(value) ? value : null;
         }
-        if (node.isTextual()) {
+        if (node.isString()) {
             try {
-                double value = Double.parseDouble(node.asText().trim());
+                double value = Double.parseDouble(node.asString().trim());
                 return Double.isFinite(value) ? value : null;
             } catch (NumberFormatException ex) {
                 return null;
@@ -166,7 +166,7 @@ public final class TeslaTelemetryMapper {
         if (node.isBoolean()) {
             return node.asBoolean();
         }
-        String text = node.asText().trim().toLowerCase(Locale.ROOT);
+        String text = node.asString().trim().toLowerCase(Locale.ROOT);
         return switch (text) {
             case "true" -> Boolean.TRUE;
             case "false" -> Boolean.FALSE;
@@ -175,10 +175,10 @@ public final class TeslaTelemetryMapper {
     }
 
     private static String text(JsonNode node) {
-        if (node == null || node.isNull() || node.isContainerNode()) {
+        if (node == null || node.isNull() || node.isContainer()) {
             return null;
         }
-        String text = node.asText().trim();
+        String text = node.asString().trim();
         return text.isEmpty() ? null : text;
     }
 

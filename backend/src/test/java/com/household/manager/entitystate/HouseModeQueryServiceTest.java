@@ -1,6 +1,7 @@
 package com.household.manager.entitystate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dto.ModeResponse;
 import com.household.manager.entitystate.mapper.EntityStateResponseMapper;
 import com.household.manager.entitystate.mapper.ModeResponseMapper;
@@ -32,7 +33,7 @@ class HouseModeQueryServiceTest {
 
     @BeforeEach
     void setUp() {
-        EntityStateResponseMapper entityMapper = new EntityStateResponseMapper(new ObjectMapper());
+        EntityStateResponseMapper entityMapper = new EntityStateResponseMapper(new JsonMapper());
         when(tileVisibilityService.tileRules(DashboardTiles.MODES)).thenReturn(Map.of());
         service = new HouseModeQueryService(entityStateRepository, entityMapper,
                 new ModeResponseMapper(entityMapper), tileVisibilityService);

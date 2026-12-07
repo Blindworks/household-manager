@@ -1,6 +1,7 @@
 package com.household.manager.tesla.drive;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.TeslaDrive;
 import com.household.manager.repository.TeslaDriveRepository;
 import com.household.manager.tesla.TeslaVehicleRefreshedEvent;
@@ -29,7 +30,7 @@ class TeslaDriveServiceTest {
     private static final Instant NOW = Instant.parse("2026-11-30T08:00:00Z");
     private final TeslaDriveRepository repository = mock(TeslaDriveRepository.class);
     private final Clock clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"));
-    private final TeslaDriveService service = new TeslaDriveService(repository, new ObjectMapper(), clock);
+    private final TeslaDriveService service = new TeslaDriveService(repository, new JsonMapper(), clock);
 
     @Test
     void storesAFinishedDriveInLocalTime() {

@@ -1,6 +1,7 @@
 package com.household.manager.dirigera;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -11,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class DirigeraEventParserTest {
 
-    private final DirigeraEventParser parser = new DirigeraEventParser(new ObjectMapper());
+    private final DirigeraEventParser parser = new DirigeraEventParser(new JsonMapper());
 
     @Test
     void echterTastendruckDesBilresa() throws IOException {

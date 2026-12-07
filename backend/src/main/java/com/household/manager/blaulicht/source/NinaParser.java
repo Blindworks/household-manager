@@ -1,7 +1,7 @@
 package com.household.manager.blaulicht.source;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.jsoup.Jsoup;
 
 import java.io.IOException;
@@ -160,7 +160,7 @@ public final class NinaParser {
         if (node == null || node.isMissingNode() || node.isNull()) {
             return null;
         }
-        String value = node.asText().trim();
+        String value = node.asString().trim();
         return value.isEmpty() ? null : value;
     }
 }

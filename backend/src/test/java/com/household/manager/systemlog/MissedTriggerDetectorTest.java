@@ -1,6 +1,7 @@
 package com.household.manager.systemlog;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.flowengine.FlowRegistry;
 import com.household.manager.flowengine.FlowRunRecorder;
 import com.household.manager.flowengine.NodeHandler;
@@ -52,7 +53,7 @@ class MissedTriggerDetectorTest {
     @BeforeEach
     void setUp() {
         detector = new MissedTriggerDetector(heartbeat, writer, flowRepository,
-                new FlowDefinitionParser(new ObjectMapper()), registry, flowRunRecorder, clock);
+                new FlowDefinitionParser(new JsonMapper()), registry, flowRunRecorder, clock);
         lenient().when(flowRunRecorder.flowName(anyLong())).thenReturn("Morgenlicht");
     }
 

@@ -6,7 +6,6 @@ import com.household.manager.grocery.pricing.BaseUnit;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -23,7 +22,7 @@ class PennySourceTest {
     private final GroceryProperties properties = new GroceryProperties();
 
     private static String fixture(String name) throws Exception {
-        return Files.readString(Path.of("src/test/resources/grocery/penny/" + name), StandardCharsets.UTF_8);
+        return Files.readString(Path.of("src/test/resources/grocery/penny/" + name));
     }
 
     private PennySource source(FakeHttpTransport transport) {

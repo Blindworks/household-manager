@@ -1,6 +1,7 @@
 package com.household.manager.dirigera;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dirigera.client.DirigeraHttpClient;
 import com.household.manager.entitystate.EntityDomain;
 import com.household.manager.entitystate.EntityStateService;
@@ -41,7 +42,7 @@ class DirigeraMotionSensorTest {
     private static final String HUB_ID = "05f1aba0-b770-479e-994a-f167e187ce32_1";
     private static final DirigeraHubSettings PAIRED = new DirigeraHubSettings("192.168.1.159", "tok", "abc", HUB_ID);
 
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = new JsonMapper();
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-16T17:40:00Z"), ZoneId.of("Europe/Berlin"));
     private final List<DirigeraSensor> stored = new ArrayList<>();
     private DirigeraDeviceParser parser;

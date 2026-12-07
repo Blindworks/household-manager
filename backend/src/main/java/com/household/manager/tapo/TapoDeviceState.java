@@ -1,6 +1,6 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.smartdevice.LightState;
 
 /**
@@ -72,7 +72,7 @@ public record TapoDeviceState(
 
     private static String firstText(JsonNode node, String... fieldNames) {
         for (String fieldName : fieldNames) {
-            String value = node.path(fieldName).asText(null);
+            String value = node.path(fieldName).asString(null);
             if (value != null && !value.isBlank()) {
                 return value;
             }

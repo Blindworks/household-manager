@@ -1,6 +1,7 @@
 package com.household.manager.tesla.nearby;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.tesla.TeslaVehicleService;
 import com.household.manager.tesla.fleet.FleetVehicleSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,7 +29,7 @@ class TeslaNearbyChargingServiceTest {
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() throws Exception {
-        when(source.nearbyChargingSites("VIN1")).thenReturn(new ObjectMapper().readTree("""
+        when(source.nearbyChargingSites("VIN1")).thenReturn(new JsonMapper().readTree("""
                 {"response":{"superchargers":[{"location":{"lat":50,"long":8},"name":"SC",
                 "distance_miles":1,"available_stalls":3,"total_stalls":8}]}}"""));
         when(vehicleService.readFromFleet(any())).thenAnswer(invocation ->

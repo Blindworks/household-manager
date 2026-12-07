@@ -1,6 +1,5 @@
 package com.household.manager.ankersolix.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,7 +34,6 @@ public class AnkerSolixAutoControlStatusDto {
     private Double lastGridPowerW;
 
     /** Timestamp of the last successful output adjustment, or null if never adjusted. */
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime lastAdjustmentTime;
 
     /** Reason why the last cycle was skipped, or null if the last cycle made an adjustment. */

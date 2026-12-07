@@ -1,8 +1,9 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -70,7 +71,7 @@ class TapoLocalProbeManualTest {
             return;
         }
 
-        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectMapper objectMapper = new JsonMapper();
         TapoDeviceFactory factory = new TapoDeviceFactory(objectMapper);
 
         System.out.println("=== TP-Link Lokal-Probe gegen " + ip + " (Konto 1) ===");
@@ -143,7 +144,7 @@ class TapoLocalProbeManualTest {
         if (node.isObject()) {
             ObjectNode objectNode = (ObjectNode) node;
             List<String> fieldNames = new ArrayList<>();
-            objectNode.fieldNames().forEachRemaining(fieldNames::add);
+            objectNode.propertyNames().iterator().forEachRemaining(fieldNames::add);
             for (String fieldName : fieldNames) {
                 if (SENSITIVE_FIELD_NAMES.contains(fieldName.toLowerCase())) {
                     objectNode.put(fieldName, "<entfernt>");

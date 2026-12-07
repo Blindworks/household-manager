@@ -1,6 +1,7 @@
 package com.household.manager.flowengine;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.audit.AuditActor;
 import com.household.manager.audit.AuditActorContext;
 import com.household.manager.flowengine.model.FlowDefinitionParser;
@@ -87,7 +88,7 @@ class FlowEngineTest {
     private final FlowPendingRunTracker pendingRuns = mock(FlowPendingRunTracker.class);
     private FlowEngine engine;
     private FlowRegistry registry;
-    private final FlowDefinitionParser parser = new FlowDefinitionParser(new ObjectMapper());
+    private final FlowDefinitionParser parser = new FlowDefinitionParser(new JsonMapper());
 
     @BeforeEach
     void setUp() {

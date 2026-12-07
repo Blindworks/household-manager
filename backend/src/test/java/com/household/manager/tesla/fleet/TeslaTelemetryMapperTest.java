@@ -1,7 +1,8 @@
 package com.household.manager.tesla.fleet;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class TeslaTelemetryMapperTest {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = new JsonMapper();
     private static final Instant NOW = Instant.parse("2026-11-29T10:00:00Z");
     private static final TeslaVehicleSnapshot BASE = TeslaVehicleSnapshot.builder()
             .vin("VIN").batteryLevel(50).locked(false).rangeKm(300.0).build();

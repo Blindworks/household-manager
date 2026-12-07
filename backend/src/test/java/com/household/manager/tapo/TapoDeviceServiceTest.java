@@ -1,8 +1,9 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.household.manager.repository.SmartDeviceRepository;
 import com.household.manager.smartdevice.LightState;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +31,7 @@ class TapoDeviceServiceTest {
     private final TapoDeviceFactory tapoDeviceFactory = mock(TapoDeviceFactory.class);
     private final TapoProperties tapoProperties = new TapoProperties();
     private final SmartDeviceRepository smartDeviceRepository = mock(SmartDeviceRepository.class);
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JsonMapper();
 
     private TapoDeviceService newService() {
         tapoProperties.setEmail("test@example.com");

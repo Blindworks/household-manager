@@ -1,8 +1,9 @@
 package com.household.manager.flowengine;
 
 import com.household.manager.systemlog.FlowPendingRunTracker;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.flowengine.model.FlowDefinition;
 import com.household.manager.flowengine.model.FlowDefinitionParser;
@@ -35,7 +36,7 @@ import static org.mockito.Mockito.when;
  */
 class FlowImportExampleTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     private final FlowDefinitionParser parser = new FlowDefinitionParser(mapper);
     private final FlowValidator validator = buildValidator();
 

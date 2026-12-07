@@ -1,7 +1,8 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,7 +22,7 @@ import static org.mockito.Mockito.when;
 
 class ApiGatewayTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     private final ApiCatalog catalog = mock(ApiCatalog.class);
     private final AtomicReference<String> cookie = new AtomicReference<>();
     private final AtomicReference<String> uri = new AtomicReference<>();

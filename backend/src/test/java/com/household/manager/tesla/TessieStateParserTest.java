@@ -1,7 +1,8 @@
 package com.household.manager.tesla;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -15,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class TessieStateParserTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
 
     @Test
     void liestAkkuReichweiteUndLadezustand() throws Exception {
@@ -73,7 +74,7 @@ class TessieStateParserTest {
     @Test
     void geplantesLadenNurWennEsAnsteht() throws Exception {
         JsonNode state = fixture();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) state.path("charge_state"))
+        ((tools.jackson.databind.node.ObjectNode) state.path("charge_state"))
                 .put("scheduled_charging_start_time", 1764291600L)
                 .put("scheduled_charging_pending", true);
 
@@ -85,7 +86,7 @@ class TessieStateParserTest {
     @Test
     void liestLadedetails() throws Exception {
         JsonNode state = fixture();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) state.path("charge_state"))
+        ((tools.jackson.databind.node.ObjectNode) state.path("charge_state"))
                 .put("charge_current_request", 16)
                 .put("charge_current_request_max", 16)
                 .put("charger_voltage", 229)
@@ -127,7 +128,7 @@ class TessieStateParserTest {
     @Test
     void maxDefrostZaehltAlsEnteisen() throws Exception {
         JsonNode state = fixture();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) state.path("climate_state")).put("defrost_mode", 2);
+        ((tools.jackson.databind.node.ObjectNode) state.path("climate_state")).put("defrost_mode", 2);
 
         assertThat(TessieStateParser.parse(state, "X").defrostOn()).isTrue();
     }
@@ -135,7 +136,7 @@ class TessieStateParserTest {
     @Test
     void abgestecktIstNichtEingesteckt() throws Exception {
         JsonNode state = fixture();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) state.path("charge_state"))
+        ((tools.jackson.databind.node.ObjectNode) state.path("charge_state"))
                 .put("charging_state", "Disconnected");
 
         TeslaVehicleSnapshot snapshot = TessieStateParser.parse(state, "X");

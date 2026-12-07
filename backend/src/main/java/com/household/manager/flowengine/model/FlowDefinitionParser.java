@@ -1,7 +1,7 @@
 package com.household.manager.flowengine.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -31,17 +31,17 @@ public class FlowDefinitionParser {
                         n.path("config").isMissingNode() ? objectMapper.createObjectNode() : n.path("config"),
                         objectMapper.getTypeFactory().constructMapType(Map.class, String.class, Object.class));
                 nodes.add(new FlowNode(
-                        n.path("id").asText(null),
-                        n.path("type").asText(null),
-                        n.path("name").asText(null),
+                        n.path("id").asString(null),
+                        n.path("type").asString(null),
+                        n.path("name").asString(null),
                         position,
                         new NodeConfig(config)));
             }
             List<FlowWire> wires = new ArrayList<>();
             for (JsonNode w : root.path("wires")) {
                 wires.add(new FlowWire(
-                        new FlowWire.Endpoint(w.path("from").path("node").asText(null), w.path("from").path("port").asInt(0)),
-                        new FlowWire.Target(w.path("to").path("node").asText(null))));
+                        new FlowWire.Endpoint(w.path("from").path("node").asString(null), w.path("from").path("port").asInt(0)),
+                        new FlowWire.Target(w.path("to").path("node").asString(null))));
             }
             return new FlowDefinition(List.copyOf(nodes), List.copyOf(wires));
         } catch (Exception ex) {

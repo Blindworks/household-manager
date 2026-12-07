@@ -1,8 +1,9 @@
 package com.household.manager.ankersolix.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -52,7 +53,7 @@ public class AnkerSolixClient {
         this.httpClient   = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(15))
                 .build();
-        this.objectMapper = new ObjectMapper();
+        this.objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         this.crypto       = new AnkerCrypto();
         this.tokenCache   = new TokenCache();
 
@@ -135,8 +136,8 @@ public class AnkerSolixClient {
             throw new AnkerApiException("Login response contained no data field.");
         }
 
-        String authToken    = data.path("auth_token").asText();
-        String encryptedUid = data.path("user_id").asText();
+        String authToken    = data.path("auth_token").asString();
+        String encryptedUid = data.path("user_id").asString();
         String gtoken       = AnkerCrypto.md5(encryptedUid);
         long   expiresAt    = data.has("token_expires_at")
                 ? data.get("token_expires_at").asLong()
@@ -154,7 +155,7 @@ public class AnkerSolixClient {
         JsonNode json = objectMapper.readTree(resp.body());
         int code = json.path("code").asInt(0);
         if (code != 0) {
-            String msg = json.path("msg").asText("unknown error");
+            String msg = json.path("msg").asString("unknown error");
             throw new AnkerApiException("API error " + code + " – " + msg);
         }
         return json;

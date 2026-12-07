@@ -1,6 +1,6 @@
 package com.household.manager.blaulicht.source;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.blaulicht.BlaulichtCategory;
 import com.household.manager.blaulicht.BlaulichtProperties;
 import com.household.manager.blaulicht.BlaulichtSourceKey;

@@ -1,6 +1,7 @@
 package com.household.manager.flowengine;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.audit.AuditService;
 import com.household.manager.flowengine.model.FlowDefinitionParser;
 import com.household.manager.flowengine.model.NodeConfig;
@@ -51,7 +52,7 @@ class FlowServiceTest {
         registry = new FlowRegistry(List.of(new TestTriggerHandler()),
                 mock(com.household.manager.systemlog.FlowPendingRunTracker.class));
         registry.setEngine(engine);
-        FlowDefinitionParser parser = new FlowDefinitionParser(new ObjectMapper());
+        FlowDefinitionParser parser = new FlowDefinitionParser(new JsonMapper());
         FlowValidator validator = new FlowValidator(List.of(new TestTriggerHandler()),
                 mock(com.household.manager.entitystate.EntityStateService.class));
         service = new FlowService(flowRepository, parser, validator, registry, engine, auditService, runRecorder);

@@ -2,7 +2,8 @@ package com.household.manager.blaulicht.source;
 
 import com.household.manager.blaulicht.settings.BlaulichtSettings;
 import com.household.manager.blaulicht.settings.TestBlaulichtSettings;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.blaulicht.BlaulichtCategory;
 import com.household.manager.blaulicht.BlaulichtFixtures;
 import com.household.manager.blaulicht.BlaulichtProperties;
@@ -30,7 +31,7 @@ class NinaSourceTest {
     void setUp() {
         base = properties.getNina().getBaseUrl();
         source = new NinaSource(new BlaulichtHttp(transport, "test", 1000), properties,
-                mock(BlaulichtEventRepository.class), TestBlaulichtSettings.defaults(), new ObjectMapper(),
+                mock(BlaulichtEventRepository.class), TestBlaulichtSettings.defaults(), new JsonMapper(),
                 Clock.fixed(Instant.parse("2026-11-25T12:00:00Z"), ZoneId.of("Europe/Berlin")));
     }
 

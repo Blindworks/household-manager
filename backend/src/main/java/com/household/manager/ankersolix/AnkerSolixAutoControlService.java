@@ -1,7 +1,7 @@
 package com.household.manager.ankersolix;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.ankersolix.dto.AnkerSolixAutoControlSettingsDto;
 import com.household.manager.ankersolix.dto.AnkerSolixAutoControlStatusDto;
 import com.household.manager.ankersolix.dto.AnkerSolixDeviceParamDto;
@@ -398,7 +398,7 @@ public class AnkerSolixAutoControlService {
 
             // Find the first object node under StatusSNS (the telemetry data)
             JsonNode telemetryNode = null;
-            var fields = status.fields();
+            var fields = status.properties().iterator();
             while (fields.hasNext()) {
                 var entry = fields.next();
                 if (!"Time".equals(entry.getKey()) && entry.getValue().isObject()) {
@@ -441,7 +441,7 @@ public class AnkerSolixAutoControlService {
 
             String cmndEncoded = query.substring(query.indexOf("cmnd=") + "cmnd=".length());
             String cmndDecoded = URLDecoder.decode(cmndEncoded, StandardCharsets.UTF_8);
-            return UriComponentsBuilder.fromHttpUrl(baseUrl)
+            return UriComponentsBuilder.fromUriString(baseUrl)
                     .queryParam("cmnd", cmndDecoded)
                     .build()
                     .toUriString();

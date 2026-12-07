@@ -1,6 +1,7 @@
 package com.household.manager.dirigera;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -10,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class DirigeraButtonParsingTest {
 
-    private final DirigeraDeviceParser parser = new DirigeraDeviceParser(new ObjectMapper());
+    private final DirigeraDeviceParser parser = new DirigeraDeviceParser(new JsonMapper());
 
     @Test
     void bilresaErgibtJeTasteEinenEintrag() throws IOException {

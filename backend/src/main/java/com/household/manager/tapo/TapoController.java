@@ -1,6 +1,6 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.tapo.dto.TapoDeviceInfoResponse;
 import com.household.manager.tapo.dto.TapoDiscoveryDeviceResponse;
 import com.household.manager.tapo.dto.TapoEnergyUsageResponse;
@@ -121,7 +121,7 @@ public class TapoController {
 
     private String textOrNull(JsonNode node, String field) {
         JsonNode value = node.path(field);
-        return value.isMissingNode() || value.isNull() ? null : value.asText();
+        return value.isMissingNode() || value.isNull() ? null : value.asString();
     }
 
     private Integer intOrNull(JsonNode node, String field) {

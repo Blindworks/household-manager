@@ -1,7 +1,7 @@
 package com.household.manager.zigbee.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.zigbee.model.MeasurementType;
 import com.household.manager.zigbee.parser.ParsedZigbeeMessage;
 import com.household.manager.zigbee.parser.ZigbeeAvailability;
@@ -150,8 +150,8 @@ public class ZigbeeMessageParser {
             try {
                 JsonNode root = objectMapper.readTree(trimmed);
                 JsonNode state = root.get("state");
-                if (state != null && state.isTextual() && !state.asText().isBlank()) {
-                    return Optional.of(state.asText().trim());
+                if (state != null && state.isString() && !state.asString().isBlank()) {
+                    return Optional.of(state.asString().trim());
                 }
             } catch (Exception ex) {
                 log.debug("Zigbee-Status-Payload nicht parsebar: {}", ex.getMessage());
@@ -189,6 +189,6 @@ public class ZigbeeMessageParser {
 
     private String actionOrNull(JsonNode root) {
         JsonNode node = root.get("action");
-        return (node != null && node.isTextual() && !node.asText().isBlank()) ? node.asText() : null;
+        return (node != null && node.isString() && !node.asString().isBlank()) ? node.asString() : null;
     }
 }

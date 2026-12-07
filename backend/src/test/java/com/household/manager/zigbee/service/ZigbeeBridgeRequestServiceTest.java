@@ -1,6 +1,7 @@
 package com.household.manager.zigbee.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.zigbee.ZigbeeBridgeRejectedException;
 import com.household.manager.zigbee.ZigbeeBridgeUnavailableException;
 import com.household.manager.zigbee.model.ZigbeeBridgeResponse;
@@ -46,7 +47,7 @@ class ZigbeeBridgeRequestServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ZigbeeBridgeRequestService(commands, new ObjectMapper(), Duration.ofMillis(300));
+        service = new ZigbeeBridgeRequestService(commands, new JsonMapper(), Duration.ofMillis(300));
     }
 
     @AfterEach

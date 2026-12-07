@@ -1,6 +1,7 @@
 package com.household.manager.vision;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -9,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class VisionSidecarClientTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
 
     /**
      * Regressionsschutz: Mit dem Default HTTP_2 versucht der JDK-Client bei http://-URLs
@@ -59,7 +60,7 @@ class VisionSidecarClientTest {
         var payload = VisionSidecarClient.buildPersonsPayload(mapper, List.of(
                 new VisionSidecarClient.SidecarPerson(1L, "Benedikt", List.of(new float[]{0.1f, 0.2f}))));
         assertThat(payload.get(0).get("personId").asLong()).isEqualTo(1L);
-        assertThat(payload.get(0).get("name").asText()).isEqualTo("Benedikt");
+        assertThat(payload.get(0).get("name").asString()).isEqualTo("Benedikt");
         assertThat(payload.get(0).get("embeddings").get(0).get(1).floatValue()).isEqualTo(0.2f);
     }
 }

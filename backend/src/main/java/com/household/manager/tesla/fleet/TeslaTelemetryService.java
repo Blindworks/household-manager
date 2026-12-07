@@ -1,6 +1,6 @@
 package com.household.manager.tesla.fleet;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.audit.AuditService;
 import com.household.manager.systemlog.SystemJobMonitor;
 import com.household.manager.tesla.TeslaException;
@@ -128,7 +128,7 @@ public class TeslaTelemetryService {
     private static String skippedReason(JsonNode response, String vin) {
         JsonNode skipped = response.path("skipped_vehicles");
         List<String> reasons = new ArrayList<>();
-        skipped.fieldNames().forEachRemaining(reason -> {
+        skipped.propertyNames().iterator().forEachRemaining(reason -> {
             JsonNode vins = skipped.get(reason);
             if (vins.isArray() && vins.size() > 0) {
                 reasons.add(describe(reason));

@@ -1,6 +1,6 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.entitystate.EntityDomain;
 import com.household.manager.entitystate.EntityIds;
 import com.household.manager.entitystate.EntitySource;

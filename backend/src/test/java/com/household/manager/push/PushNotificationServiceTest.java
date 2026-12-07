@@ -1,6 +1,7 @@
 package com.household.manager.push;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.PushSubscription;
 import com.household.manager.repository.PushSubscriptionRepository;
 import com.household.manager.common.DeliveryResult;
@@ -32,7 +33,7 @@ class PushNotificationServiceTest {
     private WebPushClient webPushClient;
 
     private PushNotificationService service() {
-        return new PushNotificationService(repository, webPushClient, new ObjectMapper());
+        return new PushNotificationService(repository, webPushClient, new JsonMapper());
     }
 
     private PushSubscription subscription(long id) {
