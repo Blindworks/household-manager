@@ -16,9 +16,22 @@ public final class ChargingFavoriteMatcher {
     /** The car parks right at the charger; GPS and station coordinates rarely differ by more than this. */
     public static final double MATCH_RADIUS_METERS = 150;
 
-    /** A favorite as the matcher sees it; {@code pricePerKwh}/{@code chargerPowerKw} {@code null} = unknown. */
+    /**
+     * A favorite as the matcher sees it; {@code pricePerKwh}/{@code chargerPowerKw}/{@code operator}/{@code address}
+     * {@code null} = unknown.
+     */
     public record Favorite(String stationId, String name, double latitude, double longitude, Double pricePerKwh,
-                           Double chargerPowerKw) {
+                           Double chargerPowerKw, String operator, String address) {
+
+        public Favorite(String stationId, String name, double latitude, double longitude, Double pricePerKwh,
+                        Double chargerPowerKw) {
+            this(stationId, name, latitude, longitude, pricePerKwh, chargerPowerKw, null, null);
+        }
+
+        /** "Operator · name" for lists of charging places; just the name without operator. */
+        public String label() {
+            return operator == null || operator.isBlank() ? name : operator + " · " + name;
+        }
     }
 
     private final List<Favorite> favorites;

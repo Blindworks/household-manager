@@ -67,7 +67,7 @@ public class TeslaChargingCostService {
                 .map(p -> new TeslaChargingCostCalculator.Charge(p.charge().getStartedAt().toLocalDate(), p.kind(),
                         p.favorite() == null ? null : p.favorite().stationId(),
                         p.place() == null ? null : p.place().id(),
-                        p.favorite() != null ? p.favorite().name() : p.place() == null ? null : p.place().name(),
+                        p.favorite() != null ? p.favorite().label() : p.place() == null ? null : p.place().name(),
                         p.favorite() == null ? null : p.favorite().chargerPowerKw(),
                         !Boolean.TRUE.equals(p.charge().getFastCharger()), p.charge().getEnergyAddedKwh(),
                         p.pricePerKwh()))

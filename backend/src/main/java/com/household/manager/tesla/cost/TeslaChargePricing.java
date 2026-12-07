@@ -59,8 +59,22 @@ public class TeslaChargePricing {
         return new ChargingFavoriteMatcher(favoriteRepository.findAllByOrderByCreatedAtAscIdAsc().stream()
                 .map(f -> new ChargingFavoriteMatcher.Favorite(f.getStationId(), f.getDisplayName(), f.getLat(),
                         f.getLon(), f.getDirectPricePerKwh() == null ? null : f.getDirectPricePerKwh().doubleValue(),
-                        chargerPowerKw(f)))
+                        chargerPowerKw(f), operator(f), address(f)))
                 .toList());
+    }
+
+    /** Stored operator (editable), else the one of the charging source. */
+    private String operator(ChargingFavorite favorite) {
+        if (favorite.getOperator() != null && !favorite.getOperator().isBlank()) {
+            return favorite.getOperator();
+        }
+        return chargingSnapshot.station(favorite.getStationId()).map(ChargingStation::operator).orElse(null);
+    }
+
+    /** Address of the charging source, else the stored one. */
+    private String address(ChargingFavorite favorite) {
+        return chargingSnapshot.station(favorite.getStationId()).map(ChargingStation::address)
+                .filter(a -> !a.isBlank()).orElse(favorite.getAddress());
     }
 
     /** Max power of the station as the charging source reports it; {@code null} while it is not polled yet. */

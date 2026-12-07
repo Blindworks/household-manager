@@ -73,7 +73,7 @@ describe('TeslaChargesComponent', () => {
     });
     service.getStation.and.returnValue(of({
       chargeId: 2, found: true, stationId: '3378031', name: 'In der Alböhn 9', operator: 'ELECTRA SAS',
-      distanceMeters: 8, favorite: false, kind: 'OTHER'
+      address: 'In der Alböhn 9, 35510 Butzbach', distanceMeters: 8, favorite: false, kind: 'OTHER'
     }));
     service.setPrice.and.returnValue(of({
       chargeId: 2, found: true, stationId: '3378031', name: 'In der Alböhn 9', favorite: true, pricePerKwh: 0.59,
@@ -84,9 +84,13 @@ describe('TeslaChargesComponent', () => {
     fixture.detectChanges();
     expect(host.querySelector('.tesla-charges__station')?.textContent).toContain('In der Alböhn 9 · ELECTRA SAS · 8 m');
 
+    expect(host.querySelector('[data-address]')?.textContent).toContain('35510 Butzbach');
+    expect(fixture.componentInstance.operatorInput).toBe('ELECTRA SAS');
+
     fixture.componentInstance.priceInput = '0,59';
+    fixture.componentInstance.operatorInput = ' Electra ';
     (host.querySelector('.tesla-charges__price-form button[type="submit"]') as HTMLButtonElement).click();
-    expect(service.setPrice).toHaveBeenCalledWith(2, 0.59, null);
+    expect(service.setPrice).toHaveBeenCalledWith(2, 0.59, null, 'Electra');
     expect(service.getCharges).toHaveBeenCalledTimes(2);
   });
 

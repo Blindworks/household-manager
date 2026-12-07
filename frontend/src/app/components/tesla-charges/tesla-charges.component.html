@@ -71,11 +71,19 @@
             <span class="material-symbols-outlined" aria-hidden="true">ev_station</span>
             {{ stationLabel(station) }}
           </p>
+          @if (station.address) {
+            <p class="tesla-charges__hint" data-address>{{ station.address }}</p>
+          }
           <form class="tesla-charges__price-form" (submit)="savePrice($event)">
             <label>
               Preis €/kWh
               <input type="number" name="price" min="0.001" max="2" step="0.001" inputmode="decimal"
                      [value]="priceInput" (input)="priceInput = $any($event.target).value" placeholder="0,59">
+            </label>
+            <label>
+              Betreiber
+              <input type="text" name="operator" maxlength="100" [value]="operatorInput"
+                     (input)="operatorInput = $any($event.target).value" placeholder="z. B. Aldi">
             </label>
             <label>
               Notiz
@@ -89,9 +97,9 @@
           </form>
           <p class="tesla-charges__hint">
             @if (station.favorite) {
-              Der Preis gilt für alle Ladungen an dieser Ladesäule (Favorit unter „Laden“).
+              Preis und Betreiber gelten für alle Ladungen an dieser Ladesäule (Favorit unter „Laden“).
             } @else {
-              Beim Speichern wird die Ladesäule als Favorit unter „Laden“ angelegt; der Preis gilt dann für alle
+              Beim Speichern wird die Ladesäule als Favorit unter „Laden“ angelegt; Preis und Betreiber gelten dann für alle
               Ladungen dort.
             }
           </p>

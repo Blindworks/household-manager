@@ -66,6 +66,7 @@ class ChargingFavoriteServiceTest {
         verify(repository).save(captor.capture());
         assertThat(captor.getValue().getDisplayName()).isEqualTo("Lidl Hauptstr.");
         assertThat(captor.getValue().getOperator()).isEqualTo("Lidl");
+        assertThat(captor.getValue().getAddress()).isEqualTo("Hauptstr. 1");
         assertThat(captor.getValue().getLat()).isEqualTo(50.0);
         assertThat(captor.getValue().getCreatedAt()).isEqualTo(NOW);
         verify(auditService).record(eq("charging.favorite.add"), any());
@@ -149,6 +150,44 @@ class ChargingFavoriteServiceTest {
         verify(repository, never()).delete(any());
         verify(tracker, never()).forgetStation(any());
         verify(forecastService, never()).forget(any());
+    }
+
+    // ---- Betreiber und Adresse ----
+
+    @Test
+    void betreiberWirdVonHandGesetztUndAuditiert() {
+        ChargingFavorite favorite = storedFavorite();
+
+        service.setOperator("S1", "  Aldi Süd ");
+
+        assertThat(favorite.getOperator()).isEqualTo("Aldi Süd");
+        verify(repository).save(favorite);
+        verify(auditService).record("charging.favorite.operator", "S1 -> Aldi Süd");
+    }
+
+    @Test
+    void leererBetreiberLaesstDenGespeichertenStehen() {
+        service.setOperator("S1", "  ");
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void fehlendeAdresseWirdAusDemUmkreisNachgetragen() {
+        ChargingFavorite ohne = ChargingFavorite.builder().stationId("S1").displayName("Aldi").lat(50).lon(8)
+                .createdAt(NOW).build();
+        ChargingFavorite mit = ChargingFavorite.builder().stationId("S2").displayName("Lidl").address("Alt 1")
+                .lat(50).lon(8).createdAt(NOW).build();
+        when(repository.findAllByOrderByCreatedAtAscIdAsc()).thenReturn(List.of(ohne, mit));
+
+        service.fillMissingAddresses(List.of(
+                new ChargingStation("S1", "Aldi", "Aldi", "Neu 2, Vilbel", 50, 8, 150.0, 2, 1),
+                new ChargingStation("S2", "Lidl", "Lidl", "Neu 3", 50, 8, 150.0, 2, 1)));
+
+        assertThat(ohne.getAddress()).isEqualTo("Neu 2, Vilbel");
+        assertThat(mit.getAddress()).isEqualTo("Alt 1");
+        verify(repository).save(ohne);
+        verify(repository, never()).save(mit);
     }
 
     // ---- Direktpreis ----

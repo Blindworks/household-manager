@@ -14,7 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Favorisierte Ladesaeulen. Name/Betreiber/Koordinaten kommen beim Favorisieren aus dem
@@ -26,6 +29,7 @@ import java.util.List;
 public class ChargingFavoriteService {
 
     private static final int MAX_NOTE_LENGTH = 60;
+    private static final int MAX_OPERATOR_LENGTH = 100;
     private static final double MAX_DIRECT_PRICE = 2.0;
 
     private final ChargingFavoriteRepository repository;
@@ -64,6 +68,7 @@ public class ChargingFavoriteService {
                 .stationId(stationId)
                 .displayName(station.name())
                 .operator(station.operator())
+                .address(station.address())
                 .lat(station.lat())
                 .lon(station.lon())
                 .createdAt(clock.instant())
@@ -93,6 +98,51 @@ public class ChargingFavoriteService {
         favorite.setDirectPriceNote(cleanNote);
         repository.save(favorite);
         auditService.record("charging.favorite.price", stationId + " -> " + price.toPlainString());
+    }
+
+    /**
+     * Sets the operator by hand ({@code null}/blank keeps the stored one). Unknown favorite: 404.
+     * The operator is shown with the station everywhere, also for Tesla charges matched to it.
+     */
+    @Transactional
+    public void setOperator(String stationId, String operator) {
+        if (operator == null || operator.isBlank()) {
+            return;
+        }
+        String trimmed = operator.trim();
+        if (trimmed.length() > MAX_OPERATOR_LENGTH) {
+            throw new IllegalArgumentException("Der Betreiber darf hoechstens " + MAX_OPERATOR_LENGTH
+                    + " Zeichen lang sein.");
+        }
+        ChargingFavorite favorite = repository.findByStationId(stationId).orElseThrow(() ->
+                new ResourceNotFoundException("Keine Favoritenstation: " + stationId));
+        if (trimmed.equals(favorite.getOperator())) {
+            return;
+        }
+        favorite.setOperator(trimmed);
+        repository.save(favorite);
+        auditService.record("charging.favorite.operator", stationId + " -> " + trimmed);
+    }
+
+    /** Stores the address of favorites that have none yet from freshly polled stations; never throws. */
+    @Transactional
+    public void fillMissingAddresses(Collection<ChargingStation> stations) {
+        Map<String, String> addresses = new HashMap<>();
+        for (ChargingStation station : stations) {
+            if (station.address() != null && !station.address().isBlank()) {
+                addresses.put(station.stationId(), station.address());
+            }
+        }
+        if (addresses.isEmpty()) {
+            return;
+        }
+        for (ChargingFavorite favorite : repository.findAllByOrderByCreatedAtAscIdAsc()) {
+            String address = addresses.get(favorite.getStationId());
+            if (favorite.getAddress() == null && address != null) {
+                favorite.setAddress(address.length() > 255 ? address.substring(0, 255) : address);
+                repository.save(favorite);
+            }
+        }
     }
 
     private static BigDecimal validPrice(Double input) {

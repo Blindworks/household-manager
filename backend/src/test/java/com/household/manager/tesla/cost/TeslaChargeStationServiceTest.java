@@ -82,7 +82,7 @@ class TeslaChargeStationServiceTest {
         when(source.searchArea(any(), anyDouble())).thenReturn(List.of(FAR));
 
         assertThat(service.station(2L).found()).isFalse();
-        assertThatThrownBy(() -> service.setPrice(2L, 0.59, null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.setPrice(2L, 0.59, null, null)).isInstanceOf(IllegalArgumentException.class);
         verify(favoriteService, never()).setDirectPrice(any(), any(), any());
     }
 
@@ -98,9 +98,10 @@ class TeslaChargeStationServiceTest {
             return null;
         }).when(favoriteService).setDirectPrice("3378031", 0.59, null);
 
-        TeslaChargeStationResponse result = service.setPrice(2L, 0.59, null);
+        TeslaChargeStationResponse result = service.setPrice(2L, 0.59, null, "Aldi");
 
         verify(favoriteService).addStation(ELECTRA);
+        verify(favoriteService).setOperator("3378031", "Aldi");
         verify(favoriteService).setDirectPrice(eq("3378031"), eq(0.59), eq(null));
         assertThat(result.favorite()).isTrue();
         assertThat(result.pricePerKwh()).isEqualTo(0.59);
@@ -110,7 +111,7 @@ class TeslaChargeStationServiceTest {
     @Test
     void listCarriesStationPriceAndCostOfEachSession() {
         favorites.add(new ChargingFavoriteMatcher.Favorite("3378031", "Electra Butzbach", ELECTRA.lat(),
-                ELECTRA.lon(), 0.59, null));
+                ELECTRA.lon(), 0.59, null, "Electra", "Am Wald 1, Butzbach"));
         TeslaChargesResponse.Charge dc = charge(1, LAT, LON, true, 28.28);
         TeslaChargesResponse.Charge elsewhere = charge(2, 50.16, 8.68, true, 14.5);
 
@@ -119,6 +120,8 @@ class TeslaChargeStationServiceTest {
 
         TeslaChargesResponse.Charge first = priced.charges().get(0);
         assertThat(first.station()).isEqualTo("Electra Butzbach");
+        assertThat(first.stationOperator()).isEqualTo("Electra");
+        assertThat(first.stationAddress()).isEqualTo("Am Wald 1, Butzbach");
         assertThat(first.priceSource()).isEqualTo("STATION");
         assertThat(first.cost()).isEqualTo(16.69);
         TeslaChargesResponse.Charge second = priced.charges().get(1);
@@ -129,6 +132,6 @@ class TeslaChargeStationServiceTest {
     private static TeslaChargesResponse.Charge charge(long id, double lat, double lon, boolean dc, double kwh) {
         return new TeslaChargesResponse.Charge(id, LocalDateTime.of(2026, 12, 6, 17, 0),
                 LocalDateTime.of(2026, 12, 6, 17, 30), 30, lat, lon, false, null, null, null, null, null, null, kwh,
-                null, null, dc, null, null, null, 1, null, null, null, null, null, null);
+                null, null, dc, null, null, null, 1, null, null, null, null, null, null, null, null);
     }
 }

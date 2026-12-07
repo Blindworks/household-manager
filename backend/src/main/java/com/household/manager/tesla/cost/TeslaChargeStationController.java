@@ -18,7 +18,8 @@ public class TeslaChargeStationController {
 
     private final TeslaChargeStationService service;
 
-    public record PriceRequest(Double pricePerKwh, String note) {
+    /** {@code operator} {@code null}/blank keeps the stored one. */
+    public record PriceRequest(Double pricePerKwh, String note, String operator) {
     }
 
     @GetMapping("/v1/tesla/charges/{chargeId}/station")
@@ -28,6 +29,6 @@ public class TeslaChargeStationController {
 
     @PutMapping("/v1/tesla/charges/{chargeId}/price")
     public TeslaChargeStationResponse setPrice(@PathVariable long chargeId, @RequestBody PriceRequest request) {
-        return service.setPrice(chargeId, request.pricePerKwh(), request.note());
+        return service.setPrice(chargeId, request.pricePerKwh(), request.note(), request.operator());
     }
 }

@@ -139,6 +139,11 @@ public class ChargingPollingService {
         List<ChargingStation> filtered = ChargingAreaFilter.filter(raw, settings.homeLatitude(),
                 settings.homeLongitude(), settings.radiusKm(), settings.minPowerKw());
         snapshot.updateArea(filtered, clock.instant());
+        try {
+            favoriteService.fillMissingAddresses(filtered);
+        } catch (RuntimeException e) {
+            log.warn("Adressen der Ladesaeulen-Favoriten nicht gespeichert: {}", e.getMessage());
+        }
         log.debug("Ladesaeulen-Umkreis: {} von {} Stationen im Kreis", filtered.size(), raw.size());
         watchService.checkWatches();
     }
