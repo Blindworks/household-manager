@@ -1,8 +1,9 @@
 package com.household.manager.ankersolix;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.household.manager.ankersolix.api.AnkerApiEndpoints;
 import com.household.manager.ankersolix.api.AnkerSolixClient;
 import com.household.manager.ankersolix.api.SolarbankController;
@@ -57,7 +58,7 @@ public class AnkerSolixService {
     @PostConstruct
     void init() {
         client = new AnkerSolixClient(email, password, country);
-        mapper = new ObjectMapper();
+        mapper = JsonMapper.builderWithJackson2Defaults().build();
         solarbankController = new SolarbankController(client, mapper);
         log.info("AnkerSolixService initialised (country={})", country);
     }
@@ -76,7 +77,7 @@ public class AnkerSolixService {
             }
             try {
                 JsonNode response = client.request(AnkerApiEndpoints.GET_SITE_LIST);
-                cachedSiteId = response.path("data").path("site_list").get(0).path("site_id").asText();
+                cachedSiteId = response.path("data").path("site_list").get(0).path("site_id").asString();
                 log.info("Resolved site ID: {}", cachedSiteId);
                 return cachedSiteId;
             } catch (Exception ex) {
@@ -184,7 +185,7 @@ public class AnkerSolixService {
     /** Parses a JsonNode containing a watt value as a string or number. Returns 0.0 on missing/blank. */
     private static double parseWatt(JsonNode node) {
         if (node == null || node.isMissingNode() || node.isNull()) return 0.0;
-        String text = node.asText("0").trim();
+        String text = node.asString("0").trim();
         if (text.isEmpty()) return 0.0;
         try {
             return Double.parseDouble(text);
@@ -242,7 +243,7 @@ public class AnkerSolixService {
 
     private static double parseKwh(JsonNode node) {
         if (node == null || node.isMissingNode() || node.isNull()) return 0.0;
-        String text = node.asText("0").trim();
+        String text = node.asString("0").trim();
         if (text.isEmpty()) return 0.0;
         try {
             return Double.parseDouble(text);
@@ -283,7 +284,7 @@ public class AnkerSolixService {
             JsonNode response = client.request(AnkerApiEndpoints.GET_DEVICE_PARM, payload);
 
             // param_data arrives as an escaped JSON string – parse it first
-            String paramDataStr = response.path("data").path("param_data").asText();
+            String paramDataStr = response.path("data").path("param_data").asString();
             JsonNode paramData = mapper.readTree(paramDataStr);
 
             if (log.isDebugEnabled()) {

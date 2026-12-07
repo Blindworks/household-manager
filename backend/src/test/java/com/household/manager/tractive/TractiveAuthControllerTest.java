@@ -1,6 +1,7 @@
 package com.household.manager.tractive;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.tractive.dto.TractiveAuthStatusDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,7 +38,7 @@ class TractiveAuthControllerTest {
 
         mockMvc().perform(post("/v1/tractive/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(new ObjectMapper().writeValueAsString(
+                        .content(new JsonMapper().writeValueAsString(
                                 Map.of("email", "halter@example.com", "password", "geheim"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.authenticated").value(true))
@@ -51,7 +52,7 @@ class TractiveAuthControllerTest {
 
         mockMvc().perform(post("/v1/tractive/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(new ObjectMapper().writeValueAsString(
+                        .content(new JsonMapper().writeValueAsString(
                                 Map.of("email", "a@b.de", "password", "falsch"))))
                 .andExpect(status().isUnauthorized());
     }

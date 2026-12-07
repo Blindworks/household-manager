@@ -1,7 +1,7 @@
 package com.household.manager.meross.lib;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.hivemq.client.mqtt.datatypes.MqttQos;
 import com.hivemq.client.mqtt.mqtt3.Mqtt3AsyncClient;
 import com.hivemq.client.mqtt.mqtt3.Mqtt3BlockingClient;
@@ -13,6 +13,7 @@ import com.hivemq.client.mqtt.mqtt3.message.subscribe.Mqtt3Subscribe;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.core.JacksonException;
 
 import java.nio.charset.Charset;
 import java.util.Map;
@@ -36,7 +37,7 @@ public class MqttConnection {
 
     static final long SHORT_TIMEOUT = 5;
     static final long LONG_TIMEOUT = 30;
-    static ObjectMapper mapper = new ObjectMapper();
+    static ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
     protected Lock statuslock = new ReentrantLock();
     protected byte[] ackresponse = null;
     //Topic where important notifications are pushed (needed if any other client is dealing with the same device)
@@ -224,7 +225,7 @@ public class MqttConnection {
                     .send();
 
             return "";
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new MQTTException("Error sending message: " + e.getMessage());
         }
     }

@@ -1,6 +1,7 @@
 package com.household.manager.tesla.alert;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 import org.junit.jupiter.api.Test;
 
@@ -10,7 +11,7 @@ class TeslaAlertInputsParserTest {
 
     @Test
     void readsExtraFieldsAndConvertsMiles() throws Exception {
-        var raw = new ObjectMapper().readTree("""
+        var raw = new JsonMapper().readTree("""
                 {"vehicle_state":{"odometer":1000.0,"df":0,"pf":0,"dr":0,"pr":0,"ft":0,"rt":1,
                   "fd_window":0,"fp_window":2,"rd_window":0,"rp_window":0,
                   "tpms_pressure_fl":2.9,"tpms_pressure_fr":2.875,"tpms_pressure_rl":2.9,"tpms_pressure_rr":2.9,
@@ -42,7 +43,7 @@ class TeslaAlertInputsParserTest {
 
     @Test
     void snapshotSoftwareAndChargeFieldsWinOverRawState() throws Exception {
-        var raw = new ObjectMapper().readTree("""
+        var raw = new JsonMapper().readTree("""
                 {"vehicle_state":{"software_update":{"status":"","version":""}}}
                 """);
         TeslaVehicleSnapshot vehicle = TeslaVehicleSnapshot.builder().vin("VIN").chargeLimit(80)

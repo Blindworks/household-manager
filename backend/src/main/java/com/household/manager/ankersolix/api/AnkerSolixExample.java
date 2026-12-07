@@ -1,8 +1,9 @@
 package com.household.manager.ankersolix.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Example showing how to use {@link AnkerSolixClient}.
@@ -22,7 +23,7 @@ public class AnkerSolixExample {
         String password = System.getenv().getOrDefault("ANKER_PASSWORD", "strong_password");
         String country  = System.getenv().getOrDefault("ANKER_COUNTRY",  "DE");
 
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
 
         // 1. Create client
         AnkerSolixClient client = new AnkerSolixClient(email, password, country);
@@ -44,7 +45,7 @@ public class AnkerSolixExample {
             System.out.println("No sites found for this account.");
             return;
         }
-        String siteId = sites.get(0).path("site_id").asText();
+        String siteId = sites.get(0).path("site_id").asString();
         System.out.println("\nUsing site_id: " + siteId);
 
         // -----------------------------------------------------------------

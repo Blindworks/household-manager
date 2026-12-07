@@ -7,7 +7,7 @@ import com.household.manager.tractive.dto.TractiveTokenDto;
 import com.household.manager.tractive.dto.TractiveTrackableDto;
 import com.household.manager.tractive.dto.TractiveTrackableRefDto;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;

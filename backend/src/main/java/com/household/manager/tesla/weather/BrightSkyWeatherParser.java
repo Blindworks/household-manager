@@ -1,6 +1,6 @@
 package com.household.manager.tesla.weather;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -56,11 +56,11 @@ final class BrightSkyWeatherParser {
     }
 
     private static Instant instant(JsonNode node) {
-        if (!node.isTextual()) {
+        if (!node.isString()) {
             return null;
         }
         try {
-            return OffsetDateTime.parse(node.asText()).toInstant();
+            return OffsetDateTime.parse(node.asString()).toInstant();
         } catch (DateTimeParseException ex) {
             return null;
         }
@@ -75,6 +75,6 @@ final class BrightSkyWeatherParser {
     }
 
     private static String text(JsonNode node) {
-        return node.isTextual() && !node.asText().isBlank() ? node.asText() : null;
+        return node.isString() && !node.asString().isBlank() ? node.asString() : null;
     }
 }

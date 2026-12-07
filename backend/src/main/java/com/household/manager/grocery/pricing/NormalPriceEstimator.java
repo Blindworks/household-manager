@@ -1,7 +1,8 @@
 package com.household.manager.grocery.pricing;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.ai.AnthropicApiClient;
 import com.household.manager.ai.AnthropicMessage;
 import com.household.manager.ai.AnthropicRequest;
@@ -41,7 +42,7 @@ public class NormalPriceEstimator {
 
     private final AnthropicApiClient client;
     private final GroceryProperties properties;
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     public NormalPriceEstimator(AnthropicApiClient client, GroceryProperties properties) {
         this.client = client;

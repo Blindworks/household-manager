@@ -1,7 +1,7 @@
 package com.household.manager.tesla.drive;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.TeslaDrive;
 import com.household.manager.repository.TeslaDriveRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
@@ -11,6 +11,7 @@ import com.household.manager.tesla.place.TeslaPlaceMatcher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -66,7 +67,7 @@ public class TeslaDriveService {
     private String routeJson(TeslaDetectedDrive drive) {
         try {
             return objectMapper.writeValueAsString(drive.route());
-        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException("Route not serializable", ex);
         }
     }

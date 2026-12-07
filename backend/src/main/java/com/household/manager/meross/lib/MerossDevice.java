@@ -1,6 +1,7 @@
 package com.household.manager.meross.lib;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import lombok.Synchronized;
@@ -16,7 +17,7 @@ import static com.household.manager.meross.lib.Abilities.TOGGLEX;
 
 @Slf4j
 public class MerossDevice {
-    private static ObjectMapper mapper = new ObjectMapper();
+    private static ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
     private static final int CHANNEL_0 = 0;
     private final AttachedDevice device;
     private final MqttConnection connection;

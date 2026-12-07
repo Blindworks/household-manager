@@ -1,6 +1,7 @@
 package com.household.manager.entitystate.mapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dto.ModeResponse;
 import com.household.manager.entitystate.EntityDomain;
 import com.household.manager.entitystate.EntitySource;
@@ -14,7 +15,7 @@ class ModeResponseMapperTest {
     private static final String NACHTMODUS = "input_boolean.manual_nachtmodus";
 
     private final ModeResponseMapper mapper =
-            new ModeResponseMapper(new EntityStateResponseMapper(new ObjectMapper()));
+            new ModeResponseMapper(new EntityStateResponseMapper(new JsonMapper()));
 
     private EntityState nachtmodus(String attributes) {
         return EntityState.builder()

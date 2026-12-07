@@ -1,6 +1,6 @@
 package com.household.manager.zigbee.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.zigbee.ZigbeeBridgeRejectedException;
 import com.household.manager.zigbee.ZigbeeBridgeUnavailableException;
 import com.household.manager.zigbee.model.ZigbeeBridgeResponse;

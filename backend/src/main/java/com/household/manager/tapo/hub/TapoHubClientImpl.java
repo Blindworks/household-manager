@@ -1,8 +1,8 @@
 package com.household.manager.tapo.hub;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.household.manager.tapo.TapoAuthProtocol;
 import com.household.manager.tapo.TapoDeviceFactory;
 import com.household.manager.tapo.TapoException;
@@ -97,7 +97,7 @@ public class TapoHubClientImpl implements TapoHubClient {
                 JsonNode info = conn.getDeviceInfo();
                 List<ThermostatReading> thermostats = readChildren(conn);
                 remember(hubIp, protocol, conn);
-                return new HubProbeResult(info.path("device_id").asText(null), thermostats);
+                return new HubProbeResult(info.path("device_id").asString(null), thermostats);
             } catch (RuntimeException ex) {
                 log.debug("Hub-Probe {} mit {} fehlgeschlagen: {}", hubIp, protocol, ex.getMessage());
                 last = new TapoException("Tapo-Hub unter " + hubIp + " ist weder ueber KLAP noch ueber AES erreichbar.", ex);

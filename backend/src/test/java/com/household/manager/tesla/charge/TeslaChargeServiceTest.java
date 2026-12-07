@@ -1,6 +1,7 @@
 package com.household.manager.tesla.charge;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.TeslaCharge;
 import com.household.manager.repository.TeslaChargeRepository;
 import com.household.manager.tesla.TeslaChargeDetails;
@@ -30,7 +31,7 @@ class TeslaChargeServiceTest {
     private static final Instant NOW = Instant.parse("2026-11-30T18:00:00Z");
     private final TeslaChargeRepository repository = mock(TeslaChargeRepository.class);
     private final Clock clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"));
-    private final TeslaChargeService service = new TeslaChargeService(repository, new ObjectMapper(), clock);
+    private final TeslaChargeService service = new TeslaChargeService(repository, new JsonMapper(), clock);
 
     @Test
     void storesAFinishedSessionInLocalTime() {

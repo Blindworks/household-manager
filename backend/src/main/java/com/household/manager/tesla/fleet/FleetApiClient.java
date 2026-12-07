@@ -1,13 +1,14 @@
 package com.household.manager.tesla.fleet;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.tesla.TeslaException;
 import com.household.manager.tesla.TeslaVehicleAsleepException;
 import com.household.manager.tesla.TeslaVehicleSummary;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
@@ -88,7 +89,7 @@ public class FleetApiClient {
         HttpResponse<String> response = send(publicClient, request, "Tesla-Anmeldung");
         JsonNode json = parse(response.body());
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            String description = json.path("error_description").asText(json.path("error").asText(""));
+            String description = json.path("error_description").asString(json.path("error").asString(""));
             throw new TeslaException("Tesla-Anmeldung abgelehnt (HTTP " + response.statusCode() + ")"
                     + (description.isBlank() ? "." : ": " + description));
         }
@@ -108,11 +109,11 @@ public class FleetApiClient {
                 properties.getReadTimeoutMs()).GET().build(), FleetBillingCategory.DATA);
         List<TeslaVehicleSummary> vehicles = new ArrayList<>();
         for (JsonNode item : body.path("response")) {
-            String vin = item.path("vin").asText(null);
+            String vin = item.path("vin").asString(null);
             if (vin == null || vin.isBlank()) {
                 continue;
             }
-            String name = item.path("display_name").asText(null);
+            String name = item.path("display_name").asString(null);
             vehicles.add(new TeslaVehicleSummary(vin, name == null || name.isBlank() ? null : name));
         }
         return vehicles;
@@ -144,7 +145,7 @@ public class FleetApiClient {
     public String vehicleState(TeslaFleetRegion region, String token, String vin) {
         JsonNode body = checked(publicClient, request(vehicleUrl(region, vin), token,
                 properties.getReadTimeoutMs()).GET().build(), FleetBillingCategory.DATA);
-        return body.path("response").path("state").asText(null);
+        return body.path("response").path("state").asString(null);
     }
 
     /** Asks the car to wake up (billed as a wake, the most expensive call). */
@@ -277,7 +278,7 @@ public class FleetApiClient {
     private JsonNode parse(String body) {
         try {
             return body == null || body.isBlank() ? objectMapper.createObjectNode() : objectMapper.readTree(body);
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new TeslaException("Tesla-Antwort nicht lesbar", ex);
         }
     }
@@ -285,7 +286,7 @@ public class FleetApiClient {
     private String toJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new TeslaException("Anfrage nicht serialisierbar", ex);
         }
     }
@@ -296,10 +297,10 @@ public class FleetApiClient {
             if (json == null) {
                 return "";
             }
-            String error = json.path("error").asText("");
-            String description = json.path("error_description").asText("");
+            String error = json.path("error").asString("");
+            String description = json.path("error_description").asString("");
             return (error + (description.isBlank() ? "" : " " + description)).trim();
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             return "";
         }
     }

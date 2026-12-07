@@ -1,9 +1,9 @@
 package com.household.manager.ankersolix.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 public class SolarbankController {
 
@@ -44,7 +44,7 @@ public class SolarbankController {
         getPayload.put("param_type", "4");
         JsonNode getResponse = client.request(AnkerApiEndpoints.GET_DEVICE_PARM, getPayload);
 
-        String paramDataStr = getResponse.path("data").path("param_data").asText();
+        String paramDataStr = getResponse.path("data").path("param_data").asString();
         JsonNode paramData = mapper.readTree(paramDataStr);
 
         ArrayNode ranges = (ArrayNode) paramData.path("ranges");
@@ -69,7 +69,7 @@ public class SolarbankController {
         getPayload.put("param_type", "4");
         JsonNode getResponse = client.request(AnkerApiEndpoints.GET_DEVICE_PARM, getPayload);
 
-        String paramDataStr = getResponse.path("data").path("param_data").asText();
+        String paramDataStr = getResponse.path("data").path("param_data").asString();
         ObjectNode paramData = (ObjectNode) mapper.readTree(paramDataStr);
 
         int value = enabled ? 1 : 0;
@@ -101,7 +101,7 @@ public class SolarbankController {
         JsonNode getResponse = client.request(AnkerApiEndpoints.GET_DEVICE_PARM, getPayload);
 
         // param_data kommt als escaped JSON-String, muss extra geparst werden
-        String paramDataStr = getResponse.path("data").path("param_data").asText();
+        String paramDataStr = getResponse.path("data").path("param_data").asString();
         ObjectNode paramData = (ObjectNode) mapper.readTree(paramDataStr);
 
         // 2. Min/Max-Validierung

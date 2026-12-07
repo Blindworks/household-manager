@@ -1,6 +1,6 @@
 package com.household.manager.tesla.fleet;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.tesla.TeslaVehicleService;
 import com.household.manager.tesla.fleet.dto.TeslaFleetSettingsRequest;
 import com.household.manager.tesla.fleet.dto.TeslaFleetStatusResponse;

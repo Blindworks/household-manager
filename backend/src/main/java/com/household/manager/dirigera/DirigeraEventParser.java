@@ -1,10 +1,10 @@
 package com.household.manager.dirigera;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.Optional;
@@ -58,7 +58,7 @@ public class DirigeraEventParser {
         }
         JsonNode data = root.path("data");
         JsonNode isOpen = data.path("attributes").path("isOpen");
-        if (!CONTACT_TYPE.equals(data.path("deviceType").asText()) || !isOpen.isBoolean()) {
+        if (!CONTACT_TYPE.equals(data.path("deviceType").asString()) || !isOpen.isBoolean()) {
             return Optional.empty();
         }
         String key = key(data);
@@ -79,7 +79,7 @@ public class DirigeraEventParser {
             return Optional.empty();
         }
         JsonNode data = root.path("data");
-        String type = data.path("deviceType").asText();
+        String type = data.path("deviceType").asString();
         JsonNode attributes = data.path("attributes");
         Boolean detected = null;
         Integer illuminance = null;
@@ -111,22 +111,22 @@ public class DirigeraEventParser {
         JsonNode root;
         try {
             root = mapper.readTree(json);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             return null;
         }
-        return root != null && root.isObject() && type.equals(root.path("type").asText()) ? root : null;
+        return root != null && root.isObject() && type.equals(root.path("type").asString()) ? root : null;
     }
 
     private static String nonBlank(JsonNode node) {
-        return node.isTextual() && !node.asText().isBlank() ? node.asText() : null;
+        return node.isString() && !node.asString().isBlank() ? node.asString() : null;
     }
 
     private static Instant instant(JsonNode node) {
-        if (!node.isTextual()) {
+        if (!node.isString()) {
             return null;
         }
         try {
-            return Instant.parse(node.asText());
+            return Instant.parse(node.asString());
         } catch (DateTimeParseException e) {
             return null;
         }

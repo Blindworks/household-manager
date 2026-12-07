@@ -1,10 +1,11 @@
 package com.household.manager.tesla.alert;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.service.ApplicationSettingsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -68,7 +69,7 @@ public class TeslaAlertSettingsService {
         try {
             settings.saveSetting(CATEGORY, CONFIG_KEY,
                     objectMapper.writeValueAsString(new Stored(pushEnabled, telegramEnabled, merged)));
-        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException("Tesla alert settings not serializable", ex);
         }
         return current();

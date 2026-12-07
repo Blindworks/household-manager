@@ -1,6 +1,7 @@
 package com.household.manager.entitystate.mapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dto.SwitchResponse;
 import com.household.manager.entitystate.EntityDomain;
 import com.household.manager.entitystate.EntitySource;
@@ -19,7 +20,7 @@ class SwitchResponseMapperTest {
 
     @BeforeEach
     void setUp() {
-        mapper = new SwitchResponseMapper(new EntityStateResponseMapper(new ObjectMapper()));
+        mapper = new SwitchResponseMapper(new EntityStateResponseMapper(new JsonMapper()));
     }
 
     private EntityState.EntityStateBuilder entity() {

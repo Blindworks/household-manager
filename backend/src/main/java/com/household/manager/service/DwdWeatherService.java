@@ -1,7 +1,7 @@
 package com.household.manager.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.dto.WeatherConditions;
 import com.household.manager.dto.WeatherForecastDay;
 import com.household.manager.dto.WeatherForecastHour;
@@ -60,7 +60,7 @@ public class DwdWeatherService {
         if (cached != null && now - cachedAtMs < cacheTtlMs) {
             return cached;
         }
-        String url = UriComponentsBuilder.fromHttpUrl(baseUrl)
+        String url = UriComponentsBuilder.fromUriString(baseUrl)
                 .queryParam("stationIds", stationId)
                 .toUriString();
         String json = restTemplate.getForObject(url, String.class);
@@ -171,7 +171,7 @@ public class DwdWeatherService {
 
     private LocalDate dateOrNull(JsonNode node) {
         try {
-            return node.isTextual() ? LocalDate.parse(node.asText()) : null;
+            return node.isString() ? LocalDate.parse(node.asString()) : null;
         } catch (DateTimeParseException ex) {
             return null;
         }
@@ -210,11 +210,11 @@ public class DwdWeatherService {
         for (JsonNode w : warningsNode) {
             warnings.add(WeatherWarning.builder()
                     .warnId(w.path("warnId").isMissingNode() ? null : w.path("warnId").asLong())
-                    .event(w.path("event").asText(null))
+                    .event(w.path("event").asString(null))
                     .level(intOrNull(w.path("level")))
-                    .headline(w.path("headline").asText(null))
-                    .description(w.path("descriptionText").asText(null))
-                    .instruction(w.path("instruction").asText(null))
+                    .headline(w.path("headline").asString(null))
+                    .description(w.path("descriptionText").asString(null))
+                    .instruction(w.path("instruction").asString(null))
                     .start(epochOrNull(w.path("start")))
                     .end(epochOrNull(w.path("end")))
                     .build());

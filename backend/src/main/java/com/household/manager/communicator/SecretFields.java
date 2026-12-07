@@ -1,7 +1,7 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,8 +29,8 @@ final class SecretFields {
             List<String> remove = new ArrayList<>();
             boolean secretPair = false;
             for (var entry : object.properties()) {
-                secretPair |= NAME_KEYS.contains(normalize(entry.getKey())) && entry.getValue().isTextual()
-                        && isSecret(entry.getValue().asText());
+                secretPair |= NAME_KEYS.contains(normalize(entry.getKey())) && entry.getValue().isString()
+                        && isSecret(entry.getValue().asString());
             }
             for (var entry : object.properties()) {
                 // Zahlen und Ja/Nein wie inputTokens oder mustChangePassword verraten nichts, eine PIN schon.

@@ -1,10 +1,10 @@
 package com.household.manager.charging.supercharger;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.charging.ChargingProperties;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -66,7 +66,7 @@ public class SuperchargeInfoClient {
                 sites.add(toSite(node));
             }
             return sites;
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException("supercharge.info: Antwort nicht lesbar: " + ex.getOriginalMessage(), ex);
         }
     }
@@ -76,7 +76,7 @@ public class SuperchargeInfoClient {
         JsonNode gps = node.path("gps");
         JsonNode power = node.path("powerKilowatt");
         return new SuperchargerSite(
-                node.path("id").asText(),
+                node.path("id").asString(),
                 text(node, "name"),
                 text(address, "street"),
                 text(address, "city"),
@@ -90,6 +90,6 @@ public class SuperchargeInfoClient {
 
     private static String text(JsonNode node, String field) {
         JsonNode value = node.path(field);
-        return value.isTextual() ? value.asText() : null;
+        return value.isString() ? value.asString() : null;
     }
 }

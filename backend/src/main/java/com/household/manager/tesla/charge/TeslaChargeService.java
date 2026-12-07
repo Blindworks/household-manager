@@ -1,7 +1,6 @@
 package com.household.manager.tesla.charge;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.TeslaCharge;
 import com.household.manager.repository.TeslaChargeRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
@@ -11,6 +10,7 @@ import com.household.manager.tesla.place.TeslaPlaceMatcher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -150,7 +150,7 @@ public class TeslaChargeService {
     private String curveJson(List<Number[]> curve) {
         try {
             return objectMapper.writeValueAsString(curve);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException("Charge curve not serializable", ex);
         }
     }

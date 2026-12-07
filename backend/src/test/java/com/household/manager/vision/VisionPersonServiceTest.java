@@ -1,6 +1,7 @@
 package com.household.manager.vision;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.VisionPerson;
 import com.household.manager.model.entity.VisionPersonPhoto;
 import com.household.manager.repository.VisionPersonPhotoRepository;
@@ -35,7 +36,7 @@ class VisionPersonServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new VisionPersonService(personRepository, photoRepository, sidecarClient, new ObjectMapper());
+        service = new VisionPersonService(personRepository, photoRepository, sidecarClient, new JsonMapper());
     }
 
     @Test

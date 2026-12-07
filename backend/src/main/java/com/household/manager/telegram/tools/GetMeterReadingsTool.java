@@ -1,7 +1,7 @@
 package com.household.manager.telegram.tools;
-
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.ai.AgentTool;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.dto.MeterReadingResponse;
 import com.household.manager.model.entity.MeterType;
 import com.household.manager.service.MeterReadingService;
@@ -19,7 +19,7 @@ import java.util.Map;
 public class GetMeterReadingsTool implements AgentTool {
 
     private final MeterReadingService meterReadingService;
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = JsonMapper.builderWithJackson2Defaults().build();
 
     @Override
     public String name() {

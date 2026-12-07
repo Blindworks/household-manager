@@ -1,6 +1,5 @@
 package com.household.manager.ankersolix.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +16,6 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class AnkerSolixEnergyDayDto {
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate date;
 
     /** Total solar energy produced during the day in kWh. */

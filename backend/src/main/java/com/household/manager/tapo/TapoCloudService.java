@@ -1,11 +1,12 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -182,7 +183,7 @@ public class TapoCloudService {
         log.debug("V2 passthrough fuer {}: server={}, request={}", deviceId, appServerUrl, requestData);
         JsonNode response = postSigned(appServerUrl, PATH_PASSTHROUGH, body);
 
-        String nestedResponse = response.path("result").path("responseData").asText(null);
+        String nestedResponse = response.path("result").path("responseData").asString(null);
         if (nestedResponse == null || nestedResponse.isBlank()) {
             throw new TapoException("Tapo-Cloud lieferte keine Antwortdaten fuer Geraet " + deviceId);
         }
@@ -191,7 +192,7 @@ public class TapoCloudService {
             JsonNode parsed = objectMapper.readTree(nestedResponse);
             ensureSuccess(parsed, "Tapo-Geraet");
             return parsed.path("result");
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new TapoException("Tapo-Geraetantwort konnte nicht gelesen werden.", ex);
         }
     }
@@ -241,7 +242,7 @@ public class TapoCloudService {
         loginBody.put("terminalMeta", "Pixel");
 
         JsonNode loginResponse = postSigned(regionalUrl, PATH_LOGIN, loginBody);
-        String token = loginResponse.path("result").path("token").asText(null);
+        String token = loginResponse.path("result").path("token").asString(null);
         if (token == null || token.isBlank()) {
             throw new TapoException("Tapo V2 Login lieferte kein Token.");
         }
@@ -258,7 +259,7 @@ public class TapoCloudService {
 
         try {
             JsonNode response = postSigned(TAPO_HOST, PATH_ACCOUNT_STATUS, body);
-            String url = response.path("result").path("appServerUrl").asText(null);
+            String url = response.path("result").path("appServerUrl").asString(null);
             if (url != null && !url.isBlank()) {
                 return url;
             }
@@ -327,7 +328,7 @@ public class TapoCloudService {
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new TapoException("Tapo V2 Kommunikation unterbrochen.", ex);
-        } catch (IOException ex) {
+        } catch (JacksonException | IOException ex) {
             throw new TapoException("Tapo V2 Kommunikation fehlgeschlagen.", ex);
         }
     }
@@ -405,9 +406,9 @@ public class TapoCloudService {
         if (errorCode == 0) {
             return;
         }
-        String message = response.path("msg").asText(null);
+        String message = response.path("msg").asString(null);
         if (message == null || message.isBlank()) {
-            message = response.path("result").path("msg").asText("Unbekannter Fehler");
+            message = response.path("result").path("msg").asString("Unbekannter Fehler");
         }
         throw new TapoException(source + "-Fehler " + errorCode + ": " + message);
     }

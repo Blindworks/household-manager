@@ -3,7 +3,6 @@ package com.household.manager.charging.forecast;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -24,7 +23,7 @@ class ChargingHistorySchemaTest {
     }
 
     private static String read(Path path) throws IOException {
-        return Files.readString(path, StandardCharsets.UTF_8);
+        return Files.readString(path);
     }
 
     @Test

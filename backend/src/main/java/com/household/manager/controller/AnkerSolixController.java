@@ -1,6 +1,6 @@
 package com.household.manager.controller;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.ankersolix.AnkerSolixAutoControlService;
 import com.household.manager.ankersolix.AnkerSolixLiveStreamService;
 import com.household.manager.ankersolix.AnkerSolixService;

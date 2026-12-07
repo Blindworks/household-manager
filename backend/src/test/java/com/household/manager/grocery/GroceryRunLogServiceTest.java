@@ -1,6 +1,7 @@
 package com.household.manager.grocery;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.exception.ResourceNotFoundException;
 import com.household.manager.grocery.GroceryRunLogService.RunOutcome;
 import com.household.manager.grocery.OfferCollectionService.CollectionResult;
@@ -48,7 +49,7 @@ class GroceryRunLogServiceTest {
     private final GroceryMatchRepository matches = mock(GroceryMatchRepository.class);
     private final GroceryOfferRepository offers = mock(GroceryOfferRepository.class);
     private final GroceryProductRepository products = mock(GroceryProductRepository.class);
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JsonMapper();
     private final GroceryRunLogService service =
             new GroceryRunLogService(logs, matches, offers, products, objectMapper);
 

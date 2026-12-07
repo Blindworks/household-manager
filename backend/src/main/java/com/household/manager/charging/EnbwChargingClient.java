@@ -1,7 +1,7 @@
 package com.household.manager.charging;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.charging.dto.EnbwChargePointDto;
 import com.household.manager.charging.dto.EnbwConnectorDto;
 import com.household.manager.charging.dto.EnbwStationDetailsDto;
@@ -9,6 +9,7 @@ import com.household.manager.charging.dto.EnbwStationDto;
 import com.household.manager.charging.dto.EnbwViewPortDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -142,7 +143,7 @@ public class EnbwChargingClient implements ChargingStationSource {
         List<EnbwStationDto> dtos;
         try {
             dtos = mapper.readValue(json, new TypeReference<List<EnbwStationDto>>() { });
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new ChargingSourceException("EnBW-Umkreisantwort nicht lesbar: " + ex.getMessage(), ex);
         }
         List<ChargingStation> stations = new ArrayList<>();
@@ -184,7 +185,7 @@ public class EnbwChargingClient implements ChargingStationSource {
         EnbwStationDetailsDto dto;
         try {
             dto = mapper.readValue(json, EnbwStationDetailsDto.class);
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new ChargingSourceException("EnBW-Detailantwort nicht lesbar: " + ex.getMessage(), ex);
         }
         List<ChargePoint> points = new ArrayList<>();

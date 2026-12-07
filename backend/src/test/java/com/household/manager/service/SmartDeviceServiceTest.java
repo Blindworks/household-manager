@@ -1,6 +1,7 @@
 package com.household.manager.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.audit.AuditService;
 import com.household.manager.dto.LightStateRequest;
 import com.household.manager.dto.SmartDeviceResponse;
@@ -65,7 +66,7 @@ class SmartDeviceServiceTest {
 
     private SmartDeviceService newService() {
         return new SmartDeviceService(repository, kasaService, kasaDiscoveryService,
-                merossDeviceService, tapoDeviceService, new ObjectMapper(),
+                merossDeviceService, tapoDeviceService, new JsonMapper(),
                 smartDeviceEntityMapper, entityStateService, auditService);
     }
 

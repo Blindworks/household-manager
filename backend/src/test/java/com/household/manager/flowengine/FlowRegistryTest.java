@@ -1,6 +1,7 @@
 package com.household.manager.flowengine;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.flowengine.model.FlowDefinitionParser;
 import com.household.manager.flowengine.model.NodeConfig;
 import com.household.manager.systemlog.FlowPendingRunTracker;
@@ -33,7 +34,7 @@ class FlowRegistryTest {
 
     private final FlowPendingRunTracker tracker = mock(FlowPendingRunTracker.class);
     private final CleanupTrigger trigger = new CleanupTrigger();
-    private final FlowDefinitionParser parser = new FlowDefinitionParser(new ObjectMapper());
+    private final FlowDefinitionParser parser = new FlowDefinitionParser(new JsonMapper());
     private FlowRegistry registry;
 
     @BeforeEach

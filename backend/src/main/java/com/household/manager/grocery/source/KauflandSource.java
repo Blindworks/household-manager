@@ -1,14 +1,15 @@
 package com.household.manager.grocery.source;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.grocery.Chain;
 import com.household.manager.grocery.GroceryProperties;
 import com.household.manager.grocery.pricing.BasePrice;
 import com.household.manager.grocery.pricing.BasePriceParser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -37,7 +38,7 @@ public class KauflandSource implements OfferSource, MarketSearch {
     private static final double EARTH_RADIUS_KM = 6371.0;
     private static final Pattern TEMPLATE = Pattern.compile("\"component\"\\s*:\\s*\"OfferTemplate\"");
     private static final Pattern NUMBER = Pattern.compile("(\\d+(?:[.,]\\d+)?)");
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     private final GroceryHttp http;
     private final GroceryProperties properties;
@@ -68,7 +69,7 @@ public class KauflandSource implements OfferSource, MarketSearch {
         JsonNode tree;
         try {
             tree = MAPPER.readTree(json);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SourceFetchException("Antwort nicht lesbar (Filialliste)", e);
         }
         if (tree == null || !tree.isArray()) {
@@ -115,7 +116,7 @@ public class KauflandSource implements OfferSource, MarketSearch {
         try {
             JsonNode tree = MAPPER.readTree(json);
             return nearest(tree.isArray() ? tree : MAPPER.createArrayNode().add(tree), lat, lng);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Kaufland: Filialdaten nicht lesbar: {}", e.getMessage());
             return List.of();
         }
@@ -156,7 +157,7 @@ public class KauflandSource implements OfferSource, MarketSearch {
         int end = html.indexOf("</script>", matcher.end());
         try {
             return MAPPER.readTree(html.substring(start, end < 0 ? html.length() : end));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SourceFetchException("Antwort nicht lesbar (Angebotsdaten)", e);
         }
     }
@@ -203,14 +204,14 @@ public class KauflandSource implements OfferSource, MarketSearch {
         }
         List<Scored> scored = new ArrayList<>();
         for (JsonNode node : stores) {
-            String id = node.path("n").asText("");
+            String id = node.path("n").asString("");
             Double storeLat = coordinate(node.path("lat"));
             Double storeLng = coordinate(node.path("lng"));
             if (id.isEmpty() || storeLat == null || storeLng == null) {
                 continue;
             }
-            scored.add(new Scored(new MarketCandidate(Chain.KAUFLAND, id, node.path("cn").asText("Kaufland"),
-                    node.path("sn").asText("") + ", " + node.path("pc").asText("") + " " + node.path("t").asText(""),
+            scored.add(new Scored(new MarketCandidate(Chain.KAUFLAND, id, node.path("cn").asString("Kaufland"),
+                    node.path("sn").asString("") + ", " + node.path("pc").asString("") + " " + node.path("t").asString(""),
                     storeLat, storeLng, null), haversineKm(lat, lng, storeLat, storeLng)));
         }
         return scored.stream().sorted(Comparator.comparingDouble(Scored::km)).limit(NEAREST_MARKETS)
@@ -222,7 +223,7 @@ public class KauflandSource implements OfferSource, MarketSearch {
             return node.doubleValue();
         }
         try {
-            return node.isTextual() ? Double.valueOf(node.asText().trim()) : null;
+            return node.isString() ? Double.valueOf(node.asString().trim()) : null;
         } catch (NumberFormatException e) {
             return null;
         }
@@ -242,8 +243,8 @@ public class KauflandSource implements OfferSource, MarketSearch {
         BigDecimal value = null;
         if (node.isNumber()) {
             value = node.decimalValue();
-        } else if (node.isTextual()) {
-            Matcher matcher = NUMBER.matcher(node.asText());
+        } else if (node.isString()) {
+            Matcher matcher = NUMBER.matcher(node.asString());
             if (matcher.find()) {
                 value = new BigDecimal(matcher.group(1).replace(',', '.'));
             }
@@ -252,12 +253,12 @@ public class KauflandSource implements OfferSource, MarketSearch {
     }
 
     private static String text(JsonNode node) {
-        return node.isTextual() && !node.asText().isBlank() ? node.asText().trim() : null;
+        return node.isString() && !node.asString().isBlank() ? node.asString().trim() : null;
     }
 
     private static LocalDate date(JsonNode node) {
         try {
-            return node.isTextual() ? LocalDate.parse(node.asText()) : null;
+            return node.isString() ? LocalDate.parse(node.asString()) : null;
         } catch (DateTimeParseException e) {
             return null;
         }

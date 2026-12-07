@@ -1,6 +1,6 @@
 package com.household.manager.tesla.fleet;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.tesla.TeslaCommand;
 import com.household.manager.tesla.TeslaDestination;
 import com.household.manager.tesla.TeslaException;
@@ -105,7 +105,7 @@ public class FleetVehicleSource implements TeslaVehicleSource {
             response = dispatch(vin, fleetCommand);
         }
         if (!response.path("result").asBoolean(false)) {
-            String reason = response.path("reason").asText("");
+            String reason = response.path("reason").asString("");
             throw new TeslaException("Das Auto hat „" + label + "“ nicht ausgeführt"
                     + (reason.isBlank() ? "." : ": " + reason));
         }

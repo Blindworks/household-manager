@@ -1,6 +1,7 @@
 package com.household.manager.agent;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.AgentProposal;
 import com.household.manager.model.entity.AgentProposalMessage;
 import com.household.manager.repository.AgentProposalMessageRepository;
@@ -17,12 +18,11 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class AgentNotifierTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JsonMapper();
     private TelegramProperties properties;
     private TelegramApiClient apiClient;
     private AgentProposalMessageRepository messageRepository;

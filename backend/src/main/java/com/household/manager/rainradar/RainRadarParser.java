@@ -1,6 +1,6 @@
 package com.household.manager.rainradar;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -44,12 +44,12 @@ public final class RainRadarParser {
 
     private static Optional<RainRadarFrame> parseFrame(JsonNode frame, int row, int column) {
         try {
-            Instant time = OffsetDateTime.parse(frame.path("timestamp").asText()).toInstant();
+            Instant time = OffsetDateTime.parse(frame.path("timestamp").asString()).toInstant();
             JsonNode value = frame.path("precipitation_5").path(row).path(column);
             if (!value.isNumber()) {
                 return Optional.empty();
             }
-            Instant run = runTime(frame.path("source").asText());
+            Instant run = runTime(frame.path("source").asString());
             boolean forecast = run != null && time.isAfter(run);
             return Optional.of(new RainRadarFrame(time, value.asInt() * MM_PER_HOUR_PER_UNIT, forecast));
         } catch (RuntimeException ex) {

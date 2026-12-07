@@ -1,6 +1,7 @@
 package com.household.manager.entitystate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dto.SwitchResponse;
 import com.household.manager.entitystate.mapper.EntityStateResponseMapper;
 import com.household.manager.entitystate.mapper.SwitchResponseMapper;
@@ -36,7 +37,7 @@ class SwitchQueryServiceTest {
 
     @BeforeEach
     void setUp() {
-        EntityStateResponseMapper entityMapper = new EntityStateResponseMapper(new ObjectMapper());
+        EntityStateResponseMapper entityMapper = new EntityStateResponseMapper(new JsonMapper());
         service = new SwitchQueryService(entityStateRepository, entityUsageService,
                 tileVisibilityService, new SwitchResponseMapper(entityMapper), entityMapper);
     }

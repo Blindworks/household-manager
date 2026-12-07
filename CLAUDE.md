@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Household-Manager is a full-stack application for managing household utilities and inventory. The application is split into a separate frontend and backend with the following structure:
 
 - **Frontend**: Angular 19 (standalone mode) with SCSS
-- **Backend**: Spring Boot 3.4.1 with Java 21 and MySQL/MariaDB database
+- **Backend**: Spring Boot 4.1.3 (Spring Security 7, Jackson 3) with Java 21 and MySQL/MariaDB database
 
 ### Current Features
 - **Tesla (Tessie oder direkt über die Fleet API mit eigener Telemetrie)**: Tablet-Ansicht `/tablet/tesla` mit Fahrzeugbild (Tesla-Konfigurator oder eigene Adresse), Akku, Reichweite, Ladezustand und Knöpfen (Entriegeln, Ladeklappe, Klima, Enteisen), Entitäten `sensor.tesla_<vin>_*`/`lock.tesla_<vin>`, Token auf Admin → Tesla
@@ -117,7 +117,8 @@ ng lint
 ## Backend (Spring Boot)
 
 ### Technology Stack
-- Spring Boot 3.4.1
+- Spring Boot 4.1.3 (Spring Framework 7, Spring Security 7, Hibernate 7, Liquibase 5)
+- Jackson 3 (`tools.jackson.*`; annotations stay `com.fasterxml.jackson.annotation`). `spring.jackson.use-jackson2-defaults=true` keeps the Boot 3 JSON behaviour; hand-made mappers use `JsonMapper.builderWithJackson2Defaults()` (plain Jackson 3 defaults fail on `null` for primitives)
 - Java 21
 - MySQL/MariaDB database
 - Lombok for boilerplate reduction

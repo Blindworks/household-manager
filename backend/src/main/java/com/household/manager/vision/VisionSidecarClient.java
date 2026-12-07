@@ -1,9 +1,9 @@
 package com.household.manager.vision;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -92,8 +92,8 @@ public class VisionSidecarClient {
         return new SidecarStatus(
                 root.path("loggedIn").asBoolean(false),
                 root.path("cameraFound").asBoolean(false),
-                root.path("cameraName").asText(null),
-                root.path("lastPollAt").asText(null));
+                root.path("cameraName").asString(null),
+                root.path("lastPollAt").asString(null));
     }
 
     static float[] parseEmbedding(JsonNode root) {
@@ -178,7 +178,7 @@ public class VisionSidecarClient {
             return "";
         }
         try {
-            return mapper.readTree(body).path("error").asText(body);
+            return mapper.readTree(body).path("error").asString(body);
         } catch (Exception ex) {
             return body;
         }

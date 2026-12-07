@@ -1,6 +1,7 @@
 package com.household.manager.telegram.tools;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.ai.AgentTool;
 import com.household.manager.charging.ChargePointStatus;
 import com.household.manager.charging.ChargingFavoriteService;
@@ -41,7 +42,7 @@ public class GetChargingForecastTool implements AgentTool {
     private final ChargingSnapshot snapshot;
     private final ChargingPatternService patternService;
     private final Clock clock;
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = JsonMapper.builderWithJackson2Defaults().build();
 
     @Override
     public String name() {

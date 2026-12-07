@@ -23,7 +23,6 @@ public class CalendarEventResponse {
     private CalendarCategoryView category;
     private boolean allDay;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate startDate;
 
     @JsonFormat(pattern = "HH:mm")
@@ -32,7 +31,6 @@ public class CalendarEventResponse {
     @JsonFormat(pattern = "HH:mm")
     private LocalTime endTime;
 
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
 
     private String rrule;

@@ -1,6 +1,7 @@
 package com.household.manager.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.audit.AuditService;
 import com.household.manager.dto.SmartDeviceResponse;
 import com.household.manager.entitystate.EntityStateService;
@@ -49,7 +50,7 @@ class SmartDeviceConfirmRequiredTest {
                 mock(KasaDiscoveryService.class),
                 mock(MerossDeviceService.class),
                 mock(TapoDeviceService.class),
-                new ObjectMapper(),
+                new JsonMapper(),
                 new SmartDeviceEntityMapper(),
                 entityStateService,
                 mock(AuditService.class));

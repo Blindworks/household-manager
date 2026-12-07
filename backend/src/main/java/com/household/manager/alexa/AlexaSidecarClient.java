@@ -1,10 +1,10 @@
 package com.household.manager.alexa;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -64,13 +64,13 @@ public class AlexaSidecarClient {
         JsonNode root = get("/status");
         return new SidecarStatus(
                 root.path("loggedIn").asBoolean(false),
-                root.path("accountName").asText(null));
+                root.path("accountName").asString(null));
     }
 
     /** Startet den Browser-Login und liefert die URL, die der Nutzer im Browser oeffnet. */
     public String startLogin() {
         JsonNode root = post("/login/start", null);
-        String url = root.path("proxyUrl").asText(null);
+        String url = root.path("proxyUrl").asString(null);
         if (url == null || url.isBlank()) {
             throw new AlexaException("Sidecar lieferte keine Login-URL.");
         }
@@ -189,7 +189,7 @@ public class AlexaSidecarClient {
             return "";
         }
         try {
-            return mapper.readTree(body).path("error").asText(body);
+            return mapper.readTree(body).path("error").asString(body);
         } catch (Exception ex) {
             return body;
         }

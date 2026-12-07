@@ -1,7 +1,7 @@
 package com.household.manager.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.dto.AirrohrReadingResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -45,8 +45,8 @@ public class AirrohrService {
     private ParsedAirrohrData parseResponse(String json) {
         try {
             JsonNode root = objectMapper.readTree(json);
-            String softwareVersion = root.path("software_version").asText(null);
-            Long ageSeconds = parseLongOrNull(root.path("age").asText(null));
+            String softwareVersion = root.path("software_version").asString(null);
+            Long ageSeconds = parseLongOrNull(root.path("age").asString(null));
 
             JsonNode sensorValues = root.path("sensordatavalues");
             if (!sensorValues.isArray()) {
@@ -57,8 +57,8 @@ public class AirrohrService {
             BigDecimal sdsP2 = null;
 
             for (JsonNode sensorValue : sensorValues) {
-                String valueType = sensorValue.path("value_type").asText("");
-                String value = sensorValue.path("value").asText(null);
+                String valueType = sensorValue.path("value_type").asString("");
+                String value = sensorValue.path("value").asString(null);
 
                 if ("SDS_P1".equals(valueType)) {
                     sdsP1 = parseDecimalOrNull(value);

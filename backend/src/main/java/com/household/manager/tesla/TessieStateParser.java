@@ -1,6 +1,6 @@
 package com.household.manager.tesla;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.tesla.tires.TeslaTirePressure;
 import com.household.manager.tesla.climate.TeslaClimateParser;
 
@@ -181,7 +181,7 @@ public final class TessieStateParser {
 
     private static String text(JsonNode node, String field) {
         JsonNode value = node.get(field);
-        return value == null || value.isNull() || value.asText().isBlank() ? null : value.asText();
+        return value == null || value.isNull() || value.asString().isBlank() ? null : value.asString();
     }
 
     private static Double number(JsonNode node, String field) {
@@ -193,7 +193,7 @@ public final class TessieStateParser {
             return value.asDouble();
         }
         try {
-            return Double.parseDouble(value.asText());
+            return Double.parseDouble(value.asString());
         } catch (NumberFormatException ex) {
             return null;
         }
@@ -217,7 +217,7 @@ public final class TessieStateParser {
         if (value.isBoolean()) {
             return value.asBoolean();
         }
-        String text = value.asText();
+        String text = value.asString();
         if ("true".equalsIgnoreCase(text) || "false".equalsIgnoreCase(text)) {
             return Boolean.parseBoolean(text);
         }

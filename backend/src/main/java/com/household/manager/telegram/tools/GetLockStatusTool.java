@@ -1,7 +1,7 @@
 package com.household.manager.telegram.tools;
-
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.ai.AgentTool;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.nuki.NukiLockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -14,7 +14,7 @@ import java.util.Map;
 public class GetLockStatusTool implements AgentTool {
 
     private final NukiLockService nukiLockService;
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = JsonMapper.builderWithJackson2Defaults().build();
 
     @Override
     public String name() {

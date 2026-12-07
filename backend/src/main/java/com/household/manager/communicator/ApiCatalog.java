@@ -1,8 +1,8 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.introspect.BeanPropertyDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -242,7 +242,7 @@ public class ApiCatalog {
     }
 
     private List<BeanPropertyDefinition> properties(JavaType type) {
-        return objectMapper.getSerializationConfig().introspect(type).findProperties();
+        return objectMapper._serializationContext().introspectBeanDescription(type).findProperties();
     }
 
     private static boolean isOwn(JavaType type) {

@@ -1,6 +1,6 @@
 package com.household.manager.tesla.fleet;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.household.manager.audit.AuditService;
 import com.household.manager.tesla.TeslaException;
 import lombok.RequiredArgsConstructor;
@@ -128,7 +128,7 @@ public class TeslaFleetAuthService {
         form.put("client_secret", settings.clientSecret());
         form.put("scope", PARTNER_SCOPES);
         form.put("audience", settings.region().getBaseUrl());
-        String partnerToken = client.token(form).path("access_token").asText(null);
+        String partnerToken = client.token(form).path("access_token").asString(null);
         if (partnerToken == null || partnerToken.isBlank()) {
             throw new TeslaException("Tesla hat kein Partner-Token geliefert.");
         }
@@ -143,8 +143,8 @@ public class TeslaFleetAuthService {
     }
 
     private String storeTokens(JsonNode response, String previousRefreshToken) {
-        String access = response.path("access_token").asText(null);
-        String refresh = response.path("refresh_token").asText(previousRefreshToken);
+        String access = response.path("access_token").asString(null);
+        String refresh = response.path("refresh_token").asString(previousRefreshToken);
         long expiresIn = response.path("expires_in").asLong(0);
         if (access == null || access.isBlank() || refresh == null || refresh.isBlank()) {
             throw new TeslaException("Tesla hat keine vollständigen Zugangsdaten geliefert.");

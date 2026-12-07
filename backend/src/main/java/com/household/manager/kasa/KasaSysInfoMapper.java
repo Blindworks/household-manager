@@ -1,7 +1,7 @@
 package com.household.manager.kasa;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.MissingNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.MissingNode;
 import com.household.manager.kasa.dto.KasaDiscoveryDto;
 import com.household.manager.kasa.dto.KasaStatusDto;
 import com.household.manager.smartdevice.LightState;
@@ -33,9 +33,9 @@ final class KasaSysInfoMapper {
     static KasaDiscoveryDto toDiscoveryDto(String ip, JsonNode sysInfo) {
         KasaDiscoveryDto dto = new KasaDiscoveryDto();
         dto.setIp(ip);
-        dto.setDeviceId(sysInfo.path("deviceId").asText(null));
-        dto.setModel(sysInfo.path("model").asText(null));
-        dto.setAlias(trimAlias(sysInfo.path("alias").asText(null)));
+        dto.setDeviceId(sysInfo.path("deviceId").asString(null));
+        dto.setModel(sysInfo.path("model").asString(null));
+        dto.setAlias(trimAlias(sysInfo.path("alias").asString(null)));
         dto.setBulb(isBulb(sysInfo));
         dto.setRelayState(isOn(sysInfo));
         dto.setCapabilities(KasaCapabilityMapper.deriveCapabilities(sysInfo));

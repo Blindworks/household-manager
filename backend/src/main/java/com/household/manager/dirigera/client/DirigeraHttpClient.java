@@ -1,10 +1,12 @@
 package com.household.manager.dirigera.client;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dirigera.DirigeraException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLEngine;
@@ -47,7 +49,7 @@ public class DirigeraHttpClient {
     private static final String CLIENT_NAME = "household-manager";
 
     private final int port;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
     /** Je Fingerabdruck ein Client, damit nicht jeder Poll einen neuen HttpClient baut. */
     private final Map<String, HttpClient> pinnedClients = new ConcurrentHashMap<>();
     private volatile TokenResponse lastTokenResponse;
@@ -198,10 +200,10 @@ public class DirigeraHttpClient {
     private Optional<String> field(String json, String name) {
         try {
             JsonNode value = objectMapper.readTree(json).get(name);
-            return value != null && value.isTextual() && !value.asText().isEmpty()
-                    ? Optional.of(value.asText())
+            return value != null && value.isString() && !value.asString().isEmpty()
+                    ? Optional.of(value.asString())
                     : Optional.empty();
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             return Optional.empty();
         }
     }

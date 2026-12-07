@@ -1,7 +1,6 @@
 package com.household.manager.entitystate;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.EntityState;
 import com.household.manager.repository.EntityStateRepository;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -112,7 +112,7 @@ public class EntityStateWriter {
         }
         try {
             return objectMapper.writeValueAsString(attributes);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             log.warn("Failed to serialize entity attributes: {}", ex.getMessage());
             return null;
         }

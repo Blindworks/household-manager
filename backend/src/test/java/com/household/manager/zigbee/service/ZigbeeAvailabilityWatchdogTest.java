@@ -1,7 +1,8 @@
 package com.household.manager.zigbee.service;
 
 import com.household.manager.systemlog.SystemJobMonitor;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.entitystate.EntityDomain;
 import com.household.manager.entitystate.EntitySource;
 import com.household.manager.entitystate.EntityStateService;
@@ -47,7 +48,7 @@ class ZigbeeAvailabilityWatchdogTest {
     @BeforeEach
     void setUp() {
         watchdog = new ZigbeeAvailabilityWatchdog(
-                monitor, properties, mqttProperties, entityStateService, connectionControl, new ObjectMapper(), jobMonitor);
+                monitor, properties, mqttProperties, entityStateService, connectionControl, new JsonMapper(), jobMonitor);
         when(entityStateService.find(isNull(), eq(EntitySource.ZIGBEE)))
                 .thenReturn(List.of(sensorEntity(), buttonEntity()));
     }

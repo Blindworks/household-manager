@@ -1,6 +1,7 @@
 package com.household.manager.entitystate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.audit.AuditService;
 import com.household.manager.entitystate.mapper.EntityStateResponseMapper;
 import com.household.manager.exception.DuplicateEntityException;
@@ -35,7 +36,7 @@ class ManualEntityServiceTest {
     @BeforeEach
     void setUp() {
         service = new ManualEntityService(entityStateService,
-                new EntityStateResponseMapper(new ObjectMapper()), auditService);
+                new EntityStateResponseMapper(new JsonMapper()), auditService);
     }
 
     private EntityState entity(String entityId, EntityDomain domain, String state, String attributesJson) {

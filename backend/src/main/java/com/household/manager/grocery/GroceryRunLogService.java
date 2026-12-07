@@ -1,7 +1,6 @@
 package com.household.manager.grocery;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.exception.ResourceNotFoundException;
 import com.household.manager.grocery.OfferCollectionService.CollectionResult;
 import com.household.manager.grocery.dto.RunJudgementLine;
@@ -26,6 +25,7 @@ import com.household.manager.repository.GroceryRunLogRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -115,7 +115,7 @@ public class GroceryRunLogService {
         try {
             row.setDetails(objectMapper.writeValueAsString(
                     new Details(sourceLines(collection), productLines(outcome))));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Details des Supermarkt-Laufs nicht serialisierbar: {}", e.getMessage());
         }
         return row;
@@ -177,7 +177,7 @@ public class GroceryRunLogService {
             Details details = objectMapper.readValue(row.getDetails(), Details.class);
             return new Details(details.sources() == null ? List.of() : details.sources(),
                     details.products() == null ? List.of() : details.products());
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Details des Supermarkt-Laufs {} unlesbar: {}", row.getId(), e.getMessage());
             return new Details(List.of(), List.of());
         }

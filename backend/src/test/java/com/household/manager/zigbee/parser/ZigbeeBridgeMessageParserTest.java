@@ -1,6 +1,7 @@
 package com.household.manager.zigbee.parser;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.zigbee.model.ZigbeeBridgeDevice;
 import com.household.manager.zigbee.model.ZigbeeBridgeEvent;
 import com.household.manager.zigbee.model.ZigbeeBridgeInfo;
@@ -20,7 +21,7 @@ class ZigbeeBridgeMessageParserTest {
     private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
 
     private final ZigbeeBridgeMessageParser parser =
-            new ZigbeeBridgeMessageParser(new ObjectMapper(), Clock.fixed(NOW, ZoneOffset.UTC));
+            new ZigbeeBridgeMessageParser(new JsonMapper(), Clock.fixed(NOW, ZoneOffset.UTC));
 
     private static final String DEVICES = """
             [

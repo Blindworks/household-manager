@@ -1,7 +1,8 @@
 package com.household.manager.kasa;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.kasa.dto.KasaDiscoveryDto;
 import com.household.manager.kasa.dto.KasaStatusDto;
 import com.household.manager.kasa.exception.KasaCommunicationException;
@@ -67,7 +68,7 @@ class KasaServiceTest {
             }}}""";
 
     private final KasaTcpClient kasaTcpClient = mock(KasaTcpClient.class);
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JsonMapper();
     private final KasaService kasaService = new KasaService(kasaTcpClient, objectMapper);
 
     @Test

@@ -1,7 +1,6 @@
 package com.household.manager.tesla;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.service.ApplicationSettingsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,7 +30,7 @@ public class TeslaLastStateStore {
 
     public TeslaLastStateStore(ApplicationSettingsService applicationSettings, ObjectMapper objectMapper) {
         this.applicationSettings = applicationSettings;
-        this.mapper = objectMapper.copy().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        this.mapper = objectMapper.rebuild().build();
     }
 
     public void save(TeslaVehicleSnapshot vehicle, Instant polledAt, Boolean atHome) {

@@ -1,8 +1,8 @@
 package com.household.manager.kasa;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.household.manager.kasa.dto.KasaDiscoveryDto;
 import com.household.manager.kasa.dto.KasaStatusDto;
 import com.household.manager.kasa.exception.KasaCommunicationException;
@@ -216,7 +216,7 @@ public class KasaService {
         }
         int errCode = result.path("err_code").asInt(0);
         if (errCode != 0) {
-            String errMsg = result.path("err_msg").asText("unbekannter Fehler");
+            String errMsg = result.path("err_msg").asString("unbekannter Fehler");
             throw new KasaCommunicationException(
                     "Kasa-Geraet " + ip + " lehnte den Lichtbefehl ab (err_code=" + errCode + "): " + errMsg);
         }

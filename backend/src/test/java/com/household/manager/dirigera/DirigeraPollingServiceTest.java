@@ -1,6 +1,7 @@
 package com.household.manager.dirigera;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dirigera.client.DirigeraCertificateMismatchException;
 import com.household.manager.dirigera.client.DirigeraHttpClient;
 import com.household.manager.dirigera.client.DirigeraUnauthorizedException;
@@ -60,7 +61,7 @@ class DirigeraPollingServiceTest {
     void setUp() {
         settings = mock(DirigeraSettingsService.class);
         http = mock(DirigeraHttpClient.class);
-        parser = spy(new DirigeraDeviceParser(new ObjectMapper()));
+        parser = spy(new DirigeraDeviceParser(new JsonMapper()));
         repository = mock(DirigeraSensorRepository.class);
         recorder = mock(DirigeraReadingRecorder.class);
         entityStates = mock(EntityStateService.class);

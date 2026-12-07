@@ -1,7 +1,7 @@
 package com.household.manager.blink;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.vision.VisionProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -116,12 +116,12 @@ public class BlinkSidecarClient {
         List<SidecarCamera> cameras = new ArrayList<>();
         for (JsonNode node : root) {
             cameras.add(new SidecarCamera(
-                    node.path("cameraId").asText(),
-                    node.path("name").asText(),
-                    node.path("type").asText(""),
+                    node.path("cameraId").asString(),
+                    node.path("name").asString(),
+                    node.path("type").asString(""),
                     node.path("armed").asBoolean(false),
-                    node.path("battery").asText(null),
-                    node.path("syncName").asText(),
+                    node.path("battery").asString(null),
+                    node.path("syncName").asString(),
                     node.path("syncArmed").asBoolean(false)));
         }
         return cameras;
@@ -131,8 +131,8 @@ public class BlinkSidecarClient {
         List<SidecarClip> clips = new ArrayList<>();
         for (JsonNode node : root) {
             clips.add(new SidecarClip(
-                    node.path("clipId").asText(),
-                    node.path("createdAt").asText(null),
+                    node.path("clipId").asString(),
+                    node.path("createdAt").asString(null),
                     node.path("sizeBytes").isNumber() ? node.path("sizeBytes").asLong() : null));
         }
         return clips;
@@ -203,9 +203,9 @@ public class BlinkSidecarClient {
         try {
             JsonNode node = mapper.readTree(text);
             if (node.path("detail").has("error")) {
-                return node.path("detail").path("error").asText();
+                return node.path("detail").path("error").asString();
             }
-            return node.path("error").asText(text);
+            return node.path("error").asString(text);
         } catch (Exception ex) {
             return text;
         }

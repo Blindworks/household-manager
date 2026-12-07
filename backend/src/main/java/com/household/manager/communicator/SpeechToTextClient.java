@@ -1,7 +1,7 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import tools.jackson.databind.JsonNode;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -84,7 +84,7 @@ public class SpeechToTextClient {
                     HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class).getBody();
             if (root != null) {
                 for (JsonNode model : root.path("data")) {
-                    if (properties.getModel().equals(model.path("id").asText())) {
+                    if (properties.getModel().equals(model.path("id").asString())) {
                         return true;
                     }
                 }
@@ -122,7 +122,7 @@ public class SpeechToTextClient {
             JsonNode root = restTemplate.postForObject(
                     stripTrailingSlash(properties.getBaseUrl()) + "/v1/audio/transcriptions",
                     new HttpEntity<>(form, headers), JsonNode.class);
-            return root == null ? "" : root.path("text").asText("").trim();
+            return root == null ? "" : root.path("text").asString("").trim();
         } catch (HttpClientErrorException.NotFound ex) {
             // speaches meldet ein nicht installiertes Modell mit 404.
             throw new SpeechModelMissingException(MODEL_MISSING_TEXT, ex);

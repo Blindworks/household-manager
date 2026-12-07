@@ -1,6 +1,5 @@
 package com.household.manager.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.household.manager.model.entity.MeterType;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -49,7 +48,6 @@ public class UtilityPriceRequest {
      * Format: ISO 8601 date (yyyy-MM-dd)
      */
     @NotNull(message = "Valid from date is required")
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate validFrom;
 
     /**
@@ -59,6 +57,5 @@ public class UtilityPriceRequest {
      * Must be after validFrom if provided.
      * Format: ISO 8601 date (yyyy-MM-dd)
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate validTo;
 }

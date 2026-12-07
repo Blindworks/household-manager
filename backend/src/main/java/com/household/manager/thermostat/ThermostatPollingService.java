@@ -1,7 +1,7 @@
 package com.household.manager.thermostat;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.model.entity.Thermostat;
 import com.household.manager.repository.ThermostatRepository;

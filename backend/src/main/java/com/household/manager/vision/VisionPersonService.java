@@ -1,6 +1,6 @@
 package com.household.manager.vision;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.VisionPerson;
 import com.household.manager.model.entity.VisionPersonPhoto;
 import com.household.manager.repository.VisionPersonPhotoRepository;

@@ -1,6 +1,6 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Derives a device's capabilities from its own {@code get_device_info} response instead of a

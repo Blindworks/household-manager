@@ -1,8 +1,9 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
@@ -180,14 +181,14 @@ public class TapoDiscoveryService {
         }
         try {
             return objectMapper.readTree(new String(bytes, 16, length - 16, StandardCharsets.UTF_8));
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             return objectMapper.nullNode();
         }
     }
 
     private TapoAuthProtocol determineProtocol(JsonNode message) {
         JsonNode scheme = message.path("result").path("mgt_encrypt_schm");
-        String encryptType = scheme.path("encrypt_type").asText(null);
+        String encryptType = scheme.path("encrypt_type").asString(null);
         long httpPort = scheme.path("http_port").asLong(-1);
         if ("KLAP".equalsIgnoreCase(encryptType) && httpPort == 80) {
             return TapoAuthProtocol.KLAP;
@@ -209,7 +210,7 @@ public class TapoDiscoveryService {
 
     private static String text(JsonNode node, String... fields) {
         for (String field : fields) {
-            String value = node.path(field).asText(null);
+            String value = node.path(field).asString(null);
             if (value != null && !value.isBlank()) {
                 return value;
             }

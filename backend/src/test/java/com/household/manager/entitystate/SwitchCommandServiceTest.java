@@ -1,6 +1,7 @@
 package com.household.manager.entitystate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.audit.AuditService;
 import com.household.manager.dto.SwitchResponse;
 import com.household.manager.entitystate.mapper.EntityStateResponseMapper;
@@ -49,7 +50,7 @@ class SwitchCommandServiceTest {
         service = new SwitchCommandService(
                 entityStateService, manualEntityService, smartDeviceService,
                 smartDeviceRepository, entityUsageService,
-                new SwitchResponseMapper(new EntityStateResponseMapper(new ObjectMapper())), auditService);
+                new SwitchResponseMapper(new EntityStateResponseMapper(new JsonMapper())), auditService);
     }
 
     private EntityState switchEntity(String state) {

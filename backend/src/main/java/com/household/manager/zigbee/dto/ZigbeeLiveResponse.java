@@ -1,6 +1,5 @@
 package com.household.manager.zigbee.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.household.manager.zigbee.model.MeasurementType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,6 +25,5 @@ public class ZigbeeLiveResponse {
     private Integer batteryPercent;
     private Integer linkQuality;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime measuredAt;
 }

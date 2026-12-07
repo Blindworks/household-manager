@@ -1,7 +1,7 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.ai.AiProperties;
 import com.household.manager.ai.AnthropicApiClient;
 import com.household.manager.ai.AnthropicMessage;
@@ -208,7 +208,7 @@ public class CommunicatorAgentService {
                 return ToolResult.ok(switch (name) {
                     case CommunicatorTools.API_GET -> read(input);
                     case CommunicatorTools.API_DESCRIBE -> catalog.describe(
-                            input.path("method").asText().toUpperCase(Locale.ROOT), input.path("path").asText());
+                            input.path("method").asString().toUpperCase(Locale.ROOT), input.path("path").asString());
                     case CommunicatorTools.SHOW_CARD -> show(input);
                     default -> throw new IllegalArgumentException("Unbekanntes Werkzeug: " + name);
                 });
@@ -220,11 +220,11 @@ public class CommunicatorAgentService {
 
         private String read(JsonNode input) {
             Map<String, String> query = new HashMap<>();
-            input.path("query").fields().forEachRemaining(e -> query.put(e.getKey(), e.getValue().asText()));
-            String path = input.path("path").asText();
+            input.path("query").properties().iterator().forEachRemaining(e -> query.put(e.getKey(), e.getValue().asString()));
+            String path = input.path("path").asString();
             trace.endpoint(catalog.find("GET", path).map(ApiCatalog.Endpoint::path).orElse(path));
             ApiGateway.Result result = gateway.get(path, query,
-                    input.path("filter").asText(""), caller);
+                    input.path("filter").asString(""), caller);
             String ref = "r" + (results.size() + 1);
             results.put(ref, result.data());
             String note = result.shortened()

@@ -1,6 +1,6 @@
 package com.household.manager.tesla.nearby;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -46,7 +46,7 @@ public final class TeslaNearbyChargingParser {
             if (latitude == null || longitude == null || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
                 continue;
             }
-            String name = item.path("name").asText("").trim();
+            String name = item.path("name").asString("").trim();
             Double miles = number(item.path("distance_miles"));
             boolean supercharger = kind == TeslaChargingSite.Kind.SUPERCHARGER;
             into.add(new TeslaChargingSite(
@@ -65,9 +65,9 @@ public final class TeslaNearbyChargingParser {
         Double value = null;
         if (node.isNumber()) {
             value = node.asDouble();
-        } else if (node.isTextual()) {
+        } else if (node.isString()) {
             try {
-                value = Double.parseDouble(node.asText().trim());
+                value = Double.parseDouble(node.asString().trim());
             } catch (NumberFormatException ex) {
                 return null;
             }

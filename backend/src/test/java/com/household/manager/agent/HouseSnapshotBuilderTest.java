@@ -1,6 +1,7 @@
 package com.household.manager.agent;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.calendar.CalendarEventService;
 import com.household.manager.dto.CalendarOccurrenceResponse;
 import com.household.manager.dto.CalendarPersonView;
@@ -71,7 +72,7 @@ class HouseSnapshotBuilderTest {
     private AgentNoteService noteService;
     private AgentPolicyService policyService;
     private AgentActionDescriber describer;
-    private final EntityStateResponseMapper mapper = new EntityStateResponseMapper(new ObjectMapper());
+    private final EntityStateResponseMapper mapper = new EntityStateResponseMapper(new JsonMapper());
 
     @BeforeEach
     void setUp() {

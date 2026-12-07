@@ -1,8 +1,7 @@
 package com.household.manager.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.audit.AuditService;
 import com.household.manager.dto.LightStateRequest;
 import com.household.manager.dto.SmartDeviceResponse;
@@ -31,6 +30,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
 
 import java.util.*;
 import java.util.function.Function;
@@ -1151,7 +1151,7 @@ public class SmartDeviceService {
         }
         try {
             return objectMapper.writeValueAsString(metadata);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             log.error("Failed to serialize metadata", ex);
             return null;
         }
@@ -1176,7 +1176,7 @@ public class SmartDeviceService {
         }
         try {
             return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             log.error("Failed to deserialize metadata", ex);
             return Collections.emptyMap();
         }

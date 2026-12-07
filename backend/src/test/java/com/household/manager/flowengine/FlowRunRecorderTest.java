@@ -1,6 +1,7 @@
 package com.household.manager.flowengine;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.Flow;
 import com.household.manager.repository.FlowRepository;
 import com.household.manager.systemlog.SystemLogEvent;
@@ -27,7 +28,7 @@ class FlowRunRecorderTest {
 
     private final SystemLogWriter writer = mock(SystemLogWriter.class);
     private final FlowRepository flowRepository = mock(FlowRepository.class);
-    private final FlowRunRecorder recorder = new FlowRunRecorder(writer, flowRepository, new ObjectMapper(),
+    private final FlowRunRecorder recorder = new FlowRunRecorder(writer, flowRepository, new JsonMapper(),
             Clock.fixed(Instant.parse("2026-10-22T10:00:00Z"), ZoneId.of("Europe/Berlin")));
 
     private static final FlowRunTrace.Step TRIGGER =

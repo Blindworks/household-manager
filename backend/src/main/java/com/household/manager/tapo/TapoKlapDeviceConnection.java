@@ -1,10 +1,11 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.core.JacksonException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -209,7 +210,7 @@ public class TapoKlapDeviceConnection implements TapoLocalDeviceConnection {
             validateResponse(parsed, "Tapo KLAP-Geraet");
             return parsed.path("result");
 
-        } catch (IOException ex) {
+        } catch (JacksonException | IOException ex) {
             // The devices close idle keep-alive connections after ~1-2 minutes, well before the
             // 300 s session TTL - a request in that window hits the dead socket as a write error
             // (RST) or EOF. That is a stale session, not an offline device: retry exactly once
@@ -456,7 +457,7 @@ public class TapoKlapDeviceConnection implements TapoLocalDeviceConnection {
             return;
         }
         throw new TapoException(source + "-Fehler " + errorCode + ": "
-                + response.path("msg").asText(response.path("result").path("msg").asText("Unbekannter Fehler")));
+                + response.path("msg").asString(response.path("result").path("msg").asString("Unbekannter Fehler")));
     }
 
     // =========================================================================

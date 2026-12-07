@@ -1,8 +1,7 @@
 package com.household.manager.systemlog;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.flowengine.FlowRunRecorder;
 import com.household.manager.model.entity.Flow;
 import com.household.manager.model.entity.SystemLogEntry;
@@ -16,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.node.StringNode;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -140,7 +140,7 @@ public class SystemLogQueryService {
         try {
             return objectMapper.readTree(details);
         } catch (Exception ex) {
-            return TextNode.valueOf(details);
+            return StringNode.valueOf(details);
         }
     }
 }

@@ -1,8 +1,7 @@
 package com.household.manager.communicator;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.communicator.CommunicatorLogDtos.Cost;
 import com.household.manager.communicator.CommunicatorLogDtos.Count;
 import com.household.manager.communicator.CommunicatorLogDtos.Day;
@@ -25,6 +24,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -65,7 +65,7 @@ public class CommunicatorLogService {
         }
     }
 
-    private CommunicatorRequest toEntity(CommunicatorTrace trace) throws JsonProcessingException {
+    private CommunicatorRequest toEntity(CommunicatorTrace trace) {
         List<Step> steps = trace.getSteps();
         int totalMs = trace.totalMs();
         CommunicatorRequest request = new CommunicatorRequest();
@@ -219,7 +219,7 @@ public class CommunicatorLogService {
     private JsonNode readDetails(String json) {
         try {
             return json == null ? null : objectMapper.readTree(json);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             log.warn("Communicator-Verlauf nicht lesbar: {}", ex.getOriginalMessage());
             return null;
         }

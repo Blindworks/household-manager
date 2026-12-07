@@ -1,6 +1,7 @@
 package com.household.manager.flowengine;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.flowengine.model.FlowDefinitionParser;
 import com.household.manager.flowengine.model.NodeConfig;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ class FlowValidatorTest {
         public Optional<String> watchedEntityId(NodeConfig config) { return Optional.empty(); }
     }
 
-    private final FlowDefinitionParser parser = new FlowDefinitionParser(new ObjectMapper());
+    private final FlowDefinitionParser parser = new FlowDefinitionParser(new JsonMapper());
     private final com.household.manager.entitystate.EntityStateService entityStateService =
             org.mockito.Mockito.mock(com.household.manager.entitystate.EntityStateService.class);
     private final FlowValidator validator = new FlowValidator(

@@ -7,7 +7,6 @@ import com.household.manager.service.ApplicationSettingsService;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -44,7 +43,7 @@ class KaufdaSourceTest {
     }
 
     private static String fixture(String name) throws IOException {
-        return Files.readString(Path.of("src/test/resources/grocery/kaufda/" + name), StandardCharsets.UTF_8);
+        return Files.readString(Path.of("src/test/resources/grocery/kaufda/" + name));
     }
 
     private KaufdaSource source(FakeHttpTransport transport) {

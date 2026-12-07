@@ -1,8 +1,9 @@
 package com.household.manager.tapo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
 
 import javax.crypto.Cipher;
 import java.io.IOException;
@@ -108,7 +109,7 @@ public class TapoAesDeviceConnection implements TapoLocalDeviceConnection {
         }
         validateResponse(response, "Tapo AES securePassthrough");
 
-        String encryptedResponse = response.path("result").path("response").asText(null);
+        String encryptedResponse = response.path("result").path("response").asString(null);
         if (encryptedResponse == null || encryptedResponse.isBlank()) {
             throw new TapoException("Tapo AES-Antwort enthaelt keine Nutzdaten.");
         }
@@ -124,7 +125,7 @@ public class TapoAesDeviceConnection implements TapoLocalDeviceConnection {
 
             validateResponse(parsed, "Tapo AES-Geraet");
             return parsed.path("result");
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new TapoException("Tapo AES-Antwort konnte nicht gelesen werden.", ex);
         }
     }
@@ -165,7 +166,7 @@ public class TapoAesDeviceConnection implements TapoLocalDeviceConnection {
             validateResponse(handshakeJson, "Tapo AES-Handshake");
             sessionCookie = TapoSessionCookie.extract(handshakeResponse.headers());
 
-            String handshakeKey = handshakeJson.path("result").path("key").asText(null);
+            String handshakeKey = handshakeJson.path("result").path("key").asString(null);
             if (handshakeKey == null || handshakeKey.isBlank()) {
                 throw new TapoException("Tapo AES-Handshake lieferte keinen Schluessel.");
             }
@@ -189,12 +190,12 @@ public class TapoAesDeviceConnection implements TapoLocalDeviceConnection {
                     .put("requestTimeMils", System.currentTimeMillis()));
 
             JsonNode loginResult = executeSecurePassthroughWithoutToken(login);
-            token = loginResult.path("token").asText(null);
+            token = loginResult.path("token").asString(null);
             if (token == null || token.isBlank()) {
                 throw new TapoException("Tapo AES-Login lieferte kein Token.");
             }
             authenticatedAt = Instant.now();
-        } catch (GeneralSecurityException | IOException ex) {
+        } catch (GeneralSecurityException | JacksonException | IOException ex) {
             throw new TapoException("Tapo AES-Authentifizierung fehlgeschlagen: " + ex.getMessage(), ex);
         }
     }
@@ -206,7 +207,7 @@ public class TapoAesDeviceConnection implements TapoLocalDeviceConnection {
         JsonNode response = postJson(appUrl, passthrough.toString(), sessionCookie);
         validateResponse(response, "Tapo AES-Login");
 
-        JsonNode parsed = objectMapper.readTree(decrypt(response.path("result").path("response").asText("")));
+        JsonNode parsed = objectMapper.readTree(decrypt(response.path("result").path("response").asString("")));
         validateResponse(parsed, "Tapo AES-Login");
         return parsed.path("result");
     }
@@ -248,7 +249,7 @@ public class TapoAesDeviceConnection implements TapoLocalDeviceConnection {
     private JsonNode postJson(String url, String payload, String cookie) {
         try {
             return objectMapper.readTree(postJsonRaw(url, payload, cookie).body());
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new TapoException("Tapo AES-Antwort konnte nicht gelesen werden.", ex);
         }
     }
@@ -270,6 +271,6 @@ public class TapoAesDeviceConnection implements TapoLocalDeviceConnection {
             return;
         }
         throw new TapoException(source + "-Fehler " + errorCode + ": "
-                + response.path("msg").asText(response.path("result").path("msg").asText("Unbekannter Fehler")));
+                + response.path("msg").asString(response.path("result").path("msg").asString("Unbekannter Fehler")));
     }
 }

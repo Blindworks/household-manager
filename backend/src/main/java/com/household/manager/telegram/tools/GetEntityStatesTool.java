@@ -1,7 +1,7 @@
 package com.household.manager.telegram.tools;
-
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.ai.AgentTool;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.entitystate.EntityDomain;
 import com.household.manager.entitystate.EntityStateService;
 import com.household.manager.entitystate.mapper.EntityStateResponseMapper;
@@ -21,7 +21,7 @@ public class GetEntityStatesTool implements AgentTool {
 
     private final EntityStateService entityStateService;
     private final EntityStateResponseMapper mapper;
-    private final ObjectMapper json = new ObjectMapper();
+    private final ObjectMapper json = JsonMapper.builderWithJackson2Defaults().build();
 
     @Override
     public String name() {

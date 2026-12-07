@@ -1,6 +1,7 @@
 package com.household.manager.charging.supercharger;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -13,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class SuperchargeInfoClientTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
 
     private static String fixture() {
         try (var in = SuperchargeInfoClientTest.class.getResourceAsStream("/charging/supercharge-info-sites.json")) {

@@ -1,7 +1,8 @@
 package com.household.manager.telegram.tools;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.charging.ChargePoint;
 import com.household.manager.charging.ChargePointStatus;
 import com.household.manager.charging.ChargingFavoriteService;
@@ -32,7 +33,7 @@ import static org.mockito.Mockito.when;
 class GetChargingForecastToolTest {
 
     private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = new JsonMapper();
 
     private final ChargingFavoriteService favorites = mock(ChargingFavoriteService.class);
     private final ChargingForecastService forecasts = mock(ChargingForecastService.class);
@@ -74,13 +75,13 @@ class GetChargingForecastToolTest {
 
         JsonNode result = run(Map.of("station", "rewe"));
 
-        assertEquals("Rewe Hauptstraße", result.get("station").asText());
-        assertEquals("ok", result.get("status").asText());
+        assertEquals("Rewe Hauptstraße", result.get("station").asString());
+        assertEquals("ok", result.get("status").asString());
         assertEquals(1, result.get("free").asInt());
         assertEquals(2, result.get("total").asInt());
         assertEquals(30, result.get("observedDays").asInt());
         assertEquals(55, result.get("freeProbabilityPercent").get("30").asInt());
-        assertEquals("17:45", result.get("points").get(0).get("expectedFreeAt").asText());
+        assertEquals("17:45", result.get("points").get(0).get("expectedFreeAt").asString());
     }
 
     @Test
@@ -95,7 +96,7 @@ class GetChargingForecastToolTest {
     void leereStationBittetUmAngabeUndListetFavoriten() throws Exception {
         JsonNode result = run(Map.of("station", "   "));
 
-        assertEquals("Bitte eine Ladesaeule angeben.", result.get("error").asText());
+        assertEquals("Bitte eine Ladesaeule angeben.", result.get("error").asString());
         assertEquals(2, result.get("favorites").size());
     }
 
@@ -106,7 +107,7 @@ class GetChargingForecastToolTest {
 
         JsonNode result = run(input);
 
-        assertEquals("Bitte eine Ladesaeule angeben.", result.get("error").asText());
+        assertEquals("Bitte eine Ladesaeule angeben.", result.get("error").asString());
         assertEquals(2, result.get("favorites").size());
     }
 
@@ -117,7 +118,7 @@ class GetChargingForecastToolTest {
 
         JsonNode result = run(Map.of("station", "aral"));
 
-        assertEquals("insufficient_data", result.get("status").asText());
+        assertEquals("insufficient_data", result.get("status").asString());
         assertEquals(3, result.get("observedDays").asInt());
     }
 

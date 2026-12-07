@@ -1,6 +1,7 @@
 package com.household.manager.agent;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.audit.AuditService;
 import com.household.manager.model.entity.AgentProposal;
 import com.household.manager.repository.AgentProposalRepository;
@@ -20,7 +21,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class AgentProposalServiceTest {
@@ -28,7 +28,7 @@ class AgentProposalServiceTest {
     private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 10, 12, 12, 0);
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JsonMapper();
     private AgentProposalRepository repository;
     private AgentActionExecutor executor;
     private AgentNoteService noteService;

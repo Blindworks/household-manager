@@ -1,15 +1,16 @@
 package com.household.manager.grocery.source;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.grocery.Chain;
 import com.household.manager.grocery.GroceryProperties;
 import com.household.manager.grocery.pricing.BasePrice;
 import com.household.manager.grocery.pricing.BasePriceParser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Clock;
@@ -43,7 +44,7 @@ public class LidlSource implements OfferSource {
     private final GroceryHttp http;
     private final GroceryProperties properties;
     private final Clock clock;
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
 
     public LidlSource(GroceryHttp http, GroceryProperties properties, Clock clock) {
         this.http = http;
@@ -93,7 +94,7 @@ public class LidlSource implements OfferSource {
         JsonNode root;
         try {
             root = mapper.readTree(body);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new SourceFetchException("Antwort nicht lesbar (" + e.getMessage() + ")", e);
         }
         if (root == null || !root.path("items").isArray()) {
@@ -103,11 +104,11 @@ public class LidlSource implements OfferSource {
     }
 
     private Optional<RawOffer> parseItem(JsonNode data) {
-        if (!"Food".equals(data.path("category").asText())) {
+        if (!"Food".equals(data.path("category").asString())) {
             return Optional.empty();
         }
-        String title = data.path("fullTitle").asText("").trim();
-        String id = data.path("productId").asText("");
+        String title = data.path("fullTitle").asString("").trim();
+        String id = data.path("productId").asString("");
         JsonNode priceNode = data.path("price");
         BigDecimal price = decimal(priceNode.path("price"));
         if (title.isEmpty() || id.isEmpty() || price == null) {
@@ -152,7 +153,7 @@ public class LidlSource implements OfferSource {
         LocalDate today = LocalDate.now(clock);
         if (badges.isArray()) {
             for (JsonNode badge : badges) {
-                Matcher matcher = BADGE_DATES.matcher(badge.path("text").asText(""));
+                Matcher matcher = BADGE_DATES.matcher(badge.path("text").asString(""));
                 if (matcher.find()) {
                     LocalDate[] range = badgeRange(matcher, today);
                     if (range != null) {
@@ -191,7 +192,7 @@ public class LidlSource implements OfferSource {
     }
 
     private static String textOrNull(JsonNode node) {
-        String text = node.asText("").trim();
+        String text = node.asString("").trim();
         return text.isEmpty() ? null : text;
     }
 }

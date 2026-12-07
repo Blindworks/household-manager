@@ -1,6 +1,5 @@
 package com.household.manager.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.household.manager.model.entity.MeterType;
 import lombok.AllArgsConstructor;
@@ -47,7 +46,6 @@ public class UtilityPriceResponse {
     /**
      * Start date when this price becomes valid (inclusive)
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate validFrom;
 
     /**
@@ -55,18 +53,15 @@ public class UtilityPriceResponse {
      * <p>
      * Null if the price is valid indefinitely.
      */
-    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate validTo;
 
     /**
      * Timestamp when this record was created
      */
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime createdAt;
 
     /**
      * Timestamp when this record was last updated
      */
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime updatedAt;
 }

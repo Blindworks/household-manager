@@ -1,7 +1,7 @@
 package com.household.manager.agent;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
 
 /**
  * Einzige Serialisierung einer {@link AgentAction} in die Spalte {@code agent_proposal.action_json}.
@@ -16,7 +16,7 @@ public final class AgentActionJson {
     public static String write(ObjectMapper objectMapper, AgentAction action) {
         try {
             return objectMapper.writeValueAsString(action);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException("Aktion nicht serialisierbar: " + ex.getOriginalMessage(), ex);
         }
     }
@@ -24,7 +24,7 @@ public final class AgentActionJson {
     public static AgentAction read(ObjectMapper objectMapper, String json) {
         try {
             return objectMapper.readValue(json, AgentAction.class);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException("Gespeicherte Aktion unlesbar: " + ex.getOriginalMessage(), ex);
         }
     }

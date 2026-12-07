@@ -1,7 +1,7 @@
 package com.household.manager.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.household.manager.dto.AirQualityComponent;
 import com.household.manager.dto.AirQualityOverviewResponse;
 import lombok.RequiredArgsConstructor;
@@ -73,7 +73,7 @@ public class UbaAirQualityService {
             return cached;
         }
         LocalDate today = LocalDate.now(ZONE);
-        String url = UriComponentsBuilder.fromHttpUrl(baseUrl)
+        String url = UriComponentsBuilder.fromUriString(baseUrl)
                 .queryParam("date_from", today.minusDays(1))
                 .queryParam("time_from", 1)
                 .queryParam("date_to", today)
@@ -95,7 +95,7 @@ public class UbaAirQualityService {
         try {
             JsonNode root = objectMapper.readTree(json);
             JsonNode stationData = root.path("data").path(station);
-            if (stationData.isMissingNode() || !stationData.fieldNames().hasNext()) {
+            if (stationData.isMissingNode() || !stationData.propertyNames().iterator().hasNext()) {
                 throw new IllegalStateException("UBA response missing data for station " + station);
             }
 
@@ -119,7 +119,7 @@ public class UbaAirQualityService {
     /** Wählt den zeitlich jüngsten Messeintrag (Schlüssel sind sortierbare Zeitstempel). */
     private Map.Entry<String, JsonNode> latestEntry(JsonNode stationData) {
         Map.Entry<String, JsonNode> latest = null;
-        Iterator<Map.Entry<String, JsonNode>> it = stationData.fields();
+        Iterator<Map.Entry<String, JsonNode>> it = stationData.properties().iterator();
         while (it.hasNext()) {
             Map.Entry<String, JsonNode> entry = it.next();
             if (latest == null || entry.getKey().compareTo(latest.getKey()) > 0) {

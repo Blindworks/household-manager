@@ -1,6 +1,7 @@
 package com.household.manager.entitystate;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.dto.PowerHistoryResponse;
 import com.household.manager.dto.TimeValue;
 import com.household.manager.entitystate.mapper.EntityStateResponseMapper;
@@ -36,7 +37,7 @@ class PowerHistoryServiceTest {
     @BeforeEach
     void setUp() {
         service = new PowerHistoryService(historyRepository, consumerQueryService,
-                new EntityStateResponseMapper(new ObjectMapper()));
+                new EntityStateResponseMapper(new JsonMapper()));
     }
 
     private EntityState consumer() {

@@ -1,5 +1,6 @@
 package com.household.manager.thermostat;
 
+import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.audit.AuditService;
 import com.household.manager.exception.ResourceNotFoundException;
 import com.household.manager.model.entity.Thermostat;
@@ -206,7 +207,7 @@ class ThermostatServiceTest {
 
         @Override
         public List<ThermostatReading> readThermostats(String hubIp) {
-            var json = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode();
+            var json = new JsonMapper().createObjectNode();
             var child = json.putArray("child_device_list").addObject();
             child.put("device_id", "KE-1").put("category", "subg.trv").put("status", "online")
                     .put("current_temp", 20.0).put("target_temp", target).put("frost_protection_on", frost);
