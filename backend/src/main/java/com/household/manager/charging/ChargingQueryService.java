@@ -79,7 +79,7 @@ public class ChargingQueryService {
                 settings.radiusKm(), settings.minPowerKw(), local(snapshot.lastPolledAt()), all);
     }
 
-    /** Stammdaten aus dem Umkreis-Stand, wenn vorhanden; sonst die beim Favorisieren gespeicherten. */
+    /** Stammdaten aus dem Umkreis-Stand, wenn vorhanden; sonst die gespeicherten (Betreiber: der gespeicherte gewinnt). */
     private ChargingDtos.StationResponse favoriteRow(ChargingFavorite favorite, double homeLat, double homeLon) {
         Optional<ChargingStation> area = snapshot.station(favorite.getStationId());
         Optional<ChargingStationDetails> details = snapshot.details(favorite.getStationId());
@@ -89,8 +89,11 @@ public class ChargingQueryService {
         double lat = area.map(ChargingStation::lat).orElse(favorite.getLat());
         double lon = area.map(ChargingStation::lon).orElse(favorite.getLon());
         String name = area.map(ChargingStation::name).orElse(favorite.getDisplayName());
-        String operator = area.map(ChargingStation::operator).orElse(favorite.getOperator());
-        String address = area.map(ChargingStation::address).orElse(null);
+        // The stored operator can be set by hand and wins; the address of the source is the fresher one.
+        String operator = favorite.getOperator() != null && !favorite.getOperator().isBlank()
+                ? favorite.getOperator() : area.map(ChargingStation::operator).orElse(null);
+        String address = area.map(ChargingStation::address).filter(a -> !a.isBlank())
+                .orElse(favorite.getAddress());
         long distance = Math.round(ChargingAreaFilter.distanceMeters(homeLat, homeLon, lat, lon));
 
         List<ChargingDtos.ChargePointResponse> points = details.map(d -> d.chargePoints().stream()

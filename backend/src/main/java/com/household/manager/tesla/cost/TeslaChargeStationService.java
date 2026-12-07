@@ -68,6 +68,8 @@ public class TeslaChargeStationService {
                         !Boolean.TRUE.equals(c.fastCharger()), acLoss) * p.pricePerKwh() * 100) / 100.0;
         return c.priced(p.favorite() == null ? null : p.favorite().stationId(),
                 p.favorite() == null ? null : p.favorite().name(),
+                p.favorite() == null ? null : p.favorite().operator(),
+                p.favorite() == null ? null : p.favorite().address(),
                 stationPrice ? "STATION" : p.kind().name(), p.pricePerKwh(), cost);
     }
 
@@ -83,7 +85,7 @@ public class TeslaChargeStationService {
         if (favorite.isPresent()) {
             ChargingFavorite f = favorite.get();
             return new TeslaChargeStationResponse(chargeId, true, f.getStationId(), f.getDisplayName(),
-                    f.getOperator(), null, distance(charge, f.getLat(), f.getLon()), true,
+                    priced.favorite().operator(), priced.favorite().address(), distance(charge, f.getLat(), f.getLon()), true,
                     f.getDirectPricePerKwh() == null ? null : f.getDirectPricePerKwh().doubleValue(),
                     f.getDirectPriceNote(), priced.kind().name());
         }
@@ -96,9 +98,10 @@ public class TeslaChargeStationService {
 
     /**
      * Stores the price of the charge's station: favorites the station if needed, then sets its direct price
-     * ({@code null} removes it). 400 when no station of the charging source lies near the charge.
+     * ({@code null} removes it) and, when given, the operator. 400 when no station of the charging source lies
+     * near the charge.
      */
-    public TeslaChargeStationResponse setPrice(long chargeId, Double pricePerKwh, String note) {
+    public TeslaChargeStationResponse setPrice(long chargeId, Double pricePerKwh, String note, String operator) {
         TeslaChargeStationResponse current = station(chargeId);
         if (!current.found()) {
             throw new IllegalArgumentException("Am Ort dieser Ladung ist keine Ladesäule bekannt. Den Preis bitte "
@@ -110,6 +113,7 @@ public class TeslaChargeStationService {
             favoriteService.addStation(station);
         }
         favoriteService.setDirectPrice(current.stationId(), pricePerKwh, note);
+        favoriteService.setOperator(current.stationId(), operator);
         lookups.remove(chargeId);
         return station(chargeId);
     }

@@ -18,6 +18,8 @@ public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, L
      * @param kmSinceLastCharge  odometer difference to the previous recorded session
      * @param stationId          charging favorite (/charging) within 150 m of the session, if any
      * @param station            name of that favorite
+     * @param stationOperator    its operator (stored by hand or from the charging source)
+     * @param stationAddress     its address
      * @param priceSource        where the price comes from: STATION (favorite price) or the kind
      *                           (HOME, SUPERCHARGER, OTHER) with the price from Admin → Tesla
      * @param pricePerKwh        price used for the cost; missing = no price known
@@ -49,6 +51,8 @@ public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, L
             String place,
             String stationId,
             String station,
+            String stationOperator,
+            String stationAddress,
             String priceSource,
             Double pricePerKwh,
             Double cost
@@ -59,16 +63,19 @@ public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, L
             return new Charge(id, startedAt, endedAt, durationMinutes, latitude, longitude, atHome,
                     startBattery, endBattery, batteryAdded, startRangeKm, endRangeKm, chargeLimit,
                     energyAddedKwh, rangeAddedKm, maxPowerKw, fastCharger, outsideTemp, odometerKm,
-                    kmSinceLastCharge, polls, places.nameAt(latitude, longitude), stationId, station, priceSource,
+                    kmSinceLastCharge, polls, places.nameAt(latitude, longitude), stationId, station, stationOperator,
+                    stationAddress, priceSource,
                     pricePerKwh, cost);
         }
 
         /** Copy with the charging station and price of the session. */
-        public Charge priced(String stationId, String station, String priceSource, Double pricePerKwh, Double cost) {
+        public Charge priced(String stationId, String station, String stationOperator, String stationAddress,
+                             String priceSource, Double pricePerKwh, Double cost) {
             return new Charge(id, startedAt, endedAt, durationMinutes, latitude, longitude, atHome,
                     startBattery, endBattery, batteryAdded, startRangeKm, endRangeKm, chargeLimit,
                     energyAddedKwh, rangeAddedKm, maxPowerKw, fastCharger, outsideTemp, odometerKm,
-                    kmSinceLastCharge, polls, place, stationId, station, priceSource, pricePerKwh, cost);
+                    kmSinceLastCharge, polls, place, stationId, station, stationOperator, stationAddress, priceSource,
+                    pricePerKwh, cost);
         }
     }
 }

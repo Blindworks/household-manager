@@ -38,6 +38,9 @@ export interface TeslaCharge {
   /** Charging favorite (/charging) within 150 m of the session. */
   stationId?: string;
   station?: string;
+  /** Operator of that favorite (set by hand or from the charging source). */
+  stationOperator?: string;
+  stationAddress?: string;
   /** STATION = price of the favorite, else the kind whose price from Admin → Tesla applies. */
   priceSource?: 'STATION' | 'HOME' | 'SUPERCHARGER' | 'OTHER';
   pricePerKwh?: number;

@@ -35,8 +35,13 @@ public class ChargingFavorite {
     @Column(name = "display_name", nullable = false, length = 255)
     private String displayName;
 
+    /** Operator: from the source when favorited, editable by hand (e.g. in the Tesla charge price dialog). */
     @Column(length = 255)
     private String operator;
+
+    /** Address from the source; filled in later by the area poll when it was unknown. */
+    @Column(length = 255)
+    private String address;
 
     @Column(nullable = false)
     private double lat;

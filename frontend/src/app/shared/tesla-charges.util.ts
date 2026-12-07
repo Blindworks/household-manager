@@ -36,7 +36,9 @@ export function chargeTimeLabel(charge: TeslaCharge): string {
 
 /** "Electra Butzbach · DC", "Zuhause · AC", "Unterwegs · DC": charging favorite, saved place or home/away. */
 export function chargePlaceLabel(charge: TeslaCharge): string {
-  const place = charge.station ? charge.station : charge.place ? charge.place : charge.atHome === true ? 'Zuhause' : charge.atHome === false ? 'Unterwegs' : '–';
+  const station = charge.station && charge.stationOperator
+    ? `${charge.stationOperator} · ${charge.station}` : charge.station;
+  const place = station ? station : charge.place ? charge.place : charge.atHome === true ? 'Zuhause' : charge.atHome === false ? 'Unterwegs' : '–';
   if (charge.fastCharger == null) {
     return place;
   }

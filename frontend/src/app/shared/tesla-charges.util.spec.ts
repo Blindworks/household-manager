@@ -17,6 +17,8 @@ describe('tesla-charges.util', () => {
     expect(chargePlaceLabel(charge)).toBe('Zuhause · AC');
     expect(chargePlaceLabel({ ...charge, place: 'Eltern' })).toBe('Eltern · AC');
     expect(chargePlaceLabel({ ...charge, atHome: false, fastCharger: undefined })).toBe('Unterwegs');
+    expect(chargePlaceLabel({ ...charge, station: 'Hauptstr. 1', stationOperator: 'Aldi', fastCharger: true }))
+      .toBe('Aldi · Hauptstr. 1 · DC');
     expect(chargeSocLabel(charge)).toBe('42 % → 80 %');
     expect(chargeSocLabel({ ...charge, startBattery: undefined })).toBeNull();
   });
