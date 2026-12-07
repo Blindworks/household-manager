@@ -1,9 +1,11 @@
-<article class="tesla-consumption tesla-charging-costs">
+<article class="tesla-consumption tesla-charging-costs" [class.tesla-charging-costs--embedded]="embedded">
   <header class="tesla-consumption__head">
-    <span class="tesla-consumption__title">
-      <span class="material-symbols-outlined" aria-hidden="true">ev_station</span>
-      Ladekosten
-    </span>
+    @if (!embedded) {
+      <span class="tesla-consumption__title">
+        <span class="material-symbols-outlined" aria-hidden="true">ev_station</span>
+        Ladekosten
+      </span>
+    }
     <div class="tesla-consumption__ranges" role="group" aria-label="Zeitraum">
       @for (g of groups; track g.group) {
         <button type="button" class="tesla-consumption__range" [class.tesla-consumption__range--active]="g === group"

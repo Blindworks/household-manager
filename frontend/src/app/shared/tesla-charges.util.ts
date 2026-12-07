@@ -1,4 +1,4 @@
-import { TeslaCharge } from '../models/tesla-charges.model';
+import { TeslaCharge, TeslaChargeStation } from '../models/tesla-charges.model';
 
 /** Only formatting of recorded charging sessions (list and detail). */
 
@@ -34,9 +34,9 @@ export function chargeTimeLabel(charge: TeslaCharge): string {
   return `${time(start)}–${endLabel}`;
 }
 
-/** "Zuhause · AC", "Unterwegs · DC" */
+/** "Electra Butzbach · DC", "Zuhause · AC", "Unterwegs · DC": charging favorite, saved place or home/away. */
 export function chargePlaceLabel(charge: TeslaCharge): string {
-  const place = charge.place ? charge.place : charge.atHome === true ? 'Zuhause' : charge.atHome === false ? 'Unterwegs' : '–';
+  const place = charge.station ? charge.station : charge.place ? charge.place : charge.atHome === true ? 'Zuhause' : charge.atHome === false ? 'Unterwegs' : '–';
   if (charge.fastCharger == null) {
     return place;
   }
@@ -64,4 +64,42 @@ export function chargeFacts(charge: TeslaCharge): string[] {
     facts.push(`${WHOLE.format(charge.kmSinceLastCharge)} km seit letzter Ladung`);
   }
   return facts;
+}
+
+const PRICE_SOURCES: Record<string, string> = {
+  STATION: 'Preis der Ladesäule',
+  HOME: 'Preis Zuhause',
+  SUPERCHARGER: 'Supercharger-Preis',
+  OTHER: 'Preis unterwegs'
+};
+
+/** "16,69 € · 0,59 €/kWh" or "kein Preis" for the row of a session. */
+export function chargeCostLabel(charge: TeslaCharge): string {
+  if (charge.cost == null || charge.pricePerKwh == null) {
+    return 'kein Preis';
+  }
+  const euro = charge.cost.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+  const price = charge.pricePerKwh.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  return `${euro} · ${price} €/kWh`;
+}
+
+/** Where the price of a session comes from, e.g. "Supercharger-Preis (Admin → Tesla)". */
+export function chargePriceSourceLabel(charge: TeslaCharge): string | null {
+  if (charge.pricePerKwh == null || !charge.priceSource) {
+    return null;
+  }
+  const label = PRICE_SOURCES[charge.priceSource] ?? charge.priceSource;
+  return charge.priceSource === 'STATION' ? label : `${label} (Admin → Tesla)`;
+}
+
+/** "In der Alböhn 9 · ELECTRA SAS · 8 m" for the station of a session. */
+export function chargeStationLabel(station: TeslaChargeStation): string {
+  const parts = [station.name ?? station.stationId ?? '–'];
+  if (station.operator) {
+    parts.push(station.operator);
+  }
+  if (station.distanceMeters != null) {
+    parts.push(`${WHOLE.format(station.distanceMeters)} m`);
+  }
+  return parts.join(' · ');
 }

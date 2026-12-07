@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { TeslaCharges } from '../models/tesla-charges.model';
+import { TeslaChargeStation, TeslaCharges } from '../models/tesla-charges.model';
 
 /** Recorded charging sessions of the Tesla. Reads only the backend's own history, never Tesla. */
 @Injectable({ providedIn: 'root' })
@@ -10,13 +10,25 @@ export class TeslaChargesService {
   private readonly http = inject(HttpClient);
 
   getCharges(days: number): Observable<TeslaCharges> {
-    return this.http.get<TeslaCharges>('/api/v1/tesla/charges', { params: { days } }).pipe(catchError(toError));
+    return this.http.get<TeslaCharges>('/api/v1/tesla/charges', { params: { days } }).pipe(catchError(e => toError(e)));
+  }
+
+  /** Station near the session: its charging favorite, else the nearest station of the charging source. */
+  getStation(chargeId: number): Observable<TeslaChargeStation> {
+    return this.http.get<TeslaChargeStation>(`/api/v1/tesla/charges/${chargeId}/station`)
+      .pipe(catchError(e => toError(e, 'Ladesäule konnte nicht ermittelt werden.')));
+  }
+
+  /** Stores the price at the station of the session (favorites it if needed); null removes the price. */
+  setPrice(chargeId: number, pricePerKwh: number | null, note: string | null): Observable<TeslaChargeStation> {
+    return this.http.put<TeslaChargeStation>(`/api/v1/tesla/charges/${chargeId}/price`, { pricePerKwh, note })
+      .pipe(catchError(e => toError(e, 'Preis konnte nicht gespeichert werden.')));
   }
 }
 
-function toError(error: HttpErrorResponse): Observable<never> {
+function toError(error: HttpErrorResponse, fallback = 'Ladevorgänge konnten nicht geladen werden.'): Observable<never> {
   const message = typeof error.error?.message === 'string' && error.error.message
     ? error.error.message
-    : 'Ladevorgänge konnten nicht geladen werden.';
+    : fallback;
   return throwError(() => new Error(message));
 }

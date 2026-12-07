@@ -16,3 +16,12 @@
   font-weight: 400;
   color: var(--on-surface-variant);
 }
+
+// Inside the combined charging card: no own frame.
+.tesla-consumption.tesla-charging-costs--embedded {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}

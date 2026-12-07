@@ -47,6 +47,16 @@ public class ChargingFavoriteService {
         ChargingStation station = snapshot.station(stationId).or(() -> searchResults.find(stationId)).orElseThrow(() ->
                 new IllegalArgumentException("Die Station " + stationId
                         + " ist nicht in der aktuellen Umkreisliste und kann nicht favorisiert werden."));
+        addStation(station);
+    }
+
+    /**
+     * Favorisiert eine bereits aufgeloeste Station (z. B. die Station eines Tesla-Ladevorgangs).
+     * Ist sie schon Favorit, passiert nichts.
+     */
+    @Transactional
+    public void addStation(ChargingStation station) {
+        String stationId = station.stationId();
         if (repository.existsByStationId(stationId)) {
             return;
         }

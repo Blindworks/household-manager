@@ -87,8 +87,8 @@ export function chargingCostNotes(costs: TeslaChargingCosts): string[] {
   }
   if (costs.total.priceMissing) {
     const places = costs.places.filter(p => p.priceMissing).map(p => p.name).join(', ');
-    notes.push(`Ohne Preis nicht mitgerechnet: ${places}. Preise unter Admin → Tesla eintragen`
-      + ' – die Ersparnis ist dann zu hoch.');
+    notes.push(`Ohne Preis nicht mitgerechnet: ${places}. Preis im Reiter „Ladevorgänge“ `
+      + 'an der Ladung oder unter Admin → Tesla eintragen – die Ersparnis ist dann zu hoch.');
   }
   if (costs.dataSince && costs.dataSince.slice(0, 10) > costs.from) {
     const [y, m, d] = costs.dataSince.slice(0, 10).split('-');

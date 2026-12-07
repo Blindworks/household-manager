@@ -143,7 +143,8 @@ public class TeslaChargeService {
         return new TeslaChargesResponse.Charge(c.getId(), c.getStartedAt(), c.getEndedAt(), Math.max(0, minutes),
                 c.getLatitude(), c.getLongitude(), c.getAtHome(), c.getStartBattery(), c.getEndBattery(), batteryAdded,
                 c.getStartRangeKm(), c.getEndRangeKm(), c.getChargeLimit(), c.getEnergyAddedKwh(), c.getRangeAddedKm(),
-                c.getMaxPowerKw(), c.getFastCharger(), c.getOutsideTemp(), c.getOdometerKm(), kmSince, c.getPolls(), null);
+                c.getMaxPowerKw(), c.getFastCharger(), c.getOutsideTemp(), c.getOdometerKm(), kmSince, c.getPolls(), null,
+                null, null, null, null, null);
     }
 
     private String curveJson(List<Number[]> curve) {

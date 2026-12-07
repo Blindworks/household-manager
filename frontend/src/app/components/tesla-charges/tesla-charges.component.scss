@@ -17,6 +17,14 @@
   color: var(--on-surface);
 }
 
+.tesla-charges--embedded {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .tesla-charges__head {
   display: flex;
   flex-wrap: wrap;
@@ -119,7 +127,94 @@
 
 .tesla-charges__energy {
   white-space: nowrap;
-  font-size: 1.05rem;
+  text-align: right;
+
+  strong {
+    display: block;
+    font-size: 1.05rem;
+  }
+}
+
+.tesla-charges__row small.tesla-charges__cost--missing {
+  font-style: italic;
+}
+
+.tesla-charges__price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.9rem;
+  background: var(--surface-raised);
+}
+
+.tesla-charges__station {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.tesla-charges__price-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.85rem;
+    color: var(--on-surface-variant);
+  }
+
+  input {
+    width: 9rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--card-border);
+    background: var(--surface-control);
+    color: var(--on-surface);
+    font: inherit;
+  }
+
+  input[type='text'] {
+    width: 12rem;
+  }
+
+  button {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+    font: inherit;
+    cursor: pointer;
+
+    &.ghost {
+      background: var(--surface-control);
+      border-color: var(--card-border);
+      color: var(--on-surface);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+}
+
+.tesla-charges__hint,
+.tesla-charges__error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+
+.tesla-charges__error {
+  color: var(--error, #ff8a80);
 }
 
 .tesla-charges__map-area {

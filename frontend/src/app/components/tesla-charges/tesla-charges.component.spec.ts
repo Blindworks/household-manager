@@ -9,7 +9,7 @@ describe('TeslaChargesComponent', () => {
   let service: jasmine.SpyObj<TeslaChargesService>;
 
   function create(data: TeslaCharges): void {
-    service = jasmine.createSpyObj<TeslaChargesService>('TeslaChargesService', ['getCharges']);
+    service = jasmine.createSpyObj<TeslaChargesService>('TeslaChargesService', ['getCharges', 'getStation', 'setPrice']);
     service.getCharges.and.returnValue(of(data));
     TestBed.configureTestingModule({
       imports: [TeslaChargesComponent],
@@ -47,5 +47,60 @@ describe('TeslaChargesComponent', () => {
     const buttons = fixture.nativeElement.querySelectorAll('.tesla-charges__range');
     (buttons[0] as HTMLButtonElement).click();
     expect(service.getCharges).toHaveBeenCalledWith(7);
+  });
+
+  it('shows station and cost of a session', () => {
+    create({
+      days: 30, count: 1, totalEnergyKwh: 28.28, charges: [{
+        id: 2, startedAt: '2026-12-06T17:31:30', endedAt: '2026-12-06T17:56:34', durationMinutes: 25,
+        atHome: false, energyAddedKwh: 28.28, fastCharger: true, polls: 5, station: 'Electra Butzbach',
+        stationId: '3378031', priceSource: 'STATION', pricePerKwh: 0.59, cost: 16.69
+      }]
+    });
+    const row = fixture.nativeElement.querySelector('[data-charge="2"]')?.textContent ?? '';
+    expect(row).toContain('Electra Butzbach · DC');
+    expect(row).toContain('16,69');
+    expect(row).toContain('0,59 €/kWh');
+  });
+
+  it('stores a price at the station of the selected session', () => {
+    create({
+      days: 30, count: 1, totalEnergyKwh: 28.28, charges: [{
+        id: 2, startedAt: '2026-12-06T17:31:30', endedAt: '2026-12-06T17:56:34', durationMinutes: 25,
+        latitude: 50.43, longitude: 8.68, atHome: false, energyAddedKwh: 28.28, fastCharger: true, polls: 5,
+        priceSource: 'OTHER'
+      }]
+    });
+    service.getStation.and.returnValue(of({
+      chargeId: 2, found: true, stationId: '3378031', name: 'In der Alböhn 9', operator: 'ELECTRA SAS',
+      distanceMeters: 8, favorite: false, kind: 'OTHER'
+    }));
+    service.setPrice.and.returnValue(of({
+      chargeId: 2, found: true, stationId: '3378031', name: 'In der Alböhn 9', favorite: true, pricePerKwh: 0.59,
+      kind: 'OTHER'
+    }));
+    const host = fixture.nativeElement as HTMLElement;
+    (host.querySelector('[data-charge="2"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(host.querySelector('.tesla-charges__station')?.textContent).toContain('In der Alböhn 9 · ELECTRA SAS · 8 m');
+
+    fixture.componentInstance.priceInput = '0,59';
+    (host.querySelector('.tesla-charges__price-form button[type="submit"]') as HTMLButtonElement).click();
+    expect(service.setPrice).toHaveBeenCalledWith(2, 0.59, null);
+    expect(service.getCharges).toHaveBeenCalledTimes(2);
+  });
+
+  it('points to Admin → Tesla when no station is known', () => {
+    create({
+      days: 30, count: 1, totalEnergyKwh: 10, charges: [{
+        id: 4, startedAt: '2026-12-06T17:31:30', endedAt: '2026-12-06T17:56:34', durationMinutes: 25,
+        atHome: false, energyAddedKwh: 10, fastCharger: true, polls: 5
+      }]
+    });
+    service.getStation.and.returnValue(of({ chargeId: 4, found: false, favorite: false, kind: 'SUPERCHARGER' }));
+    const host = fixture.nativeElement as HTMLElement;
+    (host.querySelector('[data-charge="4"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(host.querySelector('.tesla-charges__price')?.textContent).toContain('Admin → Tesla');
   });
 });

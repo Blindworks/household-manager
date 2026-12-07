@@ -35,4 +35,27 @@ export interface TeslaCharge {
   odometerKm?: number;
   kmSinceLastCharge?: number;
   polls: number;
+  /** Charging favorite (/charging) within 150 m of the session. */
+  stationId?: string;
+  station?: string;
+  /** STATION = price of the favorite, else the kind whose price from Admin → Tesla applies. */
+  priceSource?: 'STATION' | 'HOME' | 'SUPERCHARGER' | 'OTHER';
+  pricePerKwh?: number;
+  /** Grid energy × price; missing without price. */
+  cost?: number;
+}
+
+/** GET /v1/tesla/charges/{id}/station — the charging station of a session (favorites carry the price). */
+export interface TeslaChargeStation {
+  chargeId: number;
+  found: boolean;
+  stationId?: string;
+  name?: string;
+  operator?: string;
+  address?: string;
+  distanceMeters?: number;
+  favorite: boolean;
+  pricePerKwh?: number;
+  priceNote?: string;
+  kind: 'HOME' | 'SUPERCHARGER' | 'OTHER';
 }
