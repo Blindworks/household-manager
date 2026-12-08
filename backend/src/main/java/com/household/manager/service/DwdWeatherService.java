@@ -209,7 +209,7 @@ public class DwdWeatherService {
         }
         for (JsonNode w : warningsNode) {
             warnings.add(WeatherWarning.builder()
-                    .warnId(w.path("warnId").isMissingNode() ? null : w.path("warnId").asLong())
+                    .warnId(textOrNull(w.path("warnId")))
                     .event(w.path("event").asString(null))
                     .level(intOrNull(w.path("level")))
                     .headline(w.path("headline").asString(null))
@@ -239,6 +239,11 @@ public class DwdWeatherService {
     private Integer directionDegrees(JsonNode node) {
         Integer raw = intOrNull(node);
         return raw == null ? null : Math.floorMod(raw, 360);
+    }
+
+    /** Any scalar as text; Jackson 3 throws when asLong() meets a non-numeric string. */
+    private String textOrNull(JsonNode node) {
+        return (node == null || !node.isValueNode() || node.isNull()) ? null : node.asString();
     }
 
     private Integer intOrNull(JsonNode node) {

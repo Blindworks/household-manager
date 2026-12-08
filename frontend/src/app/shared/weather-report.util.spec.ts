@@ -39,7 +39,7 @@ describe('buildWeatherReport', () => {
   it('bereitet Warnungen mit Zeitraum auf', () => {
     const report = buildWeatherReport(overview({
       warnings: [{
-        warnId: 1, event: 'FROST', level: 2, headline: null, description: 'Leichter Frost', instruction: null,
+        warnId: '1', event: 'FROST', level: 2, headline: null, description: 'Leichter Frost', instruction: null,
         start: '2026-11-24T18:00:00', end: '2026-11-25T09:00:00'
       }]
     }), now);

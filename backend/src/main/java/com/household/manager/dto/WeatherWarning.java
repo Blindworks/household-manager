@@ -14,7 +14,8 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class WeatherWarning {
 
-    private Long warnId;
+    /** DWD sends an identifier like "2.49.0.0.276.0.DWD.PVW.…", older payloads a number. */
+    private String warnId;
     private String event;
     private Integer level;
     private String headline;
