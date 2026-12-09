@@ -55,6 +55,7 @@ import {
   buildBalconyColdInsight
 } from '../../shared/balcony-cold-insight.util';
 import { buildApplianceInsights, checkApplianceRun } from '../../shared/appliance-insight.util';
+import { buildReminderInsights } from '../../shared/reminder-insight.util';
 import { buildAccountLoginInsights } from '../../shared/account-login-insight.util';
 import { EntityStateService } from '../../services/entity-state.service';
 import { EntityState, SWITCH_TILE_KEY, TileVisibility } from '../../models/entity-state.model';
@@ -2094,8 +2095,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private refreshApplianceInsights(): void {
-    this.applianceInsights = buildApplianceInsights(
-      [...this.applianceEntities, ...this.appliancePowerSensors, ...this.washerDryerEntities], Date.now());
+    const now = Date.now();
+    this.applianceInsights = [
+      ...buildApplianceInsights([...this.applianceEntities, ...this.appliancePowerSensors, ...this.washerDryerEntities], now),
+      ...buildReminderInsights(this.applianceEntities, now)
+    ];
     this.rebuildInsights();
   }
 
