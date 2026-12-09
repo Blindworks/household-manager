@@ -126,7 +126,7 @@ public class TeslaDriveService {
         return repository.deleteByStartedAtBefore(local(clock.instant().minus(RETENTION)));
     }
 
-    private TeslaDrivesResponse.Drive toDto(TeslaDrive d) {
+    TeslaDrivesResponse.Drive toDto(TeslaDrive d) {
         Integer batteryUsed = d.getStartBattery() != null && d.getEndBattery() != null
                 ? d.getStartBattery() - d.getEndBattery() : null;
         Double rangeUsed = d.getStartRangeKm() != null && d.getEndRangeKm() != null

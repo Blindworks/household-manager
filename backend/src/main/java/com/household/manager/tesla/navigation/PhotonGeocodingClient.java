@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -44,6 +45,27 @@ public class PhotonGeocodingClient {
                 .connectTimeout(timeout)
                 .version(HttpClient.Version.HTTP_1_1)
                 .build();
+    }
+
+    /** Address at a position (Photon {@code /reverse}), empty when Photon knows none there. */
+    public Optional<String> reverse(double latitude, double longitude) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(buildReverseUri(latitude, longitude))
+                .timeout(timeout)
+                .header("Accept", "application/json")
+                .header("User-Agent", "HouseholdManager/1.0")
+                .GET()
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (response.statusCode() != 200) {
+            throw new IOException("Adresssuche antwortet mit HTTP " + response.statusCode());
+        }
+        return parse(mapper.readTree(response.body())).stream().findFirst().map(AddressSuggestion::label);
+    }
+
+    /** The reverse endpoint sits next to the search endpoint: {@code …/api/} becomes {@code …/reverse}. */
+    URI buildReverseUri(double latitude, double longitude) {
+        String base = baseUrl.replaceAll("/api/?$", "/reverse");
+        return URI.create(String.format(Locale.ROOT, "%s?lat=%.5f&lon=%.5f&lang=de&limit=1", base, latitude, longitude));
     }
 
     /** Suggestions for {@code query}, ranked near {@code biasLat}/{@code biasLon} when given. */

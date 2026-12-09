@@ -64,8 +64,7 @@ public final class TeslaConsumptionCalculator {
      * @param capacityKwh    usable capacity, may be null
      */
     public static Result calculate(List<TeslaDrive> drives, Group group, Double ratedFullKm, Double capacityKwh) {
-        Basis basis = capacityKwh == null || capacityKwh <= 0 ? null
-                : ratedFullKm != null && ratedFullKm > 0 ? Basis.RATED_RANGE : Basis.BATTERY;
+        Basis basis = basis(ratedFullKm, capacityKwh);
         Sum total = new Sum();
         Map<LocalDate, Sum> periods = new TreeMap<>();
         Map<Integer, Sum> bands = new TreeMap<>();
@@ -89,8 +88,14 @@ public final class TeslaConsumptionCalculator {
                 round(total.energyOrNull(), 10), total.whPerKm(minKm), periodList, bandList);
     }
 
+    /** Basis for the given values: rated range when the full range is known, else battery %, null without capacity. */
+    public static Basis basis(Double ratedFullKm, Double capacityKwh) {
+        return capacityKwh == null || capacityKwh <= 0 ? null
+                : ratedFullKm != null && ratedFullKm > 0 ? Basis.RATED_RANGE : Basis.BATTERY;
+    }
+
     /** Energy of one drive in kWh, null if it does not count or the basis lacks a value. */
-    static Double energyKwh(TeslaDrive d, Basis basis, Double ratedFullKm, Double capacityKwh) {
+    public static Double energyKwh(TeslaDrive d, Basis basis, Double ratedFullKm, Double capacityKwh) {
         if (basis == null || !TeslaRealRangeCalculator.counts(d)) {
             return null;
         }

@@ -1,20 +1,34 @@
 import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
+import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
+import * as echarts from 'echarts/core';
+import { LineChart } from 'echarts/charts';
+import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
+import type { EChartsCoreOption } from 'echarts/core';
 import { teslaMarkerHtml } from '../../shared/tesla-map.util';
 import { TeslaDrivesService } from '../../services/tesla-drives.service';
-import { TeslaDrive, TeslaDrives } from '../../models/tesla-drives.model';
-import { driveDayLabel, driveFacts, driveRouteLabel, driveTimeLabel, formatKm } from '../../shared/tesla-drives.util';
+import { TeslaDrive, TeslaDriveDetail, TeslaDrives } from '../../models/tesla-drives.model';
+import {
+  DriveDetailFact, driveDayLabel, driveDetailChart, driveDetailFacts, driveFacts, driveRouteLabel, driveTimeLabel,
+  formatKm, hasDriveChart
+} from '../../shared/tesla-drives.util';
 import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
+
+echarts.use([LineChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer]);
 
 /**
  * Recorded drives of the Tesla (own history, never a Tesla request): period 7/30/90 days, totals,
- * one row per drive; tapping a row shows its route on a map. Reloads every 5 minutes; a failed
+ * one row per drive; tapping a row shows its details (addresses, duration, energy, temperatures, speed and
+ * battery during the drive) and its route on a map. Reloads every 5 minutes; a failed
  * reload keeps the last list. The map container is always in the DOM so Leaflet can measure it.
  */
 @Component({
   selector: 'app-tesla-drives',
   standalone: true,
+  imports: [NgxEchartsDirective],
+  providers: [provideEchartsCore({ echarts })],
   templateUrl: './tesla-drives.component.html',
   styleUrls: ['./tesla-drives.component.scss']
 })
@@ -24,7 +38,9 @@ export class TeslaDrivesComponent implements OnInit {
 
   private readonly service = inject(TeslaDrivesService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private request: Subscription | null = null;
+  private detailRequest: Subscription | null = null;
   private map?: L.Map;
   private layer?: L.LayerGroup;
 
@@ -35,6 +51,12 @@ export class TeslaDrivesComponent implements OnInit {
   error: string | null = null;
   loading = false;
   selectedId: number | null = null;
+  detail: TeslaDriveDetail | null = null;
+  detailFacts: DriveDetailFact[] = [];
+  detailError: string | null = null;
+  detailLoading = false;
+  /** Field instead of a method call in the template, otherwise ngx-echarts redraws on every change detection. */
+  chartOptions: EChartsCoreOption | null = null;
 
   readonly formatKm = formatKm;
   readonly dayLabel = driveDayLabel;
@@ -56,6 +78,7 @@ export class TeslaDrivesComponent implements OnInit {
     this.destroyRef.onDestroy(() => {
       clearInterval(timer);
       this.request?.unsubscribe();
+      this.detailRequest?.unsubscribe();
       this.map?.remove();
     });
   }
@@ -76,7 +99,39 @@ export class TeslaDrivesComponent implements OnInit {
 
   private select(id: number | null): void {
     this.selectedId = id;
+    this.loadDetail(id);
     setTimeout(() => this.renderRoute());
+  }
+
+  private loadDetail(id: number | null): void {
+    this.detailRequest?.unsubscribe();
+    this.detailRequest = null;
+    this.detail = null;
+    this.detailFacts = [];
+    this.chartOptions = null;
+    this.detailError = null;
+    this.detailLoading = id !== null;
+    if (id === null) {
+      return;
+    }
+    this.detailRequest = this.service.getDrive(id).subscribe({
+      next: detail => {
+        this.detailLoading = false;
+        this.detail = detail;
+        this.detailFacts = driveDetailFacts(detail);
+        this.chartOptions = hasDriveChart(detail)
+          ? driveDetailChart(detail, this.textColor()) as EChartsCoreOption : null;
+      },
+      error: (error: Error) => {
+        this.detailLoading = false;
+        this.detailError = error.message;
+      }
+    });
+  }
+
+  private textColor(): string {
+    const value = getComputedStyle(this.host.nativeElement).getPropertyValue('--on-surface-variant').trim();
+    return value || '#6b7280';
   }
 
   private load(): void {

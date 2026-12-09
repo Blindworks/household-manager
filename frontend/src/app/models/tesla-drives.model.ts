@@ -36,3 +36,39 @@ export interface TeslaDrive {
   /** [lat, lon] pairs */
   route: [number, number][];
 }
+
+/**
+ * GET /v1/tesla/drives/{id} — one drive with everything the own history holds: duration, energy,
+ * addresses (OpenStreetMap) and the regular reads during the drive. Missing values are left out.
+ */
+export interface TeslaDriveDetail {
+  drive: TeslaDrive;
+  durationMinutes: number;
+  /** Only when a poll saw the car driving */
+  averageSpeedKmh?: number;
+  energyKwh?: number;
+  whPerKm?: number;
+  energyBasis?: 'RATED_RANGE' | 'BATTERY';
+  /** Distance per rated range used × 100 */
+  efficiencyPercent?: number;
+  startRangeKm?: number;
+  endRangeKm?: number;
+  insideTempStart?: number;
+  insideTempEnd?: number;
+  outsideTempStart?: number;
+  outsideTempEnd?: number;
+  climateOn?: boolean;
+  startAddress?: string;
+  endAddress?: string;
+  samples: TeslaDriveSample[];
+}
+
+export interface TeslaDriveSample {
+  at: string;
+  state: string;
+  speedKmh?: number;
+  batteryLevel?: number;
+  rangeKm?: number;
+  insideTemp?: number;
+  outsideTemp?: number;
+}

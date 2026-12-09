@@ -43,11 +43,10 @@ public class TeslaConsumptionService {
                 ? driveRepository.findByVinAndStartedAtGreaterThanEqualOrderByStartedAtDesc(vin, from)
                 : driveRepository.findByStartedAtGreaterThanEqualOrderByStartedAtDesc(from);
         TeslaBatteryResponse battery = batteryHealthService.health(vin);
-        Double capacity = battery.capacityKwh() != null ? battery.capacityKwh() : battery.originalCapacityKwh();
+        Double capacity = capacity(battery);
         String capacitySource = battery.capacityKwh() != null ? "ESTIMATED"
                 : battery.originalCapacityKwh() != null ? "ORIGINAL" : null;
-        Double ratedFull = TeslaRealRangeCalculator.ratedFullRange(battery.maxRangeKm(),
-                vehicle == null ? null : vehicle.rangeKm(), vehicle == null ? null : vehicle.batteryLevel());
+        Double ratedFull = ratedFull(battery, vehicle);
 
         TeslaConsumptionCalculator.Result r = TeslaConsumptionCalculator.calculate(drives, grouping, ratedFull, capacity);
         return new TeslaConsumptionResponse(days, grouping.name(), r.basis() == null ? null : r.basis().name(),
@@ -56,6 +55,38 @@ public class TeslaConsumptionService {
                         p.distanceKm(), p.energyKwh(), p.whPerKm(), p.outsideTemp())).toList(),
                 r.temperatures().stream().map(b -> new TeslaConsumptionResponse.TemperatureBand(b.fromC(), b.toC(),
                         b.drives(), b.distanceKm(), b.whPerKm())).toList());
+    }
+
+    /**
+     * Energy of a single drive by the same rule as the consumption card. {@code whPerKm} only from
+     * the minimum distance of the basis (10 km rated range, 50 km battery %), as for the periods.
+     */
+    public DriveEnergy driveEnergy(TeslaDrive drive, TeslaVehicleSnapshot vehicle) {
+        TeslaBatteryResponse battery = batteryHealthService.health(drive.getVin());
+        Double capacity = capacity(battery);
+        Double ratedFull = ratedFull(battery, vehicle);
+        TeslaConsumptionCalculator.Basis basis = TeslaConsumptionCalculator.basis(ratedFull, capacity);
+        Double energy = TeslaConsumptionCalculator.energyKwh(drive, basis, ratedFull, capacity);
+        if (energy == null) {
+            return new DriveEnergy(null, null, null);
+        }
+        double minKm = basis == TeslaConsumptionCalculator.Basis.BATTERY
+                ? TeslaConsumptionCalculator.MIN_BATTERY_BASIS_KM : TeslaConsumptionCalculator.MIN_RATED_BASIS_KM;
+        Double whPerKm = drive.getDistanceKm() >= minKm ? (double) Math.round(energy * 1000 / drive.getDistanceKm()) : null;
+        return new DriveEnergy(Math.round(energy * 100) / 100.0, whPerKm, basis.name());
+    }
+
+    /** Energy of one drive; all fields null when it cannot be estimated. */
+    public record DriveEnergy(Double energyKwh, Double whPerKm, String basis) {
+    }
+
+    private static Double capacity(TeslaBatteryResponse battery) {
+        return battery.capacityKwh() != null ? battery.capacityKwh() : battery.originalCapacityKwh();
+    }
+
+    private static Double ratedFull(TeslaBatteryResponse battery, TeslaVehicleSnapshot vehicle) {
+        return TeslaRealRangeCalculator.ratedFullRange(battery.maxRangeKm(),
+                vehicle == null ? null : vehicle.rangeKm(), vehicle == null ? null : vehicle.batteryLevel());
     }
 
     private static TeslaConsumptionCalculator.Group parseGroup(String group) {
