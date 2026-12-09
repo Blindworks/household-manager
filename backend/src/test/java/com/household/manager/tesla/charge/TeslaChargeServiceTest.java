@@ -3,11 +3,14 @@ package com.household.manager.tesla.charge;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import com.household.manager.model.entity.TeslaCharge;
+import com.household.manager.model.entity.TeslaStatePoint;
 import com.household.manager.repository.TeslaChargeRepository;
+import com.household.manager.repository.TeslaStatePointRepository;
 import com.household.manager.tesla.TeslaChargeDetails;
 import com.household.manager.tesla.TeslaVehicleRefreshedEvent;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 import com.household.manager.tesla.dto.TeslaChargesResponse;
+import com.household.manager.tesla.state.TeslaVehicleStateKind;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -31,7 +34,51 @@ class TeslaChargeServiceTest {
     private static final Instant NOW = Instant.parse("2026-11-30T18:00:00Z");
     private final TeslaChargeRepository repository = mock(TeslaChargeRepository.class);
     private final Clock clock = Clock.fixed(NOW, ZoneId.of("Europe/Berlin"));
-    private final TeslaChargeService service = new TeslaChargeService(repository, new JsonMapper(), clock);
+    private final TeslaStatePointRepository statePoints = mock(TeslaStatePointRepository.class);
+    private final TeslaChargeService service = new TeslaChargeService(repository, statePoints, new JsonMapper(), clock);
+
+    @Test
+    void aSessionRunningDuringARestartKeepsItsRealStart() {
+        // Before the restart: plugged in at 70 %, charging from 06:51 UTC (07:51 local) at 72 %.
+        when(statePoints.findByVinAndRecordedAtGreaterThanEqualAndRecordedAtLessThanEqualOrderByRecordedAtAscIdAsc(
+                eq("VIN"), any(), any())).thenReturn(List.of(
+                        stored(LocalDateTime.of(2026, 11, 30, 7, 45), "Stopped", 70, null, "{}"),
+                        stored(LocalDateTime.of(2026, 11, 30, 7, 51), "Charging", 72,
+                                LocalDateTime.of(2026, 11, 30, 7, 50, 30), "{\"charge\":{\"energyAddedKwh\":0.4}}"),
+                        stored(LocalDateTime.of(2026, 11, 30, 8, 30), "Charging", 80, null,
+                                "{\"charge\":{\"energyAddedKwh\":8.1,\"fastChargerPresent\":false}}")));
+
+        service.onRefreshed(new TeslaVehicleRefreshedEvent(state("Charging", 85, 11.0, 20.0, 0), true));
+        service.onRefreshed(new TeslaVehicleRefreshedEvent(state("Complete", 100, null, 33.4, 60), true));
+
+        ArgumentCaptor<TeslaCharge> saved = ArgumentCaptor.forClass(TeslaCharge.class);
+        verify(repository).save(saved.capture());
+        TeslaCharge charge = saved.getValue();
+        assertThat(charge.getStartedAt()).isEqualTo(LocalDateTime.of(2026, 11, 30, 7, 50, 30));
+        assertThat(charge.getStartBattery()).isEqualTo(70);
+        assertThat(charge.getEndBattery()).isEqualTo(100);
+        assertThat(charge.getEnergyAddedKwh()).isEqualTo(33.4);
+        assertThat(charge.getFastCharger()).isFalse();
+        assertThat(charge.getPolls()).isEqualTo(3);
+    }
+
+    @Test
+    void theReplayRunsOnlyOnceAndDiscardsSessionsFinishedBeforeTheRestart() {
+        when(statePoints.findByVinAndRecordedAtGreaterThanEqualAndRecordedAtLessThanEqualOrderByRecordedAtAscIdAsc(
+                eq("VIN"), any(), any())).thenReturn(List.of(
+                        stored(LocalDateTime.of(2026, 11, 30, 7, 0), "Charging", 50, null,
+                                "{\"charge\":{\"energyAddedKwh\":5.0}}"),
+                        stored(LocalDateTime.of(2026, 11, 30, 8, 0), "Complete", 80, null,
+                                "{\"charge\":{\"energyAddedKwh\":20.0}}")));
+
+        service.onRefreshed(new TeslaVehicleRefreshedEvent(state("Complete", 80, null, 20.0, 0), true));
+        service.onRefreshed(new TeslaVehicleRefreshedEvent(state("Complete", 80, null, 20.0, 5), true));
+
+        verify(repository, org.mockito.Mockito.never()).save(any());
+        verify(statePoints, org.mockito.Mockito.times(1))
+                .findByVinAndRecordedAtGreaterThanEqualAndRecordedAtLessThanEqualOrderByRecordedAtAscIdAsc(
+                        eq("VIN"), any(), any());
+    }
 
     @Test
     void storesAFinishedSessionInLocalTime() {
@@ -85,6 +132,13 @@ class TeslaChargeServiceTest {
     private static TeslaCharge row(long id, LocalDateTime start, double odometer, double energy) {
         return TeslaCharge.builder().id(id).vin("VIN").startedAt(start).endedAt(start.plusMinutes(90))
                 .odometerKm(odometer).startBattery(50).endBattery(80).energyAddedKwh(energy).polls(4).build();
+    }
+
+    private static TeslaStatePoint stored(LocalDateTime recordedAt, String chargingState, int battery,
+                                          LocalDateTime measuredAt, String snapshot) {
+        return TeslaStatePoint.builder().vin("VIN").recordedAt(recordedAt).measuredAt(measuredAt)
+                .state(TeslaVehicleStateKind.ONLINE).chargingState(chargingState).pluggedIn(true)
+                .batteryLevel(battery).latitude(50.18).longitude(8.73).snapshot(snapshot).build();
     }
 
     private static TeslaVehicleSnapshot state(String chargingState, int battery, Double power, Double energy, int minutes) {

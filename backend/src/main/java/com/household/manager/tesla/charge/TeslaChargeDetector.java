@@ -9,7 +9,9 @@ import java.util.Optional;
 
 /**
  * Reconstructs charging sessions from polled states. Only place with this rule; state lives in
- * memory (a restart forgets a session in progress, the next charging poll starts a new one).
+ * memory. After a restart {@link TeslaChargeService} replays the stored state history once, so a
+ * session in progress keeps its real start (time, battery) instead of starting at the first poll
+ * after the restart.
  *
  * <ul>
  *   <li>A session is a run of polls with charging state {@code Charging}/{@code Starting}
@@ -43,7 +45,31 @@ final class TeslaChargeDetector {
             open = null;
         }
         vin = snapshot.vin();
-        TeslaChargePoint point = TeslaChargePoint.of(snapshot, fallbackTime, atHome);
+        return update(TeslaChargePoint.of(snapshot, fallbackTime, atHome));
+    }
+
+    /**
+     * Feeds one stored read of {@code pointVin} (replay of the state history after a restart).
+     * Same rule as {@link #update(TeslaVehicleSnapshot, Instant, Boolean)}.
+     */
+    Optional<TeslaDetectedCharge> replay(String pointVin, TeslaChargePoint point) {
+        if (pointVin == null || point == null) {
+            return Optional.empty();
+        }
+        if (vin != null && !vin.equalsIgnoreCase(pointVin)) {
+            before = null;
+            open = null;
+        }
+        vin = pointVin;
+        return update(point);
+    }
+
+    /** {@code true} until the detector has seen any state since the process started. */
+    boolean isEmpty() {
+        return vin == null;
+    }
+
+    private Optional<TeslaDetectedCharge> update(TeslaChargePoint point) {
         if (point.at() == null) {
             return Optional.empty();
         }
