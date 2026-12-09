@@ -2,15 +2,19 @@ package com.household.manager.tesla.charge;
 
 import tools.jackson.databind.ObjectMapper;
 import com.household.manager.model.entity.TeslaCharge;
+import com.household.manager.model.entity.TeslaStatePoint;
 import com.household.manager.repository.TeslaChargeRepository;
+import com.household.manager.repository.TeslaStatePointRepository;
 import com.household.manager.tesla.TeslaVehicleAsleepEvent;
 import com.household.manager.tesla.TeslaVehicleRefreshedEvent;
 import com.household.manager.tesla.dto.TeslaChargesResponse;
 import com.household.manager.tesla.place.TeslaPlaceMatcher;
+import com.household.manager.tesla.state.TeslaVehicleStateKind;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -25,6 +29,11 @@ import java.util.Optional;
  * request, never wakes the car): every read and every "asleep" answer goes through
  * {@link TeslaChargeDetector}, finished sessions are stored in {@code tesla_charge}. Recording
  * never throws (the poll must not fail on it).
+ *
+ * <p>The detector lives in memory. Before the first event after a restart it replays the last
+ * {@link #REPLAY_WINDOW} of {@code tesla_state_point} (finished sessions from the replay are
+ * discarded, they were stored before the restart), so a session that was running during a deploy
+ * keeps its real start time and start battery instead of starting at the first poll afterwards.
  */
 @Service
 @Slf4j
@@ -33,14 +42,22 @@ public class TeslaChargeService {
     public static final int DEFAULT_DAYS = 30;
     public static final int MAX_DAYS = 365;
     static final Duration RETENTION = Duration.ofDays(5 * 365);
+    /** How far back the state history is replayed after a restart. */
+    static final Duration REPLAY_WINDOW = Duration.ofHours(24);
+    /** Rows this young belong to the poll being handled right now (written by another listener). */
+    private static final Duration CURRENT_POLL_MARGIN = Duration.ofSeconds(10);
 
     private final TeslaChargeRepository repository;
+    private final TeslaStatePointRepository statePoints;
     private final ObjectMapper objectMapper;
     private final Clock clock;
     private final TeslaChargeDetector detector = new TeslaChargeDetector();
+    private boolean replayed;
 
-    public TeslaChargeService(TeslaChargeRepository repository, ObjectMapper objectMapper, Clock clock) {
+    public TeslaChargeService(TeslaChargeRepository repository, TeslaStatePointRepository statePoints,
+                              ObjectMapper objectMapper, Clock clock) {
         this.repository = repository;
+        this.statePoints = statePoints;
         this.objectMapper = objectMapper;
         this.clock = clock;
     }
@@ -50,6 +67,7 @@ public class TeslaChargeService {
         try {
             Optional<TeslaDetectedCharge> finished;
             synchronized (detector) {
+                replayHistoryOnce(event.vehicle() == null ? null : event.vehicle().vin());
                 finished = detector.update(event.vehicle(), clock.instant(), event.atHome());
             }
             finished.ifPresent(this::store);
@@ -63,12 +81,76 @@ public class TeslaChargeService {
         try {
             Optional<TeslaDetectedCharge> finished;
             synchronized (detector) {
+                replayHistoryOnce(event.vin());
                 finished = detector.asleep(event.vin(), event.at());
             }
             finished.ifPresent(this::store);
         } catch (Exception ex) {
             log.warn("Tesla charge not recorded: {}", ex.getMessage());
         }
+    }
+
+    /** Caller holds the detector lock. Never throws; a failed replay just starts empty. */
+    private void replayHistoryOnce(String vin) {
+        if (replayed || vin == null || !detector.isEmpty()) {
+            return;
+        }
+        replayed = true;
+        try {
+            LocalDateTime to = local(clock.instant().minus(CURRENT_POLL_MARGIN));
+            List<TeslaStatePoint> rows = statePoints
+                    .findByVinAndRecordedAtGreaterThanEqualAndRecordedAtLessThanEqualOrderByRecordedAtAscIdAsc(
+                            vin, to.minus(REPLAY_WINDOW), to);
+            for (TeslaStatePoint row : rows) {
+                if (row.getState() == TeslaVehicleStateKind.ASLEEP) {
+                    detector.asleep(vin, instant(row.getRecordedAt()));
+                } else {
+                    detector.replay(vin, toPoint(row));
+                }
+            }
+            log.debug("Tesla charge detector primed from {} stored states", rows.size());
+        } catch (Exception ex) {
+            log.warn("Tesla charge history not replayed: {}", ex.getMessage());
+        }
+    }
+
+    /** A stored read as the detector needs it; the per-session counters come from the snapshot JSON. */
+    TeslaChargePoint toPoint(TeslaStatePoint row) {
+        JsonNode charge = chargeNode(row.getSnapshot());
+        LocalDateTime time = row.getMeasuredAt() != null ? row.getMeasuredAt() : row.getRecordedAt();
+        boolean charging = "Charging".equalsIgnoreCase(row.getChargingState())
+                || "Starting".equalsIgnoreCase(row.getChargingState());
+        return new TeslaChargePoint(time == null ? null : instant(time), charging, row.getPluggedIn(),
+                row.getLatitude(), row.getLongitude(), row.getOdometerKm(), row.getBatteryLevel(), row.getRangeKm(),
+                row.getChargeLimit(), row.getChargerPowerKw(), number(charge, "energyAddedKwh"),
+                number(charge, "rangeAddedKm"), bool(charge, "fastChargerPresent"), row.getOutsideTemp(),
+                row.getAtHome());
+    }
+
+    private JsonNode chargeNode(String snapshot) {
+        if (snapshot == null || snapshot.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode node = objectMapper.readTree(snapshot).get("charge");
+            return node != null && node.isObject() ? node : null;
+        } catch (JacksonException ex) {
+            return null;
+        }
+    }
+
+    private static Double number(JsonNode node, String field) {
+        JsonNode value = node == null ? null : node.get(field);
+        return value != null && value.isNumber() ? value.asDouble() : null;
+    }
+
+    private static Boolean bool(JsonNode node, String field) {
+        JsonNode value = node == null ? null : node.get(field);
+        return value != null && value.isBoolean() ? value.asBoolean() : null;
+    }
+
+    private Instant instant(LocalDateTime time) {
+        return time.atZone(clock.getZone()).toInstant();
     }
 
     private void store(TeslaDetectedCharge charge) {
