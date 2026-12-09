@@ -50,11 +50,55 @@
     </ul>
   }
 
+  @if (selected) {
+    <section class="tesla-drives__detail" aria-label="Details der Fahrt">
+      @if (detailLoading) {
+        <p class="tesla-drives__empty">Lade Details …</p>
+      } @else if (detailError) {
+        <p class="tesla-drives__empty">{{ detailError }}</p>
+      } @else if (detail) {
+        <ol class="tesla-drives__stops">
+          <li>
+            <span class="tesla-drives__dot tesla-drives__dot--start" aria-hidden="true"></span>
+            <span>
+              <strong>{{ selected.startPlace ?? (selected.startAtHome ? 'Zuhause' : 'Start') }}</strong>
+              @if (detail.startAddress) {
+                <small>{{ detail.startAddress }}</small>
+              }
+            </span>
+          </li>
+          <li>
+            <span class="tesla-drives__dot tesla-drives__dot--end" aria-hidden="true"></span>
+            <span>
+              <strong>{{ selected.endPlace ?? (selected.endAtHome ? 'Zuhause' : 'Ziel') }}</strong>
+              @if (detail.endAddress) {
+                <small>{{ detail.endAddress }}</small>
+              }
+            </span>
+          </li>
+        </ol>
+        <dl class="tesla-drives__facts">
+          @for (fact of detailFacts; track fact.label) {
+            <div>
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            </div>
+          }
+        </dl>
+        @if (chartOptions) {
+          <div class="tesla-drives__chart" echarts [options]="chartOptions" [autoResize]="true"></div>
+        } @else {
+          <p class="tesla-drives__note">Kein Verlauf: während der Fahrt wurde das Auto nicht abgefragt.</p>
+        }
+      }
+    </section>
+  }
+
   <div class="tesla-drives__map-area" [hidden]="!selected">
     <div #mapContainer class="tesla-drives__map"></div>
     @if (selected && selected.route.length === 0) {
       <p class="tesla-drives__map-empty">Keine Position aufgezeichnet.</p>
     }
   </div>
-  <p class="tesla-drives__note">Zeiten auf das Abfrageintervall genau; mehrere kurze Fahrten dazwischen erscheinen als eine.</p>
+  <p class="tesla-drives__note">Zeiten, Dauer und Verlauf auf das Abfrageintervall genau; Energie geschätzt, Adressen von OpenStreetMap; mehrere kurze Fahrten dazwischen erscheinen als eine.</p>
 </article>

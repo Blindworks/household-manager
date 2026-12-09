@@ -52,4 +52,12 @@ class PhotonGeocodingClientTest {
         assertThat(client.buildUri("Berlin", null, null).toString())
                 .isEqualTo("https://photon.test/api/?q=Berlin&lang=de&limit=6");
     }
+
+    @Test
+    void reverseUriSitsNextToTheSearchEndpoint() {
+        PhotonGeocodingClient client = new PhotonGeocodingClient(mapper, "https://photon.test/api/", 1000);
+
+        assertThat(client.buildReverseUri(50.18721, 8.73612).toString())
+                .isEqualTo("https://photon.test/reverse?lat=50.18721&lon=8.73612&lang=de&limit=1");
+    }
 }

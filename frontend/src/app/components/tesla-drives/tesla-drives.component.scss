@@ -150,6 +150,75 @@
   color: var(--on-surface-variant);
 }
 
+// Details of the selected drive: stops, facts and the speed/battery chart.
+.tesla-drives__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.9rem;
+  background: var(--surface-raised);
+}
+
+.tesla-drives__stops {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  small {
+    display: block;
+    color: var(--on-surface-variant);
+    font-size: 0.85rem;
+  }
+}
+
+.tesla-drives__dot {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.3rem;
+  border-radius: 50%;
+  border: 2px solid #fff;
+
+  &--start {
+    background: #2e7d32;
+  }
+
+  &--end {
+    background: #e82127;
+  }
+}
+
+.tesla-drives__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+
+  dt {
+    color: var(--on-surface-variant);
+    font-size: 0.8rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.tesla-drives__chart {
+  height: 12rem;
+}
+
 // Same map look as the location map (dark tiles, red Tesla marker).
 :host ::ng-deep {
   @include tesla-map.dark-leaflet;
