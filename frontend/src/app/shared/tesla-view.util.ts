@@ -56,6 +56,9 @@ function locationLabel(vehicle: TeslaVehicle): TeslaStatusItem | null {
   if (vehicle.shiftState === 'D' || vehicle.shiftState === 'R') {
     return { icon: 'directions_car', text: 'Fährt' };
   }
+  if (vehicle.place) {
+    return { icon: vehicle.atHome === true ? 'home' : 'location_on', text: vehicle.place };
+  }
   if (vehicle.atHome === true) {
     return { icon: 'home', text: 'Zuhause' };
   }

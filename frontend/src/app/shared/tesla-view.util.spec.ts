@@ -36,6 +36,16 @@ describe('tesla-view.util', () => {
     expect(items.map(i => i.text)).toEqual(['Kein Ladeplan', 'Lädt nicht']);
   });
 
+  it('shows the saved place instead of "Unterwegs"', () => {
+    const items = teslaStatusItems({ ...base, atHome: false, place: 'LIDL Charger', chargingState: 'Disconnected' });
+    expect(items[0]).toEqual({ icon: 'location_on', text: 'LIDL Charger' });
+  });
+
+  it('keeps "Fährt" while driving even at a saved place', () => {
+    const items = teslaStatusItems({ ...base, shiftState: 'D', place: 'LIDL Charger', chargingState: 'Disconnected' });
+    expect(items[0].text).toBe('Fährt');
+  });
+
   it('bietet bei unbekanntem Schloss Verriegeln an, nie Entriegeln', () => {
     expect(teslaButtons({ ...base, locked: undefined })[0].command).toBe('LOCK');
     expect(teslaButtons({ ...base, locked: false })[0].command).toBe('LOCK');
