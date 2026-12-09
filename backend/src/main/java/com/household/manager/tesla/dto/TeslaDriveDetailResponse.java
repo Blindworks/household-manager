@@ -11,7 +11,6 @@ import java.util.List;
  *
  * @param energyKwh         estimated energy used, same rule as the consumption card ({@code energyBasis})
  * @param efficiencyPercent distance driven per rated range used × 100 (100 = as rated)
- * @param startAddress      street address at the start (OpenStreetMap), missing when unknown
  * @param samples           regular reads of the car during the drive, oldest first
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -30,8 +29,6 @@ public record TeslaDriveDetailResponse(
         Double outsideTempStart,
         Double outsideTempEnd,
         Boolean climateOn,
-        String startAddress,
-        String endAddress,
         List<Sample> samples
 ) {
 

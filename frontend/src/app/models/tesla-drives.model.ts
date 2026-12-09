@@ -72,3 +72,9 @@ export interface TeslaDriveSample {
   insideTemp?: number;
   outsideTemp?: number;
 }
+
+/** GET /v1/tesla/drives/{id}/addresses; a missing field means unknown. */
+export interface TeslaDriveAddresses {
+  startAddress?: string;
+  endAddress?: string;
+}
