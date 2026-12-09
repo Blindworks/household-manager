@@ -41,7 +41,7 @@ class DwdWeatherServiceTest {
                 + "},"
                 + "\"days\":[{\"windSpeed\":93,\"windDirection\":380}],"
                 + "\"warnings\":[{"
-                + "\"warnId\":42,\"event\":\"GEWITTER\",\"level\":3,"
+                + "\"warnId\":\"2.49.0.0.276.0.DWD.PVW.1796721660000.61b51871.MUL\",\"event\":\"GEWITTER\",\"level\":3,"
                 + "\"headline\":\"Amtliche WARNUNG vor GEWITTER\","
                 + "\"descriptionText\":\"Es treten Gewitter auf.\","
                 + "\"instruction\":\"Meiden Sie freie Flaechen.\","
@@ -158,6 +158,8 @@ class DwdWeatherServiceTest {
                 service.parseOverview(sampleJson(), "10637", AT_START);
 
         assertThat(result.getWarnings()).hasSize(1);
+        assertThat(result.getWarnings().get(0).getWarnId())
+                .isEqualTo("2.49.0.0.276.0.DWD.PVW.1796721660000.61b51871.MUL");
         assertThat(result.getWarnings().get(0).getEvent()).isEqualTo("GEWITTER");
         assertThat(result.getWarnings().get(0).getLevel()).isEqualTo(3);
         assertThat(result.getWarnings().get(0).getInstruction())

@@ -27,7 +27,7 @@ export interface WeatherForecastDay {
 }
 
 export interface WeatherWarning {
-  warnId: number | null;
+  warnId: string | null;
   event: string | null;
   level: number | null;
   headline: string | null;
