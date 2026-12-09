@@ -51,6 +51,13 @@ describe('tesla-view.util', () => {
     expect(teslaButtons({ ...base, locked: false })[0].command).toBe('LOCK');
   });
 
+  it('labels the lock by its state and fills only switched-on buttons', () => {
+    const buttons = teslaButtons({ ...base, locked: true, chargePortOpen: true, sentryMode: true });
+    expect(buttons.map(b => b.label)).toEqual(['Verriegelt', 'Ladeklappe', 'Klima', 'Enteisen', 'Wächter']);
+    expect(buttons.map(b => b.active)).toEqual([true, true, false, false, true]);
+    expect(teslaButtons({ ...base, locked: false })[0].label).toBe('Entriegelt');
+  });
+
   it('Entriegeln fragt nach, die übrigen nicht', () => {
     const buttons = teslaButtons({ ...base, locked: true });
     expect(buttons.filter(b => b.confirm).map(b => b.command)).toEqual(['UNLOCK']);
