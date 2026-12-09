@@ -2,6 +2,7 @@ package com.household.manager.tesla.drive;
 
 import com.household.manager.tesla.TeslaVehicleService;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
+import com.household.manager.tesla.dto.TeslaDriveAddressesResponse;
 import com.household.manager.tesla.dto.TeslaDriveDetailResponse;
 import com.household.manager.tesla.dto.TeslaDrivesResponse;
 import com.household.manager.tesla.place.TeslaPlaceService;
@@ -27,9 +28,15 @@ public class TeslaDriveController {
         return driveService.drives(vehicle == null ? null : vehicle.vin(), days, placeService.matcher());
     }
 
-    /** One drive with the reads during it, energy and addresses (looked up on open). */
+    /** One drive with the reads during it and its energy. */
     @GetMapping("/v1/tesla/drives/{id}")
     public TeslaDriveDetailResponse drive(@PathVariable long id) {
         return detailService.detail(id, vehicleService.currentVehicle(), placeService.matcher());
+    }
+
+    /** Street addresses at start and end, looked up when a drive is opened (Photon, not Tesla). */
+    @GetMapping("/v1/tesla/drives/{id}/addresses")
+    public TeslaDriveAddressesResponse addresses(@PathVariable long id) {
+        return detailService.addresses(id);
     }
 }

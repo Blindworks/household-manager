@@ -41,6 +41,7 @@ export class TeslaDrivesComponent implements OnInit {
   private readonly host = inject(ElementRef<HTMLElement>);
   private request: Subscription | null = null;
   private detailRequest: Subscription | null = null;
+  private addressRequest: Subscription | null = null;
   private map?: L.Map;
   private layer?: L.LayerGroup;
 
@@ -79,6 +80,7 @@ export class TeslaDrivesComponent implements OnInit {
       clearInterval(timer);
       this.request?.unsubscribe();
       this.detailRequest?.unsubscribe();
+      this.addressRequest?.unsubscribe();
       this.map?.remove();
     });
   }
@@ -106,6 +108,8 @@ export class TeslaDrivesComponent implements OnInit {
   private loadDetail(id: number | null): void {
     this.detailRequest?.unsubscribe();
     this.detailRequest = null;
+    this.addressRequest?.unsubscribe();
+    this.addressRequest = null;
     this.detail = null;
     this.detailFacts = [];
     this.chartOptions = null;
@@ -121,11 +125,24 @@ export class TeslaDrivesComponent implements OnInit {
         this.detailFacts = driveDetailFacts(detail);
         this.chartOptions = hasDriveChart(detail)
           ? driveDetailChart(detail, this.textColor()) as EChartsCoreOption : null;
+        this.loadAddresses(id);
       },
       error: (error: Error) => {
         this.detailLoading = false;
         this.detailError = error.message;
       }
+    });
+  }
+
+  /** Addresses come after the details; a failure just leaves them out. */
+  private loadAddresses(id: number): void {
+    this.addressRequest = this.service.getDriveAddresses(id).subscribe({
+      next: addresses => {
+        if (this.detail && this.selectedId === id) {
+          this.detail = { ...this.detail, ...addresses };
+        }
+      },
+      error: () => undefined
     });
   }
 

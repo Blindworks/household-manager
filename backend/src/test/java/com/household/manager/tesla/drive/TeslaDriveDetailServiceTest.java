@@ -6,6 +6,7 @@ import com.household.manager.model.entity.TeslaStatePoint;
 import com.household.manager.repository.TeslaDriveRepository;
 import com.household.manager.repository.TeslaStatePointRepository;
 import com.household.manager.tesla.consumption.TeslaConsumptionService;
+import com.household.manager.tesla.dto.TeslaDriveAddressesResponse;
 import com.household.manager.tesla.dto.TeslaDriveDetailResponse;
 import com.household.manager.tesla.place.TeslaPlaceMatcher;
 import com.household.manager.tesla.state.TeslaVehicleStateKind;
@@ -40,7 +41,7 @@ class TeslaDriveDetailServiceTest {
             driveService, consumption, addresses);
 
     @Test
-    void combinesDriveReadsEnergyAndAddresses() {
+    void combinesDriveReadsAndEnergy() {
         when(driveRepository.findById(7L)).thenReturn(Optional.of(drive(true)));
         when(pointRepository.findByVinAndRecordedAtGreaterThanEqualAndRecordedAtLessThanEqualOrderByRecordedAtAscIdAsc(
                 "VIN1", START, END)).thenReturn(List.of(
@@ -49,8 +50,6 @@ class TeslaDriveDetailServiceTest {
                 point(END, TeslaVehicleStateKind.ONLINE, 0.0, 21.0, -0.5, null)));
         when(consumption.driveEnergy(any(), any())).thenReturn(
                 new TeslaConsumptionService.DriveEnergy(20.5, 186.0, "RATED_RANGE"));
-        when(addresses.addressAt(50.1, 8.7)).thenReturn("Hauptstraße 1, 61118 Bad Vilbel");
-        when(addresses.addressAt(50.8, 8.77)).thenReturn(null);
 
         TeslaDriveDetailResponse r = service.detail(7L, null, new TeslaPlaceMatcher(List.of()));
 
@@ -64,11 +63,21 @@ class TeslaDriveDetailServiceTest {
         assertThat(r.outsideTempStart()).isEqualTo(2.0);
         assertThat(r.outsideTempEnd()).isEqualTo(-0.5);
         assertThat(r.climateOn()).isTrue();
-        assertThat(r.startAddress()).isEqualTo("Hauptstraße 1, 61118 Bad Vilbel");
-        assertThat(r.endAddress()).isNull();
         assertThat(r.samples()).hasSize(3);
         assertThat(r.samples().get(1).speedKmh()).isEqualTo(118.0);
         assertThat(r.drive().distanceKm()).isEqualTo(110.2);
+    }
+
+    @Test
+    void looksUpBothAddressesSeparately() {
+        when(driveRepository.findById(7L)).thenReturn(Optional.of(drive(true)));
+        when(addresses.addressAt(50.1, 8.7)).thenReturn("Hauptstraße 1, 61118 Bad Vilbel");
+        when(addresses.addressAt(50.8, 8.77)).thenReturn(null);
+
+        TeslaDriveAddressesResponse r = service.addresses(7L);
+
+        assertThat(r.startAddress()).isEqualTo("Hauptstraße 1, 61118 Bad Vilbel");
+        assertThat(r.endAddress()).isNull();
     }
 
     @Test

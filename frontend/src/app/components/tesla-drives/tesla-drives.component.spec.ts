@@ -9,7 +9,7 @@ describe('TeslaDrivesComponent', () => {
   let service: jasmine.SpyObj<TeslaDrivesService>;
 
   function create(data: TeslaDrives): void {
-    service = jasmine.createSpyObj<TeslaDrivesService>('TeslaDrivesService', ['getDrives', 'getDrive']);
+    service = jasmine.createSpyObj<TeslaDrivesService>('TeslaDrivesService', ['getDrives', 'getDrive', 'getDriveAddresses']);
     service.getDrives.and.returnValue(of(data));
     TestBed.configureTestingModule({
       imports: [TeslaDrivesComponent],
@@ -54,15 +54,16 @@ describe('TeslaDrivesComponent', () => {
     };
     create({ days: 30, count: 1, totalDistanceKm: 110.2, drives: [drive] });
     service.getDrive.and.returnValue(of({
-      drive, durationMinutes: 78, averageSpeedKmh: 85, energyKwh: 20.5, whPerKm: 186,
-      startAddress: 'Hauptstraße 1, 61118 Bad Vilbel', samples: []
+      drive, durationMinutes: 78, averageSpeedKmh: 85, energyKwh: 20.5, whPerKm: 186, samples: []
     }));
+    service.getDriveAddresses.and.returnValue(of({ startAddress: 'Hauptstraße 1, 61118 Bad Vilbel' }));
 
     (fixture.nativeElement.querySelector('[data-drive="3"]') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     const detail = fixture.nativeElement.querySelector('.tesla-drives__detail') as HTMLElement;
     expect(service.getDrive).toHaveBeenCalledWith(3);
+    expect(service.getDriveAddresses).toHaveBeenCalledWith(3);
     expect(detail.textContent).toContain('Hauptstraße 1, 61118 Bad Vilbel');
     expect(detail.textContent).toContain('186 Wh/km');
     expect(detail.textContent).toContain('1 h 18 min');

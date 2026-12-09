@@ -7,6 +7,7 @@ import com.household.manager.repository.TeslaDriveRepository;
 import com.household.manager.repository.TeslaStatePointRepository;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 import com.household.manager.tesla.consumption.TeslaConsumptionService;
+import com.household.manager.tesla.dto.TeslaDriveAddressesResponse;
 import com.household.manager.tesla.dto.TeslaDriveDetailResponse;
 import com.household.manager.tesla.dto.TeslaDrivesResponse;
 import com.household.manager.tesla.place.TeslaPlaceMatcher;
@@ -16,12 +17,16 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.Function;
 
 /**
  * Details of one recorded drive, derived on read: the stored drive, the regular reads of the car during
- * it ({@code tesla_state_point}), its energy by the consumption rule and the street addresses at start
- * and end. No Tesla request.
+ * it ({@code tesla_state_point}), its energy by the consumption rule; the street addresses at start and
+ * end come from a separate call. No Tesla request.
  */
 @Service
 @RequiredArgsConstructor
@@ -52,9 +57,34 @@ public class TeslaDriveDetailService {
                 first(points, TeslaStatePoint::getInsideTemp), last(points, TeslaStatePoint::getInsideTemp),
                 first(points, TeslaStatePoint::getOutsideTemp), last(points, TeslaStatePoint::getOutsideTemp),
                 climateOn(points),
-                addressService.addressAt(drive.getStartLatitude(), drive.getStartLongitude()),
-                addressService.addressAt(drive.getEndLatitude(), drive.getEndLongitude()),
                 samples);
+    }
+
+    /**
+     * Street addresses at start and end, asked separately so the details never wait for the geocoder.
+     * Both lookups run at the same time.
+     */
+    public TeslaDriveAddressesResponse addresses(long id) {
+        TeslaDrive drive = driveRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Fahrt " + id + " nicht gefunden."));
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            Future<String> start = executor.submit(
+                    () -> addressService.addressAt(drive.getStartLatitude(), drive.getStartLongitude()));
+            Future<String> end = executor.submit(
+                    () -> addressService.addressAt(drive.getEndLatitude(), drive.getEndLongitude()));
+            return new TeslaDriveAddressesResponse(result(start), result(end));
+        }
+    }
+
+    private static String result(Future<String> future) {
+        try {
+            return future.get();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return null;
+        } catch (ExecutionException ex) {
+            return null;
+        }
     }
 
     /** Only when a poll saw the car driving: a drive between two polls has no meaningful duration. */
