@@ -11,7 +11,9 @@ export interface TeslaButton {
   command: TeslaCommand;
   label: string;
   icon: string;
-  /** Zustand „an“ (Klima läuft, Klappe offen, Auto offen): Knopf hervorgehoben */
+  /** What a tap does, shown as tooltip and read by screen readers. */
+  hint: string;
+  /** State "on" (locked, climate running, port open, sentry on): button filled blue */
   active: boolean;
   /** Ask before sending (unlock, sentry mode off) */
   confirm: boolean;
@@ -55,6 +57,9 @@ export function teslaStatusItems(vehicle: TeslaVehicle): TeslaStatusItem[] {
 function locationLabel(vehicle: TeslaVehicle): TeslaStatusItem | null {
   if (vehicle.shiftState === 'D' || vehicle.shiftState === 'R') {
     return { icon: 'directions_car', text: 'Fährt' };
+  }
+  if (vehicle.place) {
+    return { icon: vehicle.atHome === true ? 'home' : 'location_on', text: vehicle.place };
   }
   if (vehicle.atHome === true) {
     return { icon: 'home', text: 'Zuhause' };
@@ -102,29 +107,38 @@ function chargingLabel(vehicle: TeslaVehicle): TeslaStatusItem | null {
 }
 
 /**
- * Die Knöpfe der Kachel. Jeder schaltet in die Gegenrichtung des bekannten Zustands;
- * ist der Schlosszustand unbekannt, wird Verriegeln angeboten (nie ein ungefragtes Entriegeln).
+ * Die Knöpfe der Kachel, als An/Aus-Schalter: die Beschriftung nennt die Funktion bzw. den
+ * Schlosszustand, `active` (blau gefüllt) heißt „an“, `hint` sagt, was ein Tipp tut.
+ * Jeder schaltet in die Gegenrichtung des bekannten Zustands; ist der Schlosszustand unbekannt,
+ * wird Verriegeln angeboten (nie ein ungefragtes Entriegeln).
  * Same rule for sentry mode: unknown offers switching it on, switching it off asks first.
  */
 export function teslaButtons(vehicle: TeslaVehicle): TeslaButton[] {
-  const locked = vehicle.locked === true;
   return [
-    locked
-      ? { command: 'UNLOCK', label: 'Entriegeln', icon: 'lock', active: false, confirm: true }
-      : { command: 'LOCK', label: 'Verriegeln', icon: 'lock_open', active: true, confirm: false },
+    lockButton(vehicle.locked),
     vehicle.chargePortOpen
-      ? { command: 'CLOSE_CHARGE_PORT', label: 'Klappe zu', icon: 'ev_station', active: true, confirm: false }
-      : { command: 'OPEN_CHARGE_PORT', label: 'Ladeklappe', icon: 'ev_station', active: false, confirm: false },
+      ? { command: 'CLOSE_CHARGE_PORT', label: 'Ladeklappe', hint: 'Ladeklappe schließen', icon: 'ev_station', active: true, confirm: false }
+      : { command: 'OPEN_CHARGE_PORT', label: 'Ladeklappe', hint: 'Ladeklappe öffnen', icon: 'ev_station', active: false, confirm: false },
     vehicle.climateOn
-      ? { command: 'STOP_CLIMATE', label: 'Klima aus', icon: 'mode_fan', active: true, confirm: false }
-      : { command: 'START_CLIMATE', label: 'Klima', icon: 'mode_fan', active: false, confirm: false },
+      ? { command: 'STOP_CLIMATE', label: 'Klima', hint: 'Klima ausschalten', icon: 'mode_fan', active: true, confirm: false }
+      : { command: 'START_CLIMATE', label: 'Klima', hint: 'Klima einschalten', icon: 'mode_fan', active: false, confirm: false },
     vehicle.defrostOn
-      ? { command: 'STOP_DEFROST', label: 'Enteisen aus', icon: 'ac_unit', active: true, confirm: false }
-      : { command: 'START_DEFROST', label: 'Enteisen', icon: 'ac_unit', active: false, confirm: false },
+      ? { command: 'STOP_DEFROST', label: 'Enteisen', hint: 'Enteisen ausschalten', icon: 'ac_unit', active: true, confirm: false }
+      : { command: 'START_DEFROST', label: 'Enteisen', hint: 'Enteisen einschalten', icon: 'ac_unit', active: false, confirm: false },
     vehicle.sentryMode === true
-      ? { command: 'DISABLE_SENTRY', label: 'Wächter aus', icon: 'shield', active: true, confirm: true }
-      : { command: 'ENABLE_SENTRY', label: 'Wächter', icon: 'shield', active: false, confirm: false }
+      ? { command: 'DISABLE_SENTRY', label: 'Wächter', hint: 'Wächtermodus ausschalten', icon: 'shield', active: true, confirm: true }
+      : { command: 'ENABLE_SENTRY', label: 'Wächter', hint: 'Wächtermodus einschalten', icon: 'shield', active: false, confirm: false }
   ];
+}
+
+function lockButton(locked: boolean | undefined): TeslaButton {
+  if (locked === true) {
+    return { command: 'UNLOCK', label: 'Verriegelt', hint: 'Auto entriegeln', icon: 'lock', active: true, confirm: true };
+  }
+  if (locked === false) {
+    return { command: 'LOCK', label: 'Entriegelt', hint: 'Auto verriegeln', icon: 'lock_open', active: false, confirm: false };
+  }
+  return { command: 'LOCK', label: 'Verriegeln', hint: 'Auto verriegeln', icon: 'lock', active: false, confirm: false };
 }
 
 /** Question and confirm label for a button that asks before sending. */
