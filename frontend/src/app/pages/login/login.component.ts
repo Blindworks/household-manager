@@ -2,7 +2,13 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { AuthService, NoServerResponseError } from '../../services/auth.service';
+import { PageNavigationService } from '../../services/page-navigation.service';
+
+/** Opens a full page outside the service worker so Cloudflare Access can sign in again. */
+export const REAUTH_URL = '/api/v1/auth/reauth';
+const REAUTH_ATTEMPT_KEY = 'login.reauthAttemptAt';
+const REAUTH_RETRY_AFTER_MS = 60_000;
 
 @Component({
   selector: 'app-login',
@@ -15,6 +21,7 @@ export class LoginComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly pageNavigation = inject(PageNavigationService);
 
   username = '';
   password = '';
@@ -46,9 +53,28 @@ export class LoginComponent implements OnInit {
         this.router.navigateByUrl(returnUrl);
       },
       error: (e: Error) => {
+        if (e instanceof NoServerResponseError && this.startReauth()) {
+          this.errorMessage = 'Cloudflare-Anmeldung abgelaufen. Du wirst weitergeleitet …';
+          return;
+        }
         this.errorMessage = e.message;
         this.isLoading = false;
       }
     });
+  }
+
+  /**
+   * Leaves the app for the reauth URL, at most once a minute: if the server is
+   * really down (e.g. on the LAN), the user sees the error instead of a loop.
+   */
+  private startReauth(): boolean {
+    const last = Number(sessionStorage.getItem(REAUTH_ATTEMPT_KEY) ?? 0);
+    const now = Date.now();
+    if (now - last < REAUTH_RETRY_AFTER_MS) {
+      return false;
+    }
+    sessionStorage.setItem(REAUTH_ATTEMPT_KEY, String(now));
+    this.pageNavigation.assign(REAUTH_URL);
+    return true;
   }
 }

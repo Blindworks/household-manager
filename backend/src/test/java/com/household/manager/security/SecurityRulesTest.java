@@ -198,6 +198,8 @@ class SecurityRulesTest {
     @MockitoBean
     private com.household.manager.tesla.drive.TeslaDriveService teslaDriveService;
     @MockitoBean
+    private com.household.manager.tesla.drive.TeslaDriveDetailService teslaDriveDetailService;
+    @MockitoBean
     private com.household.manager.tesla.charge.TeslaChargeService teslaChargeService;
     @MockitoBean
     private com.household.manager.tesla.cost.TeslaChargeStationService teslaChargeStationService;
@@ -322,6 +324,12 @@ class SecurityRulesTest {
     void anonymDarfHealthAbfragen() throws Exception {
         // Kein HealthController im Slice: 404 statt 401/403 belegt, dass /v1/health oeffentlich bleibt
         mockMvc.perform(get("/v1/health")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anonymDarfReauthAufrufen() throws Exception {
+        // AuthController is not in the slice: 404 instead of 401 shows the path is open
+        mockMvc.perform(get("/v1/auth/reauth")).andExpect(status().isNotFound());
     }
 
     @Test
