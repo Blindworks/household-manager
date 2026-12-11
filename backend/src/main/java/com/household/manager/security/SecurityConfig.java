@@ -133,6 +133,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Login/Logout und Actuator-Health bleiben offen
                         .requestMatchers("/v1/auth/login", "/v1/auth/logout").permitAll()
+                        // Only redirects to "/": a top-level navigation here lets Cloudflare Access
+                        // renew its expired session, which a cached PWA shell never triggers
+                        .requestMatchers(HttpMethod.GET, "/v1/auth/reauth").permitAll()
                         .requestMatchers("/management/**").permitAll()
                         // Dokumentierter oeffentlicher Monitoring-Endpunkt, siehe backend/README
                         .requestMatchers("/v1/health/**").permitAll()

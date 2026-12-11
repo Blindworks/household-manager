@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -21,6 +22,8 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
 
 /** Session-Login der Browser-Clients (Frontend + Tablet-WebView). */
 @RestController
@@ -69,6 +72,19 @@ public class AuthController {
         }
         rememberMeServices.logout(request, response, auth);
         new SecurityContextLogoutHandler().logout(request, response, auth);
+    }
+
+    /**
+     * Target of a full-page navigation from the login page when API calls fail
+     * without any HTTP response. Behind Cloudflare Access that happens once the
+     * Access session has expired: the installed app loads from the service
+     * worker cache, so Access never shows its sign-in page and every API call
+     * runs into a cross-origin redirect. Navigating here lets Access sign the
+     * user in again and send the browser back to this URL, which returns to the app.
+     */
+    @GetMapping("/reauth")
+    public ResponseEntity<Void> reauth() {
+        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create("/")).build();
     }
 
     @GetMapping("/me")

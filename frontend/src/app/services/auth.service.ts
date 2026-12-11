@@ -5,6 +5,18 @@ import { catchError, map, tap } from 'rxjs/operators';
 import { CurrentUser, LoginRequest } from '../models/auth.model';
 import { ViewModeService } from './view-mode.service';
 
+/**
+ * The login request got no HTTP response at all. Behind Cloudflare Access this
+ * means the Access session has expired: the installed app comes from the
+ * service worker cache, and every API call runs into a cross-origin redirect
+ * to the Access sign-in page.
+ */
+export class NoServerResponseError extends Error {
+  constructor() {
+    super('Server nicht erreichbar oder Cloudflare-Anmeldung abgelaufen.');
+  }
+}
+
 /** Session-Login und aktueller Nutzer (Cookie-basiert, Spring Security). */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -51,9 +63,15 @@ export class AuthService {
   login(request: LoginRequest): Observable<CurrentUser> {
     return this.http.post<CurrentUser>(`${this.baseUrl}/login`, request).pipe(
       tap(user => this.setUser(user)),
-      catchError((error: HttpErrorResponse) => throwError(() => new Error(
-        error.status === 401 ? 'Benutzername oder Passwort falsch.' : 'Anmeldung fehlgeschlagen.')))
+      catchError((error: HttpErrorResponse) => throwError(() => this.loginError(error)))
     );
+  }
+
+  private loginError(error: HttpErrorResponse): Error {
+    if (error.status === 0) {
+      return new NoServerResponseError();
+    }
+    return new Error(error.status === 401 ? 'Benutzername oder Passwort falsch.' : 'Anmeldung fehlgeschlagen.');
   }
 
   /** Selbst-Passwortwechsel; das Backend liefert den aktualisierten Nutzer (Flag geloescht). */
