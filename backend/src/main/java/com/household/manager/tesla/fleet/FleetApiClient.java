@@ -216,6 +216,9 @@ public class FleetApiClient {
         }
         String error = errorText(response.body());
         log.debug("Tesla {} {} -> {} {}", request.method(), request.uri().getPath(), status, error);
+        if (indicatesAsleep(status, error)) {
+            throw new TeslaVehicleAsleepException("Das Auto schläft.");
+        }
         throw switch (status) {
             case 401 -> new TeslaException("Tesla lehnt den Zugang ab – bitte unter Admin → Tesla neu verbinden.");
             case 403 -> new TeslaException("Tesla verweigert den Zugriff" + suffix(error)
@@ -289,6 +292,18 @@ public class FleetApiClient {
         } catch (JacksonException ex) {
             throw new TeslaException("Anfrage nicht serialisierbar", ex);
         }
+    }
+
+    /**
+     * The Fleet API answers 408 for a sleeping car, but the signing proxy reports the same as
+     * HTTP 500 with "vehicle unavailable: vehicle is offline or asleep". Both mean "wake and retry".
+     */
+    static boolean indicatesAsleep(int status, String error) {
+        if (status == 408) {
+            return true;
+        }
+        String text = error == null ? "" : error.toLowerCase(java.util.Locale.ROOT);
+        return text.contains("offline or asleep") || text.contains("vehicle unavailable");
     }
 
     private String errorText(String body) {
