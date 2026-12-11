@@ -13,6 +13,7 @@ import {
   teslaPaint,
   teslaRangeLabel,
   teslaStaleLabel,
+  teslaUpdatedLabel,
   teslaStatusItems
 } from '../../shared/tesla-view.util';
 
@@ -102,8 +103,14 @@ export class TeslaCardComponent implements OnInit {
     return this.confirming ? teslaConfirmation(this.confirming) : null;
   }
 
-  get staleLabel(): string | null {
-    return teslaStaleLabel(this.vehicle?.measuredAt, this.now);
+  /** Time of the last data, always shown ("Stand 08:12"). */
+  get updatedLabel(): string | null {
+    return teslaUpdatedLabel(this.vehicle?.measuredAt, this.now);
+  }
+
+  /** Data older than 15 minutes is highlighted. */
+  get isStale(): boolean {
+    return teslaStaleLabel(this.vehicle?.measuredAt, this.now) !== null;
   }
 
   /** Echtes Fahrzeugbild, solange es eines gibt und es sich laden ließ. */
