@@ -7,6 +7,12 @@
       <div class="login__error" role="alert">{{ errorMessage }}</div>
     }
 
+    @if (cloudflareSignInNeeded) {
+      <button class="login__cloudflare" type="button" (click)="signInAtCloudflare()">
+        Bei Cloudflare anmelden
+      </button>
+    }
+
     <label class="login__label" for="username">Benutzername</label>
     <input class="login__input" id="username" name="username" type="text"
            [(ngModel)]="username" autocomplete="username" autofocus>

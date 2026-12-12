@@ -10,7 +10,6 @@ describe('LoginComponent', () => {
   let navigation: jasmine.SpyObj<PageNavigationService>;
 
   beforeEach(() => {
-    sessionStorage.removeItem('login.reauthAttemptAt');
     navigation = jasmine.createSpyObj<PageNavigationService>('PageNavigationService', ['assign']);
     TestBed.configureTestingModule({
       imports: [LoginComponent],
@@ -19,8 +18,6 @@ describe('LoginComponent', () => {
     });
     httpMock = TestBed.inject(HttpTestingController);
   });
-
-  afterEach(() => sessionStorage.removeItem('login.reauthAttemptAt'));
 
   function submitWith(status: number) {
     const fixture = TestBed.createComponent(LoginComponent);
@@ -39,23 +36,25 @@ describe('LoginComponent', () => {
     return component;
   }
 
-  it('leitet ohne Serverantwort zur Cloudflare-Neuanmeldung weiter', () => {
-    const component = submitWith(0);
-    expect(navigation.assign).toHaveBeenCalledOnceWith(REAUTH_URL);
-    expect(component.errorMessage).toContain('Cloudflare');
-  });
-
-  it('leitet innerhalb einer Minute nicht erneut weiter', () => {
-    sessionStorage.setItem('login.reauthAttemptAt', String(Date.now()));
+  it('zeigt ohne Serverantwort den Cloudflare-Knopf statt weiterzuleiten', () => {
     const component = submitWith(0);
     expect(navigation.assign).not.toHaveBeenCalled();
+    expect(component.cloudflareSignInNeeded).toBeTrue();
+    expect(component.errorMessage).toContain('Cloudflare');
     expect(component.isLoading).toBeFalse();
+  });
+
+  it('leitet beim Tipp auf den Knopf zur Cloudflare-Anmeldung', () => {
+    const component = submitWith(0);
+    component.signInAtCloudflare();
+    expect(navigation.assign).toHaveBeenCalledOnceWith(REAUTH_URL);
   });
 
   it('zeigt bei falschem Passwort die Meldung ohne Weiterleitung', () => {
     const component = submitWith(401);
     expect(navigation.assign).not.toHaveBeenCalled();
     expect(component.errorMessage).toBe('Benutzername oder Passwort falsch.');
+    expect(component.cloudflareSignInNeeded).toBeFalse();
   });
 
   afterEach(() => httpMock.verify());
