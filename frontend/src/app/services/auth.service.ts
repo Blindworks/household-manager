@@ -71,7 +71,10 @@ export class AuthService {
     if (error.status === 0) {
       return new NoServerResponseError();
     }
-    return new Error(error.status === 401 ? 'Benutzername oder Passwort falsch.' : 'Anmeldung fehlgeschlagen.');
+    if (error.status === 401) {
+      return new Error('Benutzername oder Passwort falsch.');
+    }
+    return new Error(`Anmeldung fehlgeschlagen (HTTP ${error.status}).`);
   }
 
   /** Selbst-Passwortwechsel; das Backend liefert den aktualisierten Nutzer (Flag geloescht). */

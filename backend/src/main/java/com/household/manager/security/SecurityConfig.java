@@ -30,6 +30,7 @@ import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
@@ -114,7 +115,12 @@ public class SecurityConfig {
                         .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
                         // Token-Requests haben keinen Cookie-Kontext -> kein CSRF-Risiko
                         .ignoringRequestMatchers(
-                                request -> request.getHeader(ServiceTokenAuthFilter.TOKEN_HEADER) != null))
+                                request -> request.getHeader(ServiceTokenAuthFilter.TOKEN_HEADER) != null)
+                        // Login needs no CSRF token: it sends credentials, not a session, and
+                        // a missing or stale XSRF cookie (seen on iPhones behind Cloudflare
+                        // Access) otherwise ends every login attempt in a silent 403
+                        .ignoringRequestMatchers(PathPatternRequestMatcher.withDefaults()
+                                .matcher(HttpMethod.POST, "/v1/auth/login")))
                 .cors(Customizer.withDefaults())
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
