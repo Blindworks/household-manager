@@ -116,9 +116,6 @@ function chargingLabel(vehicle: TeslaVehicle): TeslaStatusItem | null {
 export function teslaButtons(vehicle: TeslaVehicle): TeslaButton[] {
   return [
     lockButton(vehicle.locked),
-    vehicle.chargePortOpen
-      ? { command: 'CLOSE_CHARGE_PORT', label: 'Ladeklappe', hint: 'Ladeklappe schließen', icon: 'ev_station', active: true, confirm: false }
-      : { command: 'OPEN_CHARGE_PORT', label: 'Ladeklappe', hint: 'Ladeklappe öffnen', icon: 'ev_station', active: false, confirm: false },
     vehicle.climateOn
       ? { command: 'STOP_CLIMATE', label: 'Klima', hint: 'Klima ausschalten', icon: 'mode_fan', active: true, confirm: false }
       : { command: 'START_CLIMATE', label: 'Klima', hint: 'Klima einschalten', icon: 'mode_fan', active: false, confirm: false },

@@ -161,7 +161,7 @@ describe('TeslaCardComponent', () => {
   it('zeigt einen Befehlsfehler', () => {
     create(locked);
     service.sendCommand.and.returnValue(throwError(() => new Error('Auto schläft')));
-    button('OPEN_CHARGE_PORT').click();
+    button('START_CLIMATE').click();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Auto schläft');
   });

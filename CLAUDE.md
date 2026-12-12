@@ -10,7 +10,7 @@ Household-Manager is a full-stack application for managing household utilities a
 - **Backend**: Spring Boot 4.1.3 (Spring Security 7, Jackson 3) with Java 21 and MySQL/MariaDB database
 
 ### Current Features
-- **Tesla (Tessie oder direkt über die Fleet API mit eigener Telemetrie)**: Tablet-Ansicht `/tablet/tesla` mit Fahrzeugbild (Tesla-Konfigurator oder eigene Adresse), Akku, Reichweite, Ladezustand und Knöpfen (Entriegeln, Ladeklappe, Klima, Enteisen), Entitäten `sensor.tesla_<vin>_*`/`lock.tesla_<vin>`, Token auf Admin → Tesla
+- **Tesla (Tessie oder direkt über die Fleet API mit eigener Telemetrie)**: Tablet-Ansicht `/tablet/tesla` mit Fahrzeugbild (Tesla-Konfigurator oder eigene Adresse), Akku, Reichweite, Ladezustand und Knöpfen (Entriegeln, Klima, Enteisen, Wächter), Entitäten `sensor.tesla_<vin>_*`/`lock.tesla_<vin>`, Token auf Admin → Tesla
 - **Communicator**: Sprach-App für das Handy (`/communicator`): ein großer Knopf, gesprochene Frage, Antwort als große Karten; Claude nutzt dafür automatisch die gesamte REST-API, Änderungen per Tipp
 - **Supermarkt-Angebote**: Lieblingsprodukte pro Person oder Haushalt, Angebote von marktguru, kaufDA und direkten Händlerseiten (auch Getränkemärkte logo, trinkgut, alldrink) mit Claude-Zuordnung, Schnäppchen gegen den üblichen Grundpreis, Seite `/groceries`, Hub-Karte und Entitäten `sensor.grocery_deals_*`
 - **Wäschetrocknung im Keller**: Frage „aufgehängt?“ nach dem Waschgang, Trocknungsschätzung aus Kellerklima (VPD) mit gelernter Trocknungsarbeit, Hub-Karte, Modal am Wandtablet und Entität `sensor.laundry_drying`
