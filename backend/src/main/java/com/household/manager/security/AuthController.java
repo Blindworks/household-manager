@@ -9,7 +9,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,7 +25,6 @@ import org.springframework.security.web.authentication.rememberme.TokenBasedReme
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 
 /** Session-Login der Browser-Clients (Frontend + Tablet-WebView). */
 @RestController
@@ -80,12 +81,44 @@ public class AuthController {
      * Access session has expired: the installed app loads from the service
      * worker cache, so Access never shows its sign-in page and every API call
      * runs into a cross-origin redirect. Navigating here lets Access sign the
-     * user in again and send the browser back to this URL, which returns to the app.
+     * user in again and send the browser back to this URL.
+     *
+     * The page then removes the service worker and its caches before it opens
+     * the app: a client whose service worker could not reach ngsw.json while
+     * Access blocked it keeps serving an outdated app forever otherwise. The
+     * Clear-Site-Data header does the same where the browser supports it; the
+     * script covers the others. Cookies stay, so the Access and app sessions survive.
      */
-    @GetMapping("/reauth")
-    public ResponseEntity<Void> reauth() {
-        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create("/")).build();
+    @GetMapping(value = "/reauth", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> reauth() {
+        return ResponseEntity.ok()
+                .header("Clear-Site-Data", "\"cache\", \"storage\"")
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(REAUTH_PAGE);
     }
+
+    static final String REAUTH_PAGE = """
+            <!DOCTYPE html>
+            <html lang="de"><head><meta charset="utf-8"><title>Household Manager</title></head>
+            <body><p>App wird aktualisiert …</p>
+            <script>
+            (async () => {
+              try {
+                if ('serviceWorker' in navigator) {
+                  const registrations = await navigator.serviceWorker.getRegistrations();
+                  await Promise.all(registrations.map(r => r.unregister()));
+                }
+                if ('caches' in window) {
+                  const keys = await caches.keys();
+                  await Promise.all(keys.map(k => caches.delete(k)));
+                }
+              } finally {
+                location.replace('/');
+              }
+            })();
+            </script>
+            </body></html>
+            """;
 
     @GetMapping("/me")
     public CurrentUserResponse me(Authentication authentication) {
