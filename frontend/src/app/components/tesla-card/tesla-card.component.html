@@ -24,10 +24,10 @@
       <div class="tesla-card__head">
         <span class="tesla-card__name">{{ title }}</span>
         <span class="tesla-card__head-side">
-          @if (vehicle && canWake) {
-            <span class="tesla-card__asleep">
-              <span class="material-symbols-outlined" aria-hidden="true">bedtime</span>
-              Schläft
+          @if (vehicle) {
+            <span class="tesla-card__awake-state" [class.tesla-card__asleep]="canWake">
+              <span class="material-symbols-outlined" aria-hidden="true">{{ canWake ? 'bedtime' : 'light_mode' }}</span>
+              {{ canWake ? 'Schläft' : 'Wach' }}
             </span>
           }
           @if (canWake) {
@@ -46,8 +46,8 @@
               }
             </button>
           }
-          @if (staleLabel) {
-            <span class="tesla-card__stale">{{ staleLabel }}</span>
+          @if (updatedLabel) {
+            <span class="tesla-card__updated" [class.tesla-card__stale]="isStale">{{ updatedLabel }}</span>
           }
         </span>
       </div>

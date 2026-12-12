@@ -134,6 +134,12 @@ describe('TeslaCardComponent', () => {
     create(locked);
     expect(fixture.nativeElement.querySelector('.tesla-card__btn--wake')).toBeNull();
     expect(fixture.nativeElement.querySelector('.tesla-card__asleep')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.tesla-card__awake-state')?.textContent).toContain('Wach');
+  });
+
+  it('always shows the time of the last data', () => {
+    create({ ...locked, vehicle: { ...locked.vehicle!, measuredAt: new Date().toISOString() } });
+    expect(fixture.nativeElement.querySelector('.tesla-card__updated')?.textContent).toContain('Stand');
   });
 
   it('marks a sleeping car with its last known state and keeps the buttons', () => {

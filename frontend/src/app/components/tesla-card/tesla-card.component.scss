@@ -89,7 +89,7 @@
   gap: 0.5rem;
 }
 
-.tesla-card__asleep {
+.tesla-card__awake-state {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -97,12 +97,21 @@
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--success);
   background: rgba(var(--tint-rgb, 255, 255, 255), 0.08);
 
   .material-symbols-outlined {
     font-size: 1rem;
   }
+}
+
+.tesla-card__asleep {
+  color: var(--primary);
+}
+
+.tesla-card__updated {
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
 }
 
 .tesla-card__stale {
