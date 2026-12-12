@@ -333,6 +333,19 @@ class SecurityRulesTest {
     }
 
     @Test
+    void loginBrauchtKeinCsrfToken() throws Exception {
+        // AuthController is not in the slice: 404 instead of 403 shows CSRF does not block it
+        mockMvc.perform(post("/v1/auth/login").contentType("application/json").content("{}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void anderePostsBrauchenWeiterCsrfToken() throws Exception {
+        mockMvc.perform(post("/v1/auth/logout")).andExpect(status().isForbidden());
+    }
+
+    @Test
     @WithMockUser(roles = "KIOSK")
     void kioskDarfRebootAusloesen() throws Exception {
         mockMvc.perform(post("/v1/system/reboot").with(csrf()))
