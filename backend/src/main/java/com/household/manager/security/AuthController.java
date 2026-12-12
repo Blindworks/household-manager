@@ -37,10 +37,12 @@ public class AuthController {
     private final AuditService auditService;
     private final AppUserService appUserService;
     private final AppUserDetailsService appUserDetailsService;
+    private final LoginAttemptLimiter loginAttemptLimiter;
 
     @PostMapping("/login")
     public CurrentUserResponse login(@Valid @RequestBody LoginRequest loginRequest,
                                      HttpServletRequest request, HttpServletResponse response) {
+        loginAttemptLimiter.checkAllowed(loginRequest.username(), request);
         try {
             Authentication authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(
@@ -55,9 +57,11 @@ public class AuthController {
             SecurityContextHolder.setContext(context);
             securityContextRepository.saveContext(context, request, response);
             rememberMeServices.loginSuccess(request, response, authentication);
+            loginAttemptLimiter.recordSuccess(loginRequest.username(), request);
             auditService.record(AuditActor.user(authentication.getName()), "auth.login", null);
             return respond(authentication);
         } catch (AuthenticationException ex) {
+            loginAttemptLimiter.recordFailure(loginRequest.username(), request);
             auditService.record(AuditActor.user(loginRequest.username()), "auth.login-failed", null);
             throw ex;
         }

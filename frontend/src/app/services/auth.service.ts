@@ -74,6 +74,9 @@ export class AuthService {
     if (error.status === 401) {
       return new Error('Benutzername oder Passwort falsch.');
     }
+    if (error.status === 429 && typeof error.error?.message === 'string') {
+      return new Error(error.error.message);
+    }
     return new Error(`Anmeldung fehlgeschlagen (HTTP ${error.status}).`);
   }
 
