@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, signal } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { TeslaCardComponent } from '../../components/tesla-card/tesla-card.component';
 import { TeslaChargingPanelComponent } from '../../components/tesla-charging-panel/tesla-charging-panel.component';
@@ -69,20 +69,44 @@ export const TESLA_PAGE_SECTIONS: readonly TeslaPageSection[] = [
 export class TeslaComponent {
   readonly sections = TESLA_PAGE_SECTIONS;
   private readonly openKeys = signal<ReadonlySet<string>>(new Set());
+  /** Cards whose content exists: open ones plus closing ones until their collapse animation ended. */
+  private readonly renderedKeys = signal<ReadonlySet<string>>(new Set());
+  private readonly closeTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-  constructor(readonly appearance: AppearanceService) {}
+  constructor(readonly appearance: AppearanceService, destroyRef: DestroyRef) {
+    destroyRef.onDestroy(() => this.closeTimers.forEach(timer => clearTimeout(timer)));
+  }
 
   isOpen(key: string): boolean {
     return this.openKeys().has(key);
   }
 
-  toggle(key: string): void {
-    this.openKeys.update(keys => {
-      const next = new Set(keys);
-      if (!next.delete(key)) {
-        next.add(key);
-      }
-      return next;
-    });
+  isRendered(key: string): boolean {
+    return this.renderedKeys().has(key);
   }
+
+  toggle(key: string): void {
+    if (this.isOpen(key)) {
+      this.openKeys.update(keys => without(keys, key));
+      // The content stays until the collapse animation ended, then it is destroyed (and stops loading data).
+      this.closeTimers.set(key, setTimeout(() => {
+        this.closeTimers.delete(key);
+        this.renderedKeys.update(keys => without(keys, key));
+      }, COLLAPSE_MS));
+    } else {
+      clearTimeout(this.closeTimers.get(key));
+      this.closeTimers.delete(key);
+      this.openKeys.update(keys => new Set(keys).add(key));
+      this.renderedKeys.update(keys => new Set(keys).add(key));
+    }
+  }
+}
+
+/** Duration of the collapse animation, must match `$collapse-duration` in the SCSS. */
+export const COLLAPSE_MS = 250;
+
+function without(keys: ReadonlySet<string>, key: string): ReadonlySet<string> {
+  const next = new Set(keys);
+  next.delete(key);
+  return next;
 }

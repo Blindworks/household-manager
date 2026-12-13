@@ -11,27 +11,31 @@
           <span class="tesla-page__toggle-label">{{ section.title }}</span>
           <span class="material-symbols-outlined tesla-page__chevron" aria-hidden="true">expand_more</span>
         </button>
-        @if (isOpen(section.key)) {
-          @switch (section.key) {
-            @case ('map') { <app-tesla-map></app-tesla-map> }
-            @case ('weather') { <app-tesla-weather></app-tesla-weather> }
-            @case ('navigation') { <app-tesla-navigation></app-tesla-navigation> }
-            @case ('nearby-charging') { <app-tesla-nearby-charging></app-tesla-nearby-charging> }
-            @case ('charging-panel') { <app-tesla-charging-panel></app-tesla-charging-panel> }
-            @case ('vehicle-views') { <app-tesla-vehicle-views></app-tesla-vehicle-views> }
-            @case ('battery') { <app-tesla-battery></app-tesla-battery> }
-            @case ('real-range') { <app-tesla-real-range></app-tesla-real-range> }
-            @case ('consumption') { <app-tesla-consumption></app-tesla-consumption> }
-            @case ('cost') { <app-tesla-cost></app-tesla-cost> }
-            @case ('charging') { <app-tesla-charging></app-tesla-charging> }
-            @case ('activity') { <app-tesla-activity></app-tesla-activity> }
-            @case ('command-log') { <app-tesla-command-log></app-tesla-command-log> }
-            @case ('states') { <app-tesla-states></app-tesla-states> }
-            @case ('drives') { <app-tesla-drives></app-tesla-drives> }
-            @case ('idles') { <app-tesla-idles></app-tesla-idles> }
-            @case ('sentry') { <app-tesla-sentry></app-tesla-sentry> }
-            @case ('software') { <app-tesla-software></app-tesla-software> }
-          }
+        @if (isRendered(section.key)) {
+          <div class="tesla-page__body">
+            <div class="tesla-page__body-inner">
+              @switch (section.key) {
+                @case ('map') { <app-tesla-map></app-tesla-map> }
+                @case ('weather') { <app-tesla-weather></app-tesla-weather> }
+                @case ('navigation') { <app-tesla-navigation></app-tesla-navigation> }
+                @case ('nearby-charging') { <app-tesla-nearby-charging></app-tesla-nearby-charging> }
+                @case ('charging-panel') { <app-tesla-charging-panel></app-tesla-charging-panel> }
+                @case ('vehicle-views') { <app-tesla-vehicle-views></app-tesla-vehicle-views> }
+                @case ('battery') { <app-tesla-battery></app-tesla-battery> }
+                @case ('real-range') { <app-tesla-real-range></app-tesla-real-range> }
+                @case ('consumption') { <app-tesla-consumption></app-tesla-consumption> }
+                @case ('cost') { <app-tesla-cost></app-tesla-cost> }
+                @case ('charging') { <app-tesla-charging></app-tesla-charging> }
+                @case ('activity') { <app-tesla-activity></app-tesla-activity> }
+                @case ('command-log') { <app-tesla-command-log></app-tesla-command-log> }
+                @case ('states') { <app-tesla-states></app-tesla-states> }
+                @case ('drives') { <app-tesla-drives></app-tesla-drives> }
+                @case ('idles') { <app-tesla-idles></app-tesla-idles> }
+                @case ('sentry') { <app-tesla-sentry></app-tesla-sentry> }
+                @case ('software') { <app-tesla-software></app-tesla-software> }
+              }
+            </div>
+          </div>
         }
       </section>
     }

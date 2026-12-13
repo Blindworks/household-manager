@@ -1,9 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { EMPTY, of } from 'rxjs';
-import { TeslaComponent, TESLA_PAGE_SECTIONS } from './tesla.component';
+import { COLLAPSE_MS, TeslaComponent, TESLA_PAGE_SECTIONS } from './tesla.component';
 import { TeslaService } from '../../services/tesla.service';
 import { TeslaTiresService } from '../../services/tesla-tires.service';
 import { TeslaStatus } from '../../models/tesla.model';
@@ -56,7 +56,7 @@ describe('TeslaComponent', () => {
     expect(fixture.nativeElement.querySelector('app-tesla-drives')).toBeNull();
   });
 
-  it('opens and closes a card on tap', () => {
+  it('opens a card on tap and removes its content after the collapse animation', fakeAsync(() => {
     header('drives').click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-tesla-drives')).not.toBeNull();
@@ -64,7 +64,30 @@ describe('TeslaComponent', () => {
 
     header('drives').click();
     fixture.detectChanges();
+    expect(header('drives').getAttribute('aria-expanded')).toBe('false');
+    expect(fixture.nativeElement.querySelector('app-tesla-drives')).withContext('still collapsing').not.toBeNull();
+
+    tick(COLLAPSE_MS);
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-tesla-drives')).toBeNull();
+  }));
+
+  it('keeps the content when a closing card is opened again', fakeAsync(() => {
+    header('drives').click();
+    header('drives').click();
+    header('drives').click();
+    tick(COLLAPSE_MS);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-tesla-drives')).not.toBeNull();
+  }));
+
+  it('shows one title per card', () => {
+    header('cost').click();
+    fixture.detectChanges();
+    const title = fixture.nativeElement.querySelector('[data-section="cost"] .tesla-consumption__title') as HTMLElement | null;
+    if (title) {
+      expect(getComputedStyle(title).display).toBe('none');
+    }
   });
 
   it('shows all Tesla feature cards once opened', () => {

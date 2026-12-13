@@ -57,10 +57,18 @@
   grid-column: 1 / -1;
 }
 
+// One card per feature: the page draws the frame and the title row, the feature component inside
+// loses its own frame and title. Its header controls (ranges, tabs, buttons) move into the title row.
+$collapse-duration: 250ms; // = COLLAPSE_MS in the component
+$title-row: 56px;
+
 .tesla-page__section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  position: relative;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-xl);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
 }
 
 .tesla-page__toggle {
@@ -68,11 +76,10 @@
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  min-height: 56px;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-xl);
-  background: var(--card-bg);
+  min-height: $title-row;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  background: transparent;
   color: var(--text-strong);
   font: inherit;
   font-size: 1.05rem;
@@ -86,9 +93,65 @@
 }
 
 .tesla-page__chevron {
-  transition: transform 0.2s ease;
+  transition: transform $collapse-duration ease;
 }
 
 .tesla-page__section--open .tesla-page__chevron {
   transform: rotate(180deg);
+}
+
+// Expand and collapse: the grid row grows from 0fr to 1fr, the content fades in.
+.tesla-page__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows $collapse-duration ease, opacity $collapse-duration ease;
+}
+
+.tesla-page__section--open .tesla-page__body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+
+  @starting-style {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+.tesla-page__body-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tesla-page__body,
+  .tesla-page__chevron {
+    transition: none;
+  }
+}
+
+// The feature card itself: no second frame, no second title, no gap under the title row.
+:host ::ng-deep .tesla-page__body-inner > * > :first-child {
+  padding-top: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+
+  > [class$='__head'] {
+    > [class$='__title'],
+    > .material-symbols-outlined:first-child {
+      display: none;
+    }
+
+    // Wide enough: the remaining header controls sit in the title row, left of the chevron.
+    @media (min-width: 640px) {
+      position: absolute;
+      top: 0;
+      right: 3.25rem;
+      max-width: calc(100% - 15rem);
+      min-height: $title-row;
+      justify-content: flex-end;
+    }
+  }
 }
