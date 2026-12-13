@@ -53,8 +53,8 @@ describe('tesla-view.util', () => {
 
   it('labels the lock by its state and fills only switched-on buttons', () => {
     const buttons = teslaButtons({ ...base, locked: true, chargePortOpen: true, sentryMode: true });
-    expect(buttons.map(b => b.label)).toEqual(['Verriegelt', 'Ladeklappe', 'Klima', 'Enteisen', 'Wächter']);
-    expect(buttons.map(b => b.active)).toEqual([true, true, false, false, true]);
+    expect(buttons.map(b => b.label)).toEqual(['Verriegelt', 'Klima', 'Enteisen', 'Wächter']);
+    expect(buttons.map(b => b.active)).toEqual([true, false, false, true]);
     expect(teslaButtons({ ...base, locked: false })[0].label).toBe('Entriegelt');
   });
 
@@ -63,10 +63,10 @@ describe('tesla-view.util', () => {
     expect(buttons.filter(b => b.confirm).map(b => b.command)).toEqual(['UNLOCK']);
   });
 
-  it('schaltet Klima, Klappe und Enteisen in die Gegenrichtung', () => {
+  it('schaltet Klima und Enteisen in die Gegenrichtung', () => {
     const commands = teslaButtons({ ...base, chargePortOpen: true, climateOn: true, defrostOn: true })
       .map(b => b.command);
-    expect(commands).toEqual(['LOCK', 'CLOSE_CHARGE_PORT', 'STOP_CLIMATE', 'STOP_DEFROST', 'ENABLE_SENTRY']);
+    expect(commands).toEqual(['LOCK', 'STOP_CLIMATE', 'STOP_DEFROST', 'ENABLE_SENTRY']);
   });
 
   it('offers sentry mode on when unknown or off, and asks before switching it off', () => {
