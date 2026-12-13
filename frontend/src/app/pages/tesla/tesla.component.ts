@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { TeslaCardComponent } from '../../components/tesla-card/tesla-card.component';
 import { TeslaChargingPanelComponent } from '../../components/tesla-charging-panel/tesla-charging-panel.component';
@@ -25,7 +25,40 @@ import { AppearanceService } from '../../services/appearance.service';
  * Full Tesla page in the regular app navigation (menu "Tesla"). All Tesla features live here;
  * the wall tablet view (/tablet/tesla) only shows the basic status card. New Tesla features
  * belong on this page. Each card loads and refreshes its own data.
+ *
+ * The status card is always shown; every other card starts collapsed and is only created
+ * (and starts loading) once its header is tapped. Collapsing destroys it again.
  */
+/** One collapsible card on the Tesla page. */
+export interface TeslaPageSection {
+  key: string;
+  title: string;
+  icon: string;
+  wide: boolean;
+}
+
+/** Order, titles and widths of the collapsible cards (single definition). */
+export const TESLA_PAGE_SECTIONS: readonly TeslaPageSection[] = [
+  { key: 'map', title: 'Karte', icon: 'map', wide: true },
+  { key: 'weather', title: 'Wetter am Auto', icon: 'partly_cloudy_day', wide: true },
+  { key: 'navigation', title: 'Ziel senden', icon: 'near_me', wide: true },
+  { key: 'nearby-charging', title: 'Laden in der Nähe', icon: 'ev_station', wide: true },
+  { key: 'charging-panel', title: 'Ladesteuerung', icon: 'bolt', wide: false },
+  { key: 'vehicle-views', title: 'Klima, Türen und Reifen', icon: 'directions_car', wide: false },
+  { key: 'battery', title: 'Batteriezustand', icon: 'battery_full', wide: false },
+  { key: 'real-range', title: 'Reale Reichweite', icon: 'route', wide: false },
+  { key: 'consumption', title: 'Verbrauch', icon: 'speed', wide: true },
+  { key: 'cost', title: 'Kostenprognose', icon: 'euro', wide: true },
+  { key: 'charging', title: 'Laden', icon: 'electric_car', wide: true },
+  { key: 'activity', title: 'Aktivität', icon: 'timeline', wide: true },
+  { key: 'command-log', title: 'Befehle', icon: 'terminal', wide: true },
+  { key: 'states', title: 'Zustandsverlauf', icon: 'monitoring', wide: true },
+  { key: 'drives', title: 'Fahrten', icon: 'road', wide: true },
+  { key: 'idles', title: 'Parkzeiten', icon: 'local_parking', wide: true },
+  { key: 'sentry', title: 'Wächter-Verlauf', icon: 'shield', wide: true },
+  { key: 'software', title: 'Software', icon: 'system_update', wide: true }
+];
+
 @Component({
   selector: 'app-tesla',
   standalone: true,
@@ -34,5 +67,22 @@ import { AppearanceService } from '../../services/appearance.service';
   styleUrl: './tesla.component.scss'
 })
 export class TeslaComponent {
+  readonly sections = TESLA_PAGE_SECTIONS;
+  private readonly openKeys = signal<ReadonlySet<string>>(new Set());
+
   constructor(readonly appearance: AppearanceService) {}
+
+  isOpen(key: string): boolean {
+    return this.openKeys().has(key);
+  }
+
+  toggle(key: string): void {
+    this.openKeys.update(keys => {
+      const next = new Set(keys);
+      if (!next.delete(key)) {
+        next.add(key);
+      }
+      return next;
+    });
+  }
 }
