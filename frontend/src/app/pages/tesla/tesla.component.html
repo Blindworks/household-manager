@@ -2,23 +2,38 @@
   <h1 class="tesla-page__heading">Tesla</h1>
   <div class="tesla-page__grid">
     <app-tesla-card class="tesla-page__card tesla-page__card--wide" [showSetupHint]="true"></app-tesla-card>
-    <app-tesla-map class="tesla-page__card tesla-page__card--wide"></app-tesla-map>
-    <app-tesla-weather class="tesla-page__card tesla-page__card--wide"></app-tesla-weather>
-    <app-tesla-navigation class="tesla-page__card tesla-page__card--wide"></app-tesla-navigation>
-    <app-tesla-nearby-charging class="tesla-page__card tesla-page__card--wide"></app-tesla-nearby-charging>
-    <app-tesla-charging-panel class="tesla-page__card"></app-tesla-charging-panel>
-    <app-tesla-vehicle-views class="tesla-page__card"></app-tesla-vehicle-views>
-    <app-tesla-battery class="tesla-page__card"></app-tesla-battery>
-    <app-tesla-real-range class="tesla-page__card"></app-tesla-real-range>
-    <app-tesla-consumption class="tesla-page__card tesla-page__card--wide"></app-tesla-consumption>
-    <app-tesla-cost class="tesla-page__card tesla-page__card--wide"></app-tesla-cost>
-    <app-tesla-charging class="tesla-page__card tesla-page__card--wide"></app-tesla-charging>
-    <app-tesla-activity class="tesla-page__card tesla-page__card--wide"></app-tesla-activity>
-    <app-tesla-command-log class="tesla-page__card tesla-page__card--wide"></app-tesla-command-log>
-    <app-tesla-states class="tesla-page__card tesla-page__card--wide"></app-tesla-states>
-    <app-tesla-drives class="tesla-page__card tesla-page__card--wide"></app-tesla-drives>
-    <app-tesla-idles class="tesla-page__card tesla-page__card--wide"></app-tesla-idles>
-    <app-tesla-sentry class="tesla-page__card tesla-page__card--wide"></app-tesla-sentry>
-    <app-tesla-software class="tesla-page__card tesla-page__card--wide"></app-tesla-software>
+    @for (section of sections; track section.key) {
+      <section class="tesla-page__card tesla-page__section" [class.tesla-page__card--wide]="section.wide"
+               [class.tesla-page__section--open]="isOpen(section.key)" [attr.data-section]="section.key">
+        <button type="button" class="tesla-page__toggle" [attr.aria-expanded]="isOpen(section.key)"
+                (click)="toggle(section.key)">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ section.icon }}</span>
+          <span class="tesla-page__toggle-label">{{ section.title }}</span>
+          <span class="material-symbols-outlined tesla-page__chevron" aria-hidden="true">expand_more</span>
+        </button>
+        @if (isOpen(section.key)) {
+          @switch (section.key) {
+            @case ('map') { <app-tesla-map></app-tesla-map> }
+            @case ('weather') { <app-tesla-weather></app-tesla-weather> }
+            @case ('navigation') { <app-tesla-navigation></app-tesla-navigation> }
+            @case ('nearby-charging') { <app-tesla-nearby-charging></app-tesla-nearby-charging> }
+            @case ('charging-panel') { <app-tesla-charging-panel></app-tesla-charging-panel> }
+            @case ('vehicle-views') { <app-tesla-vehicle-views></app-tesla-vehicle-views> }
+            @case ('battery') { <app-tesla-battery></app-tesla-battery> }
+            @case ('real-range') { <app-tesla-real-range></app-tesla-real-range> }
+            @case ('consumption') { <app-tesla-consumption></app-tesla-consumption> }
+            @case ('cost') { <app-tesla-cost></app-tesla-cost> }
+            @case ('charging') { <app-tesla-charging></app-tesla-charging> }
+            @case ('activity') { <app-tesla-activity></app-tesla-activity> }
+            @case ('command-log') { <app-tesla-command-log></app-tesla-command-log> }
+            @case ('states') { <app-tesla-states></app-tesla-states> }
+            @case ('drives') { <app-tesla-drives></app-tesla-drives> }
+            @case ('idles') { <app-tesla-idles></app-tesla-idles> }
+            @case ('sentry') { <app-tesla-sentry></app-tesla-sentry> }
+            @case ('software') { <app-tesla-software></app-tesla-software> }
+          }
+        }
+      </section>
+    }
   </div>
 </div>

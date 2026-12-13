@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { EMPTY, of } from 'rxjs';
-import { TeslaComponent } from './tesla.component';
+import { TeslaComponent, TESLA_PAGE_SECTIONS } from './tesla.component';
 import { TeslaService } from '../../services/tesla.service';
 import { TeslaTiresService } from '../../services/tesla-tires.service';
 import { TeslaStatus } from '../../models/tesla.model';
@@ -44,7 +44,32 @@ describe('TeslaComponent', () => {
     expect(hint?.textContent).toContain('Kein Tesla eingerichtet');
   });
 
-  it('shows all Tesla feature cards', () => {
+  function header(key: string): HTMLButtonElement {
+    return fixture.nativeElement.querySelector(`[data-section="${key}"] .tesla-page__toggle`);
+  }
+
+  it('starts with every feature card collapsed', () => {
+    const toggles = fixture.nativeElement.querySelectorAll('.tesla-page__toggle') as NodeListOf<HTMLElement>;
+    expect(toggles.length).toBe(TESLA_PAGE_SECTIONS.length);
+    toggles.forEach(t => expect(t.getAttribute('aria-expanded')).toBe('false'));
+    expect(fixture.nativeElement.querySelector('app-tesla-map')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-tesla-drives')).toBeNull();
+  });
+
+  it('opens and closes a card on tap', () => {
+    header('drives').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-tesla-drives')).not.toBeNull();
+    expect(header('drives').getAttribute('aria-expanded')).toBe('true');
+
+    header('drives').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-tesla-drives')).toBeNull();
+  });
+
+  it('shows all Tesla feature cards once opened', () => {
+    TESLA_PAGE_SECTIONS.forEach(section => header(section.key).click());
+    fixture.detectChanges();
     for (const tag of ['app-tesla-map', 'app-tesla-charging-panel', 'app-tesla-climate', 'app-tesla-openings',
       'app-tesla-tires', 'app-tesla-battery', 'app-tesla-drives', 'app-tesla-charges', 'app-tesla-idles']) {
       expect(fixture.nativeElement.querySelector(tag)).withContext(tag).not.toBeNull();
@@ -52,6 +77,8 @@ describe('TeslaComponent', () => {
   });
 
   it('hides the map when no Tesla is configured', () => {
+    header('map').click();
+    fixture.detectChanges();
     const map = fixture.nativeElement.querySelector('app-tesla-map') as HTMLElement;
     expect(map.hidden).toBeTrue();
   });
