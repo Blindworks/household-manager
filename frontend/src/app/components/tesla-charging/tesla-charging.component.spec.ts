@@ -12,7 +12,7 @@ describe('TeslaChargingComponent', () => {
     charges.getCharges.and.returnValue(of({ days: 30, count: 0, totalEnergyKwh: 0, charges: [] }));
     const costs = jasmine.createSpyObj<TeslaCostService>('TeslaCostService', ['getChargingCosts']);
     costs.getChargingCosts.and.returnValue(of({
-      group: 'MONTH', from: '2026-01-01', acLossPercent: 10,
+      group: 'MONTH', from: '2026-01-01', acLossPercent: 10, dcLossPercent: 12,
       total: { sessions: 0, energyAddedKwh: 0, gridKwh: 0, cost: 0, priceMissing: false, distanceKm: 0 },
       periods: [], places: []
     }));

@@ -87,13 +87,17 @@ public final class TeslaChargingCostCalculator {
         };
     }
 
-    /** Energy drawn from the grid: AC sessions add the charging loss, DC is billed at the charger. */
-    public static double gridKwh(double energyAddedKwh, boolean ac, double acLossPercent) {
-        return ac ? energyAddedKwh * (1 + acLossPercent / 100) : energyAddedKwh;
+    /**
+     * Energy drawn from the grid or billed by the charger: the car reports what reached the battery, so both AC
+     * and DC sessions add their charging loss.
+     */
+    public static double gridKwh(double energyAddedKwh, boolean ac, double acLossPercent, double dcLossPercent) {
+        return energyAddedKwh * (1 + (ac ? acLossPercent : dcLossPercent) / 100);
     }
 
     public static Result calculate(List<Charge> charges, List<Drive> drives, Group group, LocalDate windowStart,
-                                   LocalDate today, double acLossPercent, Fuel fuel) {
+                                   LocalDate today, double acLossPercent, double dcLossPercent,
+                                   Fuel fuel) {
         Map<LocalDate, Acc> periods = new LinkedHashMap<>();
         for (LocalDate p = periodStart(windowStart, group); !p.isAfter(today); p = next(p, group)) {
             periods.put(p, new Acc());
@@ -105,7 +109,7 @@ public final class TeslaChargingCostCalculator {
             if (!(c.energyAddedKwh() > 0) || c.day().isBefore(windowStart) || c.day().isAfter(today)) {
                 continue;
             }
-            double grid = gridKwh(c.energyAddedKwh(), c.ac(), acLossPercent);
+            double grid = gridKwh(c.energyAddedKwh(), c.ac(), acLossPercent, dcLossPercent);
             Acc period = periods.get(periodStart(c.day(), group));
             period.addCharge(c, grid);
             total.addCharge(c, grid);

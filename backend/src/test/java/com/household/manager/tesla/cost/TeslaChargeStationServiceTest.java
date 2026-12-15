@@ -58,7 +58,7 @@ class TeslaChargeStationServiceTest {
         service = new TeslaChargeStationService(chargeRepository, favoriteRepository, favoriteService, source,
                 new ChargingProperties(), pricing, clock);
         when(pricing.pricer()).thenAnswer(inv -> new TeslaChargePricing.Pricer(
-                new TeslaCostSettingsService.Values(null, null, null, 10, null, null), null, List.of(),
+                new TeslaCostSettingsService.Values(null, null, null, 10, 12, null, null), null, List.of(),
                 new ChargingFavoriteMatcher(favorites), TeslaPlaceMatcher.EMPTY));
         when(chargeRepository.findById(2L)).thenReturn(Optional.of(TeslaCharge.builder().id(2L)
                 .startedAt(LocalDateTime.of(2026, 12, 6, 17, 31)).latitude(LAT).longitude(LON)
@@ -123,7 +123,9 @@ class TeslaChargeStationServiceTest {
         assertThat(first.stationOperator()).isEqualTo("Electra");
         assertThat(first.stationAddress()).isEqualTo("Am Wald 1, Butzbach");
         assertThat(first.priceSource()).isEqualTo("STATION");
-        assertThat(first.cost()).isEqualTo(16.69);
+        // DC: 28.28 kWh added + 12 % charger loss = 31.7 kWh billed × 0.59 €
+        assertThat(first.gridKwh()).isEqualTo(31.7);
+        assertThat(first.cost()).isEqualTo(18.69);
         TeslaChargesResponse.Charge second = priced.charges().get(1);
         assertThat(second.priceSource()).isEqualTo("OTHER");
         assertThat(second.cost()).isNull();
@@ -132,6 +134,6 @@ class TeslaChargeStationServiceTest {
     private static TeslaChargesResponse.Charge charge(long id, double lat, double lon, boolean dc, double kwh) {
         return new TeslaChargesResponse.Charge(id, LocalDateTime.of(2026, 12, 6, 17, 0),
                 LocalDateTime.of(2026, 12, 6, 17, 30), 30, lat, lon, false, null, null, null, null, null, null, kwh,
-                null, null, dc, null, null, null, 1, null, null, null, null, null, null, null, null);
+                null, null, dc, null, null, null, 1, null, null, null, null, null, null, null, null, null);
     }
 }

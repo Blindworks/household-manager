@@ -17,6 +17,7 @@ public record TeslaCostForecastResponse(int days, double basisDays, LocalDateTim
                                         double distanceKm, Double costPer100Km,
                                         Double homePricePerKwh, String homePriceSource,
                                         Double superchargerPricePerKwh, Double otherPricePerKwh, double acLossPercent,
+                                        double dcLossPercent,
                                         List<Bucket> buckets) {
 
     /** Kind HOME, SUPERCHARGER or OTHER; {@code cost} missing when no session of the kind had a price. */

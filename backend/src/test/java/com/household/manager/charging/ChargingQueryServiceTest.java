@@ -57,7 +57,7 @@ class ChargingQueryServiceTest {
         service = new ChargingQueryService(settingsService, favoriteService, tracker, snapshot,
                 forecastService, superchargerCatalog, teslaCostSettings, Clock.fixed(NOW, BERLIN));
         lenient().when(teslaCostSettings.current()).thenReturn(
-                new TeslaCostSettingsService.Values(null, null, null, 10, null, null));
+                new TeslaCostSettingsService.Values(null, null, null, 10, 12, null, null));
     }
 
     @Test
@@ -187,7 +187,7 @@ class ChargingQueryServiceTest {
     void superchargerZeileTraegtDenPreisAusDenTeslaKosten() {
         when(settingsService.getSettings()).thenReturn(new ChargingSettings(50.0, 8.0, 10.0, 0.0));
         when(favoriteService.list()).thenReturn(List.of());
-        when(teslaCostSettings.current()).thenReturn(new TeslaCostSettingsService.Values(null, 0.52, null, 10, null, null));
+        when(teslaCostSettings.current()).thenReturn(new TeslaCostSettingsService.Values(null, 0.52, null, 10, 12, null, null));
         when(superchargerCatalog.sites()).thenReturn(List.of(
                 sc("7", "Pfungstadt, Germany", "Pfungstadt", 50.03, 250, false)));
 

@@ -31,6 +31,11 @@
                [min]="settings.minLossPercent" [max]="settings.maxLossPercent" [(ngModel)]="acLoss">
       </label>
       <label class="tire-settings__field">
+        <span>Ladeverluste DC (%)</span>
+        <input type="number" name="dcLossPercent" step="0.5"
+               [min]="settings.minLossPercent" [max]="settings.maxLossPercent" [(ngModel)]="dcLoss">
+      </label>
+      <label class="tire-settings__field">
         <span>Verbrenner: Sprit (€/l)</span>
         <input type="number" name="fuelPricePerLiter" step="0.01"
                [min]="settings.minFuelPrice" [max]="settings.maxFuelPrice" [(ngModel)]="fuelPrice">
@@ -43,7 +48,7 @@
       <button type="submit" [disabled]="!canSave">Speichern</button>
     </form>
     <p class="tire-settings__hint tire-settings__hint--small">
-      Erlaubt: {{ settings.minPrice }} bis {{ settings.maxPrice }} €/kWh, {{ settings.minLossPercent }} bis {{ settings.maxLossPercent }} % (leer = 10 %),
+      Erlaubt: {{ settings.minPrice }} bis {{ settings.maxPrice }} €/kWh, {{ settings.minLossPercent }} bis {{ settings.maxLossPercent }} % (leer = AC 10 %, DC 12 %; DC-Säulen rechnen ab, was sie abgeben, das Auto meldet nur, was im Akku ankommt),
       Sprit {{ settings.minFuelPrice }} bis {{ settings.maxFuelPrice }} €/l, Verbrauch {{ settings.minFuelConsumption }} bis {{ settings.maxFuelConsumption }} l/100 km.
     </p>
   }

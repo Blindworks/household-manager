@@ -55,13 +55,13 @@ public class TeslaCostController {
     @PutMapping("/v1/tesla/settings/cost")
     public TeslaCostSettingsResponse updateSettings(@RequestBody TeslaCostSettingsRequest request) {
         return response(settingsService.update(request.homePricePerKwh(), request.superchargerPricePerKwh(),
-                request.otherPricePerKwh(), request.acLossPercent(), request.fuelPricePerLiter(),
+                request.otherPricePerKwh(), request.acLossPercent(), request.dcLossPercent(), request.fuelPricePerLiter(),
                 request.fuelConsumptionLPer100Km()));
     }
 
     private static TeslaCostSettingsResponse response(TeslaCostSettingsService.Values values) {
         return new TeslaCostSettingsResponse(values.homePricePerKwh(), values.superchargerPricePerKwh(),
-                values.otherPricePerKwh(), values.acLossPercent(), values.fuelPricePerLiter(),
+                values.otherPricePerKwh(), values.acLossPercent(), values.dcLossPercent(), values.fuelPricePerLiter(),
                 values.fuelConsumptionLPer100Km(),
                 TeslaCostSettingsService.MIN_PRICE, TeslaCostSettingsService.MAX_PRICE,
                 TeslaCostSettingsService.MIN_LOSS_PERCENT, TeslaCostSettingsService.MAX_LOSS_PERCENT,

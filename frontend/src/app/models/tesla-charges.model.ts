@@ -6,6 +6,8 @@ export interface TeslaCharges {
   days: number;
   count: number;
   totalEnergyKwh: number;
+  /** Sum of {@link TeslaCharge.gridKwh}: energy from the grid / billed by the chargers. */
+  totalGridKwh?: number;
   charges: TeslaCharge[];
 }
 
@@ -44,6 +46,11 @@ export interface TeslaCharge {
   /** STATION = price of the favorite, else the kind whose price from Admin → Tesla applies. */
   priceSource?: 'STATION' | 'HOME' | 'SUPERCHARGER' | 'OTHER';
   pricePerKwh?: number;
+  /**
+   * Energy from the grid or billed by the charger: energy added plus the AC/DC charging loss from Admin → Tesla.
+   * The car itself only reports what reached the battery ({@link energyAddedKwh}).
+   */
+  gridKwh?: number;
   /** Grid energy × price; missing without price. */
   cost?: number;
 }

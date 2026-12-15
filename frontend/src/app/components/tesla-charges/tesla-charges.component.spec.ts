@@ -63,6 +63,18 @@ describe('TeslaChargesComponent', () => {
     expect(row).toContain('0,59 €/kWh');
   });
 
+  it('shows the billed energy with the energy that reached the battery', () => {
+    create({
+      days: 30, count: 1, totalEnergyKwh: 23.9, totalGridKwh: 26.8, charges: [{
+        id: 3, startedAt: '2026-12-14T18:01:00', endedAt: '2026-12-14T18:41:00', durationMinutes: 40,
+        atHome: false, energyAddedKwh: 23.9, gridKwh: 26.8, fastCharger: true, polls: 9, priceSource: 'OTHER'
+      }]
+    });
+    const row = fixture.nativeElement.querySelector('[data-charge="3"]')?.textContent ?? '';
+    expect(row).toContain('26,8 kWh');
+    expect(row).toContain('23,9 kWh im Akku');
+  });
+
   it('stores a price at the station of the selected session', () => {
     create({
       days: 30, count: 1, totalEnergyKwh: 28.28, charges: [{

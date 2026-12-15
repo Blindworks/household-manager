@@ -80,9 +80,10 @@ public class TeslaChargingCostService {
                 prices.fuelConsumptionLPer100Km());
 
         TeslaChargingCostCalculator.Result r = TeslaChargingCostCalculator.calculate(sessions, driveList, group,
-                windowStart, today, prices.acLossPercent(), fuel);
+                windowStart, today, prices.acLossPercent(), prices.dcLossPercent(), fuel);
         return new TeslaChargingCostsResponse(group.name(), windowStart, dataSince(vin),
                 prices.fuelPricePerLiter(), prices.fuelConsumptionLPer100Km(), prices.acLossPercent(),
+                prices.dcLossPercent(),
                 toDto(r.total()),
                 r.periods().stream().map(p -> new TeslaChargingCostsResponse.Period(p.start(), toDto(p.sum()))).toList(),
                 r.places().stream().map(p -> new TeslaChargingCostsResponse.Place(p.key(), p.stationId(), p.placeId(), p.name(),
