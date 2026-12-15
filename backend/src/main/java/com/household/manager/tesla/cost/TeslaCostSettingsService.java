@@ -28,6 +28,7 @@ public class TeslaCostSettingsService {
     static final String KEY_SUPERCHARGER_PRICE = "supercharger_price_per_kwh";
     static final String KEY_OTHER_PRICE = "other_price_per_kwh";
     static final String KEY_AC_LOSS = "ac_loss_percent";
+    static final String KEY_DC_LOSS = "dc_loss_percent";
     static final String KEY_FUEL_PRICE = "fuel_price_per_liter";
     static final String KEY_FUEL_CONSUMPTION = "fuel_consumption_l_per_100km";
 
@@ -36,6 +37,12 @@ public class TeslaCostSettingsService {
     public static final double MIN_LOSS_PERCENT = 0;
     public static final double MAX_LOSS_PERCENT = 30;
     public static final double DEFAULT_LOSS_PERCENT = 10;
+    /**
+     * The car reports the energy that reached the battery; a DC charger bills what it delivered, including the
+     * conversion and cable losses and, in winter, the battery heating. A real EnBW session (2026-12-14) billed
+     * 27 kWh for 23.9 kWh added (13 %).
+     */
+    public static final double DEFAULT_DC_LOSS_PERCENT = 12;
     public static final double MIN_FUEL_PRICE = 0.5;
     public static final double MAX_FUEL_PRICE = 5;
     public static final double MIN_FUEL_CONSUMPTION = 2;
@@ -45,11 +52,12 @@ public class TeslaCostSettingsService {
     private final AuditService auditService;
 
     /**
-     * Prices in €/kWh, {@code null} = not set; loss in % of the energy added, surcharged on AC sessions; fuel
+     * Prices in €/kWh, {@code null} = not set; losses in % of the energy added, surcharged on AC and DC sessions; fuel
      * price in €/l and consumption in l/100 km of the combustion car to compare with, {@code null} = not set.
      */
     public record Values(Double homePricePerKwh, Double superchargerPricePerKwh, Double otherPricePerKwh,
-                         double acLossPercent, Double fuelPricePerLiter, Double fuelConsumptionLPer100Km) {
+                         double acLossPercent, double dcLossPercent, Double fuelPricePerLiter,
+                         Double fuelConsumptionLPer100Km) {
     }
 
     public Values current() {
@@ -58,25 +66,28 @@ public class TeslaCostSettingsService {
             values = applicationSettings.getSettingsByCategory(CATEGORY);
         } catch (Exception ex) {
             log.warn("Tesla cost settings not readable: {}", ex.getMessage());
-            return new Values(null, null, null, DEFAULT_LOSS_PERCENT, null, null);
+            return new Values(null, null, null, DEFAULT_LOSS_PERCENT, DEFAULT_DC_LOSS_PERCENT, null, null);
         }
         Double loss = parse(values.get(KEY_AC_LOSS), MIN_LOSS_PERCENT, MAX_LOSS_PERCENT);
+        Double dcLoss = parse(values.get(KEY_DC_LOSS), MIN_LOSS_PERCENT, MAX_LOSS_PERCENT);
         return new Values(parse(values.get(KEY_HOME_PRICE), MIN_PRICE, MAX_PRICE),
                 parse(values.get(KEY_SUPERCHARGER_PRICE), MIN_PRICE, MAX_PRICE),
                 parse(values.get(KEY_OTHER_PRICE), MIN_PRICE, MAX_PRICE),
                 loss == null ? DEFAULT_LOSS_PERCENT : loss,
+                dcLoss == null ? DEFAULT_DC_LOSS_PERCENT : dcLoss,
                 parse(values.get(KEY_FUEL_PRICE), MIN_FUEL_PRICE, MAX_FUEL_PRICE),
                 parse(values.get(KEY_FUEL_CONSUMPTION), MIN_FUEL_CONSUMPTION, MAX_FUEL_CONSUMPTION));
     }
 
     /** Saves all values; a {@code null} value clears it, a {@code null} loss resets it to the default. */
     public Values update(Double homePrice, Double superchargerPrice, Double otherPrice, Double acLossPercent,
-                         Double fuelPricePerLiter, Double fuelConsumptionLPer100Km) {
+                         Double dcLossPercent, Double fuelPricePerLiter, Double fuelConsumptionLPer100Km) {
         String priceMessage = "Der Preis muss zwischen %.0f und %.0f €/kWh liegen.";
         check(homePrice, MIN_PRICE, MAX_PRICE, priceMessage);
         check(superchargerPrice, MIN_PRICE, MAX_PRICE, priceMessage);
         check(otherPrice, MIN_PRICE, MAX_PRICE, priceMessage);
         check(acLossPercent, MIN_LOSS_PERCENT, MAX_LOSS_PERCENT, "Die Ladeverluste müssen zwischen %.0f und %.0f %% liegen.");
+        check(dcLossPercent, MIN_LOSS_PERCENT, MAX_LOSS_PERCENT, "Die Ladeverluste müssen zwischen %.0f und %.0f %% liegen.");
         check(fuelPricePerLiter, MIN_FUEL_PRICE, MAX_FUEL_PRICE, "Der Spritpreis muss zwischen %.1f und %.0f €/l liegen.");
         check(fuelConsumptionLPer100Km, MIN_FUEL_CONSUMPTION, MAX_FUEL_CONSUMPTION,
                 "Der Verbrauch muss zwischen %.0f und %.0f l/100 km liegen.");
@@ -85,12 +96,14 @@ public class TeslaCostSettingsService {
         values.put(KEY_SUPERCHARGER_PRICE, format(superchargerPrice, 1000));
         values.put(KEY_OTHER_PRICE, format(otherPrice, 1000));
         values.put(KEY_AC_LOSS, format(acLossPercent, 10));
+        values.put(KEY_DC_LOSS, format(dcLossPercent, 10));
         values.put(KEY_FUEL_PRICE, format(fuelPricePerLiter, 1000));
         values.put(KEY_FUEL_CONSUMPTION, format(fuelConsumptionLPer100Km, 10));
         applicationSettings.saveSettings(CATEGORY, values);
         auditService.record("tesla.cost.settings.update",
                 "home=" + dash(values.get(KEY_HOME_PRICE)) + " supercharger=" + dash(values.get(KEY_SUPERCHARGER_PRICE))
                         + " other=" + dash(values.get(KEY_OTHER_PRICE)) + " acLoss=" + dash(values.get(KEY_AC_LOSS))
+                        + " dcLoss=" + dash(values.get(KEY_DC_LOSS))
                         + " fuel=" + dash(values.get(KEY_FUEL_PRICE)) + " fuelConsumption="
                         + dash(values.get(KEY_FUEL_CONSUMPTION)));
         return current();

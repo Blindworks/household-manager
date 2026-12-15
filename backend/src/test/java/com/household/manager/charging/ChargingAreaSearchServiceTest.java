@@ -57,7 +57,7 @@ class ChargingAreaSearchServiceTest {
         service = new ChargingAreaSearchService(properties, source, settingsService, favoriteService,
                 superchargerCatalog, teslaCostSettings, results, clock);
         lenient().when(teslaCostSettings.current()).thenReturn(
-                new TeslaCostSettingsService.Values(null, 0.49, null, 10, null, null));
+                new TeslaCostSettingsService.Values(null, 0.49, null, 10, 12, null, null));
         lenient().when(settingsService.getSettings()).thenReturn(new ChargingSettings(50.0, 8.0, 10.0, 50.0));
         lenient().when(superchargerCatalog.sites()).thenReturn(List.of());
         lenient().when(favoriteService.list()).thenReturn(List.of());

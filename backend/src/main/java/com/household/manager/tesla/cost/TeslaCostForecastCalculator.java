@@ -60,7 +60,8 @@ public final class TeslaCostForecastCalculator {
      * @param basisDays   days the window really covers (history may start later), at least 1
      * @param distanceKm  km driven in the same window
      */
-    public static Result calculate(List<Session> sessions, double acLossPercent, double basisDays, double distanceKm) {
+    public static Result calculate(List<Session> sessions, double acLossPercent, double dcLossPercent,
+                                   double basisDays, double distanceKm) {
         Map<Kind, double[]> sums = new EnumMap<>(Kind.class);
         Map<Kind, Integer> counts = new EnumMap<>(Kind.class);
         Map<Kind, Boolean> missing = new EnumMap<>(Kind.class);
@@ -68,7 +69,7 @@ public final class TeslaCostForecastCalculator {
             if (!(s.energyAddedKwh() > 0)) {
                 continue;
             }
-            double grid = s.ac() ? s.energyAddedKwh() * (1 + acLossPercent / 100) : s.energyAddedKwh();
+            double grid = TeslaChargingCostCalculator.gridKwh(s.energyAddedKwh(), s.ac(), acLossPercent, dcLossPercent);
             double[] sum = sums.computeIfAbsent(s.kind(), k -> new double[4]);
             sum[0] += s.energyAddedKwh();
             sum[1] += grid;

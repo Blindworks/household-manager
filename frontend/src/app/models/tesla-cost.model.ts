@@ -29,6 +29,7 @@ export interface TeslaCostForecast {
   superchargerPricePerKwh?: number;
   otherPricePerKwh?: number;
   acLossPercent: number;
+  dcLossPercent: number;
   buckets: TeslaCostBucket[];
 }
 
@@ -38,6 +39,7 @@ export interface TeslaCostSettings {
   superchargerPricePerKwh?: number;
   otherPricePerKwh?: number;
   acLossPercent: number;
+  dcLossPercent: number;
   fuelPricePerLiter?: number;
   fuelConsumptionLPer100Km?: number;
   minPrice: number;
@@ -55,6 +57,7 @@ export interface TeslaCostSettingsRequest {
   superchargerPricePerKwh: number | null;
   otherPricePerKwh: number | null;
   acLossPercent: number | null;
+  dcLossPercent: number | null;
   fuelPricePerLiter: number | null;
   fuelConsumptionLPer100Km: number | null;
 }
@@ -104,6 +107,7 @@ export interface TeslaChargingCosts {
   fuelPricePerLiter?: number;
   fuelConsumptionLPer100Km?: number;
   acLossPercent: number;
+  dcLossPercent: number;
   total: TeslaChargingCostSum;
   periods: TeslaChargingCostPeriod[];
   places: TeslaChargingCostPlace[];

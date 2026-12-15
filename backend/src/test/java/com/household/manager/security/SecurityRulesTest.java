@@ -817,9 +817,9 @@ class SecurityRulesTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void teslaStrompreiseSindFuerAdminErlaubt() throws Exception {
-        var values = new com.household.manager.tesla.cost.TeslaCostSettingsService.Values(0.3, null, null, 10, null, null);
+        var values = new com.household.manager.tesla.cost.TeslaCostSettingsService.Values(0.3, null, null, 10, 12, null, null);
         when(teslaCostSettingsService.current()).thenReturn(values);
-        when(teslaCostSettingsService.update(0.3, null, null, null, null, null)).thenReturn(values);
+        when(teslaCostSettingsService.update(0.3, null, null, null, null, null, null)).thenReturn(values);
         mockMvc.perform(get("/v1/tesla/settings/cost")).andExpect(status().isOk());
         mockMvc.perform(put("/v1/tesla/settings/cost").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"homePricePerKwh\":0.3}"))

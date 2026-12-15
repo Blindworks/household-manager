@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class TeslaChargingCostCalculatorTest {
 
@@ -33,7 +34,7 @@ class TeslaChargingCostCalculatorTest {
                         new Charge(LocalDate.of(2026, 11, 7), Kind.SUPERCHARGER, null, null, null, null, false, 40, 0.50),
                         new Charge(LocalDate.of(2026, 9, 30), Kind.HOME, null, 1L, "Garage", null, true, 99, 0.30)),
                 List.of(new Drive(LocalDate.of(2026, 10, 6), 300), new Drive(LocalDate.of(2026, 11, 8), 200)),
-                Group.MONTH, from, TODAY, 10, FUEL);
+                Group.MONTH, from, TODAY, 10, 0, FUEL);
 
         assertThat(r.periods()).extracting(TeslaChargingCostCalculator.Period::start)
                 .containsExactly(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 1));
@@ -52,12 +53,19 @@ class TeslaChargingCostCalculatorTest {
     }
 
     @Test
+    void dcSessionsAddTheChargerLoss() {
+        // the car reports 23.9 kWh added, the DC charger billed about 27 kWh
+        assertThat(TeslaChargingCostCalculator.gridKwh(23.9, false, 10, 13)).isCloseTo(27.0, within(0.01));
+        assertThat(TeslaChargingCostCalculator.gridKwh(50, true, 10, 13)).isCloseTo(55.0, within(0.0001));
+    }
+
+    @Test
     void ranksPlacesByEnergyAndFlagsMissingPrices() {
         var r = TeslaChargingCostCalculator.calculate(List.of(
                         new Charge(TODAY, Kind.OTHER, null, null, null, null, false, 10, null),
                         new Charge(TODAY, Kind.OTHER, "123", 1L, "Aldi Süd", 11.0, false, 30, 0.30),
                         new Charge(TODAY, Kind.OTHER, "123", 1L, "Aldi Süd", 11.0, false, 30, 0.30)),
-                List.of(), Group.YEAR, LocalDate.of(2026, 1, 1), TODAY, 0, new Fuel(null, null));
+                List.of(), Group.YEAR, LocalDate.of(2026, 1, 1), TODAY, 0, 0, new Fuel(null, null));
 
         assertThat(r.places()).extracting(TeslaChargingCostCalculator.Place::name)
                 .containsExactly("Aldi Süd", "Unterwegs (ohne Ort)");

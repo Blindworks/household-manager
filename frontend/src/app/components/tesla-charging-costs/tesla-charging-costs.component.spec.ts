@@ -25,7 +25,7 @@ describe('TeslaChargingCostsComponent', () => {
   };
   const full: TeslaChargingCosts = {
     group: 'MONTH', from: '2025-12-01', dataSince: '2026-11-02T10:00:00', fuelPricePerLiter: 1.8,
-    fuelConsumptionLPer100Km: 7, acLossPercent: 10, total: sum,
+    fuelConsumptionLPer100Km: 7, acLossPercent: 10, dcLossPercent: 12, total: sum,
     periods: [{ start: '2026-11-01', sum: { ...sum, sessions: 0, cost: 0, gridKwh: 0, distanceKm: 0 } },
       { start: '2026-12-01', sum: { ...sum, cost: 12.34 } }],
     places: [

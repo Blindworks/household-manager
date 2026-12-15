@@ -16,7 +16,7 @@
 
   @if (data) {
     <p class="tesla-charges__total">
-      {{ data.count }} {{ data.count === 1 ? 'Ladevorgang' : 'Ladevorgänge' }} · {{ formatKwh(data.totalEnergyKwh) }}
+      {{ data.count }} {{ data.count === 1 ? 'Ladevorgang' : 'Ladevorgänge' }} · {{ formatKwh(data.totalGridKwh ?? data.totalEnergyKwh) }}
     </p>
   }
 
@@ -44,7 +44,10 @@
               <small>{{ facts(charge).join(' · ') }}</small>
             </span>
             <span class="tesla-charges__energy">
-              <strong>{{ formatKwh(charge.energyAddedKwh) }}</strong>
+              <strong>{{ formatKwh(charge.gridKwh ?? charge.energyAddedKwh) }}</strong>
+              @if (charge.gridKwh != null && charge.energyAddedKwh != null) {
+                <small>{{ formatKwh(charge.energyAddedKwh) }} im Akku</small>
+              }
               <small [class.tesla-charges__cost--missing]="charge.cost == null">{{ costLabel(charge) }}</small>
             </span>
           </button>

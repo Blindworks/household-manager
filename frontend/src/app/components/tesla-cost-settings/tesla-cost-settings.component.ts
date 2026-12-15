@@ -22,6 +22,7 @@ export class TeslaCostSettingsComponent implements OnInit {
   superchargerPrice: number | null = null;
   otherPrice: number | null = null;
   acLoss: number | null = null;
+  dcLoss: number | null = null;
   fuelPrice: number | null = null;
   fuelConsumption: number | null = null;
   readonly busy = signal(false);
@@ -40,6 +41,7 @@ export class TeslaCostSettingsComponent implements OnInit {
     return !!s && !this.busy()
       && [this.homePrice, this.superchargerPrice, this.otherPrice].every(p => inRange(p, s.minPrice, s.maxPrice))
       && inRange(this.acLoss, s.minLossPercent, s.maxLossPercent)
+      && inRange(this.dcLoss, s.minLossPercent, s.maxLossPercent)
       && inRange(this.fuelPrice, s.minFuelPrice, s.maxFuelPrice)
       && inRange(this.fuelConsumption, s.minFuelConsumption, s.maxFuelConsumption);
   }
@@ -55,6 +57,7 @@ export class TeslaCostSettingsComponent implements OnInit {
       superchargerPricePerKwh: normalize(this.superchargerPrice),
       otherPricePerKwh: normalize(this.otherPrice),
       acLossPercent: normalize(this.acLoss),
+      dcLossPercent: normalize(this.dcLoss),
       fuelPricePerLiter: normalize(this.fuelPrice),
       fuelConsumptionLPer100Km: normalize(this.fuelConsumption)
     }).subscribe({
@@ -76,6 +79,7 @@ export class TeslaCostSettingsComponent implements OnInit {
     this.superchargerPrice = settings.superchargerPricePerKwh ?? null;
     this.otherPrice = settings.otherPricePerKwh ?? null;
     this.acLoss = settings.acLossPercent;
+    this.dcLoss = settings.dcLossPercent;
     this.fuelPrice = settings.fuelPricePerLiter ?? null;
     this.fuelConsumption = settings.fuelConsumptionLPer100Km ?? null;
   }

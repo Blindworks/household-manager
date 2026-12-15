@@ -65,13 +65,14 @@ public class TeslaCostForecastService {
                 .mapToDouble(Double::doubleValue).sum();
 
         TeslaCostForecastCalculator.Result r = TeslaCostForecastCalculator.calculate(sessions,
-                prices.acLossPercent(), basisDays, distance);
+                prices.acLossPercent(), prices.dcLossPercent(), basisDays, distance);
         Double homePriceNow = pricer.homePriceNow(LocalDate.now(clock));
         return new TeslaCostForecastResponse(days, Math.round(basisDays * 10) / 10.0, dataSince,
                 r.sessions(), r.energyAddedKwh(), r.gridKwh(), r.cost(), r.priceMissing(),
                 r.perMonth(), r.perYear(), r.perFiveYears(), Math.round(distance * 10) / 10.0, r.costPer100Km(),
                 homePriceNow, prices.homePricePerKwh() != null ? "SETTING" : homePriceNow != null ? "UTILITY" : null,
                 prices.superchargerPricePerKwh(), prices.otherPricePerKwh(), prices.acLossPercent(),
+                prices.dcLossPercent(),
                 r.buckets().stream().map(b -> new TeslaCostForecastResponse.Bucket(b.kind().name(), b.sessions(),
                         b.energyAddedKwh(), b.gridKwh(), b.cost(), b.priceMissing())).toList());
     }

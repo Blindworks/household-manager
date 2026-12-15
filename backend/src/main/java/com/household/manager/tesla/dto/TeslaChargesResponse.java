@@ -9,7 +9,13 @@ import java.util.List;
  * GET /v1/tesla/charges — charging sessions of the period, newest first. Times are local household
  * time and poll times (the real start lies up to one poll interval earlier).
  */
-public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, List<Charge> charges) {
+public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, Double totalGridKwh,
+                                   List<Charge> charges) {
+
+    /** Without prices (and grid energy) yet; {@link com.household.manager.tesla.cost.TeslaChargeStationService} adds them. */
+    public TeslaChargesResponse(int days, int count, double totalEnergyKwh, List<Charge> charges) {
+        this(days, count, totalEnergyKwh, null, charges);
+    }
 
     /**
      * @param batteryAdded       percentage points added
@@ -23,6 +29,8 @@ public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, L
      * @param priceSource        where the price comes from: STATION (favorite price) or the kind
      *                           (HOME, SUPERCHARGER, OTHER) with the price from Admin → Tesla
      * @param pricePerKwh        price used for the cost; missing = no price known
+     * @param gridKwh            energy from the grid or billed by the charger: energy added plus the AC or DC
+     *                           charging loss from Admin → Tesla (the car only reports what reached the battery)
      * @param cost               cost of the session (grid energy × price); missing without price
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -55,6 +63,7 @@ public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, L
             String stationAddress,
             String priceSource,
             Double pricePerKwh,
+            Double gridKwh,
             Double cost
     ) {
 
@@ -65,17 +74,17 @@ public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, L
                     energyAddedKwh, rangeAddedKm, maxPowerKw, fastCharger, outsideTemp, odometerKm,
                     kmSinceLastCharge, polls, places.nameAt(latitude, longitude), stationId, station, stationOperator,
                     stationAddress, priceSource,
-                    pricePerKwh, cost);
+                    pricePerKwh, gridKwh, cost);
         }
 
         /** Copy with the charging station and price of the session. */
         public Charge priced(String stationId, String station, String stationOperator, String stationAddress,
-                             String priceSource, Double pricePerKwh, Double cost) {
+                             String priceSource, Double pricePerKwh, Double gridKwh, Double cost) {
             return new Charge(id, startedAt, endedAt, durationMinutes, latitude, longitude, atHome,
                     startBattery, endBattery, batteryAdded, startRangeKm, endRangeKm, chargeLimit,
                     energyAddedKwh, rangeAddedKm, maxPowerKw, fastCharger, outsideTemp, odometerKm,
                     kmSinceLastCharge, polls, place, stationId, station, stationOperator, stationAddress, priceSource,
-                    pricePerKwh, cost);
+                    pricePerKwh, gridKwh, cost);
         }
     }
 }

@@ -28,7 +28,7 @@ class TeslaCostForecastCalculatorTest {
     void surchargesLossOnAcAndProjectsTheBasisWindow() {
         var r = TeslaCostForecastCalculator.calculate(List.of(
                 new Session(Kind.HOME, true, 100, 0.30),
-                new Session(Kind.SUPERCHARGER, false, 50, 0.50)), 10, 30, 1000);
+                new Session(Kind.SUPERCHARGER, false, 50, 0.50)), 10, 0, 30, 1000);
         // home: 110 kWh × 0.30 = 33.00; Supercharger: 50 × 0.50 = 25.00
         assertThat(r.cost()).isEqualTo(58.0);
         assertThat(r.gridKwh()).isEqualTo(160.0);
@@ -44,7 +44,7 @@ class TeslaCostForecastCalculatorTest {
     void missingPriceLeavesTheKindOutAndHidesCostPerKm() {
         var r = TeslaCostForecastCalculator.calculate(List.of(
                 new Session(Kind.HOME, false, 10, 0.30),
-                new Session(Kind.OTHER, false, 20, null)), 10, 10, 500);
+                new Session(Kind.OTHER, false, 20, null)), 10, 0, 10, 500);
         assertThat(r.cost()).isEqualTo(3.0);
         assertThat(r.priceMissing()).isTrue();
         assertThat(r.buckets()).filteredOn(b -> b.kind() == Kind.OTHER)
@@ -57,7 +57,7 @@ class TeslaCostForecastCalculatorTest {
 
     @Test
     void withoutSessionsThereIsNoForecast() {
-        var r = TeslaCostForecastCalculator.calculate(List.of(), 10, 30, 0);
+        var r = TeslaCostForecastCalculator.calculate(List.of(), 10, 0, 30, 0);
         assertThat(r.sessions()).isZero();
         assertThat(r.perMonth()).isNull();
         assertThat(r.buckets()).isEmpty();

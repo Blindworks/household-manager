@@ -22,7 +22,7 @@ describe('TeslaCostComponent', () => {
   const full: TeslaCostForecast = {
     days: 30, basisDays: 12, dataSince: '2026-11-18T10:00:00', sessions: 3, energyAddedKwh: 150, gridKwh: 160,
     cost: 33, priceMissing: true, perMonth: 83.65, perYear: 1004, perFiveYears: 5019, distanceKm: 900,
-    homePricePerKwh: 0.3, homePriceSource: 'UTILITY', acLossPercent: 10,
+    homePricePerKwh: 0.3, homePriceSource: 'UTILITY', acLossPercent: 10, dcLossPercent: 12,
     buckets: [
       { kind: 'HOME', sessions: 2, energyAddedKwh: 100, gridKwh: 110, cost: 33, priceMissing: false },
       { kind: 'SUPERCHARGER', sessions: 1, energyAddedKwh: 50, gridKwh: 50, priceMissing: true }

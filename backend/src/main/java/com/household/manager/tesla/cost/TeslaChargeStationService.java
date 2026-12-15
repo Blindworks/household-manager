@@ -20,7 +20,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -52,25 +54,32 @@ public class TeslaChargeStationService {
     /** Adds station, price source, price and cost to every session of the list. */
     public TeslaChargesResponse withPrices(TeslaChargesResponse response) {
         TeslaChargePricing.Pricer pricer = pricing.pricer();
-        double acLoss = pricer.prices().acLossPercent();
+        TeslaCostSettingsService.Values prices = pricer.prices();
+        List<TeslaChargesResponse.Charge> charges = response.charges().stream()
+                .map(c -> priced(c, pricer, prices)).toList();
+        double totalGrid = charges.stream().map(TeslaChargesResponse.Charge::gridKwh).filter(Objects::nonNull)
+                .mapToDouble(Double::doubleValue).sum();
         return new TeslaChargesResponse(response.days(), response.count(), response.totalEnergyKwh(),
-                response.charges().stream().map(c -> priced(c, pricer, acLoss)).toList());
+                Math.round(totalGrid * 10) / 10.0, charges);
     }
 
     private static TeslaChargesResponse.Charge priced(TeslaChargesResponse.Charge c, TeslaChargePricing.Pricer pricer,
-                                                      double acLoss) {
+                                                      TeslaCostSettingsService.Values prices) {
         TeslaChargePricing.PricedCharge p = pricer.price(TeslaCharge.builder()
                 .startedAt(c.startedAt()).latitude(c.latitude()).longitude(c.longitude())
                 .atHome(c.atHome()).fastCharger(c.fastCharger()).energyAddedKwh(c.energyAddedKwh()).build());
         boolean stationPrice = p.favorite() != null && p.favorite().pricePerKwh() != null;
-        Double cost = p.pricePerKwh() == null || c.energyAddedKwh() == null ? null
-                : Math.round(TeslaChargingCostCalculator.gridKwh(c.energyAddedKwh(),
-                        !Boolean.TRUE.equals(c.fastCharger()), acLoss) * p.pricePerKwh() * 100) / 100.0;
+        Double grid = c.energyAddedKwh() == null ? null
+                : TeslaChargingCostCalculator.gridKwh(c.energyAddedKwh(), !Boolean.TRUE.equals(c.fastCharger()),
+                        prices.acLossPercent(), prices.dcLossPercent());
+        Double cost = p.pricePerKwh() == null || grid == null ? null
+                : Math.round(grid * p.pricePerKwh() * 100) / 100.0;
         return c.priced(p.favorite() == null ? null : p.favorite().stationId(),
                 p.favorite() == null ? null : p.favorite().name(),
                 p.favorite() == null ? null : p.favorite().operator(),
                 p.favorite() == null ? null : p.favorite().address(),
-                stationPrice ? "STATION" : p.kind().name(), p.pricePerKwh(), cost);
+                stationPrice ? "STATION" : p.kind().name(), p.pricePerKwh(),
+                grid == null ? null : Math.round(grid * 10) / 10.0, cost);
     }
 
     /**

@@ -56,7 +56,7 @@
 
     <p class="tesla-consumption__small">
       In {{ forecast.days }} Tagen: {{ euro(forecast.cost) }} für {{ kwh(forecast.gridKwh) }} aus dem Netz
-      ({{ kwh(forecast.energyAddedKwh) }} in die Batterie, {{ forecast.acLossPercent }} % Ladeverluste bei AC).
+      ({{ kwh(forecast.energyAddedKwh) }} in die Batterie, Ladeverluste {{ forecast.acLossPercent }} % bei AC, {{ forecast.dcLossPercent }} % bei DC).
     </p>
     @for (note of notes; track note) {
       <p class="tesla-consumption__small">{{ note }}</p>
