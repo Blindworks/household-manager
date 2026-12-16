@@ -1,5 +1,6 @@
 package com.household.manager.mcp;
 
+import com.household.manager.nuki.dto.NukiLockResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -21,7 +22,7 @@ class FrontDoorStatusTool implements McpTool {
 
     @Override
     public String description() {
-        return "Sagt, ob die Haustür verriegelt ist und ob sie offen steht.";
+        return "Sagt, ob die Haustür offen oder geschlossen ist und ob das Schloss verriegelt ist.";
     }
 
     @Override
@@ -34,6 +35,7 @@ class FrontDoorStatusTool implements McpTool {
 
     @Override
     public String call(JsonNode arguments) {
-        return FrontDoorTexts.describe(resolver.frontDoor());
+        NukiLockResponse lock = resolver.frontDoor();
+        return FrontDoorTexts.describe(lock, resolver.doorOpen(lock));
     }
 }

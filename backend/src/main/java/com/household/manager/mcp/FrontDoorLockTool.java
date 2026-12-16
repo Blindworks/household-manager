@@ -10,8 +10,8 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Locks the front door. There is deliberately no unlock or open tool yet:
- * opening needs its own safeguards and is not expressible here.
+ * Locks the front door. Refuses while the door stands open (the bolt would keep it from closing).
+ * Opening is {@link FrontDoorOpenTool} with its own safeguards; plain unlocking does not exist.
  */
 @Component
 @RequiredArgsConstructor
@@ -42,6 +42,9 @@ class FrontDoorLockTool implements McpTool {
     @Override
     public String call(JsonNode arguments) {
         NukiLockResponse door = resolver.frontDoor();
+        if (Boolean.TRUE.equals(resolver.doorOpen(door))) {
+            return "Die Haustür steht offen. Erst schließen, dann verriegle ich sie.";
+        }
         if ("locked".equals(door.state())) {
             return "Die Haustür ist schon verriegelt.";
         }
