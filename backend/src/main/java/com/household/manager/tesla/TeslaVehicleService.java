@@ -92,6 +92,17 @@ public class TeslaVehicleService {
         return properties.isEnabled() && source().isConfigured();
     }
 
+    /**
+     * Whether the car is at home according to a read no older than {@code maxAge}. Null when the
+     * last read is older, the car was found asleep or the position is unknown.
+     */
+    public synchronized Boolean freshAtHome(Duration maxAge) {
+        if (polledAt == null || asleep || polledAt.isBefore(clock.instant().minus(maxAge))) {
+            return null;
+        }
+        return atHome;
+    }
+
     /** The source chosen on the admin page (Tessie or the Fleet API). */
     TeslaVehicleSource source() {
         TeslaSource wanted = settingsService.current().source();
