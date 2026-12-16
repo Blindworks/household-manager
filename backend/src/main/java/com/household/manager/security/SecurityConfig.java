@@ -155,6 +155,8 @@ public class SecurityConfig {
                         .requestMatchers("/v1/tablet-presence/**").hasAuthority(SERVICE_AUTHORITY)
                         // Bluetooth-Thermometer: Sammelmeldung des Wandtablets (Muster tablet-presence)
                         .requestMatchers(HttpMethod.POST, "/v1/ble-sensors/readings").hasAuthority(SERVICE_AUTHORITY)
+                        // Remote MCP endpoint for voice assistants (Grok in the car): service token only
+                        .requestMatchers("/v1/mcp").hasAuthority(SERVICE_AUTHORITY)
                         // Admin-Bereiche (inkl. bestehender /v1/admin/*-Polling-Controller)
                         // /v1/tractive/home-settings MUSS vor der generischen GET-Regel weiter
                         // unten stehen, sonst duerfte das Kiosk-Tablet die Home-Definition lesen.
