@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 import { BlaulichtBriefing, BlaulichtCategory, BlaulichtEvent } from '../../models/blaulicht.model';
 import { BlaulichtService } from '../../services/blaulicht.service';
 import {
-  BLAULICHT_CATEGORIES, categoryIcon, categoryLabel, formatEventTime
+  BLAULICHT_CATEGORIES, blaulichtSummary, categoryIcon, categoryLabel, formatEventTime
 } from '../../shared/blaulicht-view.util';
 import {
   HiddenBlaulichtEvents, loadHiddenBlaulichtEvents, saveHiddenBlaulichtEvents
@@ -18,7 +18,7 @@ import {
  * Links zur Quelle fehlen in der Tablet-Ansicht: das Wandtablet hätte von dort keinen Rückweg.
  *
  * Read events can be hidden per device (localStorage, by event id); the filter chips and the
- * list only count visible events.
+ * list only count visible events, and the briefing text leaves hidden events out.
  */
 @Component({
   selector: 'app-blaulicht-dialog',
@@ -77,9 +77,7 @@ export class BlaulichtDialogComponent implements OnInit {
     if (!this.briefing?.cardVisible) {
       return null;
     }
-    return this.briefing.addendumVisible && this.briefing.addendumText
-      ? `${this.briefing.text} ${this.briefing.addendumText}`
-      : this.briefing.text;
+    return blaulichtSummary(this.briefing, this.hidden);
   }
 
   setFilter(category: BlaulichtCategory | null): void {

@@ -89,7 +89,8 @@ public class BlaulichtQueryService {
                 addendum.size(),
                 cardVisible && today.equals(night.end().toLocalDate()),
                 addendumVisible && today.equals(night.end().toLocalDate()),
-                inNight.stream().map(e -> toDto(e, night.start())).toList());
+                inNight.stream().map(e -> toDto(e, night.start())).toList(),
+                main);
     }
 
     NightWindow currentNight(LocalDateTime now) {

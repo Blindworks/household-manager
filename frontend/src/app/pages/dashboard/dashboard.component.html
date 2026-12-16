@@ -1130,7 +1130,7 @@
     *ngIf="blaulichtDialogOpen"
     [briefing]="blaulichtBriefing"
     [showLinks]="!viewMode.isTabletView()"
-    (closed)="blaulichtDialogOpen = false"
+    (closed)="closeBlaulichtDialog()"
   ></app-blaulicht-dialog>
 
   <!-- Schnaeppchen-Dialog (oeffnet sich beim Antippen der Schnaeppchen-Karte im Hub).

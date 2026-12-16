@@ -98,6 +98,22 @@ describe('BlaulichtDialogComponent', () => {
     expect(el.querySelectorAll('[data-test="blaulicht-item"]').length).toBe(2);
   });
 
+  it('leaves a hidden event out of the briefing text', () => {
+    fixture = TestBed.createComponent(BlaulichtDialogComponent);
+    fixture.componentInstance.briefing = {
+      nightStart: '2026-11-24T20:00', nightEnd: '2026-11-25T08:00', text: '', mainCount: 0, nearbyCount: 0,
+      olderNewCount: 0, addendumText: '', addendumCount: 1, cardVisible: true, addendumVisible: true,
+      events: [event(1, { category: 'DIEBSTAHL', locality: 'Bad Vilbel' })], mainLocality: 'Bad Vilbel'
+    };
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const text = () => el.querySelector('[data-test="blaulicht-briefing"]')!.textContent!.trim();
+    expect(text()).toBe('Heute Nacht: 1 Diebstahl in Bad Vilbel. Davon nachgetragen: 1.');
+    el.querySelector<HTMLButtonElement>('[data-test="blaulicht-hide"]')!.click();
+    fixture.detectChanges();
+    expect(text()).toBe('Heute Nacht war es in Bad Vilbel ruhig.');
+  });
+
   it('schliesst beim Tipp auf den Hintergrund', () => {
     const el = create();
     let closed = false;
