@@ -124,7 +124,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.consumption.TeslaConsumptionController.class,
         com.household.manager.tesla.navigation.TeslaNavigationController.class,
         com.household.manager.tesla.nearby.TeslaNearbyChargingController.class,
-        com.household.manager.tesla.weather.TeslaWeatherController.class},
+        com.household.manager.tesla.weather.TeslaWeatherController.class,
+        com.household.manager.mcp.McpController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = com.household.manager.exception.GlobalExceptionHandler.class))
 @Import({SecurityConfig.class, ServiceTokenAuthFilter.class, DisabledUserSessionFilter.class,
@@ -145,6 +146,8 @@ class SecurityRulesTest {
 
     @MockitoBean
     private com.household.manager.systemlog.SystemLogQueryService systemLogQueryService;
+    @MockitoBean
+    private com.household.manager.mcp.McpServer mcpServer;
     @MockitoBean
     private AgentSettingsService agentSettingsService;
     @MockitoBean
@@ -478,6 +481,33 @@ class SecurityRulesTest {
         mockMvc.perform(post("/v1/tablet-presence/wandtablet").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"present\":true}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void serviceTokenDarfMcpAufrufen() throws Exception {
+        when(serviceTokenService.authenticate(anyString())).thenReturn(Optional.of(
+                ServiceToken.builder().name("grok").role(UserRole.KIOSK).enabled(true).build()));
+        mockMvc.perform(post("/v1/mcp")
+                        .header("X-API-Token", "hm_ok")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"))
+                .andExpect(status().isAccepted());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void browserSessionOhneServiceAuthorityKommtNichtAnMcp() throws Exception {
+        mockMvc.perform(post("/v1/mcp").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void mcpMitUngueltigemTokenWirdAbgelehnt() throws Exception {
+        mockMvc.perform(post("/v1/mcp")
+                        .header("X-API-Token", "hm_falsch")
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
