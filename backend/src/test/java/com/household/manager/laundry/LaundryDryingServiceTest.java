@@ -69,6 +69,29 @@ class LaundryDryingServiceTest {
     }
 
     @Test
+    void askAfterWashAsksOncePerWash() {
+        LocalDateTime washFinished = LocalDateTime.now(clock).minusHours(2);
+        service.askAfterWash(LaundryTrigger.SWITCH_OFF, 58.9, washFinished);
+        store.get(0).setStatus(LaundrySessionStatus.EXPIRED);
+        clock.advance(Duration.ofMinutes(10));
+        service.askAfterWash(LaundryTrigger.SWITCH_OFF, 58.9, washFinished);
+
+        assertThat(store).hasSize(1);
+    }
+
+    @Test
+    void askAfterWashAsksWhenTheLastQuestionWasForAnEarlierWash() {
+        service.ask(LaundryTrigger.SWITCH_OFF, 58.9);
+        store.get(0).setStatus(LaundrySessionStatus.EXPIRED);
+        clock.advance(Duration.ofHours(30));
+
+        service.askAfterWash(LaundryTrigger.SWITCH_OFF, 58.9, LocalDateTime.now(clock).minusHours(1));
+
+        assertThat(store).hasSize(2);
+        assertThat(service.currentState().status()).isEqualTo("asking");
+    }
+
+    @Test
     void zweiteFrageWaehrendOffenemWaschgangWirdIgnoriert() {
         service.ask(LaundryTrigger.SWITCH_OFF, 58.9);
         service.ask(LaundryTrigger.HUMIDITY_RISE, 60.0);
