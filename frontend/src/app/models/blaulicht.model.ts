@@ -33,6 +33,8 @@ export interface BlaulichtBriefing {
   readonly cardVisible: boolean;
   readonly addendumVisible: boolean;
   readonly events: BlaulichtEvent[];
+  /** Main town ("Bad Vilbel"), for wording the summary. */
+  readonly mainLocality?: string;
 }
 
 /** Fachliche Einstellungen der Admin-Seite „Blaulicht“ (`/v1/admin/blaulicht/settings`), Uhrzeiten `HH:mm`. */

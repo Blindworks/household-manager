@@ -68,6 +68,7 @@ import { GroceryService } from '../../services/grocery.service';
 import { BlaulichtService } from '../../services/blaulicht.service';
 import { BlaulichtBriefing } from '../../models/blaulicht.model';
 import { buildBlaulichtInsight } from '../../shared/blaulicht-view.util';
+import { loadHiddenBlaulichtEvents } from '../../shared/blaulicht-hidden.util';
 import { BlaulichtDialogComponent } from '../../components/blaulicht-dialog/blaulicht-dialog.component';
 import { GrocerySummary, GrocerySummaryItem } from '../../models/grocery.model';
 import { buildGroceryInsight, visibleGroceryItems } from '../../shared/grocery-insight.util';
@@ -602,7 +603,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return;
     }
     if (this.blaulichtDialogOpen) {
-      this.blaulichtDialogOpen = false;
+      this.closeBlaulichtDialog();
       return;
     }
     if (this.petSupplyDialogKey !== null) {
@@ -2485,6 +2486,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
       });
   }
 
+  /** Card text leaves out events hidden on this device (the dialog may have just hidden some). */
+  rebuildBlaulichtInsight(): void {
+    this.blaulichtInsight = buildBlaulichtInsight(this.blaulichtBriefing, loadHiddenBlaulichtEvents());
+    this.rebuildInsights();
+  }
+
+  closeBlaulichtDialog(): void {
+    this.blaulichtDialogOpen = false;
+    this.rebuildBlaulichtInsight();
+  }
+
   /** Blaulicht-Karte: ein Fehler laesst die Karte weg (nie ein veraltetes „ruhig“ behaupten). */
   private startBlaulichtRefresh(): void {
     this.blaulichtSubscription = interval(DashboardComponent.BLAULICHT_REFRESH_MS)
@@ -2495,8 +2507,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       )
       .subscribe(briefing => {
         this.blaulichtBriefing = briefing;
-        this.blaulichtInsight = buildBlaulichtInsight(briefing);
-        this.rebuildInsights();
+        this.rebuildBlaulichtInsight();
       });
   }
 

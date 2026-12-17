@@ -11,6 +11,7 @@ import java.util.List;
  * @param addendumText   leer ohne Nachtrag
  * @param cardVisible    der Hub zeigt die Karte (zwischen Nachtende und {@code cardUntil})
  * @param addendumVisible der Hub zeigt den Nachtrag (ab {@code addendumAt})
+ * @param mainLocality   main town, used by the frontend to word the summary without hidden events
  */
 public record BlaulichtBriefingDto(
         LocalDateTime nightStart,
@@ -23,6 +24,7 @@ public record BlaulichtBriefingDto(
         int addendumCount,
         boolean cardVisible,
         boolean addendumVisible,
-        List<BlaulichtEventDto> events
+        List<BlaulichtEventDto> events,
+        String mainLocality
 ) {
 }

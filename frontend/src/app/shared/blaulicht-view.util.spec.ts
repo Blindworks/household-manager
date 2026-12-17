@@ -1,11 +1,11 @@
 import { BlaulichtBriefing, BlaulichtEvent } from '../models/blaulicht.model';
-import { buildBlaulichtInsight, formatEventTime } from './blaulicht-view.util';
+import { blaulichtSummary, buildBlaulichtInsight, formatEventTime } from './blaulicht-view.util';
 
 function event(overrides: Partial<BlaulichtEvent> = {}): BlaulichtEvent {
   return {
     id: 1, source: 'PRESSEPORTAL', category: 'EINBRUCH', locality: 'Dortelweil', nearby: false,
     title: 'Einbruch', summary: null, occurredAt: null, occurredUntil: null,
-    publishedAt: '2026-11-25T14:12:00', url: null, relevance: 100, newSinceEvening: true,
+    publishedAt: '2026-11-25T06:12:00', url: null, relevance: 100, newSinceEvening: true,
     ...overrides
   };
 }
@@ -39,13 +39,24 @@ describe('blaulicht-view.util', () => {
     expect(insight.tapAction).toBe('blaulicht');
   });
 
-  it('haengt den Nachtrag an, sobald er sichtbar ist', () => {
-    const insight = buildBlaulichtInsight(briefing({
-      text: 'Heute Nacht: 1 Einbruch in Dortelweil.', mainCount: 1,
-      addendumText: 'Nachtrag zur Nacht: 1 Unfall in Bad Vilbel.', addendumCount: 1, addendumVisible: true
-    }))!;
+  it('counts the addendum into the summary instead of calling the night quiet', () => {
+    const theft = event({ id: 2, category: 'DIEBSTAHL', locality: 'Bad Vilbel', publishedAt: '2026-11-25T14:12:00' });
+    const insight = buildBlaulichtInsight(briefing({ addendumCount: 1, addendumVisible: true, events: [theft] }))!;
     expect(insight.tone).toBe('tertiary');
-    expect(insight.text).toBe('Heute Nacht: 1 Einbruch in Dortelweil. Nachtrag zur Nacht: 1 Unfall in Bad Vilbel.');
+    expect(insight.text).toBe('Heute Nacht: 1 Diebstahl in Bad Vilbel. Davon nachgetragen: 1.');
+    expect(insight.text).not.toContain('ruhig');
+  });
+
+  it('leaves the addendum out until it is due', () => {
+    const theft = event({ id: 2, category: 'DIEBSTAHL', publishedAt: '2026-11-25T14:12:00' });
+    expect(blaulichtSummary(briefing({ mainLocality: 'Bad Vilbel', events: [event(), theft] })))
+      .toBe('Heute Nacht: 1 Einbruch in Dortelweil.');
+  });
+
+  it('leaves hidden events out of summary and card', () => {
+    const b = briefing({ mainCount: 1, events: [event({ id: 7 })], mainLocality: 'Bad Vilbel' });
+    expect(blaulichtSummary(b, { '7': 1 })).toBe('Heute Nacht war es in Bad Vilbel ruhig.');
+    expect(buildBlaulichtInsight(b, { '7': 1 })).toBeNull();
   });
 
   it('hebt eine Warnung fuer Bad Vilbel hervor', () => {
@@ -59,7 +70,7 @@ describe('blaulicht-view.util', () => {
     expect(formatEventTime(event({ occurredAt: '2026-11-24T21:50' }), now)).toBe('gestern 21:50');
     expect(formatEventTime(event({ occurredAt: '2026-11-25T01:00', occurredUntil: '2026-11-25T03:30' }), now))
       .toBe('heute 01:00–03:30');
-    expect(formatEventTime(event(), now)).toBe('gemeldet heute 14:12');
+    expect(formatEventTime(event({ publishedAt: '2026-11-25T14:12:00' }), now)).toBe('gemeldet heute 14:12');
     expect(formatEventTime(event({ occurredAt: '2026-11-16T18:00', occurredUntil: '2026-11-23T14:00' }), now))
       .toContain(' – ');
   });
