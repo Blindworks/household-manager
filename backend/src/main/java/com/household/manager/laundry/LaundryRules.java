@@ -11,6 +11,10 @@ public final class LaundryRules {
     public static final double HUMIDITY_RISE_PP = 3.0;
     public static final Duration RISE_WINDOW = Duration.ofHours(3);
     public static final Duration ASK_EXPIRY = Duration.ofHours(6);
+    /** Unter diesem Wert ist die Steckdose aus; Standby der Waschmaschine liegt bei 0,6-0,8 W. */
+    public static final double PLUG_OFF_WATTS = 0.3;
+    /** So lange nach "fertig" zaehlt ein Ausschalten der Steckdose als "Waesche ausgeraeumt". */
+    public static final Duration PLUG_OFF_WINDOW = Duration.ofHours(6);
     public static final double CURVE_FRACTION = 0.25;
     public static final Duration CURVE_HOLD = Duration.ofMinutes(60);
     public static final Duration CURVE_EARLIEST = Duration.ofHours(6);

@@ -142,6 +142,74 @@ class LaundryTriggerListenerTest {
         verify(service, never()).ask(any(), anyDouble());
     }
 
+    @Test
+    void steckdoseStromlosNachFertigFragt() {
+        listener.onStateChanged(event(properties.getFinishedHelper(), "off", "on"));
+        clock.advanceMinutes(135);
+
+        listener.onStateChanged(event(properties.getPowerEntity(), "0.7", "0.0"));
+
+        verify(service).ask(LaundryTrigger.SWITCH_OFF, 58.9);
+    }
+
+    @Test
+    void steckdoseStromlosFragtAuchNachWeggetippterKarte() {
+        // Real 2026-12-16: Hub-Karte um 19:42:00 weggetippt, Steckdose 57 s spaeter aus
+        listener.onStateChanged(event(properties.getFinishedHelper(), "off", "on"));
+        listener.onStateChanged(event(properties.getFinishedHelper(), "on", "off"));
+
+        listener.onStateChanged(event(properties.getPowerEntity(), "0.7", "0.0"));
+
+        verify(service).ask(LaundryTrigger.SWITCH_OFF, 58.9);
+    }
+
+    @Test
+    void steckdoseStromlosOhneFertigFragtNicht() {
+        listener.onStateChanged(event(properties.getPowerEntity(), "0.7", "0.0"));
+
+        verify(service, never()).ask(any(), anyDouble());
+    }
+
+    @Test
+    void steckdoseStromlosNachSechsStundenFragtNicht() {
+        listener.onStateChanged(event(properties.getFinishedHelper(), "off", "on"));
+        clock.advanceMinutes(361);
+
+        listener.onStateChanged(event(properties.getPowerEntity(), "0.7", "0.0"));
+
+        verify(service, never()).ask(any(), anyDouble());
+    }
+
+    @Test
+    void steckdoseStromlosFragtNurEinmalProWaesche() {
+        listener.onStateChanged(event(properties.getFinishedHelper(), "off", "on"));
+        listener.onStateChanged(event(properties.getPowerEntity(), "0.7", "0.0"));
+        listener.onStateChanged(event(properties.getPowerEntity(), "0.0", "0.8"));
+        listener.onStateChanged(event(properties.getPowerEntity(), "0.8", "0.0"));
+
+        verify(service).ask(LaundryTrigger.SWITCH_OFF, 58.9);
+    }
+
+    @Test
+    void neuerWaschgangEntschaerftDieSteckdosenFrage() {
+        listener.onStateChanged(event(properties.getFinishedHelper(), "off", "on"));
+        listener.onStateChanged(event(properties.getRunningHelper(), "off", "on"));
+
+        listener.onStateChanged(event(properties.getPowerEntity(), "0.7", "0.0"));
+
+        verify(service, never()).ask(any(), anyDouble());
+    }
+
+    @Test
+    void leistungsabfallImStandbyIstKeinAusschalten() {
+        listener.onStateChanged(event(properties.getFinishedHelper(), "off", "on"));
+
+        listener.onStateChanged(event(properties.getPowerEntity(), "2.2", "0.8"));
+        listener.onStateChanged(event(properties.getPowerEntity(), "unavailable", "0.0"));
+
+        verify(service, never()).ask(any(), anyDouble());
+    }
+
     private EntityStateChangedEvent event(String entityId, String oldState, String newState) {
         return new EntityStateChangedEvent(entityId, oldState, newState, Map.of(), LocalDateTime.now(clock));
     }

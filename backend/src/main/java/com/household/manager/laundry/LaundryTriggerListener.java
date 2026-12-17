@@ -30,6 +30,9 @@ public class LaundryTriggerListener {
     private LocalDateTime finishedAt;
     private double finishedHumidity;
     private boolean finishedKnown;
+    // Letztes "fertig", das noch auf das Ausschalten der Steckdose wartet; null = keins.
+    // Bleibt bewusst stehen, wenn der Helfer per Hub-Karte weggetippt wird.
+    private LocalDateTime plugOffArmedAt;
 
     @EventListener
     public void onStateChanged(EntityStateChangedEvent event) {
@@ -44,6 +47,8 @@ public class LaundryTriggerListener {
                 onFinished(event);
             } else if (id.equals(properties.getRunningHelper())) {
                 onRunning(event);
+            } else if (id.equals(properties.getPowerEntity())) {
+                onPower(event);
             } else if (id.equals(properties.getHumidityEntity())) {
                 onHumidity(event);
             }
@@ -71,6 +76,7 @@ public class LaundryTriggerListener {
         }
         // Ein spaeteres "fertig" ist ein neuer Waschgang: ein frueheres "Nein" sperrt nicht mehr
         service.onNewWash();
+        plugOffArmedAt = LocalDateTime.now(clock);
         var climate = climateReader.current();
         if (climate.isEmpty()) {
             finishedKnown = false;
@@ -86,7 +92,45 @@ public class LaundryTriggerListener {
             return;
         }
         finishedKnown = false;
+        plugOffArmedAt = null;
         service.onNewWash();
+    }
+
+    /**
+     * Der Schaltzustand der Meross-Steckdose wird nicht gepollt, ihre Leistung schon: faellt sie
+     * aus dem Standby auf 0, wurde die Steckdose ausgeschaltet. Zaehlt nur einmal je "fertig".
+     */
+    private void onPower(EntityStateChangedEvent event) {
+        Double before = parseWatts(event.oldState());
+        Double after = parseWatts(event.newState());
+        if (before == null || after == null
+                || before < LaundryRules.PLUG_OFF_WATTS || after >= LaundryRules.PLUG_OFF_WATTS) {
+            return;
+        }
+        synchronized (this) {
+            if (plugOffArmedAt == null) {
+                return;
+            }
+            boolean recent = !LocalDateTime.now(clock).isAfter(plugOffArmedAt.plus(LaundryRules.PLUG_OFF_WINDOW));
+            plugOffArmedAt = null;
+            if (!recent) {
+                return;
+            }
+        }
+        climateReader.current().ifPresent(
+                climate -> service.ask(LaundryTrigger.SWITCH_OFF, climate.humidity()));
+    }
+
+    private static Double parseWatts(String state) {
+        if (state == null) {
+            return null;
+        }
+        try {
+            double value = Double.parseDouble(state.trim());
+            return Double.isFinite(value) ? value : null;
+        } catch (NumberFormatException ex) {
+            return null;
+        }
     }
 
     private void onHumidity(EntityStateChangedEvent event) {
