@@ -45,6 +45,21 @@ public class LaundryDryingService {
         reportCurrentState();
     }
 
+    /**
+     * Like {@link #ask}, but only once per wash: nothing happens if a question was already asked
+     * after the wash finished (e.g. by the humidity rise, or an earlier power cut).
+     */
+    public synchronized void askAfterWash(LaundryTrigger trigger, double baselineHumidity, LocalDateTime washFinishedAt) {
+        boolean askedForThisWash = repository.findFirstByOrderByAskedAtDesc()
+                .map(LaundryDryingSession::getAskedAt)
+                .filter(askedAt -> askedAt != null && !askedAt.isBefore(washFinishedAt))
+                .isPresent();
+        if (askedForThisWash) {
+            return;
+        }
+        ask(trigger, baselineHumidity);
+    }
+
     public synchronized void answerHung(boolean hung) {
         LaundryDryingSession session = openSession()
                 .filter(s -> s.getStatus() == LaundrySessionStatus.ASKING)
