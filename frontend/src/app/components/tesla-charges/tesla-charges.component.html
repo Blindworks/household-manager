@@ -31,9 +31,16 @@
       @for (charge of charges; track charge.id) {
         <li>
           <button type="button" class="tesla-charges__row" [class.tesla-charges__row--selected]="charge.id === selectedId"
+                  [class.tesla-charges__row--running]="charge.id === currentId"
                   [attr.data-charge]="charge.id" (click)="toggle(charge)">
             <span class="tesla-charges__when">
-              <strong>{{ dayLabel(charge) }}</strong>
+              @if (charge.id === currentId) {
+                <strong class="tesla-charges__live">
+                  <span class="material-symbols-outlined" aria-hidden="true">bolt</span>Lädt gerade
+                </strong>
+              } @else {
+                <strong>{{ dayLabel(charge) }}</strong>
+              }
               <small>{{ timeLabel(charge) }}</small>
             </span>
             <span class="tesla-charges__where">
@@ -88,7 +95,10 @@
       }
     </section>
   }
-  @if (selected; as charge) {
+  @if (selected?.id === currentId) {
+    <p class="tesla-charges__hint">Läuft noch: Werte bis zur letzten Abfrage. Ladesäule und Preis gibt es nach dem Ende.</p>
+  }
+  @if (selected?.id !== currentId ? selected : null; as charge) {
     <section class="tesla-charges__price" aria-label="Preis der Ladesäule">
       @if (stationLoading) {
         <p class="tesla-charges__empty">Suche Ladesäule …</p>

@@ -1,4 +1,4 @@
-import { TeslaCharge, TeslaChargeDetail, TeslaChargeStation } from '../models/tesla-charges.model';
+import { CURRENT_CHARGE_ID, TeslaCharge, TeslaChargeDetail, TeslaChargeStation } from '../models/tesla-charges.model';
 
 /** Only formatting of recorded charging sessions (list and detail). */
 
@@ -29,6 +29,9 @@ export function chargeTimeLabel(charge: TeslaCharge): string {
   const start = new Date(charge.startedAt);
   const end = new Date(charge.endedAt);
   const time = (d: Date) => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  if (charge.id === CURRENT_CHARGE_ID) {
+    return `seit ${time(start)}`;
+  }
   const endLabel = start.toDateString() === end.toDateString() ? time(end)
     : `${end.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} ${time(end)}`;
   return `${time(start)}–${endLabel}`;

@@ -71,6 +71,26 @@ class TeslaChargeDetectorTest {
         assertThat(charge.fastCharger()).isTrue();
     }
 
+    @Test
+    void theRunningSessionIsVisibleUntilItEnds() {
+        feed("Stopped", true, 40, null, 0.0, 0);
+        assertThat(detector.running("VIN")).isEmpty();
+        feed("Charging", true, 45, 11.0, 3.0, 15);
+        feed("Charging", true, 52, 11.1, 7.5, 30);
+
+        TeslaDetectedCharge running = detector.running("vin").orElseThrow();
+        assertThat(running.startedAt()).isEqualTo(T0.plusSeconds(15 * 60));
+        assertThat(running.endedAt()).isEqualTo(T0.plusSeconds(30 * 60));
+        assertThat(running.start().batteryLevel()).isEqualTo(40);
+        assertThat(running.end().batteryLevel()).isEqualTo(52);
+        assertThat(running.energyAddedKwh()).isEqualTo(7.5);
+        assertThat(running.curve()).hasSize(2);
+        assertThat(detector.running("OTHER")).isEmpty();
+
+        feed("Complete", true, 60, null, 10.0, 45);
+        assertThat(detector.running("VIN")).isEmpty();
+    }
+
     private Optional<TeslaDetectedCharge> feed(String state, boolean plugged, int battery, Double power,
                                                 Double energy, int minutes) {
         return feed(state, plugged, battery, power, energy, minutes, null);

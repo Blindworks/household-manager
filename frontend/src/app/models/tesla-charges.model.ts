@@ -9,7 +9,15 @@ export interface TeslaCharges {
   /** Sum of {@link TeslaCharge.gridKwh}: energy from the grid / billed by the chargers. */
   totalGridKwh?: number;
   charges: TeslaCharge[];
+  /**
+   * Session running right now (id {@link CURRENT_CHARGE_ID}, endedAt = last charging poll); not in
+   * {@link charges} and not in the totals. Missing when the car is not charging.
+   */
+  current?: TeslaCharge;
 }
+
+/** Id of the running session; its details come from GET /v1/tesla/charges/current. */
+export const CURRENT_CHARGE_ID = 0;
 
 export interface TeslaCharge {
   id: number;

@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -127,6 +128,23 @@ class TeslaChargeServiceTest {
     void rejectsAPeriodOutOfRange() {
         assertThatThrownBy(() -> service.charges("VIN", 0)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.charges("VIN", 366)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void theRunningSessionIsAnUnsavedRowWithIdZero() {
+        service.onRefreshed(new TeslaVehicleRefreshedEvent(state("Charging", 60, 11.0, 5.0, 0), true));
+        service.onRefreshed(new TeslaVehicleRefreshedEvent(state("Charging", 70, 11.0, 12.0, 30), true));
+
+        TeslaCharge running = service.running("VIN").orElseThrow();
+        assertThat(running.getId()).isEqualTo(TeslaChargeService.CURRENT_ID);
+        assertThat(running.getStartBattery()).isEqualTo(60);
+        assertThat(running.getEndBattery()).isEqualTo(70);
+        assertThat(running.getEnergyAddedKwh()).isEqualTo(12.0);
+        assertThat(running.getCurve()).isNotBlank();
+        verify(repository, never()).save(any());
+
+        service.onRefreshed(new TeslaVehicleRefreshedEvent(state("Complete", 75, null, 15.0, 45), true));
+        assertThat(service.running("VIN")).isEmpty();
     }
 
     private static TeslaCharge row(long id, LocalDateTime start, double odometer, double energy) {

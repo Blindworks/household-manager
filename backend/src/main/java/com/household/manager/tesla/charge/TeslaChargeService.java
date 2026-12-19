@@ -41,6 +41,8 @@ public class TeslaChargeService {
 
     public static final int DEFAULT_DAYS = 30;
     public static final int MAX_DAYS = 365;
+    /** Id of the running session in answers (never a stored row). */
+    public static final long CURRENT_ID = 0;
     static final Duration RETENTION = Duration.ofDays(5 * 365);
     /** How far back the state history is replayed after a restart. */
     static final Duration REPLAY_WINDOW = Duration.ofHours(24);
@@ -154,9 +156,40 @@ public class TeslaChargeService {
     }
 
     private void store(TeslaDetectedCharge charge) {
+        repository.save(toEntity(charge));
+        log.info("Tesla charge recorded: {} kWh, {} → {}", charge.energyAddedKwh(), charge.startedAt(), charge.endedAt());
+    }
+
+    /**
+     * The session running right now as an unsaved row with id {@link #CURRENT_ID} (memory only, empty when the
+     * car is not charging). Replays the stored history first after a restart, so the real start is kept.
+     */
+    public Optional<TeslaCharge> running(String vin) {
+        if (vin == null) {
+            return Optional.empty();
+        }
+        Optional<TeslaDetectedCharge> running;
+        synchronized (detector) {
+            replayHistoryOnce(vin);
+            running = detector.running(vin);
+        }
+        return running.map(this::toEntity).map(c -> {
+            c.setId(CURRENT_ID);
+            return c;
+        });
+    }
+
+    /** The running session as list entry (id {@link #CURRENT_ID}), with the saved place. */
+    Optional<TeslaChargesResponse.Charge> runningCharge(String vin, TeslaPlaceMatcher places) {
+        return running(vin).map(c -> toDto(c,
+                repository.findFirstByVinAndStartedAtBeforeOrderByStartedAtDesc(vin, c.getStartedAt()).orElse(null))
+                .named(places));
+    }
+
+    private TeslaCharge toEntity(TeslaDetectedCharge charge) {
         TeslaChargePoint start = charge.start();
         TeslaChargePoint end = charge.end();
-        repository.save(TeslaCharge.builder()
+        return TeslaCharge.builder()
                 .vin(charge.vin())
                 .startedAt(local(charge.startedAt()))
                 .endedAt(local(charge.endedAt()))
@@ -176,15 +209,15 @@ public class TeslaChargeService {
                 .outsideTemp(start.outsideTemp() != null ? start.outsideTemp() : end.outsideTemp())
                 .polls(charge.polls())
                 .curve(curveJson(charge.curve()))
-                .build());
-        log.info("Tesla charge recorded: {} kWh, {} → {}", charge.energyAddedKwh(), charge.startedAt(), charge.endedAt());
+                .build();
     }
 
-    /** Like {@link #charges(String, int)}, with the saved place of each session. */
+    /** Like {@link #charges(String, int)}, with the saved place of each session and the running session. */
     public TeslaChargesResponse charges(String vin, int days, TeslaPlaceMatcher places) {
         TeslaChargesResponse r = charges(vin, days);
         return new TeslaChargesResponse(r.days(), r.count(), r.totalEnergyKwh(),
-                r.charges().stream().map(c -> c.named(places)).toList());
+                r.charges().stream().map(c -> c.named(places)).toList())
+                .withCurrent(runningCharge(vin, places).orElse(null));
     }
 
     /** Sessions that started within the last {@code days} days, newest first. */
