@@ -1,4 +1,6 @@
-import { TeslaCostBucket, TeslaCostForecast, TeslaCostKind } from '../models/tesla-cost.model';
+import {
+  TeslaCostBucket, TeslaCostForecast, TeslaCostKind, TeslaFuelPriceSource
+} from '../models/tesla-cost.model';
 
 /** The only formatting and options of the cost forecast card. */
 
@@ -84,4 +86,56 @@ export function missingPriceNote(forecast: TeslaCostForecast): string | null {
   }
   const kinds = forecast.buckets.filter(b => b.priceMissing).map(b => kindLabel(b.kind)).join(', ');
   return `Ohne Preis nicht mitgerechnet: ${kinds}. Preise unter Admin → Tesla eintragen.`;
+}
+
+/** "1,739 €/l" */
+export function formatFuelPrice(value: number | undefined): string {
+  return value === undefined ? 'kein Spritpreis' : `${value.toLocaleString('de-DE', {
+    minimumFractionDigits: 2, maximumFractionDigits: 3 })} €/l`;
+}
+
+/**
+ * Line describing the fuel price of the comparison: "E10 aktuell 1,739 €/l (Tankerkönig, 08:30, 12 Tankstellen)"
+ * or the manual price. Without any price it says where to set one up.
+ */
+export function fuelPriceLine(source: TeslaFuelPriceSource, price: number | undefined, at: string | undefined,
+                              stations: number | undefined): string {
+  if (price === undefined) {
+    return 'Kein Spritpreis: Tankerkönig-Schlüssel oder Spritpreis unter Admin → Tesla eintragen.';
+  }
+  if (source === 'MANUAL') {
+    return `Spritpreis ${formatFuelPrice(price)} (von Hand eingetragen, kein aktueller E10-Preis).`;
+  }
+  const details = ['Tankerkönig'];
+  if (at) {
+    details.push(formatQuoteTime(at));
+  }
+  if (stations !== undefined) {
+    details.push(`${stations} ${stations === 1 ? 'Tankstelle' : 'Tankstellen'}`);
+  }
+  return `E10 aktuell ${formatFuelPrice(price)} (${details.join(', ')}); vergangene Fahrten mit dem E10-Preis ihres Tages.`;
+}
+
+/** "6,5 l/100 km" plus a hint when it is only the default. */
+export function consumptionLine(car: string, litersPer100Km: number | undefined, isDefault: boolean): string {
+  if (litersPer100Km === undefined) {
+    return `${car}: kein Verbrauch hinterlegt.`;
+  }
+  const value = `${litersPer100Km.toLocaleString('de-DE', { maximumFractionDigits: 1 })} l/100 km`;
+  return isDefault
+    ? `${car}: ${value} (Annahme – echten Verbrauch unter Admin → Tesla eintragen).`
+    : `${car}: ${value}.`;
+}
+
+/** "08:30" today, else "18.12. 08:30". */
+function formatQuoteTime(iso: string): string {
+  const [date, time] = iso.split('T');
+  const hm = (time ?? '').slice(0, 5);
+  const today = new Date();
+  const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  if (date === todayIso) {
+    return hm;
+  }
+  const [, m, d] = date.split('-');
+  return `${d}.${m}. ${hm}`;
 }

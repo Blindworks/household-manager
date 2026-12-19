@@ -30,7 +30,52 @@ export interface TeslaCostForecast {
   otherPricePerKwh?: number;
   acLossPercent: number;
   dcLossPercent: number;
+  /** Comparison with the old combustion car at the current E10 price. */
+  comparison?: TeslaFuelComparison;
   buckets: TeslaCostBucket[];
+}
+
+/** Where the fuel price of the comparison comes from: live E10 near home or the manual price. */
+export type TeslaFuelPriceSource = 'E10_LIVE' | 'MANUAL';
+
+export interface TeslaFuelComparison {
+  car: string;
+  litersPer100Km?: number;
+  consumptionDefault: boolean;
+  fuelPricePerLiter?: number;
+  fuelPriceSource: TeslaFuelPriceSource;
+  fuelPriceAt?: string;
+  fuelStations?: number;
+  combustionCost?: number;
+  perMonth?: number;
+  perYear?: number;
+  perFiveYears?: number;
+  savingsPerMonth?: number;
+  savingsPerYear?: number;
+  savingsPerFiveYears?: number;
+}
+
+/** GET/PUT /v1/tesla/settings/fuel (ADMIN) */
+export interface TeslaFuelSettings {
+  carName: string;
+  tankerkoenigConfigured: boolean;
+  radiusKm: number;
+  minRadiusKm: number;
+  maxRadiusKm: number;
+  maxCarNameLength: number;
+  defaultConsumptionLPer100Km: number;
+  livePricePerLiter?: number;
+  liveMinPricePerLiter?: number;
+  liveStations?: number;
+  livePriceAt?: string;
+  refreshError?: string;
+}
+
+/** {@code tankerkoenigApiKey}: null = unchanged, '' = remove. */
+export interface TeslaFuelSettingsRequest {
+  carName: string | null;
+  tankerkoenigApiKey: string | null;
+  radiusKm: number | null;
 }
 
 /** GET/PUT /v1/tesla/settings/cost (ADMIN) */
@@ -104,8 +149,13 @@ export interface TeslaChargingCosts {
   group: TeslaChargingCostGroup;
   from: string;
   dataSince?: string;
+  comparisonCar: string;
   fuelPricePerLiter?: number;
   fuelConsumptionLPer100Km?: number;
+  consumptionDefault: boolean;
+  fuelPriceSource: TeslaFuelPriceSource;
+  fuelPriceAt?: string;
+  fuelStations?: number;
   acLossPercent: number;
   dcLossPercent: number;
   total: TeslaChargingCostSum;

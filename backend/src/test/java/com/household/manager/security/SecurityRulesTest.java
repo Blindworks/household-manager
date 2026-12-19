@@ -118,6 +118,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         com.household.manager.tesla.activity.TeslaActivityController.class,
         com.household.manager.tesla.battery.TeslaBatteryController.class,
         com.household.manager.tesla.cost.TeslaCostController.class,
+        com.household.manager.tesla.fuel.FuelComparisonController.class,
         com.household.manager.tesla.cost.TeslaChargeStationController.class,
         com.household.manager.tesla.place.TeslaPlaceController.class,
         com.household.manager.tesla.range.TeslaRealRangeController.class,
@@ -230,6 +231,10 @@ class SecurityRulesTest {
     private com.household.manager.tesla.cost.TeslaCostForecastService teslaCostForecastService;
     @MockitoBean
     private com.household.manager.tesla.cost.TeslaCostSettingsService teslaCostSettingsService;
+    @MockitoBean
+    private com.household.manager.tesla.fuel.FuelComparisonSettingsService fuelComparisonSettingsService;
+    @MockitoBean
+    private com.household.manager.tesla.fuel.FuelPriceService fuelPriceService;
     @MockitoBean
     private com.household.manager.tesla.cost.TeslaChargingCostService teslaChargingCostService;
     @MockitoBean
@@ -861,6 +866,27 @@ class SecurityRulesTest {
         mockMvc.perform(get("/v1/tesla/settings/cost")).andExpect(status().isOk());
         mockMvc.perform(put("/v1/tesla/settings/cost").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"homePricePerKwh\":0.3}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void teslaVergleichsautoIstFuerMemberVerboten() throws Exception {
+        mockMvc.perform(get("/v1/tesla/settings/fuel")).andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/tesla/settings/fuel").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"carName\":\"A-Klasse\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void teslaVergleichsautoIstFuerAdminErlaubt() throws Exception {
+        var values = new com.household.manager.tesla.fuel.FuelComparisonSettingsService.Values("A-Klasse", null, 5);
+        when(fuelComparisonSettingsService.current()).thenReturn(values);
+        when(fuelComparisonSettingsService.update("A-Klasse", null, null)).thenReturn(values);
+        mockMvc.perform(get("/v1/tesla/settings/fuel")).andExpect(status().isOk());
+        mockMvc.perform(put("/v1/tesla/settings/fuel").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"carName\":\"A-Klasse\"}"))
                 .andExpect(status().isOk());
     }
 

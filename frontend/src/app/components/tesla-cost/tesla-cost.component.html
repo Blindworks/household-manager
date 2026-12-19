@@ -40,6 +40,37 @@
       </div>
     </dl>
 
+    @if (forecast.comparison; as c) {
+      <h3 class="tesla-cost__subtitle">Im Vergleich: {{ c.car }} mit E10</h3>
+      @if (c.perMonth !== undefined) {
+        <dl class="tesla-consumption__stats">
+          <div>
+            <dt>{{ c.car }} pro Monat</dt>
+            <dd>{{ euro(c.perMonth) }}
+              <small>Ersparnis {{ euro(c.savingsPerMonth) }}</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Pro Jahr</dt>
+            <dd>{{ euro(c.perYear, 0) }}
+              <small>Ersparnis {{ euro(c.savingsPerYear, 0) }}</small>
+            </dd>
+          </div>
+          <div>
+            <dt>5 Jahre</dt>
+            <dd>{{ euro(c.perFiveYears, 0) }}
+              <small>Ersparnis {{ euro(c.savingsPerFiveYears, 0) }}</small>
+            </dd>
+          </div>
+        </dl>
+      }
+      <p class="tesla-consumption__small">{{ consumption(c.car, c.litersPer100Km, c.consumptionDefault) }}</p>
+      <p class="tesla-consumption__small">{{ fuelPrice(c.fuelPriceSource, c.fuelPricePerLiter, c.fuelPriceAt, c.fuelStations) }}</p>
+      @if (forecast.priceMissing && c.perMonth !== undefined) {
+        <p class="tesla-consumption__small">Ladungen ohne Preis fehlen in den Ladekosten – die Ersparnis ist dann zu hoch.</p>
+      }
+    }
+
     <ul class="tesla-cost__buckets">
       @for (b of forecast.buckets; track b.kind) {
         <li class="tesla-cost__bucket">

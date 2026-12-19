@@ -37,7 +37,43 @@ public final class TeslaCostForecastCalculator {
                          Double costPer100Km) {
     }
 
+    /**
+     * The comparison car over the same basis: what its fuel would have cost for the km driven in the window,
+     * scaled like the charging cost, and the savings (combustion − charging, both scaled). {@code null} values =
+     * no consumption or no fuel price, or no charging forecast for the savings.
+     */
+    public record Comparison(Double combustionCost, Double perMonth, Double perYear, Double perFiveYears,
+                             Double savingsPerMonth, Double savingsPerYear, Double savingsPerFiveYears) {
+    }
+
     private TeslaCostForecastCalculator() {
+    }
+
+    /** Combustion cost of the drives scaled to month, year and five years like {@link #calculate}. */
+    public static Comparison compare(List<TeslaChargingCostCalculator.Drive> drives,
+                                     TeslaChargingCostCalculator.Fuel fuel, double basisDays, Result charging) {
+        double combustion = 0;
+        for (TeslaChargingCostCalculator.Drive d : drives) {
+            if (!(d.distanceKm() > 0)) {
+                continue;
+            }
+            Double cost = TeslaChargingCostCalculator.combustionCost(d, fuel);
+            if (cost == null) {
+                return new Comparison(null, null, null, null, null, null, null);
+            }
+            combustion += cost;
+        }
+        if (fuel.litersPer100Km() == null || basisDays <= 0) {
+            return new Comparison(null, null, null, null, null, null, null);
+        }
+        double perDay = combustion / Math.max(1, basisDays);
+        double month = round(perDay * DAYS_PER_MONTH, 2);
+        double year = round(perDay * 365, 0);
+        double five = round(perDay * 365 * 5, 0);
+        return new Comparison(round(combustion, 2), month, year, five,
+                charging.perMonth() == null ? null : round(month - charging.perMonth(), 2),
+                charging.perYear() == null ? null : round(year - charging.perYear(), 0),
+                charging.perFiveYears() == null ? null : round(five - charging.perFiveYears(), 0));
     }
 
     public static Kind classify(Boolean atHome, Boolean fastCharger, Double latitude, Double longitude,

@@ -1,0 +1,42 @@
+<section class="tire-settings">
+  <h2>Vergleichsauto und E10-Preis</h2>
+  <p class="tire-settings__hint">
+    Kostenprognose und Ladekosten vergleichen mit diesem Auto. Der Spritpreis ist der aktuelle E10-Preis rund ums
+    Zuhause (Median der geöffneten Tankstellen, alle 30 Minuten von Tankerkönig, Daten unter CC BY 4.0). Den
+    kostenlosen Schlüssel gibt es auf creativecommons.tankerkoenig.de. Ohne Schlüssel gilt der Spritpreis von
+    unten. Den Verbrauch des Vergleichsautos trägst du unten bei „Verbrauch“ ein.
+  </p>
+  @if (settings) {
+    <form class="tire-settings__row" (ngSubmit)="save()">
+      <label class="tire-settings__field">
+        <span>Vergleichsauto</span>
+        <input type="text" name="carName" [maxlength]="settings.maxCarNameLength" [(ngModel)]="carName">
+      </label>
+      <label class="tire-settings__field">
+        <span>Tankerkönig-Schlüssel</span>
+        <input type="password" name="tankerkoenigApiKey" autocomplete="off"
+               [placeholder]="settings.tankerkoenigConfigured ? 'hinterlegt – leer = unverändert' : 'nicht hinterlegt'"
+               [(ngModel)]="apiKey">
+      </label>
+      <label class="tire-settings__field">
+        <span>Umkreis (km)</span>
+        <input type="number" name="radiusKm" step="1"
+               [min]="settings.minRadiusKm" [max]="settings.maxRadiusKm" [(ngModel)]="radiusKm">
+      </label>
+      <button type="submit" [disabled]="!canSave">Speichern</button>
+      @if (settings.tankerkoenigConfigured) {
+        <button type="button" class="ghost" [disabled]="busy()" (click)="removeKey()">Schlüssel entfernen</button>
+      }
+    </form>
+    @if (liveLine) {
+      <p class="tire-settings__hint tire-settings__hint--small">{{ liveLine }}</p>
+    }
+    <p class="tire-settings__hint tire-settings__hint--small">
+      Umkreis {{ settings.minRadiusKm }} bis {{ settings.maxRadiusKm }} km. Ohne eingetragenen Verbrauch rechnet der
+      Vergleich mit {{ settings.defaultConsumptionLPer100Km.toLocaleString('de-DE') }} l/100 km.
+    </p>
+  }
+  @if (message) {
+    <p class="tire-settings__message" [class.tire-settings__message--error]="messageIsError" role="status">{{ message }}</p>
+  }
+</section>

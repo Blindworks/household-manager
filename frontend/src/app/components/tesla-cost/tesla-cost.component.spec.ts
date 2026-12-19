@@ -41,6 +41,20 @@ describe('TeslaCostComponent', () => {
     expect(text).toContain('Ohne Preis nicht mitgerechnet: Supercharger');
   });
 
+  it('compares with the combustion car', () => {
+    create({ ...full, comparison: {
+      car: 'Mercedes A-Klasse', litersPer100Km: 6.5, consumptionDefault: false, fuelPricePerLiter: 1.739,
+      fuelPriceSource: 'E10_LIVE', fuelPriceAt: '2026-12-18T08:30:00', fuelStations: 12, combustionCost: 101.7,
+      perMonth: 254.25, perYear: 3051, perFiveYears: 15255, savingsPerMonth: 170.6, savingsPerYear: 2047,
+      savingsPerFiveYears: 10236 } });
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Im Vergleich: Mercedes A-Klasse mit E10');
+    expect(text).toContain('254,25');
+    expect(text).toContain('Ersparnis 170,60');
+    expect(text).toContain('Mercedes A-Klasse: 6,5 l/100 km.');
+    expect(text).toContain('E10 aktuell 1,739 €/l');
+  });
+
   it('reloads with the chosen range', () => {
     create(full);
     expect(service.getForecast).toHaveBeenCalledWith(30);

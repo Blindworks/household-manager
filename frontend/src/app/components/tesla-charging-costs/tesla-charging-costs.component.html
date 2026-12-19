@@ -40,7 +40,7 @@
         <dt>Ersparnis</dt>
         <dd class="tesla-charging-costs__savings">{{ euro(costs.total.savings) }}
           @if (costs.total.combustionCost !== undefined) {
-            <small>Verbrenner {{ euro(costs.total.combustionCost) }}</small>
+            <small>{{ costs.comparisonCar }} {{ euro(costs.total.combustionCost) }}</small>
           }
         </dd>
       </div>
