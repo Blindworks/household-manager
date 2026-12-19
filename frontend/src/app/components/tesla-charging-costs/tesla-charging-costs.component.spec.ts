@@ -24,8 +24,10 @@ describe('TeslaChargingCostsComponent', () => {
     combustionCost: 63, savings: 26.5, pricePerKwh: 0.384
   };
   const full: TeslaChargingCosts = {
-    group: 'MONTH', from: '2025-12-01', dataSince: '2026-11-02T10:00:00', fuelPricePerLiter: 1.8,
-    fuelConsumptionLPer100Km: 7, acLossPercent: 10, dcLossPercent: 12, total: sum,
+    group: 'MONTH', from: '2025-12-01', dataSince: '2026-11-02T10:00:00',
+    comparisonCar: 'Mercedes A-Klasse', fuelPricePerLiter: 1.739, fuelConsumptionLPer100Km: 7,
+    consumptionDefault: false, fuelPriceSource: 'E10_LIVE', fuelPriceAt: '2026-12-18T08:30:00', fuelStations: 12,
+    acLossPercent: 10, dcLossPercent: 12, total: sum,
     periods: [{ start: '2026-11-01', sum: { ...sum, sessions: 0, cost: 0, gridKwh: 0, distanceKm: 0 } },
       { start: '2026-12-01', sum: { ...sum, cost: 12.34 } }],
     places: [
@@ -47,6 +49,8 @@ describe('TeslaChargingCostsComponent', () => {
     expect(text).toContain('86 %');
     expect(text).toContain('Ohne Preis nicht mitgerechnet: Unterwegs (ohne Ort)');
     expect(text).toContain('Aufgezeichnet erst seit 02.11.2026');
+    expect(text).toContain('Mercedes A-Klasse 63,00');
+    expect(text).toContain('E10 aktuell 1,739 €/l (Tankerkönig, 18.12. 08:30, 12 Tankstellen)');
   });
 
   it('reloads with the chosen grouping', () => {
@@ -57,10 +61,15 @@ describe('TeslaChargingCostsComponent', () => {
     expect(service.getChargingCosts).toHaveBeenCalledWith('YEAR');
   });
 
-  it('asks for fuel values without a comparison', () => {
-    create({ ...full, fuelPricePerLiter: undefined, fuelConsumptionLPer100Km: undefined,
+  it('asks for a fuel price without a comparison', () => {
+    create({ ...full, fuelPricePerLiter: undefined, fuelPriceSource: 'MANUAL',
       total: { ...sum, combustionCost: undefined, savings: undefined } });
-    expect(fixture.nativeElement.textContent).toContain('Spritpreis und Verbrauch unter Admin → Tesla');
+    expect(fixture.nativeElement.textContent).toContain('Tankerkönig-Schlüssel oder Spritpreis unter Admin → Tesla');
+  });
+
+  it('marks an assumed consumption', () => {
+    create({ ...full, fuelConsumptionLPer100Km: 6.5, consumptionDefault: true });
+    expect(fixture.nativeElement.textContent).toContain('6,5 l/100 km (Annahme');
   });
 
   it('shows a hint without data', () => {

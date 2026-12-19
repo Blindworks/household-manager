@@ -5,6 +5,7 @@ import com.household.manager.model.entity.TeslaDrive;
 import com.household.manager.repository.TeslaChargeRepository;
 import com.household.manager.repository.TeslaDriveRepository;
 import com.household.manager.tesla.dto.TeslaChargingCostsResponse;
+import com.household.manager.tesla.fuel.FuelPriceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +20,7 @@ import java.util.stream.Stream;
 
 /**
  * Charging cost statistics of the Tesla (page /tesla): cost per week, month or year, where the car charges most
- * and the savings against a combustion car. Derived on read from the recorded charges and drives, no own table,
+ * and the savings against the comparison car (fuel price of each drive's day from {@link FuelPriceService}). Derived on read from the recorded charges and drives, no own table,
  * no Tesla request. Prices come from {@link TeslaChargePricing}, the rule from {@link TeslaChargingCostCalculator}.
  */
 @Service
@@ -31,6 +32,7 @@ public class TeslaChargingCostService {
     private final TeslaChargeRepository chargeRepository;
     private final TeslaDriveRepository driveRepository;
     private final TeslaChargePricing pricing;
+    private final FuelPriceService fuelPrices;
     private final Clock clock;
 
     public static int defaultPeriods(TeslaChargingCostCalculator.Group group) {
@@ -72,17 +74,21 @@ public class TeslaChargingCostService {
                         !Boolean.TRUE.equals(p.charge().getFastCharger()), p.charge().getEnergyAddedKwh(),
                         p.pricePerKwh()))
                 .toList();
+        FuelPriceService.Comparison comparison = fuelPrices.comparison(windowStart, today);
         List<TeslaChargingCostCalculator.Drive> driveList = drives.stream()
                 .filter(d -> d.getDistanceKm() != null)
-                .map(d -> new TeslaChargingCostCalculator.Drive(d.getStartedAt().toLocalDate(), d.getDistanceKm()))
+                .map(d -> new TeslaChargingCostCalculator.Drive(d.getStartedAt().toLocalDate(), d.getDistanceKm(),
+                        comparison.priceOn(d.getStartedAt().toLocalDate())))
                 .toList();
-        TeslaChargingCostCalculator.Fuel fuel = new TeslaChargingCostCalculator.Fuel(prices.fuelPricePerLiter(),
-                prices.fuelConsumptionLPer100Km());
+        TeslaChargingCostCalculator.Fuel fuel = new TeslaChargingCostCalculator.Fuel(comparison.pricePerLiter(),
+                comparison.litersPer100Km());
 
         TeslaChargingCostCalculator.Result r = TeslaChargingCostCalculator.calculate(sessions, driveList, group,
                 windowStart, today, prices.acLossPercent(), prices.dcLossPercent(), fuel);
         return new TeslaChargingCostsResponse(group.name(), windowStart, dataSince(vin),
-                prices.fuelPricePerLiter(), prices.fuelConsumptionLPer100Km(), prices.acLossPercent(),
+                comparison.carName(), comparison.pricePerLiter(), comparison.litersPer100Km(),
+                comparison.consumptionDefault(), comparison.source() == null ? null : comparison.source().name(),
+                comparison.priceAt(), comparison.stations(), prices.acLossPercent(),
                 prices.dcLossPercent(),
                 toDto(r.total()),
                 r.periods().stream().map(p -> new TeslaChargingCostsResponse.Period(p.start(), toDto(p.sum()))).toList(),

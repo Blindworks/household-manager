@@ -3,7 +3,8 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import {
-  TeslaChargingCostGroup, TeslaChargingCosts, TeslaCostForecast, TeslaCostSettings, TeslaCostSettingsRequest
+  TeslaChargingCostGroup, TeslaChargingCosts, TeslaCostForecast, TeslaCostSettings, TeslaCostSettingsRequest,
+  TeslaFuelSettings, TeslaFuelSettingsRequest
 } from '../models/tesla-cost.model';
 
 /** Charging cost forecast of the Tesla, derived by the backend from recorded charges (never a Tesla request). */
@@ -28,6 +29,14 @@ export class TeslaCostService {
 
   saveSettings(request: TeslaCostSettingsRequest): Observable<TeslaCostSettings> {
     return this.http.put<TeslaCostSettings>(`${this.baseUrl}/settings/cost`, request).pipe(catchError(toError));
+  }
+
+  getFuelSettings(): Observable<TeslaFuelSettings> {
+    return this.http.get<TeslaFuelSettings>(`${this.baseUrl}/settings/fuel`).pipe(catchError(toError));
+  }
+
+  saveFuelSettings(request: TeslaFuelSettingsRequest): Observable<TeslaFuelSettings> {
+    return this.http.put<TeslaFuelSettings>(`${this.baseUrl}/settings/fuel`, request).pipe(catchError(toError));
   }
 }
 

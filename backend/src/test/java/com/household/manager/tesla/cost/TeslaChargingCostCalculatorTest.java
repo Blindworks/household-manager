@@ -53,6 +53,24 @@ class TeslaChargingCostCalculatorTest {
     }
 
     @Test
+    void combustionUsesThePriceOfEachDriveDay() {
+        LocalDate from = TeslaChargingCostCalculator.windowStart(TODAY, Group.MONTH, 1);
+        var r = TeslaChargingCostCalculator.calculate(List.of(),
+                List.of(new Drive(LocalDate.of(2026, 12, 1), 100, 1.70), new Drive(LocalDate.of(2026, 12, 1), 100)),
+                Group.MONTH, from, TODAY, 10, 0, new Fuel(1.80, 6.5));
+        // 100 km × 6.5 l × 1.70 € = 11.05 € plus 100 km × 6.5 l × 1.80 € (current price) = 11.70 €
+        assertThat(r.total().combustionCost()).isEqualTo(22.75);
+    }
+
+    @Test
+    void noCombustionCostWhenADriveHasNoPrice() {
+        LocalDate from = TeslaChargingCostCalculator.windowStart(TODAY, Group.MONTH, 1);
+        var r = TeslaChargingCostCalculator.calculate(List.of(), List.of(new Drive(TODAY, 100)),
+                Group.MONTH, from, TODAY, 10, 0, new Fuel(null, 6.5));
+        assertThat(r.total().combustionCost()).isNull();
+    }
+
+    @Test
     void dcSessionsAddTheChargerLoss() {
         // the car reports 23.9 kWh added, the DC charger billed about 27 kWh
         assertThat(TeslaChargingCostCalculator.gridKwh(23.9, false, 10, 13)).isCloseTo(27.0, within(0.01));

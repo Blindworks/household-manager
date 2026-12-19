@@ -5,8 +5,8 @@
     Versorgerpreisen. Supercharger werden am Standort erkannt (DC-Ladung an einem bekannten Supercharger), alles
     andere unterwegs zählt als „Unterwegs“. Hat ein Ladesäulen-Favorit einen Direktpreis (Seite Ladesäulen),
     gilt dieser für Ladungen dort statt des Preises der Art. Die Ladeverluste werden bei AC-Ladungen auf die geladene Energie
-    aufgeschlagen. Mit Spritpreis und Verbrauch eines vergleichbaren Verbrenners zeigt die Karte „Ladekosten“ die
-    Ersparnis. Leer lassen = nicht gesetzt.
+    aufgeschlagen. Verbrauch des Vergleichsautos (unten bei „Vergleichsauto“ benannt) und
+    ein Spritpreis für die Zeit ohne aktuellen E10-Preis ergeben die Ersparnis. Leer lassen = nicht gesetzt.
   </p>
   @if (settings) {
     <form class="tire-settings__row" (ngSubmit)="save()">
@@ -36,12 +36,12 @@
                [min]="settings.minLossPercent" [max]="settings.maxLossPercent" [(ngModel)]="dcLoss">
       </label>
       <label class="tire-settings__field">
-        <span>Verbrenner: Sprit (€/l)</span>
+        <span>Spritpreis ohne E10-Abruf (€/l)</span>
         <input type="number" name="fuelPricePerLiter" step="0.01"
                [min]="settings.minFuelPrice" [max]="settings.maxFuelPrice" [(ngModel)]="fuelPrice">
       </label>
       <label class="tire-settings__field">
-        <span>Verbrenner: Verbrauch (l/100 km)</span>
+        <span>Vergleichsauto: Verbrauch (l/100 km)</span>
         <input type="number" name="fuelConsumptionLPer100Km" step="0.1"
                [min]="settings.minFuelConsumption" [max]="settings.maxFuelConsumption" [(ngModel)]="fuelConsumption">
       </label>

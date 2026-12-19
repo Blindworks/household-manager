@@ -1,7 +1,7 @@
 import {
   TeslaChargingCostGroup, TeslaChargingCostPeriod, TeslaChargingCostPlace, TeslaChargingCosts
 } from '../models/tesla-cost.model';
-import { formatEuro, formatKwh, formatPrice, kindLabel } from './tesla-cost.util';
+import { consumptionLine, formatEuro, formatKwh, formatPrice, fuelPriceLine, kindLabel } from './tesla-cost.util';
 
 /** The only formatting and options of the charging cost card. */
 
@@ -79,12 +79,8 @@ export function chargingCostHint(costs: TeslaChargingCosts): string | null {
 /** Notes below the values: missing fuel comparison, missing prices, recording start. */
 export function chargingCostNotes(costs: TeslaChargingCosts): string[] {
   const notes: string[] = [];
-  if (costs.fuelPricePerLiter === undefined || costs.fuelConsumptionLPer100Km === undefined) {
-    notes.push('Für den Vergleich mit einem Verbrenner Spritpreis und Verbrauch unter Admin → Tesla eintragen.');
-  } else {
-    notes.push(`Verbrenner: ${costs.fuelConsumptionLPer100Km.toLocaleString('de-DE')} l/100 km zu `
-      + `${costs.fuelPricePerLiter.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €/l.`);
-  }
+  notes.push(consumptionLine(costs.comparisonCar, costs.fuelConsumptionLPer100Km, costs.consumptionDefault));
+  notes.push(fuelPriceLine(costs.fuelPriceSource, costs.fuelPricePerLiter, costs.fuelPriceAt, costs.fuelStations));
   if (costs.total.priceMissing) {
     const places = costs.places.filter(p => p.priceMissing).map(p => p.name).join(', ');
     notes.push(`Ohne Preis nicht mitgerechnet: ${places}. Preis im Reiter „Ladevorgänge“ `
@@ -109,7 +105,7 @@ export function chargingCostChart(costs: TeslaChargingCosts, textColor: string):
   }];
   if (costs.total.combustionCost !== undefined) {
     series.push({
-      name: 'Verbrenner',
+      name: costs.comparisonCar,
       type: 'bar',
       color: '#ffb366',
       data: costs.periods.map(p => p.sum.combustionCost ?? null),

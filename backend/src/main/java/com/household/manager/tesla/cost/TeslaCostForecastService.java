@@ -5,6 +5,7 @@ import com.household.manager.model.entity.TeslaDrive;
 import com.household.manager.repository.TeslaChargeRepository;
 import com.household.manager.repository.TeslaDriveRepository;
 import com.household.manager.tesla.dto.TeslaCostForecastResponse;
+import com.household.manager.tesla.fuel.FuelPriceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +34,7 @@ public class TeslaCostForecastService {
     private final TeslaChargeRepository chargeRepository;
     private final TeslaDriveRepository driveRepository;
     private final TeslaChargePricing pricing;
+    private final FuelPriceService fuelPrices;
     private final Clock clock;
 
     public TeslaCostForecastResponse forecast(String vin, int days) {
@@ -66,6 +68,14 @@ public class TeslaCostForecastService {
 
         TeslaCostForecastCalculator.Result r = TeslaCostForecastCalculator.calculate(sessions,
                 prices.acLossPercent(), prices.dcLossPercent(), basisDays, distance);
+        FuelPriceService.Comparison fuel = fuelPrices.comparison(windowStart.toLocalDate(), LocalDate.now(clock));
+        List<TeslaChargingCostCalculator.Drive> fuelDrives = drives.stream()
+                .filter(d -> d.getDistanceKm() != null && d.getStartedAt() != null)
+                .map(d -> new TeslaChargingCostCalculator.Drive(d.getStartedAt().toLocalDate(), d.getDistanceKm(),
+                        fuel.priceOn(d.getStartedAt().toLocalDate())))
+                .toList();
+        TeslaCostForecastCalculator.Comparison c = TeslaCostForecastCalculator.compare(fuelDrives,
+                new TeslaChargingCostCalculator.Fuel(fuel.pricePerLiter(), fuel.litersPer100Km()), basisDays, r);
         Double homePriceNow = pricer.homePriceNow(LocalDate.now(clock));
         return new TeslaCostForecastResponse(days, Math.round(basisDays * 10) / 10.0, dataSince,
                 r.sessions(), r.energyAddedKwh(), r.gridKwh(), r.cost(), r.priceMissing(),
@@ -73,6 +83,10 @@ public class TeslaCostForecastService {
                 homePriceNow, prices.homePricePerKwh() != null ? "SETTING" : homePriceNow != null ? "UTILITY" : null,
                 prices.superchargerPricePerKwh(), prices.otherPricePerKwh(), prices.acLossPercent(),
                 prices.dcLossPercent(),
+                new TeslaCostForecastResponse.Comparison(fuel.carName(), fuel.litersPer100Km(), fuel.consumptionDefault(),
+                        fuel.pricePerLiter(), fuel.source() == null ? null : fuel.source().name(), fuel.priceAt(),
+                        fuel.stations(), c.combustionCost(), c.perMonth(), c.perYear(), c.perFiveYears(),
+                        c.savingsPerMonth(), c.savingsPerYear(), c.savingsPerFiveYears()),
                 r.buckets().stream().map(b -> new TeslaCostForecastResponse.Bucket(b.kind().name(), b.sessions(),
                         b.energyAddedKwh(), b.gridKwh(), b.cost(), b.priceMissing())).toList());
     }

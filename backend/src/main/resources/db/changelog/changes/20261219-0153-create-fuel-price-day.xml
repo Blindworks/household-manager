@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261219-0153-create-fuel-price-day" author="claude">
+        <comment>Daily E10 price near home (Tankerkoenig) for the combustion comparison of the Tesla costs. One DDL (MariaDB autocommit).</comment>
+        <createTable tableName="fuel_price_day">
+            <column name="price_date" type="DATE">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="avg_price" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="min_price" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="samples" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="stations" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="fuel_price_day"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

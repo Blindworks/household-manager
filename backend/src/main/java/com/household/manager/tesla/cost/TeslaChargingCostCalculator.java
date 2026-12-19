@@ -12,7 +12,8 @@ import java.util.Map;
 /**
  * The only rule of the charging cost statistics (pure functions): cost, energy and distance per week, month or
  * year, the places charged at most and the savings against a combustion car. Grid energy and AC loss follow
- * {@link TeslaCostForecastCalculator}. A period's combustion cost = km driven × l/100 km × fuel price; savings =
+ * {@link TeslaCostForecastCalculator}. A period's combustion cost = Σ km driven × l/100 km × fuel price of the drive's
+ * day (E10 average of that day, else the fallback price of {@link Fuel}); savings =
  * combustion cost − charging cost. Sessions without a price add energy but no cost and flag the period; the
  * savings of such a period are therefore too high, the flag says so.
  */
@@ -31,15 +32,31 @@ public final class TeslaChargingCostCalculator {
                          Double pricePerKwh) {
     }
 
-    public record Drive(LocalDate day, double distanceKm) {
+    /** One drive; {@code fuelPricePerLiter} is the fuel price of its day, {@code null} = use {@link Fuel}. */
+    public record Drive(LocalDate day, double distanceKm, Double fuelPricePerLiter) {
+
+        public Drive(LocalDate day, double distanceKm) {
+            this(day, distanceKm, null);
+        }
     }
 
-    /** Fuel price in €/l and consumption in l/100 km; both {@code null} = no comparison. */
+    /**
+     * Fallback fuel price in €/l (for drives without a price of their own) and consumption in l/100 km of the
+     * comparison car; without consumption there is no comparison.
+     */
     public record Fuel(Double pricePerLiter, Double litersPer100Km) {
 
-        boolean known() {
-            return pricePerLiter != null && litersPer100Km != null;
+        /** Price for a drive, {@code null} = unknown. */
+        Double priceFor(Drive drive) {
+            return drive.fuelPricePerLiter() != null ? drive.fuelPricePerLiter() : pricePerLiter;
         }
+    }
+
+    /** Combustion cost of one drive, {@code null} without consumption or price. */
+    public static Double combustionCost(Drive drive, Fuel fuel) {
+        Double price = fuel.priceFor(drive);
+        return fuel.litersPer100Km() == null || price == null ? null
+                : drive.distanceKm() * fuel.litersPer100Km() / 100 * price;
     }
 
     public record Sum(int sessions, double energyAddedKwh, double gridKwh, double cost, boolean priceMissing,
@@ -121,8 +138,9 @@ public final class TeslaChargingCostCalculator {
             if (!(d.distanceKm() > 0) || d.day().isBefore(windowStart) || d.day().isAfter(today)) {
                 continue;
             }
-            periods.get(periodStart(d.day(), group)).distanceKm += d.distanceKm();
-            total.distanceKm += d.distanceKm();
+            Double combustion = combustionCost(d, fuel);
+            periods.get(periodStart(d.day(), group)).addDrive(d, combustion);
+            total.addDrive(d, combustion);
         }
 
         List<Period> periodList = new ArrayList<>();
@@ -159,6 +177,17 @@ public final class TeslaChargingCostCalculator {
         double cost;
         boolean missing;
         double distanceKm;
+        double combustion;
+        boolean combustionMissing;
+
+        void addDrive(Drive d, Double combustionCost) {
+            distanceKm += d.distanceKm();
+            if (combustionCost == null) {
+                combustionMissing = true;
+            } else {
+                combustion += combustionCost;
+            }
+        }
 
         void addCharge(Charge c, double gridKwh) {
             sessions++;
@@ -173,8 +202,9 @@ public final class TeslaChargingCostCalculator {
         }
 
         Sum toSum(Fuel fuel) {
-            Double combustion = fuel.known()
-                    ? round(distanceKm * fuel.litersPer100Km() / 100 * fuel.pricePerLiter(), 2) : null;
+            boolean comparable = fuel.litersPer100Km() != null && !combustionMissing
+                    && (distanceKm > 0 || fuel.pricePerLiter() != null);
+            Double combustion = comparable ? round(this.combustion, 2) : null;
             double roundedCost = round(cost, 2);
             return new Sum(sessions, round(added, 1), round(grid, 1), roundedCost, missing, round(distanceKm, 1),
                     combustion, combustion == null ? null : round(combustion - roundedCost, 2),

@@ -4,7 +4,8 @@ import { BehaviorSubject, EMPTY, catchError, combineLatest, interval, startWith,
 import { TeslaCostService } from '../../services/tesla-cost.service';
 import { TeslaCostForecast } from '../../models/tesla-cost.model';
 import {
-  COST_RANGES, CostRange, basisNote, bucketPrice, costHint, formatEuro, formatKm, formatKwh, kindLabel, missingPriceNote
+  COST_RANGES, CostRange, basisNote, bucketPrice, consumptionLine, costHint, formatEuro, formatKm, formatKwh,
+  fuelPriceLine, kindLabel, missingPriceNote
 } from '../../shared/tesla-cost.util';
 
 /**
@@ -31,6 +32,8 @@ export class TeslaCostComponent implements OnInit {
   readonly km = formatKm;
   readonly kind = kindLabel;
   readonly price = bucketPrice;
+  readonly consumption = consumptionLine;
+  readonly fuelPrice = fuelPriceLine;
 
   forecast: TeslaCostForecast | null = null;
   error: string | null = null;
