@@ -366,7 +366,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   /**
    * Hinweise des Intelligence Hub; Komposition und Reihenfolge baut
-   * {@link rebuildInsights}. Leer = keine Hinweise, der Hub zeigt eine Ruhemeldung.
+   * {@link rebuildInsights}. Empty = no hints, the hub list stays empty.
    */
   insights: HubInsight[] = [];
 

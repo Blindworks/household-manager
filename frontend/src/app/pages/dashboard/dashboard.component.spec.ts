@@ -450,13 +450,13 @@ describe('DashboardComponent (Muellabfuhr-Meldung im Intelligence Hub)', () => {
     discardPeriodicTasks();
   }));
 
-  it('zeigt ohne anstehende Termine die Ruhemeldung', fakeAsync(() => {
+  it('zeigt ohne anstehende Termine keine Karte', fakeAsync(() => {
     wasteServiceSpy.getUpcoming.and.returnValue(of([]));
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
 
     expect(insightTexts(fixture).join(' ')).not.toContain('Müllabfuhr');
-    expect(insightTexts(fixture)[0]).toContain('Alles ruhig');
+    expect(insightTexts(fixture).length).toBe(0);
 
     discardPeriodicTasks();
   }));
@@ -467,7 +467,7 @@ describe('DashboardComponent (Muellabfuhr-Meldung im Intelligence Hub)', () => {
     fixture.detectChanges();
 
     expect(insightTexts(fixture).join(' ')).not.toContain('Müllabfuhr');
-    expect(insightTexts(fixture)[0]).toContain('Alles ruhig');
+    expect(insightTexts(fixture).length).toBe(0);
 
     discardPeriodicTasks();
   }));
@@ -633,17 +633,16 @@ describe('DashboardComponent (Kalender-Termine im Intelligence Hub)', () => {
     fixture.detectChanges();
 
     expect(insightTexts(fixture).join(' ')).not.toContain('Zahnarzt');
-    expect(insightTexts(fixture)[0]).toContain('Alles ruhig');
+    expect(insightTexts(fixture).length).toBe(0);
 
     discardPeriodicTasks();
   }));
 
-  it('zeigt ohne anstehende Termine die Ruhemeldung', fakeAsync(() => {
+  it('zeigt ohne anstehende Termine keine Karte', fakeAsync(() => {
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
 
-    expect(insightTexts(fixture)[0]).toContain('Alles ruhig');
-    expect(insightTexts(fixture).length).toBe(1);
+    expect(insightTexts(fixture).length).toBe(0);
 
     discardPeriodicTasks();
   }));
@@ -664,7 +663,7 @@ describe('DashboardComponent (Kalender-Termine im Intelligence Hub)', () => {
     it('laedt die Hub-Quellen sofort neu, ohne auf den Takt zu warten', fakeAsync(() => {
       const fixture = TestBed.createComponent(DashboardComponent);
       fixture.detectChanges();
-      expect(insightTexts(fixture)[0]).toContain('Alles ruhig');
+      expect(insightTexts(fixture).length).toBe(0);
 
       calendarServiceSpy.getUpcoming.calls.reset();
       wasteServiceSpy.getUpcoming.calls.reset();
@@ -2751,13 +2750,9 @@ describe('DashboardComponent (Fertige Maschinen im Intelligence Hub)', () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
 
-    const texts = insightCards(fixture).map(card => card.textContent ?? '').join(' ');
-    expect(texts).not.toContain('Waschmaschine');
-    // Positiv pruefen, dass der Hub ueberhaupt gerendert hat — sonst waere der
-    // obige "not.toContain" auch bei einem gar nicht dargestellten Hub gruen.
-    const cards = insightCards(fixture);
-    expect(cards.length).toBe(1);
-    expect(cards[0].textContent ?? '').toContain('Alles ruhig');
+    // The hub list must be rendered, otherwise "no cards" would also pass for a missing hub.
+    expect((fixture.nativeElement as HTMLElement).querySelector('.lumina__hub-list')).not.toBeNull();
+    expect(insightCards(fixture).length).toBe(0);
 
     discardPeriodicTasks();
   }));
@@ -2851,17 +2846,6 @@ describe('DashboardComponent (Fertige Maschinen im Intelligence Hub)', () => {
 
     const texts = insightCards(fixture).map(card => card.textContent ?? '').join(' ');
     expect(texts).toContain('Waschmaschine fertig');
-
-    discardPeriodicTasks();
-  }));
-
-  it('macht Karten ohne dismissEntityId nicht antippbar', fakeAsync(() => {
-    entitiesReturning([]);
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-
-    // Ohne Hinweise steht im Hub die Ruhemeldung "Alles ruhig" — sie darf kein Button sein.
-    expect(insightCards(fixture)[0].getAttribute('role')).toBeNull();
 
     discardPeriodicTasks();
   }));
