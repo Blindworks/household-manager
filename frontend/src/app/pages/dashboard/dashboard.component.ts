@@ -65,6 +65,9 @@ import { AgentService } from '../../services/agent.service';
 import { AgentSummary } from '../../models/agent.model';
 import { buildAgentInsight } from '../../shared/agent-insight.util';
 import { GroceryService } from '../../services/grocery.service';
+import { TeslaService } from '../../services/tesla.service';
+import { TeslaStatus } from '../../models/tesla.model';
+import { buildTeslaChargingInsight } from '../../shared/tesla-charging-insight.util';
 import { BlaulichtService } from '../../services/blaulicht.service';
 import { BlaulichtBriefing } from '../../models/blaulicht.model';
 import { buildBlaulichtInsight } from '../../shared/blaulicht-view.util';
@@ -163,6 +166,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly presenceService = inject(PresenceService);
   private readonly agentService = inject(AgentService);
   private readonly groceryService = inject(GroceryService);
+  private readonly teslaService = inject(TeslaService);
   private readonly blaulichtService = inject(BlaulichtService);
   private readonly authService = inject(AuthService);
 
@@ -209,6 +213,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private agentSubscription?: Subscription;
   private blaulichtSubscription?: Subscription;
   private grocerySubscription?: Subscription;
+  private teslaChargingSubscription?: Subscription;
 
   /** Umfang des SVG-Rings (r = 40 -> 2*pi*40). */
   private static readonly RING_CIRCUMFERENCE = 251.2;
@@ -268,6 +273,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private static readonly BLAULICHT_REFRESH_MS = 300_000;
   /** Supermarkt-Schnaeppchen: die Daten aendern sich nur nach dem naechtlichen Lauf. */
   private static readonly GROCERY_REFRESH_MS = 600_000;
+  /** Reads the backend's last Tesla state (no request to the car). */
+  private static readonly TESLA_CHARGING_REFRESH_MS = 60_000;
 
   /** Aktuelle Uhrzeit als Date, sekuendlich aktualisiert. */
   now = new Date();
@@ -375,6 +382,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   blaulichtBriefing: BlaulichtBriefing | null = null;
   blaulichtDialogOpen = false;
   groceryInsight: HubInsight | null = null;
+  /** Tesla charging or finished charging; null otherwise. */
+  private teslaChargingInsight: HubInsight | null = null;
   /** Schnaeppchen der Hub-Karte; der Dialog zeigt genau diese Liste (auch nach einem Refresh). */
   groceryItems: GrocerySummaryItem[] = [];
   /** Davon auf diesem Geraet ausgeblendete, noch laufende Angebote. */
@@ -539,6 +548,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.startAgentRefresh();
     this.startBlaulichtRefresh();
     this.startGroceryRefresh();
+    this.startTeslaChargingRefresh();
   }
 
   ngOnDestroy(): void {
@@ -571,6 +581,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.agentSubscription?.unsubscribe();
     this.blaulichtSubscription?.unsubscribe();
     this.grocerySubscription?.unsubscribe();
+    this.teslaChargingSubscription?.unsubscribe();
     this.rebootPollSubscription?.unsubscribe();
     this.hubReloadSubscription?.unsubscribe();
     this.clearNukiCollapseTimer();
@@ -2109,6 +2120,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.insights = [
       ...this.doorInsights,
       ...this.applianceInsights,
+      ...(this.teslaChargingInsight ? [this.teslaChargingInsight] : []),
       ...this.accountLoginInsights,
       ...(this.laundryInsight ? [this.laundryInsight] : []),
       ...(this.agentInsight ? [this.agentInsight] : []),
@@ -2512,6 +2524,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   /** Schnaeppchen-Karte: ein Fehler laesst die Karte weg (nie eine veraltete Zahl behaupten). */
+  /**
+   * Tesla charging card in the hub. A failed read keeps the last card (the backend holds
+   * the car's state; unconfigured Tesla simply yields no card).
+   */
+  private startTeslaChargingRefresh(): void {
+    this.teslaChargingSubscription = interval(DashboardComponent.TESLA_CHARGING_REFRESH_MS)
+      .pipe(
+        startWith(0),
+        switchMap(() => this.teslaService.getStatus()
+          .pipe(catchError(() => of<TeslaStatus | null>(null))))
+      )
+      .subscribe(status => {
+        if (status) {
+          this.teslaChargingInsight = buildTeslaChargingInsight(status, new Date());
+          this.rebuildInsights();
+        }
+      });
+  }
+
   private startGroceryRefresh(): void {
     this.grocerySubscription = interval(DashboardComponent.GROCERY_REFRESH_MS)
       .pipe(
