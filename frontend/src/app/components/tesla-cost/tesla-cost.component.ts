@@ -5,7 +5,7 @@ import { TeslaCostService } from '../../services/tesla-cost.service';
 import { TeslaCostForecast } from '../../models/tesla-cost.model';
 import {
   BucketShare, COMPARISON_PERIODS, COST_RANGES, ComparisonBars, ComparisonPeriod, CostRange, basisNote, bucketPrice,
-  bucketShares, comparisonBars, consumptionLine, costHint, formatEuro, formatKm, formatKwh, formatPercent,
+  bucketShares, comparisonBars, consumptionLine, drivenLine, costHint, formatEuro, formatKm, formatKwh, formatPercent,
   fuelPriceLine, missingPriceNote
 } from '../../shared/tesla-cost.util';
 
@@ -40,7 +40,7 @@ export class TeslaCostComponent implements OnInit {
   forecast: TeslaCostForecast | null = null;
   error: string | null = null;
   /** Period of the comparison bars, a view filter only. */
-  period: ComparisonPeriod = COMPARISON_PERIODS[1];
+  period: ComparisonPeriod = COMPARISON_PERIODS[0];
 
   get range(): CostRange {
     return this.range$.value;
@@ -52,6 +52,11 @@ export class TeslaCostComponent implements OnInit {
 
   get bars(): ComparisonBars | null {
     return this.forecast ? comparisonBars(this.forecast, this.period) : null;
+  }
+
+  /** Kilometres driven in the window, the basis of the "Gefahren" comparison. */
+  get driven(): string | null {
+    return this.forecast ? drivenLine(this.forecast) : null;
   }
 
   get shares(): BucketShare[] {

@@ -51,6 +51,12 @@
           </div>
         </div>
 
+        @if (period.key === 'DRIVEN' && driven) {
+          <p class="tesla-cost__driven">
+            <span class="material-symbols-outlined" aria-hidden="true">route</span>{{ driven }}
+          </p>
+        }
+
         @if (bars; as b) {
           <div class="tesla-cost__bars">
             <div class="tesla-cost__bar-row">

@@ -338,3 +338,17 @@ $other: var(--tertiary);
     grid-row: 2;
   }
 }
+
+.tesla-cost__driven {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  color: var(--on-surface);
+
+  .material-symbols-outlined {
+    font-size: 1.1rem;
+    color: var(--primary);
+  }
+}
