@@ -62,6 +62,32 @@
       <p class="tesla-charges__map-empty">Keine Position aufgezeichnet.</p>
     }
   </div>
+  @if (selected) {
+    <section class="tesla-charges__detail" aria-label="Details des Ladevorgangs">
+      @if (detailLoading) {
+        <p class="tesla-charges__empty">Lade Details …</p>
+      } @else if (detailError) {
+        <p class="tesla-charges__error">{{ detailError }}</p>
+      } @else if (detail) {
+        <dl class="tesla-charges__facts">
+          @for (fact of detailFacts; track fact.label) {
+            <div>
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            </div>
+          }
+        </dl>
+        @if (chartOptions) {
+          <div class="tesla-charges__chart" echarts [options]="chartOptions" [autoResize]="true"></div>
+        } @else {
+          <p class="tesla-charges__hint">Keine Ladekurve: während der Ladung wurde das Auto zu selten abgefragt.</p>
+        }
+        @if (selected.fastCharger === false && detail.efficiencyPercent == null) {
+          <p class="tesla-charges__hint">Wirkungsgrad nur bei dichter Abfrage (höchstens 20 min Abstand) berechenbar.</p>
+        }
+      }
+    </section>
+  }
   @if (selected; as charge) {
     <section class="tesla-charges__price" aria-label="Preis der Ladesäule">
       @if (stationLoading) {

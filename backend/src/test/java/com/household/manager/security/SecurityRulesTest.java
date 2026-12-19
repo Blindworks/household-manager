@@ -205,6 +205,8 @@ class SecurityRulesTest {
     @MockitoBean
     private com.household.manager.tesla.charge.TeslaChargeService teslaChargeService;
     @MockitoBean
+    private com.household.manager.tesla.charge.TeslaChargeDetailService teslaChargeDetailService;
+    @MockitoBean
     private com.household.manager.tesla.cost.TeslaChargeStationService teslaChargeStationService;
     @MockitoBean
     private com.household.manager.tesla.idle.TeslaIdleService teslaIdleService;
@@ -700,6 +702,12 @@ class SecurityRulesTest {
     @WithMockUser(roles = "KIOSK")
     void teslaLadevorgaengeSindFuerKioskLesbar() throws Exception {
         mockMvc.perform(get("/v1/tesla/charges")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void teslaLadedetailsSindFuerKioskLesbar() throws Exception {
+        mockMvc.perform(get("/v1/tesla/charges/1")).andExpect(status().isOk());
     }
 
     @Test

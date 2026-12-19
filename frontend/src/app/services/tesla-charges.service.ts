@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { TeslaChargeStation, TeslaCharges } from '../models/tesla-charges.model';
+import { TeslaChargeDetail, TeslaChargeStation, TeslaCharges } from '../models/tesla-charges.model';
 
 /** Recorded charging sessions of the Tesla. Reads only the backend's own history, never Tesla. */
 @Injectable({ providedIn: 'root' })
@@ -11,6 +11,12 @@ export class TeslaChargesService {
 
   getCharges(days: number): Observable<TeslaCharges> {
     return this.http.get<TeslaCharges>('/api/v1/tesla/charges', { params: { days } }).pipe(catchError(e => toError(e)));
+  }
+
+  /** Charging curve and derived values of one session. */
+  getDetail(chargeId: number): Observable<TeslaChargeDetail> {
+    return this.http.get<TeslaChargeDetail>(`/api/v1/tesla/charges/${chargeId}`)
+      .pipe(catchError(e => toError(e, 'Details konnten nicht geladen werden.')));
   }
 
   /** Station near the session: its charging favorite, else the nearest station of the charging source. */

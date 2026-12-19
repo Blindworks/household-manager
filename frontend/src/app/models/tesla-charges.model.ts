@@ -69,3 +69,37 @@ export interface TeslaChargeStation {
   priceNote?: string;
   kind: 'HOME' | 'SUPERCHARGER' | 'OTHER';
 }
+
+/**
+ * GET /v1/tesla/charges/{id} — charging curve and derived values of one session (own history, poll times).
+ * Efficiency, input energy, voltage, current and phases only for AC sessions with dense enough reads.
+ */
+export interface TeslaChargeDetail {
+  chargeId: number;
+  /** Energy added / duration, including taper and pauses */
+  averagePowerKw?: number;
+  /** Rated km added per hour */
+  rangePerHourKm?: number;
+  /** Energy taken from the charger over the covered part of the session */
+  measuredInputKwh?: number;
+  /** Energy reaching the battery per energy taken from the charger, in % */
+  efficiencyPercent?: number;
+  averageVoltage?: number;
+  averageCurrent?: number;
+  phases?: number;
+  insideTempStart?: number;
+  insideTempEnd?: number;
+  outsideTempStart?: number;
+  outsideTempEnd?: number;
+  samples: TeslaChargeSample[];
+}
+
+export interface TeslaChargeSample {
+  at: string;
+  batteryLevel?: number;
+  powerKw?: number;
+  energyAddedKwh?: number;
+  rangeKm?: number;
+  voltage?: number;
+  current?: number;
+}

@@ -1,28 +1,38 @@
 import { Component, DestroyRef, ElementRef, Input, OnInit, ViewChild, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
+import * as echarts from 'echarts/core';
+import { LineChart } from 'echarts/charts';
+import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
+import type { EChartsCoreOption } from 'echarts/core';
 import * as L from 'leaflet';
 import { teslaMarkerHtml } from '../../shared/tesla-map.util';
 import { TeslaChargesService } from '../../services/tesla-charges.service';
-import { TeslaCharge, TeslaChargeStation, TeslaCharges } from '../../models/tesla-charges.model';
+import { TeslaCharge, TeslaChargeDetail, TeslaChargeStation, TeslaCharges } from '../../models/tesla-charges.model';
 import {
-  chargeCostLabel, chargeDayLabel, chargeFacts, chargePlaceLabel, chargePriceSourceLabel, chargeSocLabel,
-  chargeStationLabel, chargeTimeLabel, formatKwh
+  ChargeDetailFact, chargeCostLabel, chargeDayLabel, chargeDetailChart, chargeDetailFacts, chargeFacts, chargePlaceLabel, chargePriceSourceLabel, chargeSocLabel,
+  chargeStationLabel, chargeTimeLabel, formatKwh, hasChargeChart
 } from '../../shared/tesla-charges.util';
 import { kindLabel } from '../../shared/tesla-cost.util';
 import { addDarkMapTiles } from '../../shared/dark-map-tiles.util';
+
+echarts.use([LineChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer]);
 
 /**
  * Recorded charging sessions of the Tesla (own history, never a Tesla request): period 7/30/90
  * days, totals, one row per session; tapping a row shows the place on a map. Reloads every
  * 5 minutes; a failed reload keeps the last list. The map container is always in the DOM.
  * The selected session shows its charging station; a price stored there (charging favorite) prices every
- * session at that station.
+ * session at that station, and the session's details (charging curve, average power, AC efficiency).
  */
 @Component({
   selector: 'app-tesla-charges',
   standalone: true,
   templateUrl: './tesla-charges.component.html',
-  styleUrls: ['./tesla-charges.component.scss']
+  styleUrls: ['./tesla-charges.component.scss'],
+  imports: [NgxEchartsDirective],
+  providers: [provideEchartsCore({ echarts })]
 })
 export class TeslaChargesComponent implements OnInit {
   static readonly REFRESH_MS = 5 * 60_000;
@@ -30,6 +40,7 @@ export class TeslaChargesComponent implements OnInit {
 
   private readonly service = inject(TeslaChargesService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private request: Subscription | null = null;
   private map?: L.Map;
   private layer?: L.LayerGroup;
@@ -65,6 +76,14 @@ export class TeslaChargesComponent implements OnInit {
   operatorInput = '';
   private stationRequest: Subscription | null = null;
 
+  detail: TeslaChargeDetail | null = null;
+  detailFacts: ChargeDetailFact[] = [];
+  detailLoading = false;
+  detailError: string | null = null;
+  /** Field instead of a method call in the template, otherwise ngx-echarts redraws on every change detection. */
+  chartOptions: EChartsCoreOption | null = null;
+  private detailRequest: Subscription | null = null;
+
   get charges(): TeslaCharge[] {
     return this.data?.charges ?? [];
   }
@@ -80,6 +99,7 @@ export class TeslaChargesComponent implements OnInit {
       clearInterval(timer);
       this.request?.unsubscribe();
       this.stationRequest?.unsubscribe();
+      this.detailRequest?.unsubscribe();
       this.map?.remove();
     });
   }
@@ -135,6 +155,7 @@ export class TeslaChargesComponent implements OnInit {
   private select(id: number | null): void {
     this.selectedId = id;
     this.loadStation(id);
+    this.loadDetail(id);
     setTimeout(() => this.renderPlace());
   }
 
@@ -156,6 +177,44 @@ export class TeslaChargesComponent implements OnInit {
         this.stationError = error.message;
       }
     });
+  }
+
+  private loadDetail(id: number | null): void {
+    this.detailRequest?.unsubscribe();
+    this.detail = null;
+    this.detailFacts = [];
+    this.chartOptions = null;
+    this.detailError = null;
+    this.detailLoading = id !== null;
+    if (id === null) {
+      return;
+    }
+    this.detailRequest = this.service.getDetail(id).subscribe({
+      next: detail => {
+        this.detailLoading = false;
+        this.applyDetail(detail);
+      },
+      error: (error: Error) => {
+        this.detailLoading = false;
+        this.detailError = error.message;
+      }
+    });
+  }
+
+  private applyDetail(detail: TeslaChargeDetail): void {
+    const charge = this.charges.find(c => c.id === detail.chargeId);
+    if (!charge || detail.chargeId !== this.selectedId) {
+      return;
+    }
+    this.detail = detail;
+    this.detailFacts = chargeDetailFacts(charge, detail);
+    this.chartOptions = hasChargeChart(detail)
+      ? chargeDetailChart(charge, detail, this.textColor()) as EChartsCoreOption : null;
+  }
+
+  private textColor(): string {
+    const value = getComputedStyle(this.host.nativeElement).getPropertyValue('--on-surface-variant').trim();
+    return value || '#6b7280';
   }
 
   private applyStation(station: TeslaChargeStation): void {

@@ -1,4 +1,4 @@
-import { TeslaCharge, TeslaChargeStation } from '../models/tesla-charges.model';
+import { TeslaCharge, TeslaChargeDetail, TeslaChargeStation } from '../models/tesla-charges.model';
 
 /** Only formatting of recorded charging sessions (list and detail). */
 
@@ -104,4 +104,95 @@ export function chargeStationLabel(station: TeslaChargeStation): string {
     parts.push(`${WHOLE.format(station.distanceMeters)} m`);
   }
   return parts.join(' · ');
+}
+
+export interface ChargeDetailFact {
+  label: string;
+  value: string;
+}
+
+function fromTo(from: number | undefined, to: number | undefined, unit: string): string | null {
+  if (from == null && to == null) {
+    return null;
+  }
+  const text = (v: number | undefined) => v == null ? '–' : ONE.format(v);
+  return `${text(from)} → ${text(to)} ${unit}`;
+}
+
+/** Everything known about one session as label/value pairs; unknown values are left out. */
+export function chargeDetailFacts(charge: TeslaCharge, detail: TeslaChargeDetail): ChargeDetailFact[] {
+  const facts: ChargeDetailFact[] = [];
+  const add = (label: string, value: string | null) => {
+    if (value != null) {
+      facts.push({ label, value });
+    }
+  };
+  add('Dauer', `ca. ${formatDuration(charge.durationMinutes)}`);
+  add('Akku', chargeSocLabel(charge));
+  add('Im Akku', charge.energyAddedKwh != null ? formatKwh(charge.energyAddedKwh) : null);
+  add('Ø Leistung', detail.averagePowerKw != null ? `${ONE.format(detail.averagePowerKw)} kW` : null);
+  add('Spitze', charge.maxPowerKw != null && charge.maxPowerKw > 0 ? `${ONE.format(charge.maxPowerKw)} kW` : null);
+  add('Ladetempo', detail.rangePerHourKm != null ? `+${WHOLE.format(detail.rangePerHourKm)} km/h` : null);
+  add('Reichweite', charge.rangeAddedKm != null && charge.rangeAddedKm > 0
+    ? `+${WHOLE.format(charge.rangeAddedKm)} km` : null);
+  add('Wirkungsgrad', detail.efficiencyPercent != null ? `ca. ${WHOLE.format(detail.efficiencyPercent)} %` : null);
+  add('Aus dem Netz', detail.measuredInputKwh != null && detail.efficiencyPercent != null
+    ? `ca. ${formatKwh(detail.measuredInputKwh)} (gemessener Teil)` : null);
+  add('Anschluss', acConnection(detail));
+  add('Ladelimit', charge.chargeLimit != null ? `${charge.chargeLimit} %` : null);
+  add('Innen', fromTo(detail.insideTempStart, detail.insideTempEnd, '°C'));
+  add('Außen', fromTo(detail.outsideTempStart, detail.outsideTempEnd, '°C')
+    ?? (charge.outsideTemp != null ? `${ONE.format(charge.outsideTemp)} °C` : null));
+  return facts;
+}
+
+/** "3 × 16 A · 230 V" for AC sessions. */
+function acConnection(detail: TeslaChargeDetail): string | null {
+  if (detail.averageCurrent == null || detail.averageVoltage == null) {
+    return null;
+  }
+  const phases = detail.phases != null ? `${detail.phases} × ` : '';
+  return `${phases}${detail.averageCurrent} A · ${detail.averageVoltage} V`;
+}
+
+/** True when the reads are enough for a chart (at least two with battery or power). */
+export function hasChargeChart(detail: TeslaChargeDetail): boolean {
+  return detail.samples.filter(s => s.batteryLevel != null || s.powerKw != null).length >= 2;
+}
+
+/** Charging power (left axis, steps) and battery (right axis) over the session, from the regular reads. */
+export function chargeDetailChart(charge: TeslaCharge, detail: TeslaChargeDetail,
+                                  textColor: string): Record<string, unknown> {
+  return {
+    animation: false,
+    grid: { left: 52, right: 44, top: 28, bottom: 28 },
+    legend: { top: 0, textStyle: { color: textColor } },
+    tooltip: { trigger: 'axis' },
+    xAxis: { type: 'time', min: charge.startedAt, max: charge.endedAt, axisLabel: { color: textColor } },
+    yAxis: [
+      {
+        type: 'value', min: 0,
+        axisLabel: { color: textColor, formatter: (v: number) => `${WHOLE.format(v)} kW` },
+        splitLine: { lineStyle: { opacity: 0.15 } }
+      },
+      {
+        type: 'value', min: 0, max: 100,
+        axisLabel: { color: textColor, formatter: (v: number) => `${v} %` },
+        splitLine: { show: false }
+      }
+    ],
+    series: [
+      {
+        name: 'Leistung', type: 'line', step: 'end', showSymbol: true, symbolSize: 5, color: '#3e6ae1',
+        areaStyle: { opacity: 0.15 },
+        tooltip: { valueFormatter: (v: number) => `${ONE.format(v)} kW` },
+        data: detail.samples.filter(s => s.powerKw != null).map(s => [s.at, s.powerKw])
+      },
+      {
+        name: 'Akku', type: 'line', yAxisIndex: 1, showSymbol: true, symbolSize: 5, color: '#2e7d32',
+        tooltip: { valueFormatter: (v: number) => `${v} %` },
+        data: detail.samples.filter(s => s.batteryLevel != null).map(s => [s.at, s.batteryLevel])
+      }
+    ]
+  };
 }

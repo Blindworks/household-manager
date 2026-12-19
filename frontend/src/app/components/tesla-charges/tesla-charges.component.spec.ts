@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { TeslaChargesComponent } from './tesla-charges.component';
 import { TeslaChargesService } from '../../services/tesla-charges.service';
@@ -9,8 +9,10 @@ describe('TeslaChargesComponent', () => {
   let service: jasmine.SpyObj<TeslaChargesService>;
 
   function create(data: TeslaCharges): void {
-    service = jasmine.createSpyObj<TeslaChargesService>('TeslaChargesService', ['getCharges', 'getStation', 'setPrice']);
+    service = jasmine.createSpyObj<TeslaChargesService>('TeslaChargesService', ['getCharges', 'getStation', 'setPrice', 'getDetail']);
     service.getCharges.and.returnValue(of(data));
+    service.getStation.and.returnValue(of({ chargeId: 0, found: false, favorite: false, kind: 'HOME' }));
+    service.getDetail.and.callFake(id => of({ chargeId: id, samples: [] }));
     TestBed.configureTestingModule({
       imports: [TeslaChargesComponent],
       providers: [{ provide: TeslaChargesService, useValue: service }]
@@ -119,4 +121,29 @@ describe('TeslaChargesComponent', () => {
     fixture.detectChanges();
     expect(host.querySelector('.tesla-charges__price')?.textContent).toContain('Admin → Tesla');
   });
+
+  it('shows the details of a tapped session', fakeAsync(() => {
+    create({
+      days: 30, count: 1, totalEnergyKwh: 20, charges: [{
+        id: 4, startedAt: '2026-12-18T18:00:00', endedAt: '2026-12-18T20:00:00', durationMinutes: 120,
+        atHome: true, startBattery: 40, endBattery: 70, energyAddedKwh: 20, fastCharger: false, polls: 9
+      }]
+    });
+    service.getDetail.and.returnValue(of({
+      chargeId: 4, averagePowerKw: 10, efficiencyPercent: 91, measuredInputKwh: 22.08, averageVoltage: 230,
+      averageCurrent: 16, phases: 3, samples: [
+        { at: '2026-12-18T18:00:00', batteryLevel: 40, powerKw: 11 },
+        { at: '2026-12-18T20:00:00', batteryLevel: 70, powerKw: 11 }
+      ]
+    }));
+    (fixture.nativeElement.querySelector('[data-charge="4"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    tick();
+    const detail = fixture.nativeElement.querySelector('.tesla-charges__detail')?.textContent ?? '';
+    expect(service.getDetail).toHaveBeenCalledWith(4);
+    expect(detail).toContain('ca. 91 %');
+    expect(detail).toContain('3 × 16 A · 230 V');
+    expect(detail).toContain('10,0 kW');
+    expect(fixture.componentInstance.chartOptions).not.toBeNull();
+  }));
 });
