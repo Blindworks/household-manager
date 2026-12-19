@@ -223,6 +223,18 @@ class TeslaVehicleServiceTest {
     }
 
     @Test
+    void fleetPollsFasterWhileFinishedAndPluggedIn() {
+        useFleet();
+        when(settings.current()).thenReturn(new TeslaSettings(null, null, 15, null, TeslaSource.FLEET));
+        when(fleet.fetchState(VIN)).thenReturn(snapshot(true).toBuilder().shiftState("P")
+                .chargingState("Complete").pluggedIn(true).build());
+
+        service.refresh();
+
+        assertThat(service.currentPollInterval()).isEqualTo(java.time.Duration.ofMinutes(5));
+    }
+
+    @Test
     void parkedCarKeepsRegularInterval() {
         useFleet();
         when(settings.current()).thenReturn(new TeslaSettings(null, null, 15, null, TeslaSource.FLEET));
