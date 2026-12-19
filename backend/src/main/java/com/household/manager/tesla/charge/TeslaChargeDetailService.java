@@ -40,8 +40,12 @@ public class TeslaChargeDetailService {
     private final Clock clock;
 
     public TeslaChargeDetailResponse detail(long id) {
-        TeslaCharge charge = chargeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Ladevorgang " + id + " nicht gefunden."));
+        return detail(chargeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Ladevorgang " + id + " nicht gefunden.")));
+    }
+
+    /** Details of a session row; also of the running session ({@code TeslaChargeService#running}), never saved. */
+    public TeslaChargeDetailResponse detail(TeslaCharge charge) {
         List<TeslaStatePoint> points = statePointRepository
                 .findByVinAndRecordedAtGreaterThanEqualAndRecordedAtLessThanEqualOrderByRecordedAtAscIdAsc(
                         charge.getVin(), charge.getStartedAt().minus(WINDOW_MARGIN),

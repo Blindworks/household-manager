@@ -282,3 +282,18 @@
 .tesla-charges__chart {
   height: 13rem;
 }
+
+.tesla-charges__row--running {
+  border-color: var(--primary, #3e6ae1);
+}
+
+.tesla-charges__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--primary, #3e6ae1);
+
+  .material-symbols-outlined {
+    font-size: 1.1rem;
+  }
+}

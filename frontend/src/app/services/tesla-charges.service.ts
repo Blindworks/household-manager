@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { TeslaChargeDetail, TeslaChargeStation, TeslaCharges } from '../models/tesla-charges.model';
+import { CURRENT_CHARGE_ID, TeslaChargeDetail, TeslaChargeStation, TeslaCharges } from '../models/tesla-charges.model';
 
 /** Recorded charging sessions of the Tesla. Reads only the backend's own history, never Tesla. */
 @Injectable({ providedIn: 'root' })
@@ -13,9 +13,10 @@ export class TeslaChargesService {
     return this.http.get<TeslaCharges>('/api/v1/tesla/charges', { params: { days } }).pipe(catchError(e => toError(e)));
   }
 
-  /** Charging curve and derived values of one session. */
+  /** Charging curve and derived values of one session ({@link CURRENT_CHARGE_ID} = the running one). */
   getDetail(chargeId: number): Observable<TeslaChargeDetail> {
-    return this.http.get<TeslaChargeDetail>(`/api/v1/tesla/charges/${chargeId}`)
+    const path = chargeId === CURRENT_CHARGE_ID ? 'current' : String(chargeId);
+    return this.http.get<TeslaChargeDetail>(`/api/v1/tesla/charges/${path}`)
       .pipe(catchError(e => toError(e, 'Details konnten nicht geladen werden.')));
   }
 

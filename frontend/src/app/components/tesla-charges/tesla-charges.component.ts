@@ -9,7 +9,7 @@ import type { EChartsCoreOption } from 'echarts/core';
 import * as L from 'leaflet';
 import { teslaMarkerHtml } from '../../shared/tesla-map.util';
 import { TeslaChargesService } from '../../services/tesla-charges.service';
-import { TeslaCharge, TeslaChargeDetail, TeslaChargeStation, TeslaCharges } from '../../models/tesla-charges.model';
+import { CURRENT_CHARGE_ID, TeslaCharge, TeslaChargeDetail, TeslaChargeStation, TeslaCharges } from '../../models/tesla-charges.model';
 import {
   ChargeDetailFact, chargeCostLabel, chargeDayLabel, chargeDetailChart, chargeDetailFacts, chargeFacts, chargePlaceLabel, chargePriceSourceLabel, chargeSocLabel,
   chargeStationLabel, chargeTimeLabel, formatKwh, hasChargeChart
@@ -36,6 +36,8 @@ echarts.use([LineChart, GridComponent, LegendComponent, TooltipComponent, Canvas
 })
 export class TeslaChargesComponent implements OnInit {
   static readonly REFRESH_MS = 5 * 60_000;
+  /** While the car charges the list (and an open detail of the running session) refreshes every minute. */
+  static readonly CHARGING_REFRESH_MS = 60_000;
   readonly rangeOptions = [7, 30, 90];
 
   private readonly service = inject(TeslaChargesService);
@@ -84,9 +86,13 @@ export class TeslaChargesComponent implements OnInit {
   chartOptions: EChartsCoreOption | null = null;
   private detailRequest: Subscription | null = null;
 
+  /** Running session first (if any), then the recorded ones. */
   get charges(): TeslaCharge[] {
-    return this.data?.charges ?? [];
+    const recorded = this.data?.charges ?? [];
+    return this.data?.current ? [this.data.current, ...recorded] : recorded;
   }
+
+  readonly currentId = CURRENT_CHARGE_ID;
 
   get selected(): TeslaCharge | undefined {
     return this.charges.find(c => c.id === this.selectedId);
@@ -94,7 +100,14 @@ export class TeslaChargesComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    const timer = setInterval(() => this.load(), TeslaChargesComponent.REFRESH_MS);
+    let lastLoad = Date.now();
+    const timer = setInterval(() => {
+      const interval = this.data?.current ? TeslaChargesComponent.CHARGING_REFRESH_MS : TeslaChargesComponent.REFRESH_MS;
+      if (Date.now() - lastLoad >= interval - 1000) {
+        lastLoad = Date.now();
+        this.load();
+      }
+    }, TeslaChargesComponent.CHARGING_REFRESH_MS);
     this.destroyRef.onDestroy(() => {
       clearInterval(timer);
       this.request?.unsubscribe();
@@ -163,8 +176,9 @@ export class TeslaChargesComponent implements OnInit {
     this.stationRequest?.unsubscribe();
     this.station = null;
     this.stationError = null;
-    this.stationLoading = id !== null;
-    if (id === null) {
+    // The running session has no stored row yet: no station or price until it has ended.
+    this.stationLoading = id !== null && id !== CURRENT_CHARGE_ID;
+    if (id === null || id === CURRENT_CHARGE_ID) {
       return;
     }
     this.stationRequest = this.service.getStation(id).subscribe({
@@ -179,13 +193,15 @@ export class TeslaChargesComponent implements OnInit {
     });
   }
 
-  private loadDetail(id: number | null): void {
+  private loadDetail(id: number | null, keepShown = false): void {
     this.detailRequest?.unsubscribe();
-    this.detail = null;
-    this.detailFacts = [];
-    this.chartOptions = null;
+    if (!keepShown) {
+      this.detail = null;
+      this.detailFacts = [];
+      this.chartOptions = null;
+    }
     this.detailError = null;
-    this.detailLoading = id !== null;
+    this.detailLoading = id !== null && !keepShown;
     if (id === null) {
       return;
     }
@@ -196,7 +212,9 @@ export class TeslaChargesComponent implements OnInit {
       },
       error: (error: Error) => {
         this.detailLoading = false;
-        this.detailError = error.message;
+        if (!keepShown) {
+          this.detailError = error.message;
+        }
       }
     });
   }
@@ -234,6 +252,9 @@ export class TeslaChargesComponent implements OnInit {
         this.data = data;
         if (this.selectedId !== null && !this.selected) {
           this.select(null);
+        } else if (this.selectedId === CURRENT_CHARGE_ID) {
+          // The running session grows with every poll; a failed refresh keeps the shown details.
+          this.loadDetail(CURRENT_CHARGE_ID, true);
         }
       },
       error: (error: Error) => {

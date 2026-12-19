@@ -59,8 +59,10 @@ public class TeslaChargeStationService {
                 .map(c -> priced(c, pricer, prices)).toList();
         double totalGrid = charges.stream().map(TeslaChargesResponse.Charge::gridKwh).filter(Objects::nonNull)
                 .mapToDouble(Double::doubleValue).sum();
+        TeslaChargesResponse.Charge current = response.current() == null ? null
+                : priced(response.current(), pricer, prices);
         return new TeslaChargesResponse(response.days(), response.count(), response.totalEnergyKwh(),
-                Math.round(totalGrid * 10) / 10.0, charges);
+                Math.round(totalGrid * 10) / 10.0, charges, current);
     }
 
     private static TeslaChargesResponse.Charge priced(TeslaChargesResponse.Charge c, TeslaChargePricing.Pricer pricer,

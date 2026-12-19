@@ -100,6 +100,17 @@ final class TeslaChargeDetector {
         return finished;
     }
 
+    /**
+     * The session running right now as far as polled ({@code endedAt} and end values = last charging poll),
+     * without the noise filter. Empty when the car is not charging or belongs to another VIN.
+     */
+    Optional<TeslaDetectedCharge> running(String runningVin) {
+        if (open == null || vin == null || runningVin == null || !vin.equalsIgnoreCase(runningVin)) {
+            return Optional.empty();
+        }
+        return Optional.of(open.snapshot(vin));
+    }
+
     private static final class OpenCharge {
         private final TeslaChargePoint start;
         private final Instant startedAt;
@@ -135,6 +146,11 @@ final class TeslaChargeDetector {
             }
             return Optional.of(new TeslaDetectedCharge(vin, startedAt, endedAt, start, end, energy, range, maxPower,
                     fastCharger, polls, List.copyOf(curve)));
+        }
+
+        TeslaDetectedCharge snapshot(String vin) {
+            return new TeslaDetectedCharge(vin, startedAt, last.at(), start, last, energy, range, maxPower,
+                    fastCharger, polls, List.copyOf(curve));
         }
 
         private void track(TeslaChargePoint point) {

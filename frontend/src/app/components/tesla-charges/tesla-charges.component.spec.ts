@@ -146,4 +146,24 @@ describe('TeslaChargesComponent', () => {
     expect(detail).toContain('10,0 kW');
     expect(fixture.componentInstance.chartOptions).not.toBeNull();
   }));
+
+  it('shows the running session first and loads its details without station', fakeAsync(() => {
+    create({
+      days: 30, count: 0, totalEnergyKwh: 0, charges: [],
+      current: {
+        id: 0, startedAt: '2026-12-19T08:00:00', endedAt: '2026-12-19T08:30:00', durationMinutes: 30,
+        atHome: true, startBattery: 50, endBattery: 58, energyAddedKwh: 5.2, fastCharger: false, polls: 6
+      }
+    });
+    const host = fixture.nativeElement as HTMLElement;
+    const row = host.querySelector('[data-charge="0"]') as HTMLButtonElement;
+    expect(row.textContent).toContain('Lädt gerade');
+    expect(row.textContent).toContain('seit 08:00');
+    row.click();
+    fixture.detectChanges();
+    tick();
+    expect(service.getDetail).toHaveBeenCalledWith(0);
+    expect(service.getStation).not.toHaveBeenCalled();
+    expect(host.querySelector('.tesla-charges__price')).toBeNull();
+  }));
 });

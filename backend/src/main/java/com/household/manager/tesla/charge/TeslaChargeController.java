@@ -1,5 +1,6 @@
 package com.household.manager.tesla.charge;
 
+import com.household.manager.exception.ResourceNotFoundException;
 import com.household.manager.tesla.TeslaVehicleService;
 import com.household.manager.tesla.TeslaVehicleSnapshot;
 import com.household.manager.tesla.cost.TeslaChargeStationService;
@@ -28,6 +29,15 @@ public class TeslaChargeController {
         TeslaVehicleSnapshot vehicle = vehicleService.currentVehicle();
         return stationService.withPrices(
                 chargeService.charges(vehicle == null ? null : vehicle.vin(), days, placeService.matcher()));
+    }
+
+    /** Charging curve and derived values of the session running right now (404 when the car is not charging). */
+    @GetMapping("/v1/tesla/charges/current")
+    public TeslaChargeDetailResponse current() {
+        TeslaVehicleSnapshot vehicle = vehicleService.currentVehicle();
+        return chargeService.running(vehicle == null ? null : vehicle.vin())
+                .map(detailService::detail)
+                .orElseThrow(() -> new ResourceNotFoundException("Das Auto lädt gerade nicht."));
     }
 
     /** Charging curve and derived values of one session (404 for an unknown id). */

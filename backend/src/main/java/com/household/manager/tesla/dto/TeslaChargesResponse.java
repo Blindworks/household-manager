@@ -7,14 +7,21 @@ import java.util.List;
 
 /**
  * GET /v1/tesla/charges — charging sessions of the period, newest first. Times are local household
- * time and poll times (the real start lies up to one poll interval earlier).
+ * time and poll times (the real start lies up to one poll interval earlier). {@code current} is the
+ * session running right now (id 0, {@code endedAt} = last charging poll), not counted in the totals.
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public record TeslaChargesResponse(int days, int count, double totalEnergyKwh, Double totalGridKwh,
-                                   List<Charge> charges) {
+                                   List<Charge> charges, Charge current) {
 
     /** Without prices (and grid energy) yet; {@link com.household.manager.tesla.cost.TeslaChargeStationService} adds them. */
     public TeslaChargesResponse(int days, int count, double totalEnergyKwh, List<Charge> charges) {
-        this(days, count, totalEnergyKwh, null, charges);
+        this(days, count, totalEnergyKwh, null, charges, null);
+    }
+
+    /** Copy with the session running right now ({@code null} when the car is not charging). */
+    public TeslaChargesResponse withCurrent(Charge running) {
+        return new TeslaChargesResponse(days, count, totalEnergyKwh, totalGridKwh, charges, running);
     }
 
     /**
