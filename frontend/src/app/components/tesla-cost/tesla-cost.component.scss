@@ -1,46 +1,340 @@
 // Layout shared with the consumption card; colours only via lumina tokens.
+$home: var(--secondary);
+$supercharger: var(--primary);
+$other: var(--tertiary);
+
+.tesla-cost__label {
+  font-size: 0.78rem;
+  color: var(--on-surface-variant);
+}
+
+.tesla-cost__subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+// Hero: big monthly cost, year and five years as tiles.
+.tesla-cost__hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tesla-cost__hero-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.tesla-cost__big {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.tesla-cost__sub {
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+
+.tesla-cost__tiles {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.tesla-cost__tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 7.5rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.9rem;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.05);
+  border: 1px solid var(--card-border);
+}
+
+.tesla-cost__tile-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+// Comparison with the combustion car.
+.tesla-cost__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.04);
+  border: 1px solid var(--card-border);
+}
+
+.tesla-cost__panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tesla-cost__periods {
+  display: inline-flex;
+  padding: 0.15rem;
+  border-radius: 999px;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.06);
+}
+
+.tesla-cost__period {
+  padding: 0.2rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &--active {
+    background: var(--card-bg-hover);
+    color: var(--text-strong);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.tesla-cost__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tesla-cost__bar-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tesla-cost__bar-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--on-surface);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  .material-symbols-outlined {
+    font-size: 1.15rem;
+    color: var(--on-surface-variant);
+  }
+}
+
+.tesla-cost__bar-track {
+  height: 1.1rem;
+  border-radius: 999px;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.06);
+  overflow: hidden;
+}
+
+.tesla-cost__bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+
+  &--tesla {
+    background: linear-gradient(90deg, rgba(var(--secondary-rgb), 0.6), var(--secondary));
+  }
+
+  &--fuel {
+    background: linear-gradient(90deg, rgba(var(--heat-warm-rgb, 255, 154, 77), 0.6), var(--heat-warm, #ff9a4d));
+  }
+}
+
+.tesla-cost__bar-value {
+  min-width: 5.5rem;
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.tesla-cost__savings {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.75rem;
+  background: rgba(var(--secondary-rgb), 0.12);
+  color: var(--text-strong);
+  font-size: 0.92rem;
+
+  .material-symbols-outlined {
+    color: var(--secondary);
+  }
+
+  strong {
+    font-size: 1.05rem;
+  }
+
+  &--loss {
+    background: rgba(var(--error-rgb), 0.12);
+
+    .material-symbols-outlined {
+      color: var(--error);
+    }
+  }
+}
+
+.tesla-cost__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .material-symbols-outlined {
+    font-size: 1rem;
+  }
+}
+
+// Where charged: stacked bar plus legend rows.
+.tesla-cost__where {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tesla-cost__stack {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(var(--tint-rgb, 255, 255, 255), 0.06);
+}
+
+.tesla-cost__segment,
+.tesla-cost__dot {
+  &--home {
+    background: $home;
+  }
+
+  &--supercharger {
+    background: $supercharger;
+  }
+
+  &--other {
+    background: $other;
+  }
+}
+
+.tesla-cost__segment {
+  display: block;
+  height: 100%;
+}
+
 .tesla-cost__buckets {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .tesla-cost__bucket {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.4rem 0;
-  border-top: 1px solid var(--card-border);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0;
+
+  & + & {
+    border-top: 1px solid var(--card-border);
+  }
+}
+
+.tesla-cost__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
 }
 
 .tesla-cost__bucket-name {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4rem;
   color: var(--text-strong);
 
   small {
+    flex-basis: 100%;
     font-size: 0.8rem;
     color: var(--on-surface-variant);
   }
+}
+
+.tesla-cost__share {
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
 }
 
 .tesla-cost__bucket-cost {
   font-weight: 600;
   color: var(--text-strong);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 
   &--missing {
     color: var(--on-surface-variant);
   }
 }
 
-.tesla-cost__subtitle {
-  margin: 0.5rem 0 0;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-strong);
+.tesla-cost__notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--card-border);
+
+  p {
+    margin: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .tesla-cost__tiles {
+    width: 100%;
+  }
+
+  .tesla-cost__tile {
+    flex: 1;
+  }
+
+  .tesla-cost__bar-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .tesla-cost__bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
