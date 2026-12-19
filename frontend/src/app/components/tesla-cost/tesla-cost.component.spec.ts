@@ -35,6 +35,8 @@ describe('TeslaCostComponent', () => {
     expect(text).toContain('83,65');
     expect(text).toContain('1.004');
     expect(text).toContain('Zuhause');
+    expect(text).toContain('69 %');
+    expect(fixture.nativeElement.querySelectorAll('.tesla-cost__segment').length).toBe(2);
     expect(text).toContain('(Strompreis)');
     expect(text).toContain('kein Preis');
     expect(text).toContain('erst 12 Tagen');
@@ -48,9 +50,18 @@ describe('TeslaCostComponent', () => {
       perMonth: 254.25, perYear: 3051, perFiveYears: 15255, savingsPerMonth: 170.6, savingsPerYear: 2047,
       savingsPerFiveYears: 10236 } });
     const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Im Vergleich: Mercedes A-Klasse mit E10');
-    expect(text).toContain('254,25');
-    expect(text).toContain('Ersparnis 170,60');
+    expect(text).toContain('Tesla gegen Mercedes A-Klasse mit E10');
+    expect(text).toContain('3.051');
+    expect(text).toContain('2.047');
+    expect(text).toContain('gespart pro Jahr');
+    expect(text).toContain('67 % günstiger');
+    const periods = fixture.nativeElement.querySelectorAll('.tesla-cost__period') as NodeListOf<HTMLButtonElement>;
+    periods[0].click();
+    fixture.detectChanges();
+    const monthText = fixture.nativeElement.textContent as string;
+    expect(monthText).toContain('254,25');
+    expect(monthText).toContain('170,60');
+    expect(monthText).toContain('gespart pro Monat');
     expect(text).toContain('Mercedes A-Klasse: 6,5 l/100 km.');
     expect(text).toContain('E10 aktuell 1,739 €/l');
   });

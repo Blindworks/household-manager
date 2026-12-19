@@ -139,3 +139,76 @@ function formatQuoteTime(iso: string): string {
   const [, m, d] = date.split('-');
   return `${d}.${m}. ${hm}`;
 }
+
+/** Period of the comparison bars on the forecast card. */
+export interface ComparisonPeriod {
+  key: 'MONTH' | 'YEAR' | 'FIVE_YEARS';
+  label: string;
+  /** Suffix in the savings line: "pro Monat", "in 5 Jahren". */
+  per: string;
+  /** Whole euros for long periods. */
+  digits: number;
+}
+
+export const COMPARISON_PERIODS: readonly ComparisonPeriod[] = [
+  { key: 'MONTH', label: 'Monat', per: 'pro Monat', digits: 2 },
+  { key: 'YEAR', label: 'Jahr', per: 'pro Jahr', digits: 0 },
+  { key: 'FIVE_YEARS', label: '5 Jahre', per: 'in 5 Jahren', digits: 0 }
+];
+
+/** Values of the two comparison bars; widths in percent of the larger cost. */
+export interface ComparisonBars {
+  tesla: number;
+  combustion: number;
+  teslaWidth: number;
+  combustionWidth: number;
+  /** Positive = the Tesla is cheaper. */
+  savings: number;
+  /** Savings in percent of the combustion cost, whole numbers. */
+  savingsPercent: number;
+}
+
+/** The only rule for the comparison bars; null without both costs of the period. */
+export function comparisonBars(forecast: TeslaCostForecast, period: ComparisonPeriod): ComparisonBars | null {
+  const c = forecast.comparison;
+  if (!c) {
+    return null;
+  }
+  const [tesla, combustion] = period.key === 'MONTH' ? [forecast.perMonth, c.perMonth]
+    : period.key === 'YEAR' ? [forecast.perYear, c.perYear]
+      : [forecast.perFiveYears, c.perFiveYears];
+  if (tesla === undefined || combustion === undefined) {
+    return null;
+  }
+  const max = Math.max(tesla, combustion);
+  const width = (value: number) => (max > 0 ? Math.max(2, (value / max) * 100) : 0);
+  return {
+    tesla,
+    combustion,
+    teslaWidth: width(tesla),
+    combustionWidth: width(combustion),
+    savings: combustion - tesla,
+    savingsPercent: combustion > 0 ? Math.round(((combustion - tesla) / combustion) * 100) : 0
+  };
+}
+
+/** One segment of the "where charged" bar; share of the grid energy, which is known even without a price. */
+export interface BucketShare {
+  bucket: TeslaCostBucket;
+  label: string;
+  percent: number;
+}
+
+export function bucketShares(forecast: TeslaCostForecast): BucketShare[] {
+  const total = forecast.buckets.reduce((sum, b) => sum + b.gridKwh, 0);
+  return forecast.buckets.map(bucket => ({
+    bucket,
+    label: kindLabel(bucket.kind),
+    percent: total > 0 ? (bucket.gridKwh / total) * 100 : 0
+  }));
+}
+
+/** "62 %" */
+export function formatPercent(value: number): string {
+  return `${Math.round(value).toLocaleString('de-DE')} %`;
+}

@@ -4,8 +4,9 @@ import { BehaviorSubject, EMPTY, catchError, combineLatest, interval, startWith,
 import { TeslaCostService } from '../../services/tesla-cost.service';
 import { TeslaCostForecast } from '../../models/tesla-cost.model';
 import {
-  COST_RANGES, CostRange, basisNote, bucketPrice, consumptionLine, costHint, formatEuro, formatKm, formatKwh,
-  fuelPriceLine, kindLabel, missingPriceNote
+  BucketShare, COMPARISON_PERIODS, COST_RANGES, ComparisonBars, ComparisonPeriod, CostRange, basisNote, bucketPrice,
+  bucketShares, comparisonBars, consumptionLine, costHint, formatEuro, formatKm, formatKwh, formatPercent,
+  fuelPriceLine, missingPriceNote
 } from '../../shared/tesla-cost.util';
 
 /**
@@ -30,13 +31,16 @@ export class TeslaCostComponent implements OnInit {
   readonly euro = formatEuro;
   readonly kwh = formatKwh;
   readonly km = formatKm;
-  readonly kind = kindLabel;
+  readonly percent = formatPercent;
+  readonly periods = COMPARISON_PERIODS;
   readonly price = bucketPrice;
   readonly consumption = consumptionLine;
   readonly fuelPrice = fuelPriceLine;
 
   forecast: TeslaCostForecast | null = null;
   error: string | null = null;
+  /** Period of the comparison bars, a view filter only. */
+  period: ComparisonPeriod = COMPARISON_PERIODS[1];
 
   get range(): CostRange {
     return this.range$.value;
@@ -44,6 +48,18 @@ export class TeslaCostComponent implements OnInit {
 
   get hint(): string | null {
     return this.forecast ? costHint(this.forecast) : null;
+  }
+
+  get bars(): ComparisonBars | null {
+    return this.forecast ? comparisonBars(this.forecast, this.period) : null;
+  }
+
+  get shares(): BucketShare[] {
+    return this.forecast ? bucketShares(this.forecast) : [];
+  }
+
+  get stackLabel(): string {
+    return this.shares.map(s => `${s.label} ${formatPercent(s.percent)}`).join(', ');
   }
 
   get notes(): string[] {
