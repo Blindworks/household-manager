@@ -251,3 +251,34 @@
   @include tesla-map.dark-leaflet;
   @include tesla-map.tesla-marker;
 }
+
+// Details of the selected session: facts and the power/battery chart.
+.tesla-charges__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.9rem;
+  background: var(--surface-raised);
+}
+
+.tesla-charges__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+
+  dt {
+    color: var(--on-surface-variant);
+    font-size: 0.8rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.tesla-charges__chart {
+  height: 13rem;
+}

@@ -230,7 +230,7 @@ class McpReadToolsTest {
                         i == 0 ? "Massenheim" : "Karben", i != 0, "Fall " + i, null, now, null, now, null, 100, true))
                 .toList();
         when(query.briefing()).thenReturn(new BlaulichtBriefingDto(now.minusHours(17), now.minusHours(5),
-                "Heute Nacht: 1 Einbruch in Massenheim.", 1, 6, 0, "", 0, true, false, events));
+                "Heute Nacht: 1 Einbruch in Massenheim.", 1, 6, 0, "", 0, true, false, events, "Bad Vilbel"));
 
         String text = new BlaulichtReportTool(query, objectMapper).call(null);
 

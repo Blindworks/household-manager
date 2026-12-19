@@ -87,7 +87,7 @@ public class TeslaCharge {
     @Column(name = "polls", nullable = false)
     private int polls;
 
-    /** Charge curve as JSON array of {@code [epochSecond, battery, powerKw]}, for a later detail view. */
+    /** Charge curve as JSON array of {@code [epochSecond, battery, powerKw]}, shown in the charge details. */
     @Column(name = "curve", columnDefinition = "TEXT")
     private String curve;
 }
