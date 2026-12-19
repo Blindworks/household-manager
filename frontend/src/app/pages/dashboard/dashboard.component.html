@@ -188,13 +188,6 @@
           </button>
         </div>
         <div class="lumina__hub-list" [class.lumina__hub-list--reloading]="hubReloading">
-          <div *ngIf="insights.length === 0" class="lumina__insight lumina__insight--muted">
-            <span class="material-symbols-outlined lumina__insight-icon">check_circle</span>
-            <div>
-              <p class="lumina__insight-title">Alles ruhig</p>
-              <p class="lumina__insight-text">Keine Hinweise — Türen zu, nichts steht an.</p>
-            </div>
-          </div>
           <div
             *ngFor="let item of insights; trackBy: trackByInsight"
             class="lumina__insight"
