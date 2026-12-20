@@ -19,6 +19,7 @@ import {
   userTarget,
   stepTarget,
   thermostatCaption,
+  thermostatDisplayName,
   thermostatTone
 } from '../../shared/thermostat-view.util';
 
@@ -51,6 +52,7 @@ const RING_SWEEP_DEGREES = 270;
   styleUrl: './thermostat-tile.component.scss'
 })
 export class ThermostatTileComponent implements OnInit, OnChanges, OnDestroy {
+  protected readonly displayName = thermostatDisplayName;
   private static readonly DEBOUNCE_MS = 800;
 
   @Input({ required: true }) thermostat!: Thermostat;
