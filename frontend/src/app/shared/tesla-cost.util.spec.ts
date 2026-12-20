@@ -1,4 +1,4 @@
-import { COMPARISON_PERIODS, bucketShares, comparisonBars } from './tesla-cost.util';
+import { COMPARISON_PERIODS, bucketShares, comparisonBars, drivenLine } from './tesla-cost.util';
 import { TeslaCostForecast } from '../models/tesla-cost.model';
 
 describe('tesla-cost.util', () => {
@@ -16,7 +16,7 @@ describe('tesla-cost.util', () => {
   };
 
   it('scales the bars to the larger cost and computes the savings', () => {
-    const bars = comparisonBars({ ...base, comparison }, COMPARISON_PERIODS[1])!;
+    const bars = comparisonBars({ ...base, comparison }, COMPARISON_PERIODS[2])!;
     expect(bars.tesla).toBe(1200);
     expect(bars.combustion).toBe(1800);
     expect(bars.combustionWidth).toBe(100);
@@ -26,15 +26,29 @@ describe('tesla-cost.util', () => {
   });
 
   it('reports extra cost when the Tesla is dearer', () => {
-    const bars = comparisonBars({ ...base, comparison: { ...comparison, perMonth: 80 } }, COMPARISON_PERIODS[0])!;
+    const bars = comparisonBars({ ...base, comparison: { ...comparison, perMonth: 80 } }, COMPARISON_PERIODS[1])!;
     expect(bars.savings).toBe(-20);
     expect(bars.teslaWidth).toBe(100);
   });
 
   it('has no bars without comparison or cost of the period', () => {
-    expect(comparisonBars(base, COMPARISON_PERIODS[0])).toBeNull();
-    expect(comparisonBars({ ...base, comparison: { ...comparison, perYear: undefined } }, COMPARISON_PERIODS[1]))
+    expect(comparisonBars(base, COMPARISON_PERIODS[1])).toBeNull();
+    expect(comparisonBars({ ...base, comparison: { ...comparison, perYear: undefined } }, COMPARISON_PERIODS[2]))
       .toBeNull();
+  });
+
+  it('compares the cost of the kilometres actually driven', () => {
+    const bars = comparisonBars({ ...base, comparison: { ...comparison, combustionCost: 90 } }, COMPARISON_PERIODS[0])!;
+    expect(bars.tesla).toBe(30);
+    expect(bars.combustion).toBe(90);
+    expect(bars.savings).toBe(60);
+  });
+
+  it('describes the driven kilometres and the fuel the car would have needed', () => {
+    expect(drivenLine({ ...base, comparison: { ...comparison, litersPer100Km: 6.5 } }))
+      .toBe('800 km in 30 Tagen gefahren · A-Klasse hätte ca. 52 l E10 gebraucht');
+    expect(drivenLine(base)).toBe('800 km in 30 Tagen gefahren');
+    expect(drivenLine({ ...base, distanceKm: 0 })).toBeNull();
   });
 
   it('shares the buckets by grid energy, also without price', () => {

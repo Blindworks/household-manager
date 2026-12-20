@@ -142,7 +142,7 @@ function formatQuoteTime(iso: string): string {
 
 /** Period of the comparison bars on the forecast card. */
 export interface ComparisonPeriod {
-  key: 'MONTH' | 'YEAR' | 'FIVE_YEARS';
+  key: 'DRIVEN' | 'MONTH' | 'YEAR' | 'FIVE_YEARS';
   label: string;
   /** Suffix in the savings line: "pro Monat", "in 5 Jahren". */
   per: string;
@@ -151,6 +151,7 @@ export interface ComparisonPeriod {
 }
 
 export const COMPARISON_PERIODS: readonly ComparisonPeriod[] = [
+  { key: 'DRIVEN', label: 'Gefahren', per: 'auf den gefahrenen Kilometern', digits: 2 },
   { key: 'MONTH', label: 'Monat', per: 'pro Monat', digits: 2 },
   { key: 'YEAR', label: 'Jahr', per: 'pro Jahr', digits: 0 },
   { key: 'FIVE_YEARS', label: '5 Jahre', per: 'in 5 Jahren', digits: 0 }
@@ -174,7 +175,8 @@ export function comparisonBars(forecast: TeslaCostForecast, period: ComparisonPe
   if (!c) {
     return null;
   }
-  const [tesla, combustion] = period.key === 'MONTH' ? [forecast.perMonth, c.perMonth]
+  const [tesla, combustion] = period.key === 'DRIVEN' ? [forecast.cost, c.combustionCost]
+    : period.key === 'MONTH' ? [forecast.perMonth, c.perMonth]
     : period.key === 'YEAR' ? [forecast.perYear, c.perYear]
       : [forecast.perFiveYears, c.perFiveYears];
   if (tesla === undefined || combustion === undefined) {
@@ -211,4 +213,22 @@ export function bucketShares(forecast: TeslaCostForecast): BucketShare[] {
 /** "62 %" */
 export function formatPercent(value: number): string {
   return `${Math.round(value).toLocaleString('de-DE')} %`;
+}
+
+/**
+ * What was actually driven in the window: "1.234 km in 30 Tagen gefahren · <car> hätte ca. 80 l E10 gebraucht".
+ * Null without kilometres.
+ */
+export function drivenLine(forecast: TeslaCostForecast): string | null {
+  if (!(forecast.distanceKm > 0)) {
+    return null;
+  }
+  const days = Math.max(1, Math.round(forecast.basisDays));
+  const base = `${formatKm(forecast.distanceKm)} in ${days} ${days === 1 ? 'Tag' : 'Tagen'} gefahren`;
+  const c = forecast.comparison;
+  if (!c || c.litersPer100Km === undefined || c.litersPer100Km === null) {
+    return base;
+  }
+  const liters = Math.round(forecast.distanceKm * c.litersPer100Km / 100);
+  return `${base} · ${c.car} hätte ca. ${liters.toLocaleString('de-DE')} l E10 gebraucht`;
 }
