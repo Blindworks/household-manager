@@ -37,10 +37,13 @@ export class AdminHeatingComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly sensorOptions = signal<RoomSensorOption[]>([]);
   readonly assigningId = signal<number | null>(null);
+  readonly groupingId = signal<number | null>(null);
 
   ip = '';
   /** Bearbeiteter Name je Thermostat-Id. */
   names: Record<number, string> = {};
+  /** Edited group name per thermostat id ('' = no group). */
+  groups: Record<number, string> = {};
 
   ngOnInit(): void {
     this.api.list().subscribe({
@@ -141,9 +144,43 @@ export class AdminHeatingComponent implements OnInit {
     });
   }
 
+  /** Existing group names, offered as suggestions so a typo does not create a second group. */
+  get groupNames(): string[] {
+    const names = this.thermostats()
+      .map(t => t.groupName?.trim() ?? '')
+      .filter(name => name.length > 0);
+    return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'de'));
+  }
+
+  canSetGroup(thermostat: Thermostat): boolean {
+    const group = (this.groups[thermostat.id] ?? '').trim();
+    return group !== (thermostat.groupName ?? '') && group.length <= 60 && this.groupingId() === null;
+  }
+
+  setGroup(thermostat: Thermostat): void {
+    if (!this.canSetGroup(thermostat)) {
+      return;
+    }
+    const group = this.groups[thermostat.id].trim();
+    this.errorMessage.set(null);
+    this.groupingId.set(thermostat.id);
+    this.api.setGroup(thermostat.id, group.length > 0 ? group : null).subscribe({
+      next: updated => {
+        this.thermostats.update(list => list.map(t => (t.id === updated.id ? updated : t)));
+        this.groups[updated.id] = updated.groupName ?? '';
+        this.groupingId.set(null);
+      },
+      error: error => {
+        this.errorMessage.set(this.messageFrom(error));
+        this.groupingId.set(null);
+      }
+    });
+  }
+
   private show(list: Thermostat[]): void {
     this.thermostats.set(list);
     this.names = Object.fromEntries(list.map(t => [t.id, t.name]));
+    this.groups = Object.fromEntries(list.map(t => [t.id, t.groupName ?? '']));
   }
 
   private messageFrom(error: HttpErrorResponse): string {

@@ -238,4 +238,53 @@ describe('TabletHeatingComponent', () => {
       expect(roomTexts()).toEqual(['21,5']);
     });
   });
+
+  describe('Gruppen', () => {
+    // Wohnzimmer (1, 22 °C) and Bad (4, 23 °C) form the group "Unten"; both are online.
+    async function createGrouped(): Promise<void> {
+      await create(() => {
+        mock.setGroup(1, 'Unten').subscribe();
+        mock.setGroup(4, 'Unten').subscribe();
+        mock.list().subscribe(grouped => (list = grouped));
+      });
+    }
+    const names = () => Array.from(el().querySelectorAll('.tile__name')).map(n => n.textContent?.trim());
+
+    it('zeigt die Gruppe als eine Kachel an der Stelle ihres ersten Mitglieds', async () => {
+      await createGrouped();
+      expect(names()).toEqual(['Unten', 'Schlafzimmer', 'Küche', 'Büro']);
+      expect(el().querySelector('[data-test="group-details"]')?.textContent).toContain('2 Thermostate anzeigen');
+    });
+
+    it('ein Sollwert an der Gruppenkachel setzt alle erreichbaren Mitglieder ueber bulk', async () => {
+      await createGrouped();
+      tiles()[0].componentInstance.targetChange.emit(21);
+      expect(service.bulk).toHaveBeenCalledOnceWith([1, 4], 21);
+      expect(service.setTarget).not.toHaveBeenCalled();
+    });
+
+    it('ein Modus an der Gruppenkachel setzt jedes Mitglied', async () => {
+      await createGrouped();
+      tiles()[0].componentInstance.modeChange.emit('OFF');
+      expect(service.setMode.calls.allArgs()).toEqual([[1, 'OFF'], [4, 'OFF']]);
+    });
+
+    it('Details zeigt nur die Mitglieder, Zurueck wieder die Uebersicht', async () => {
+      await createGrouped();
+      click('[data-test="group-details"]');
+      expect(names()).toEqual(['Wohnzimmer', 'Bad']);
+      expect(el().querySelector('.tablet-heating__group-title')?.textContent).toContain('Unten');
+
+      tiles()[1].componentInstance.targetChange.emit(20);
+      expect(service.setTarget).toHaveBeenCalledOnceWith(4, 20);
+
+      click('[data-test="group-back"]');
+      expect(names()).toEqual(['Unten', 'Schlafzimmer', 'Küche', 'Büro']);
+    });
+
+    it('meldet unterschiedliche Sollwerte der Mitglieder', async () => {
+      await createGrouped();
+      expect(el().querySelector('.tablet-heating__group-note')?.textContent).toContain('Unterschiedliche Sollwerte');
+    });
+  });
 });

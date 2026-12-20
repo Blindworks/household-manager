@@ -1,6 +1,6 @@
-<article class="tile" [attr.data-tone]="tone" [attr.aria-label]="'Thermostat ' + thermostat.name">
+<article class="tile" [attr.data-tone]="tone" [attr.aria-label]="'Thermostat ' + displayName(thermostat.name)">
   <header class="tile__head">
-    <h3 class="tile__name">{{ thermostat.name }}</h3>
+    <h3 class="tile__name">{{ displayName(thermostat.name) }}</h3>
     <div class="tile__chips">
       @if (tone === 'heating') {
         <span class="tile__chip tile__chip--heating">

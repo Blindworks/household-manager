@@ -90,6 +90,26 @@ class ThermostatServiceTest {
     }
 
     @Test
+    @DisplayName("setGroup trims the name, saves it and audits; blank removes the group")
+    void setGroupSavesTrimmedNameAndBlankRemovesIt() {
+        ThermostatDto dto = service.setGroup(1L, "  Wohnzimmer ");
+
+        assertEquals("Wohnzimmer", dto.groupName());
+        org.mockito.Mockito.verify(repository).save(living);
+        org.mockito.Mockito.verify(auditService).record("thermostat.group", "Wohnzimmer (1) -> Wohnzimmer");
+
+        assertEquals(null, service.setGroup(1L, "  ").groupName());
+        verifyNoInteractions(hubClient);
+    }
+
+    @Test
+    @DisplayName("setGroup rejects names over 60 characters")
+    void setGroupRejectsLongNames() {
+        assertThrows(IllegalArgumentException.class, () -> service.setGroup(1L, "x".repeat(61)));
+        verifyNoInteractions(auditService);
+    }
+
+    @Test
     @DisplayName("Bei Client-Fehler gibt es keinen Audit-Eintrag")
     void noAuditWhenClientFails() {
         doThrow(new TapoException("Hub weg")).when(hubClient).setTargetTemp(HUB_IP, "KE-1", 21.5);

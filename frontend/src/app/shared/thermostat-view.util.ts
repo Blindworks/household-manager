@@ -7,6 +7,15 @@ export const THERMOSTAT_MIN_TARGET = 5;
 export const THERMOSTAT_MAX_TARGET = 30;
 export const THERMOSTAT_STEP = 0.5;
 
+/**
+ * Display name without a leading "Thermostat" (the view already says it is one).
+ * Falls back to the full name if nothing would remain.
+ */
+export function thermostatDisplayName(name: string): string {
+  const shortened = name.replace(/^\s*thermostat\b[\s:\-–]*/i, '').trim();
+  return shortened.length > 0 ? shortened : name;
+}
+
 /** Darstellungs-Zustand einer Kachel. */
 export type ThermostatTone = 'offline' | 'heating' | 'idle' | 'frost' | 'off';
 

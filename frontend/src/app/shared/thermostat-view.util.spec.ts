@@ -1,6 +1,7 @@
 import { Thermostat } from '../models/thermostat.model';
 import { CurrentTemperatureReading } from '../models/temperature.model';
 import {
+  thermostatDisplayName,
   arcFraction,
   clampTarget,
   formatTemp,
@@ -158,5 +159,18 @@ describe('thermostat-view.util', () => {
     it('zeigt bei ausgeschaltetem Thermostat den Aus-Wert', () => {
       expect(userTarget({ ...regulated, mode: 'OFF', targetTemp: 5 })).toBe(5);
     });
+  });
+});
+
+describe('thermostatDisplayName', () => {
+  it('drops a leading "Thermostat"', () => {
+    expect(thermostatDisplayName('Thermostat Bad')).toBe('Bad');
+    expect(thermostatDisplayName('thermostat Wohnzimmerfenster')).toBe('Wohnzimmerfenster');
+  });
+
+  it('keeps names without the prefix and never returns an empty name', () => {
+    expect(thermostatDisplayName('Küche')).toBe('Küche');
+    expect(thermostatDisplayName('Thermostatventil Bad')).toBe('Thermostatventil Bad');
+    expect(thermostatDisplayName('Thermostat')).toBe('Thermostat');
   });
 });

@@ -28,6 +28,16 @@
       Thermostat alle 5 Minuten so nach, dass der Raum diesen Wert erreicht. Wer am Thermostat selbst
       dreht, pausiert die Regelung für dieses Thermostat zwei Stunden.
     </p>
+    <p class="admin-heating__hint">
+      Thermostate mit derselben Gruppe (z. B. „Wohnzimmer“) erscheinen in der Heizungsansicht als
+      eine Kachel. Dort eingestellte Werte gelten für alle Thermostate der Gruppe; „Thermostate anzeigen“
+      zeigt sie einzeln. Leeres Feld = keine Gruppe.
+    </p>
+    <datalist id="thermostat-groups">
+      @for (group of groupNames; track group) {
+        <option [value]="group"></option>
+      }
+    </datalist>
     @if (thermostats().length === 0) {
       <p class="admin-heating__hint">Noch keine Thermostate gefunden.</p>
     } @else {
@@ -43,6 +53,22 @@
             <span class="admin-heating__status">{{ thermostat.online ? 'online' : 'offline' }}</span>
             <button type="button" data-test="rename" [disabled]="!canRename(thermostat)" (click)="rename(thermostat)">
               Umbenennen
+            </button>
+            <label class="admin-heating__room">
+              <span>Gruppe</span>
+              <input
+                type="text"
+                class="admin-heating__group"
+                data-test="group"
+                list="thermostat-groups"
+                maxlength="60"
+                placeholder="keine"
+                [name]="'group-' + thermostat.id"
+                [attr.aria-label]="'Gruppe von ' + thermostat.name"
+                [(ngModel)]="groups[thermostat.id]">
+            </label>
+            <button type="button" data-test="set-group" [disabled]="!canSetGroup(thermostat)" (click)="setGroup(thermostat)">
+              Gruppe speichern
             </button>
             <label class="admin-heating__room">
               <span>Raumfühler</span>

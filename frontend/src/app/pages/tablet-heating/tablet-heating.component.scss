@@ -98,6 +98,70 @@
     overflow-y: auto;
   }
 
+  // Group view: back button and the group's name above the member tiles.
+  &__group-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    flex: 0 0 auto;
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid rgba(var(--tint-rgb), 0.12);
+    background: rgba(var(--tint-rgb), 0.05);
+    color: var(--on-surface);
+    border-radius: 10px;
+    padding: 0.6rem 1.1rem;
+    min-height: 2.75rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  &__group-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-strong, var(--on-surface));
+  }
+
+  // Group tile: in place of the chart a button that opens the members.
+  &__group-extra {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 0;
+  }
+
+  &__group-note {
+    margin: 0;
+    font-size: 0.8rem;
+    color: rgba(var(--on-surface-rgb), 0.6);
+  }
+
+  &__details {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: none;
+    border-radius: 10px;
+    padding: 0.55rem 1.1rem;
+    min-height: 2.75rem;
+    background: rgba(var(--primary-rgb), 0.14);
+    color: var(--primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
   &__spark {
     flex: 1 1 auto;
     width: 100%;

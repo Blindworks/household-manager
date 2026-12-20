@@ -100,7 +100,7 @@ class ThermostatSetpointServiceTest {
     }
 
     private static ThermostatDto dto(long id) {
-        return new ThermostatDto(id, "x", true, 20.0, 21.0, ThermostatMode.MANUAL, false, false, null, null, null);
+        return new ThermostatDto(id, "x", true, 20.0, 21.0, ThermostatMode.MANUAL, false, false, null, null, null, null);
     }
 
     @Test

@@ -67,6 +67,12 @@ export class ThermostatService {
       : this.http.put<Thermostat>(`${this.baseUrl}/${id}/room-sensor`, { sensorId });
   }
 
+  setGroup(id: number, name: string | null): Observable<Thermostat> {
+    return this.useMock
+      ? this.mock.setGroup(id, name)
+      : this.http.put<Thermostat>(`${this.baseUrl}/${id}/group`, { name });
+  }
+
   rename(id: number, name: string): Observable<Thermostat> {
     return this.useMock
       ? this.mock.rename(id, name)

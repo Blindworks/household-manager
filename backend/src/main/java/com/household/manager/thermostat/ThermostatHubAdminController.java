@@ -1,5 +1,6 @@
 package com.household.manager.thermostat;
 
+import com.household.manager.thermostat.dto.GroupRequest;
 import com.household.manager.thermostat.dto.HubRequest;
 import com.household.manager.thermostat.dto.RenameRequest;
 import com.household.manager.thermostat.dto.RoomSensorRequest;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Hub-Pflege (ADMIN, siehe SecurityConfig): Hub-IP setzen und Thermostate umbenennen.
+ * Hub-Pflege (ADMIN, siehe SecurityConfig): Hub-IP setzen, Thermostate umbenennen, Raumfuehler und Gruppe zuordnen.
  * {@code /hub} ist ein literales Segment und wird von Spring vor {@code /{id}} bevorzugt.
  */
 @RestController
@@ -41,5 +42,10 @@ public class ThermostatHubAdminController {
     public ResponseEntity<ThermostatDto> setRoomSensor(@PathVariable Long id,
                                                        @Valid @RequestBody RoomSensorRequest request) {
         return ResponseEntity.ok(roomSensorService.setRoomSensor(id, request.sensorId()));
+    }
+
+    @PutMapping("/{id}/group")
+    public ResponseEntity<ThermostatDto> setGroup(@PathVariable Long id, @Valid @RequestBody GroupRequest request) {
+        return ResponseEntity.ok(thermostatService.setGroup(id, request.name()));
     }
 }

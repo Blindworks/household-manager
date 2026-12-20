@@ -113,6 +113,17 @@ export class ThermostatMock {
     return of({ ...thermostat });
   }
 
+  setGroup(id: number, name: string | null): Observable<Thermostat> {
+    const thermostat = this.thermostats.find(t => t.id === id);
+    if (!thermostat) {
+      return throwError(() => new HttpErrorResponse({
+        status: 404, error: { message: 'Thermostat nicht gefunden.' }
+      }));
+    }
+    thermostat.groupName = name?.trim() ? name.trim() : null;
+    return of({ ...thermostat });
+  }
+
   rename(id: number, name: string): Observable<Thermostat> {
     const thermostat = this.thermostats.find(t => t.id === id);
     if (!thermostat) {

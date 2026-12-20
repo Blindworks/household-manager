@@ -59,6 +59,13 @@ public class Thermostat {
     @Column(name = "room_target")
     private Double roomTarget;
 
+    /**
+     * Optional group (e.g. "Wohnzimmer"). Thermostats with the same group name share one tile in
+     * the heating view and get the same target. {@code null} = no group.
+     */
+    @Column(name = "group_name", length = 60)
+    private String groupName;
+
     @Builder.Default
     @Column(name = "active", nullable = false)
     private boolean active = true;
