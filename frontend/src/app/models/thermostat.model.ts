@@ -23,6 +23,8 @@ export interface Thermostat {
    * Thermostats so nach, dass der Raum diesen Wert erreicht. null/fehlt = keine Raumregelung.
    */
   roomTarget?: number | null;
+  /** Optional group (e.g. "Wohnzimmer"): thermostats with the same group share one tile. null/missing = no group. */
+  groupName?: string | null;
 }
 
 export interface ThermostatHistoryPoint {

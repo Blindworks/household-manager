@@ -28,35 +28,79 @@
 
   <section class="tablet-heating">
     @if (thermostats.length > 0) {
-      <div class="tablet-heating__grid" [style.grid-template-columns]="'repeat(' + columns + ', 1fr)'">
-        @for (thermostat of thermostats; track thermostat.id) {
-          <app-thermostat-tile
-            [thermostat]="thermostat"
-            [busy]="busyIds.has(thermostat.id)"
-            [errorMessage]="tileErrors.get(thermostat.id) ?? null"
-            [roomReading]="roomReadings.get(thermostat.id) ?? null"
-            (targetChange)="setTarget(thermostat, $event)"
-            (modeChange)="setMode(thermostat, $event)">
-            @if (sparklines.get(thermostat.id); as options) {
-              <div
-                echarts
-                class="tablet-heating__spark"
-                [options]="options"
-                [autoResize]="true"></div>
+      @if (openGroup; as group) {
+        <div class="tablet-heating__group-bar">
+          <button type="button" class="tablet-heating__back" data-test="group-back" (click)="closeGroupDetails()">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            Zurück
+          </button>
+          <span class="tablet-heating__group-title">{{ group.name }}</span>
+        </div>
+        <div class="tablet-heating__grid" [style.grid-template-columns]="'repeat(' + columns + ', 1fr)'">
+          @for (thermostat of group.members; track thermostat.id) {
+            <ng-container *ngTemplateOutlet="singleTile; context: { $implicit: thermostat }"></ng-container>
+          }
+        </div>
+      } @else {
+        <div class="tablet-heating__grid" [style.grid-template-columns]="'repeat(' + columns + ', 1fr)'">
+          @for (item of items; track item.kind === 'group' ? 'g:' + item.group.name : item.thermostat.id) {
+            @if (item.kind === 'group') {
+              <app-thermostat-tile
+                data-test="group-tile"
+                [thermostat]="item.group.tile"
+                [busy]="busyIds.has(item.group.tile.id)"
+                [errorMessage]="tileErrors.get(item.group.tile.id) ?? null"
+                [roomReading]="roomReadings.get(item.group.tile.id) ?? null"
+                (targetChange)="setGroupTarget(item.group, $event)"
+                (modeChange)="setGroupMode(item.group, $event)">
+                <div class="tablet-heating__group-extra">
+                  @if (groupTargetsDiffer(item.group)) {
+                    <p class="tablet-heating__group-note">Unterschiedliche Sollwerte</p>
+                  }
+                  <button
+                    type="button"
+                    class="tablet-heating__details"
+                    data-test="group-details"
+                    (click)="openGroupDetails(item.group)">
+                    <span class="material-symbols-outlined" aria-hidden="true">thermostat</span>
+                    {{ item.group.members.length }} Thermostate anzeigen
+                  </button>
+                </div>
+              </app-thermostat-tile>
             } @else {
-              <p class="tablet-heating__spark-hint">
-                {{ sparklines.has(thermostat.id) ? 'Kein Verlauf' : 'Lade Verlauf…' }}
-              </p>
+              <ng-container *ngTemplateOutlet="singleTile; context: { $implicit: item.thermostat }"></ng-container>
             }
-          </app-thermostat-tile>
-        }
-      </div>
+          }
+        </div>
+      }
     } @else {
       <p class="tablet-heating__hint">
         {{ loadError ?? (loaded ? 'Keine Thermostate eingerichtet.' : 'Lade Thermostate…') }}
       </p>
     }
   </section>
+
+  <ng-template #singleTile let-thermostat>
+    <app-thermostat-tile
+      [thermostat]="thermostat"
+      [busy]="busyIds.has(thermostat.id)"
+      [errorMessage]="tileErrors.get(thermostat.id) ?? null"
+      [roomReading]="roomReadings.get(thermostat.id) ?? null"
+      (targetChange)="setTarget(thermostat, $event)"
+      (modeChange)="setMode(thermostat, $event)">
+      @if (sparklines.get(thermostat.id); as options) {
+        <div
+          echarts
+          class="tablet-heating__spark"
+          [options]="options"
+          [autoResize]="true"></div>
+      } @else {
+        <p class="tablet-heating__spark-hint">
+          {{ sparklines.has(thermostat.id) ? 'Kein Verlauf' : 'Lade Verlauf…' }}
+        </p>
+      }
+    </app-thermostat-tile>
+  </ng-template>
 
   @if (bulkTemp !== null) {
     <div class="confirm-overlay" (click)="cancelBulk()">

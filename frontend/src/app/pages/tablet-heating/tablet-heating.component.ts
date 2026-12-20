@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription, forkJoin } from 'rxjs';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
 import * as echarts from 'echarts/core';
 import { LineChart } from 'echarts/charts';
@@ -13,6 +14,12 @@ import { TemperatureService } from '../../services/temperature.service';
 import { CurrentTemperatureReading } from '../../models/temperature.model';
 import { Thermostat, ThermostatMode, ThermostatRange } from '../../models/thermostat.model';
 import { RoomReading, formatTemp, gridColumns, roomReading } from '../../shared/thermostat-view.util';
+import {
+  HeatingItem,
+  ThermostatGroup,
+  buildHeatingItems,
+  groupTargetsDiffer
+} from '../../shared/thermostat-group.util';
 import { buildSparklineOptions } from './heating-chart.util';
 
 echarts.use([LineChart, GridComponent, MarkAreaComponent, CanvasRenderer]);
@@ -33,7 +40,7 @@ const BULK_LEVELS: readonly number[] = [17, 21];
 @Component({
   selector: 'app-tablet-heating',
   standalone: true,
-  imports: [TabletShellComponent, ThermostatTileComponent, NgxEchartsDirective],
+  imports: [TabletShellComponent, ThermostatTileComponent, NgxEchartsDirective, NgTemplateOutlet],
   providers: [provideEchartsCore({ echarts })],
   templateUrl: './tablet-heating.component.html',
   styleUrl: './tablet-heating.component.scss'
@@ -60,6 +67,10 @@ export class TabletHeatingComponent implements OnInit, OnDestroy {
   activeRange: ThermostatRange = 'DAY';
 
   thermostats: Thermostat[] = [];
+  /** Overview: groups as one tile, the rest as single tiles. Rebuilt whenever the list changes. */
+  items: HeatingItem[] = [];
+  /** Name of the group whose members are shown; null = overview. Not persisted. */
+  openGroupName: string | null = null;
   loaded = false;
   loadError: string | null = null;
 
@@ -97,7 +108,50 @@ export class TabletHeatingComponent implements OnInit, OnDestroy {
   }
 
   get columns(): number {
-    return gridColumns(this.thermostats.length);
+    const openGroup = this.openGroup;
+    return gridColumns(openGroup ? openGroup.members.length : this.items.length);
+  }
+
+  /** The opened group, resolved from the current list (a refresh may have removed it). */
+  get openGroup(): ThermostatGroup | null {
+    if (this.openGroupName === null) {
+      return null;
+    }
+    for (const item of this.items) {
+      if (item.kind === 'group' && item.group.name === this.openGroupName) {
+        return item.group;
+      }
+    }
+    return null;
+  }
+
+  openGroupDetails(group: ThermostatGroup): void {
+    this.openGroupName = group.name;
+  }
+
+  closeGroupDetails(): void {
+    this.openGroupName = null;
+  }
+
+  groupTargetsDiffer(group: ThermostatGroup): boolean {
+    return groupTargetsDiffer(group.members);
+  }
+
+  /** Every reachable member gets the same target (same path as "Alle auf", room regulation included). */
+  setGroupTarget(group: ThermostatGroup, targetTemp: number): void {
+    const ids = this.onlineMemberIds(group);
+    if (ids.length === 0) {
+      return;
+    }
+    this.writeGroup(group, this.thermostatService.bulk(ids, targetTemp));
+  }
+
+  setGroupMode(group: ThermostatGroup, mode: ThermostatMode): void {
+    const ids = this.onlineMemberIds(group);
+    if (ids.length === 0) {
+      return;
+    }
+    this.writeGroup(group, forkJoin(ids.map(id => this.thermostatService.setMode(id, mode))));
   }
 
   get onlineCount(): number {
@@ -166,6 +220,32 @@ export class TabletHeatingComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Members are resolved from the CURRENT list, so a member that went offline meanwhile is left out. */
+  private onlineMemberIds(group: ThermostatGroup): number[] {
+    const current = this.items
+      .map(item => (item.kind === 'group' && item.group.name === group.name ? item.group : null))
+      .find(found => found !== null) ?? group;
+    return current.members.filter(member => member.online).map(member => member.id);
+  }
+
+  private writeGroup(group: ThermostatGroup, request: Observable<Thermostat[]>): void {
+    const tileId = group.tile.id;
+    this.busyIds.add(tileId);
+    this.tileErrors.delete(tileId);
+    request.subscribe({
+      next: updated => {
+        this.busyIds.delete(tileId);
+        this.mergeThermostats(updated);
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Gruppe konnte nicht gesetzt werden:', error);
+        this.busyIds.delete(tileId);
+        this.tileErrors.set(tileId, error.error?.message ?? 'Befehl fehlgeschlagen.');
+        this.reload();
+      }
+    });
+  }
+
   private write(id: number, request: ReturnType<ThermostatService['setTarget']>): void {
     this.busyIds.add(id);
     this.tileErrors.delete(id);
@@ -188,6 +268,14 @@ export class TabletHeatingComponent implements OnInit, OnDestroy {
   private mergeThermostats(updated: Thermostat[]): void {
     const byId = new Map(updated.map(thermostat => [thermostat.id, thermostat]));
     this.thermostats = this.thermostats.map(thermostat => byId.get(thermostat.id) ?? thermostat);
+    this.rebuildItems();
+  }
+
+  private rebuildItems(): void {
+    this.items = buildHeatingItems(this.thermostats);
+    if (this.openGroupName !== null && this.openGroup === null) {
+      this.openGroupName = null;
+    }
     this.updateRoomReadings();
   }
 
@@ -196,6 +284,11 @@ export class TabletHeatingComponent implements OnInit, OnDestroy {
     this.roomReadings.clear();
     for (const thermostat of this.thermostats) {
       this.roomReadings.set(thermostat.id, roomReading(thermostat, this.temperatures, now));
+    }
+    for (const item of this.items) {
+      if (item.kind === 'group') {
+        this.roomReadings.set(item.group.tile.id, roomReading(item.group.tile, this.temperatures, now));
+      }
     }
   }
 
@@ -222,7 +315,7 @@ export class TabletHeatingComponent implements OnInit, OnDestroy {
         this.thermostats = list;
         this.loaded = true;
         this.loadError = null;
-        this.updateRoomReadings();
+        this.rebuildItems();
         this.loadRoomTemperatures();
         this.loadHistories(true);
       },

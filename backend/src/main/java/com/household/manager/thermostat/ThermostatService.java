@@ -36,6 +36,7 @@ public class ThermostatService {
      */
     static final double DEFAULT_MANUAL_TARGET = 17.0;
     static final int MAX_NAME_LENGTH = 100;
+    static final int MAX_GROUP_NAME_LENGTH = 60;
 
     private final ThermostatRepository repository;
     private final TapoHubClient hubClient;
@@ -79,6 +80,24 @@ public class ThermostatService {
         thermostat.setName(trimmed);
         repository.save(thermostat);
         auditService.record("thermostat.rename", id + ": " + oldName + " -> " + trimmed);
+        return toDto(thermostat);
+    }
+
+    /**
+     * Puts the thermostat into a group, or takes it out ({@code null} or blank). The group is
+     * display only: it never touches the entity ids, which hang on the database id.
+     */
+    public ThermostatDto setGroup(Long id, String groupName) {
+        String normalized = groupName == null || groupName.isBlank() ? null : groupName.trim();
+        if (normalized != null && normalized.length() > MAX_GROUP_NAME_LENGTH) {
+            throw new IllegalArgumentException("Der Gruppenname darf hoechstens "
+                    + MAX_GROUP_NAME_LENGTH + " Zeichen lang sein.");
+        }
+        Thermostat thermostat = load(id);
+        thermostat.setGroupName(normalized);
+        repository.save(thermostat);
+        auditService.record("thermostat.group", thermostat.getName() + " (" + id + ") -> "
+                + (normalized == null ? "keine Gruppe" : normalized));
         return toDto(thermostat);
     }
 

@@ -2092,6 +2092,9 @@ class SecurityRulesTest {
         mockMvc.perform(put("/v1/thermostats/1/room-sensor").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"sensorId\": \"ble:1\"}"))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/thermostats/1/group").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\": \"Wohnzimmer\"}"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -2106,6 +2109,9 @@ class SecurityRulesTest {
         mockMvc.perform(put("/v1/thermostats/1/room-sensor").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"sensorId\": \"ble:1\"}"))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/thermostats/1/group").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\": \"Wohnzimmer\"}"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -2119,6 +2125,9 @@ class SecurityRulesTest {
                 .andExpect(status().isNotFound());
         mockMvc.perform(put("/v1/thermostats/1/room-sensor").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"sensorId\": \"ble:1\"}"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/v1/thermostats/1/group").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\": \"Wohnzimmer\"}"))
                 .andExpect(status().isNotFound());
     }
 
