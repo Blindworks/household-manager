@@ -1,11 +1,11 @@
 package com.household.manager.flowengine.nodes;
 
 import com.household.manager.audit.AuditService;
+import com.household.manager.flowengine.ConcurrentNodeHandler;
 import com.household.manager.flowengine.FlowMessage;
 import com.household.manager.flowengine.NodeContext;
 import com.household.manager.flowengine.NodeFieldDescriptor;
 import com.household.manager.flowengine.NodeFieldType;
-import com.household.manager.flowengine.NodeHandler;
 import com.household.manager.flowengine.NodeResult;
 import com.household.manager.flowengine.model.NodeConfig;
 import com.household.manager.service.SmartDeviceService;
@@ -19,10 +19,11 @@ import java.util.List;
  * Aktions-Node: schaltet ein SmartDevice (Kasa/Tapo/Meross) ein oder aus.
  * Der resultierende Entity-Zustand kann weitere Flows triggern — gegen
  * Ping-Pong zwischen Flows schützt die rate-limit-Node (Editor-Empfehlung).
+ * Several switch nodes behind one fan-out run in parallel ({@link ConcurrentNodeHandler}).
  */
 @Component
 @RequiredArgsConstructor
-public class SwitchDeviceNodeHandler implements NodeHandler {
+public class SwitchDeviceNodeHandler implements ConcurrentNodeHandler {
 
     private final SmartDeviceService smartDeviceService;
     private final AuditService auditService;

@@ -3,10 +3,10 @@ package com.household.manager.flowengine;
 import com.household.manager.systemlog.SystemLogStatus;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Node-Weg eines einzelnen {@link FlowEngine#runFrom}-Aufrufs. Lebt als ThreadLocal genau
@@ -39,7 +39,7 @@ public final class FlowRunTrace {
     private final FlowRunTrace outer;
     private final List<Step> steps = new ArrayList<>();
     /** Per reportFailure gemeldete Gruende je Node, bis die Engine den Step der Node abschliesst. */
-    private final Map<String, String> reportedFailures = new HashMap<>();
+    private final Map<String, String> reportedFailures = new ConcurrentHashMap<>();
 
     private FlowRunTrace(String runId, FlowRunTrace outer) {
         this.runId = runId;
@@ -58,6 +58,25 @@ public final class FlowRunTrace {
             CURRENT.set(outer);
         } else {
             CURRENT.remove();
+        }
+    }
+
+    /**
+     * Runs {@code action} on the current (worker) thread as part of this run, so that
+     * {@code reportFailure} and {@link #currentRunId()} work there too. The worker's previous trace
+     * is restored afterwards.
+     */
+    void runBound(Runnable action) {
+        FlowRunTrace previous = CURRENT.get();
+        CURRENT.set(this);
+        try {
+            action.run();
+        } finally {
+            if (previous != null) {
+                CURRENT.set(previous);
+            } else {
+                CURRENT.remove();
+            }
         }
     }
 
