@@ -1,0 +1,100 @@
+@if (tile; as t) {
+  <article class="charge-tile" [class.charge-tile--complete]="t.mode === 'complete'"
+           [class.charge-tile--active]="t.mode !== 'complete'">
+    <div class="charge-tile__ring">
+      <svg viewBox="0 0 120 120" class="charge-tile__ring-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="chargeTileGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" class="charge-tile__stop-a" />
+            <stop offset="100%" class="charge-tile__stop-b" />
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" [attr.r]="radius" class="charge-tile__track" />
+        <g transform="rotate(-90 60 60)">
+          @if (batteryArc; as arc) {
+            <circle cx="60" cy="60" [attr.r]="radius" class="charge-tile__battery"
+                    [attr.stroke-dasharray]="arc.dash" [attr.stroke-dashoffset]="arc.offset" />
+          }
+          @if (addedArc; as arc) {
+            <circle cx="60" cy="60" [attr.r]="radius" class="charge-tile__added"
+                    [attr.stroke-dasharray]="arc.dash" [attr.stroke-dashoffset]="arc.offset" />
+          }
+        </g>
+        @if (limitMarker; as m) {
+          <line [attr.x1]="m.x1" [attr.y1]="m.y1" [attr.x2]="m.x2" [attr.y2]="m.y2" class="charge-tile__limit" />
+        }
+      </svg>
+      <div class="charge-tile__ring-center">
+        <span class="material-symbols-outlined charge-tile__bolt" aria-hidden="true">
+          {{ t.mode === 'complete' ? 'battery_full' : 'bolt' }}
+        </span>
+        <span class="charge-tile__percent">
+          @if (t.batteryLevel != null) { {{ t.batteryLevel }}<small>%</small> } @else { – }
+        </span>
+        @if (t.chargeLimit != null) {
+          <span class="charge-tile__target">Ziel {{ t.chargeLimit }} %</span>
+        }
+      </div>
+    </div>
+
+    <div class="charge-tile__main">
+      <header class="charge-tile__head">
+        <span class="charge-tile__title">{{ t.title }}</span>
+        <span class="charge-tile__badges">
+          @if (t.mode !== 'complete') {
+            <span class="charge-tile__badge">{{ t.fastCharger ? 'DC' : 'AC' }}</span>
+          }
+          @if (t.staleLabel) {
+            <span class="charge-tile__badge charge-tile__badge--stale">{{ t.staleLabel }}</span>
+          }
+        </span>
+      </header>
+
+      @if (t.mode !== 'complete') {
+        <div class="charge-tile__power">
+          <div class="charge-tile__power-value">
+            @if (t.powerKw != null) { {{ kw(t.powerKw) }}<small>kW</small> } @else { –<small>kW</small> }
+          </div>
+          <div class="charge-tile__power-bar" role="img"
+               [attr.aria-label]="'Ladeleistung von ' + powerScaleLabel">
+            <div class="charge-tile__power-fill" [style.width.%]="t.powerFraction * 100"></div>
+          </div>
+          <div class="charge-tile__power-scale"><span>0</span><span>{{ powerScaleLabel }}</span></div>
+        </div>
+      }
+
+      <div class="charge-tile__stats">
+        <div class="charge-tile__stat">
+          <span class="material-symbols-outlined" aria-hidden="true">electric_bolt</span>
+          <span class="charge-tile__stat-value">{{ t.energyAddedKwh != null ? '+' + kw(t.energyAddedKwh) + ' kWh' : '–' }}</span>
+          <span class="charge-tile__stat-label">geladen</span>
+        </div>
+        <div class="charge-tile__stat">
+          <span class="material-symbols-outlined" aria-hidden="true">add_road</span>
+          <span class="charge-tile__stat-value">{{ t.rangeAddedKm != null ? '+' + km(t.rangeAddedKm) + ' km' : '–' }}</span>
+          <span class="charge-tile__stat-label">{{ t.rangeKm != null ? km(t.rangeKm) + ' km Reichweite' : 'Reichweite' }}</span>
+        </div>
+        <div class="charge-tile__stat">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ t.mode === 'complete' ? 'power' : 'schedule' }}</span>
+          @if (t.mode === 'complete') {
+            <span class="charge-tile__stat-value">Bereit</span>
+            <span class="charge-tile__stat-label">zum Abstecken</span>
+          } @else {
+            <span class="charge-tile__stat-value">{{ t.finishLabel ? t.finishLabel + ' Uhr' : '–' }}</span>
+            <span class="charge-tile__stat-label">{{ t.remainingLabel ? 'noch ' + t.remainingLabel : 'Ende unbekannt' }}</span>
+          }
+        </div>
+      </div>
+
+      @if (curve; as c) {
+        <div class="charge-tile__curve">
+          <span class="charge-tile__curve-label">Leistung dieser Ladung</span>
+          <svg viewBox="0 0 100 30" preserveAspectRatio="none" class="charge-tile__curve-svg" aria-hidden="true">
+            <path [attr.d]="c.area" class="charge-tile__curve-area" />
+            <path [attr.d]="c.line" class="charge-tile__curve-line" vector-effect="non-scaling-stroke" />
+          </svg>
+        </div>
+      }
+    </div>
+  </article>
+}
