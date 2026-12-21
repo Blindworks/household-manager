@@ -416,6 +416,10 @@ docker-compose down
 - Dashboard hub card „Tesla lädt“ (battery → limit, kW, +kWh, expected end from `minutesToFullCharge`) while `chargingState` is Charging/Starting, and „Tesla fertig geladen“ while `Complete` and still plugged in (gone once unplugged). `shared/tesla-charging-insight.util.ts` is the only rule; source is `GET /v1/tesla/vehicle` every 60 s (backend memory, no Tesla request), a failed read keeps the last card, a reading older than 15 min shows „Stand HH:mm“. Tap leads to `/tesla` (website view)
 - The push on finished charging is the existing Tesla alert „Laden beendet“ (Admin → Tesla → Warnungen, Push on), no flow
 
+### Tesla charging tile on the wall tablet (since 2026-12-21)
+- `/tablet/tesla` shows `components/tesla-charging-tile/` below the status card while the car charges/starts, and after a finished charge while still plugged in (same rule as the hub card). Battery ring with charge-limit tick and the part added this session (start level = first sample of the running session), power gauge (AC scale 11 kW, DC 250 kW), +kWh, +km, expected end, and the power curve of the running session
+- **No own Tesla or vehicle request:** the state comes from the status card's 60-s reads via `TeslaService.statusUpdates$`; the curve from `GET /v1/tesla/charges/current` (backend history), loaded per status update only while charging, a failed read keeps the last curve. `shared/tesla-charging-tile.util.ts` is the only rule
+
 ### Tesla LFP weekly 100 % reminder (since 2026-12-09)
 - Flow #49 (built via flow-mcp, no backend code): battery `>= 100` sets helper `input_boolean.manual_tesla_100_prozent_diese_woche` on; Saturday 10:00 without it ⇒ push and helper `input_boolean.manual_tesla_lfp_erinnerung` on, then the week helper is reset; battery `>= 100` also clears the reminder helper
 - Hub card „Tesla auf 100 % laden“ while the reminder helper is on, tap dismisses it (`shared/reminder-insight.util.ts`, the single list of reminder helpers; a new reminder card = one entry there). The ID depends on the helper name „Tesla LFP Erinnerung“
