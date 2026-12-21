@@ -17,12 +17,29 @@ export class NoServerResponseError extends Error {
   }
 }
 
+/**
+ * True when the request never got a real answer from the server: status 0
+ * (network or CORS failure, e.g. the cross-origin redirect to the Cloudflare
+ * Access sign-in) or the bodyless 504 the Angular service worker synthesizes
+ * when its own fetch fails. A real 504 from nginx or Cloudflare carries a body.
+ */
+export function isNoServerResponse(error: HttpErrorResponse): boolean {
+  if (error.status === 0) {
+    return true;
+  }
+  return error.status === 504 && (error.error === null || error.error === undefined || error.error === '');
+}
+
 /** Session-Login und aktueller Nutzer (Cookie-basiert, Spring Security). */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly viewMode = inject(ViewModeService);
   private readonly baseUrl = '/api/v1/auth';
+
+  /** False after a request to the auth endpoints got no server answer (Cloudflare Access blocking). */
+  private readonly reachable = signal(true);
+  readonly serverReachable = this.reachable.asReadonly();
 
   /** undefined = noch nicht geladen, null = nicht angemeldet */
   private readonly user = signal<CurrentUser | null | undefined>(undefined);
@@ -51,9 +68,13 @@ export class AuthService {
 
   private fetchCurrentUser(): Observable<CurrentUser | null> {
     return this.http.get<CurrentUser>(`${this.baseUrl}/me`).pipe(
-      tap(user => this.setUser(user)),
+      tap(user => {
+        this.reachable.set(true);
+        this.setUser(user);
+      }),
       map((user): CurrentUser | null => user),
-      catchError(() => {
+      catchError((error: HttpErrorResponse) => {
+        this.reachable.set(!isNoServerResponse(error));
         this.setUser(null);
         return of(null);
       })
@@ -68,7 +89,7 @@ export class AuthService {
   }
 
   private loginError(error: HttpErrorResponse): Error {
-    if (error.status === 0) {
+    if (isNoServerResponse(error)) {
       return new NoServerResponseError();
     }
     if (error.status === 401) {

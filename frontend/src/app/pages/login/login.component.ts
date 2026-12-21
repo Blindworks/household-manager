@@ -34,7 +34,11 @@ export class LoginComponent implements OnInit {
    * Spring lehnte ihn mit 403 ab.
    */
   ngOnInit(): void {
-    this.auth.primeCsrfToken().subscribe();
+    this.auth.primeCsrfToken().subscribe(() => {
+      if (!this.auth.serverReachable()) {
+        this.showCloudflareSignIn();
+      }
+    });
   }
 
   submit(): void {
@@ -54,13 +58,19 @@ export class LoginComponent implements OnInit {
         this.router.navigateByUrl(returnUrl);
       },
       error: (e: Error) => {
-        this.cloudflareSignInNeeded = e instanceof NoServerResponseError;
-        this.errorMessage = this.cloudflareSignInNeeded
-          ? 'Cloudflare lässt die Anmeldung gerade nicht durch. Bitte zuerst bei Cloudflare anmelden.'
-          : e.message;
+        if (e instanceof NoServerResponseError) {
+          this.showCloudflareSignIn();
+        } else {
+          this.errorMessage = e.message;
+        }
         this.isLoading = false;
       }
     });
+  }
+
+  private showCloudflareSignIn(): void {
+    this.cloudflareSignInNeeded = true;
+    this.errorMessage = 'Cloudflare lässt die Anmeldung gerade nicht durch. Bitte zuerst bei Cloudflare anmelden.';
   }
 
   /**

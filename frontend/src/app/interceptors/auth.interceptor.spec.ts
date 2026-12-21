@@ -50,4 +50,18 @@ describe('authInterceptor', () => {
     expect(authService.clearUser).toHaveBeenCalled();
     expect(router.navigate).not.toHaveBeenCalled();
   });
+
+  it('laesst API-Aufrufe am Service Worker vorbei', () => {
+    httpClient.get('/api/v1/switches').subscribe();
+    const req = httpMock.expectOne('/api/v1/switches');
+    expect(req.request.headers.get('ngsw-bypass')).toBe('true');
+    req.flush([]);
+  });
+
+  it('laesst andere Adressen unveraendert', () => {
+    httpClient.get('/assets/x.json').subscribe();
+    const req = httpMock.expectOne('/assets/x.json');
+    expect(req.request.headers.has('ngsw-bypass')).toBeFalse();
+    req.flush({});
+  });
 });

@@ -30,6 +30,9 @@ describe('LoginComponent', () => {
     const req = httpMock.expectOne('/api/v1/auth/login');
     if (status === 0) {
       req.error(new ProgressEvent('error'), { status: 0, statusText: '' });
+    } else if (status === -504) {
+      // the service worker's synthetic answer when its own fetch fails
+      req.flush(null, { status: 504, statusText: 'Gateway Timeout' });
     } else {
       req.flush({}, { status, statusText: 'x' });
     }
@@ -68,5 +71,40 @@ describe('LoginComponent', () => {
     const req = httpMock.expectOne('/api/v1/auth/me');
     expect(req.request.method).toBe('GET');
     req.flush('nicht angemeldet', { status: 401, statusText: 'Unauthorized' });
+  });
+
+  it('zeigt bei der 504-Ersatzantwort des Service Workers den Cloudflare-Knopf', () => {
+    const component = submitWith(-504);
+    expect(component.cloudflareSignInNeeded).toBeTrue();
+    expect(component.errorMessage).toContain('Cloudflare');
+  });
+
+  it('meldet einen echten 504 mit Inhalt weiter als Serverfehler', () => {
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    httpMock.expectOne('/api/v1/auth/me').flush('', { status: 401, statusText: 'Unauthorized' });
+    const component = fixture.componentInstance;
+    component.username = 'Benedikt';
+    component.password = 'secret';
+    component.submit();
+    httpMock.expectOne('/api/v1/auth/login').flush('<html>504</html>', { status: 504, statusText: 'Gateway Timeout' });
+    expect(component.cloudflareSignInNeeded).toBeFalse();
+    expect(component.errorMessage).toBe('Anmeldung fehlgeschlagen (HTTP 504).');
+  });
+
+  it('zeigt den Cloudflare-Knopf schon beim Oeffnen, wenn der Server nicht antwortet', () => {
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    httpMock.expectOne('/api/v1/auth/me').error(new ProgressEvent('error'), { status: 0, statusText: '' });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.cloudflareSignInNeeded).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.login__cloudflare')).not.toBeNull();
+  });
+
+  it('zeigt beim Oeffnen keinen Knopf, wenn der Server mit 401 antwortet', () => {
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    httpMock.expectOne('/api/v1/auth/me').flush('', { status: 401, statusText: 'Unauthorized' });
+    expect(fixture.componentInstance.cloudflareSignInNeeded).toBeFalse();
   });
 });
