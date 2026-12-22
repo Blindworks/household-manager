@@ -66,6 +66,8 @@ public class AuditEntryDescriber {
             Map.entry("nuki.lock", "Tür verriegelt"),
             Map.entry("nuki.unlock", "Tür entriegelt"),
             Map.entry("nuki.unlatch", "Tür geöffnet"),
+            Map.entry("door-key.create", "Haustür-Schlüssel angelegt"),
+            Map.entry("door-key.delete", "Haustür-Schlüssel gelöscht"),
             Map.entry("thermostat.target", "Heizung: Sollwert"),
             Map.entry("thermostat.mode", "Heizung: Modus"),
             Map.entry("thermostat.bulk", "Heizung: alle"),

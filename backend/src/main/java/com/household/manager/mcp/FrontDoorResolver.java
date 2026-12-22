@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-class FrontDoorResolver {
+public class FrontDoorResolver {
 
     /** IKEA contact on the front door (on = open); same entity as DOOR_CONTACTS in the frontend. */
     static final String DOOR_CONTACT_ENTITY_ID =
@@ -23,7 +23,7 @@ class FrontDoorResolver {
     private final NukiLockService lockService;
     private final EntityStateService entityStateService;
 
-    NukiLockResponse frontDoor() {
+    public NukiLockResponse frontDoor() {
         List<NukiLockResponse> locks = lockService.listLocks();
         if (locks.isEmpty()) {
             throw new McpToolException("Es ist kein Türschloss eingerichtet.");

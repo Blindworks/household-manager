@@ -195,6 +195,12 @@ export const routes: Routes = [
     title: 'API-Tokens - Household Manager'
   },
   {
+    path: 'admin/door-keys',
+    loadComponent: () => import('./pages/admin-door-keys/admin-door-keys.component').then(m => m.AdminDoorKeysComponent),
+    canActivate: [adminGuard],
+    title: 'Haustür per NFC - Household Manager'
+  },
+  {
     path: 'admin/calendar-categories',
     loadComponent: () => import('./pages/admin-calendar-categories/admin-calendar-categories.component')
       .then(m => m.AdminCalendarCategoriesComponent),

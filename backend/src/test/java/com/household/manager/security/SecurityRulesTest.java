@@ -95,7 +95,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * wuerde die "404 statt 403 belegt, dass die Regel durchlaesst"-Tests unten
  * verfaelschen. Betrifft nur diesen Test-Slice, nicht die echte Anwendung.
  */
-@WebMvcTest(controllers = {SwitchController.class, CalendarEventController.class,
+@WebMvcTest(controllers = {com.household.manager.doorkey.DoorOpenController.class,
+        com.household.manager.doorkey.DoorKeyAdminController.class, SwitchController.class, CalendarEventController.class,
         CalendarCategoryController.class, NukiController.class, TabletPresenceController.class,
         HouseholdUserController.class, SystemController.class, PetSupplyController.class,
         PushController.class, SmartDeviceController.class, ZigbeeController.class,
@@ -149,6 +150,10 @@ class SecurityRulesTest {
     private com.household.manager.systemlog.SystemLogQueryService systemLogQueryService;
     @MockitoBean
     private com.household.manager.mcp.McpServer mcpServer;
+    @MockitoBean
+    private com.household.manager.doorkey.DoorKeyService doorKeyService;
+    @MockitoBean
+    private com.household.manager.doorkey.DoorOpenService doorOpenService;
     @MockitoBean
     private AgentSettingsService agentSettingsService;
     @MockitoBean
@@ -507,6 +512,49 @@ class SecurityRulesTest {
         mockMvc.perform(post("/v1/mcp").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void doorKeyOpensWithoutLoginAndCsrf() throws Exception {
+        var key = com.household.manager.model.entity.DoorKey.builder().id(1L).name("iPhone").build();
+        when(doorKeyService.authenticate("door_ok")).thenReturn(Optional.of(key));
+        mockMvc.perform(post("/v1/door-keys/open").header("X-Door-Key", "door_ok"))
+                .andExpect(status().isNoContent());
+        org.mockito.Mockito.verify(doorOpenService).open(key);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void openingNeedsAValidDoorKeyEvenForAnAdmin() throws Exception {
+        mockMvc.perform(post("/v1/door-keys/open")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/v1/door-keys/open").header("X-Door-Key", "door_wrong"))
+                .andExpect(status().isUnauthorized());
+        org.mockito.Mockito.verifyNoInteractions(doorOpenService);
+    }
+
+    @Test
+    void doorKeyGivesNoOtherAccess() throws Exception {
+        when(doorKeyService.authenticate(anyString())).thenReturn(Optional.of(
+                com.household.manager.model.entity.DoorKey.builder().id(1L).name("iPhone").build()));
+        mockMvc.perform(get("/v1/switches").header("X-Door-Key", "door_ok")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/v1/admin/door-keys").header("X-Door-Key", "door_ok"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void memberMayNotManageDoorKeys() throws Exception {
+        mockMvc.perform(get("/v1/admin/door-keys")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/v1/admin/door-keys").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"x\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/v1/admin/door-keys/1").with(csrf())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminMayListDoorKeys() throws Exception {
+        mockMvc.perform(get("/v1/admin/door-keys")).andExpect(status().isOk());
     }
 
     @Test

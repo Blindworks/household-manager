@@ -1,0 +1,64 @@
+<div class="admin-door-keys">
+  <h1>Haustür per NFC</h1>
+  <p class="admin-door-keys__hint">
+    Handy an den Aufkleber halten, Haustür geht auf. Jedes Handy bekommt einen eigenen Schlüssel, der nur die
+    Haustür öffnen kann. Handy weg? Schlüssel löschen, dann ist er sofort ungültig.
+  </p>
+
+  @if (error(); as message) {
+    <div class="admin-door-keys__error" role="alert">{{ message }}</div>
+  }
+
+  <form class="admin-door-keys__form" (ngSubmit)="create()">
+    <input type="text" name="name" maxlength="60" aria-label="Name des Handys"
+           placeholder="Name des Handys" [(ngModel)]="name">
+    <button type="submit" [disabled]="busy() || !name.trim()">Schlüssel anlegen</button>
+  </form>
+
+  @if (createdKey(); as key) {
+    <section class="admin-door-keys__setup">
+      <h2>Jetzt auf diesem Handy einrichten</h2>
+      <p>Der Schlüssel wird nur dieses eine Mal angezeigt.</p>
+      <dl>
+        @for (field of [
+          { label: 'URL', value: openUrl },
+          { label: 'Header: Schlüssel', value: headerName },
+          { label: 'Header: Text', value: key }
+        ]; track field.label) {
+          <div class="admin-door-keys__field">
+            <dt>{{ field.label }}</dt>
+            <dd><code>{{ field.value }}</code></dd>
+            <button type="button" class="ghost" [attr.aria-label]="field.label + ' kopieren'" (click)="copy(field.value)">
+              {{ copied() === field.value ? 'Kopiert' : 'Kopieren' }}
+            </button>
+          </div>
+        }
+      </dl>
+      <ol>
+        <li>App „Kurzbefehle“ → „Automation“ → „+“ → „NFC“.</li>
+        <li>„Scannen“ antippen, Handy an den Aufkleber halten, Namen vergeben.</li>
+        <li>„Sofort ausführen“ wählen, „Bei Ausführung benachrichtigen“ aus, „Weiter“.</li>
+        <li>„Neue leere Automation“ → Aktion „Inhalte von URL abrufen“, URL von oben einsetzen.</li>
+        <li>Aktion aufklappen: Methode „POST“, unter „Header“ Schlüssel und Text von oben einsetzen, „Fertig“.</li>
+      </ol>
+    </section>
+  }
+
+  @if (keys().length) {
+    <table class="admin-door-keys__table">
+      <thead>
+        <tr><th>Handy</th><th>Angelegt</th><th>Zuletzt geöffnet</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (key of keys(); track key.id) {
+          <tr>
+            <td>{{ key.name }}</td>
+            <td>{{ key.createdAt | date: 'dd.MM.yyyy' }}</td>
+            <td>{{ key.lastUsedAt ? (key.lastUsedAt | date: 'dd.MM.yyyy HH:mm') : 'nie' }}</td>
+            <td><button type="button" class="danger" (click)="remove(key)">Löschen</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

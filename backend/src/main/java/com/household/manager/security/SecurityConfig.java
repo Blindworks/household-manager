@@ -120,7 +120,10 @@ public class SecurityConfig {
                         // a missing or stale XSRF cookie (seen on iPhones behind Cloudflare
                         // Access) otherwise ends every login attempt in a silent 403
                         .ignoringRequestMatchers(PathPatternRequestMatcher.withDefaults()
-                                .matcher(HttpMethod.POST, "/v1/auth/login")))
+                                .matcher(HttpMethod.POST, "/v1/auth/login"))
+                        // The door key in the header is the credential, cookies play no part
+                        .ignoringRequestMatchers(PathPatternRequestMatcher.withDefaults()
+                                .matcher(HttpMethod.POST, "/v1/door-keys/open")))
                 .cors(Customizer.withDefaults())
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -147,6 +150,8 @@ public class SecurityConfig {
                         .requestMatchers("/v1/health/**").permitAll()
                         // Public half of the Tesla fleet key; Tesla and the car fetch it without login
                         .requestMatchers(HttpMethod.GET, "/v1/tesla/fleet/public-key.pem").permitAll()
+                        // NFC tag at the front door: DoorOpenController checks the door key itself
+                        .requestMatchers(HttpMethod.POST, "/v1/door-keys/open").permitAll()
                         // Maschinen-Endpunkte: beliebiger gueltiger Service-Token
                         .requestMatchers(HttpMethod.POST,
                                 "/v1/vision/recognitions", "/v1/vision/heartbeat",

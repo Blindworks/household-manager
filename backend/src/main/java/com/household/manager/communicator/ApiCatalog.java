@@ -52,7 +52,8 @@ public class ApiCatalog {
     private static final String OWN_PACKAGE = "com.household.manager";
     private static final int SCHEMA_DEPTH = 3;
     private static final Set<String> EXCLUDED_SEGMENTS = Set.of(
-            "auth", "login", "logout", "password", "service-tokens", "communicator", "management", "mcp");
+            "auth", "login", "logout", "password", "service-tokens", "communicator", "management", "mcp",
+            "door-keys");
     /** Nur einfache Pfade: nichts, womit sich Kodierung, Query oder Verzeichniswechsel einschleusen liesse. */
     private static final Pattern SAFE_PATH = Pattern.compile("/[\\p{L}\\p{N}/_.:@ -]+");
 
