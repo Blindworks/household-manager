@@ -864,6 +864,51 @@
   color: rgba(var(--on-surface-variant-rgb), 0.8);
 }
 
+// Cards with a percentage (Tesla charging): large number, expected end, bar.
+.lumina__insight-body--progress {
+  flex: 1;
+  min-width: 0;
+}
+
+.lumina__insight-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.lumina__insight-percent {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+
+.lumina__insight-finish {
+  font-size: 13px;
+  color: var(--on-surface-variant);
+
+  strong {
+    font-size: 17px;
+    color: var(--text-strong);
+  }
+}
+
+.lumina__insight-bar {
+  height: 8px;
+  margin: 6px 0 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(var(--tint-rgb), 0.12);
+}
+
+.lumina__insight-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--secondary);
+}
+
 // ============================================================================
 //  Energiefluss-Gauges (PV / Verbrauch / Bezug)
 // ============================================================================

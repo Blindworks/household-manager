@@ -202,9 +202,20 @@
             (keydown.space)="$event.preventDefault(); activateInsight(item)"
           >
             <span class="material-symbols-outlined lumina__insight-icon">{{ item.icon }}</span>
-            <div>
+            <div [class.lumina__insight-body--progress]="!!item.progress">
               <p class="lumina__insight-title">{{ item.title }}</p>
-              <p class="lumina__insight-text">{{ item.text }}</p>
+              <ng-container *ngIf="item.progress as progress">
+                <div class="lumina__insight-figures">
+                  <span class="lumina__insight-percent">{{ progress.percent }}&nbsp;%</span>
+                  <span *ngIf="progress.finishTime" class="lumina__insight-finish">
+                    fertig ca. <strong>{{ progress.finishTime }}</strong>
+                  </span>
+                </div>
+                <div class="lumina__insight-bar" aria-hidden="true">
+                  <div class="lumina__insight-bar-fill" [style.width.%]="progress.percent"></div>
+                </div>
+              </ng-container>
+              <p *ngIf="item.text" class="lumina__insight-text">{{ item.text }}</p>
             </div>
             <span
               *ngIf="item.dismissEntityId || item.checkApplianceEntityId || item.tapAction"

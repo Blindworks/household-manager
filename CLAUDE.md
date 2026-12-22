@@ -413,7 +413,7 @@ docker-compose down
 - **Not built** (need telemetry or billed extra calls): Sentry motion/alarm, hardware/service firmware alerts (`recent_alerts`), places other than home
 
 ### Tesla charging in the Intelligence Hub (since 2026-12-19)
-- Dashboard hub card „Tesla lädt“ (battery → limit, kW, +kWh, expected end from `minutesToFullCharge`) while `chargingState` is Charging/Starting, and „Tesla fertig geladen“ while `Complete` and still plugged in (gone once unplugged). `shared/tesla-charging-insight.util.ts` is the only rule; source is `GET /v1/tesla/vehicle` every 60 s (backend memory, no Tesla request), a failed read keeps the last card, a reading older than 15 min shows „Stand HH:mm“. Tap leads to `/tesla` (website view)
+- Dashboard hub card „Tesla lädt“ (since 2026-12-22 only the battery level as a large number with a bar and the expected end from `minutesToFullCharge`, via `HubInsight.progress`; no limit, kW or kWh — user decision) while `chargingState` is Charging/Starting, and „Tesla fertig geladen“ while `Complete` and still plugged in (gone once unplugged). `shared/tesla-charging-insight.util.ts` is the only rule; source is `GET /v1/tesla/vehicle` every 60 s (backend memory, no Tesla request), a failed read keeps the last card, a reading older than 15 min shows „Stand HH:mm“. Tap leads to `/tesla` (website view)
 - The push on finished charging is the existing Tesla alert „Laden beendet“ (Admin → Tesla → Warnungen, Push on), no flow
 
 ### Tesla charging tile on the wall tablet (since 2026-12-21)

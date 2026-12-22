@@ -1,5 +1,5 @@
 import { TeslaStatus, TeslaVehicle } from '../models/tesla.model';
-import { HubInsight } from './hub-insight.model';
+import { HubInsight, HubInsightProgress } from './hub-insight.model';
 
 /** Charging states Tesla reports while energy flows or is about to. */
 const CHARGING_STATES = ['charging', 'starting'];
@@ -9,7 +9,9 @@ export const TESLA_CHARGING_STALE_AFTER_MS = 15 * 60_000;
 /**
  * Builds the hub card for the Tesla while it charges ("Tesla lädt") or after it finished
  * while still plugged in ("Tesla fertig geladen"). The finished card disappears once the
- * cable is pulled (Tesla then reports Disconnected). Unknown values are left out, never guessed.
+ * cable is pulled (Tesla then reports Disconnected). On purpose only the battery level and the
+ * expected end, readable at a glance; power and energy are on /tesla. Unknown values are left
+ * out, never guessed.
  *
  * @returns `null` when the car is neither charging nor finished, or no state is known.
  */
@@ -24,7 +26,8 @@ export function buildTeslaChargingInsight(status: TeslaStatus | null, now: Date)
       icon: 'ev_station',
       tone: 'primary',
       title: state === 'starting' ? 'Tesla startet das Laden' : 'Tesla lädt',
-      text: join([...chargingParts(vehicle, now), staleText(vehicle, now)]),
+      text: staleText(vehicle, now) ?? '',
+      progress: progress(vehicle, finishTime(vehicle, now)),
       link: '/tesla'
     };
   }
@@ -33,43 +36,31 @@ export function buildTeslaChargingInsight(status: TeslaStatus | null, now: Date)
       icon: 'battery_full',
       tone: 'secondary',
       title: 'Tesla fertig geladen',
-      text: join([
-        vehicle.batteryLevel != null ? `Akku ${vehicle.batteryLevel} %` : null,
-        energyText(vehicle),
-        'bereit zum Abstecken',
-        staleText(vehicle, now)
-      ]),
+      text: ['Bereit zum Abstecken', staleText(vehicle, now)].filter(part => !!part).join(' · '),
+      progress: progress(vehicle),
       link: '/tesla'
     };
   }
   return null;
 }
 
-function chargingParts(vehicle: TeslaVehicle, now: Date): (string | null)[] {
-  const battery = vehicle.batteryLevel != null
-    ? (vehicle.chargeLimit != null ? `${vehicle.batteryLevel} % → ${vehicle.chargeLimit} %` : `Akku ${vehicle.batteryLevel} %`)
-    : null;
-  const power = vehicle.chargerPowerKw != null && vehicle.chargerPowerKw > 0
-    ? `${formatNumber(vehicle.chargerPowerKw)} kW`
-    : null;
-  return [battery, power, energyText(vehicle), finishText(vehicle, now)];
-}
-
-function energyText(vehicle: TeslaVehicle): string | null {
-  const kwh = vehicle.charge?.energyAddedKwh;
-  return kwh != null && kwh > 0 ? `+${formatNumber(kwh)} kWh` : null;
+function progress(vehicle: TeslaVehicle, finishTime?: string): HubInsightProgress | undefined {
+  if (vehicle.batteryLevel == null) {
+    return undefined;
+  }
+  return { percent: Math.min(100, Math.max(0, Math.round(vehicle.batteryLevel))), finishTime };
 }
 
 /** Expected end from the car's minutes to full, counted from its measuring time. */
-function finishText(vehicle: TeslaVehicle, now: Date): string | null {
+function finishTime(vehicle: TeslaVehicle, now: Date): string | undefined {
   const minutes = vehicle.minutesToFullCharge;
   if (minutes == null || minutes <= 0) {
-    return null;
+    return undefined;
   }
   const measured = vehicle.measuredAt ? new Date(vehicle.measuredAt) : now;
   const base = isNaN(measured.getTime()) ? now : measured;
   const end = new Date(base.getTime() + minutes * 60_000);
-  return `fertig ca. ${formatTime(end)} Uhr`;
+  return `${formatTime(end)} Uhr`;
 }
 
 function staleText(vehicle: TeslaVehicle, now: Date): string | null {
@@ -81,14 +72,6 @@ function staleText(vehicle: TeslaVehicle, now: Date): string | null {
     return null;
   }
   return `Stand ${formatTime(measured)} Uhr`;
-}
-
-function join(parts: (string | null)[]): string {
-  return parts.filter((part): part is string => !!part).join(' · ');
-}
-
-function formatNumber(value: number): string {
-  return value.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 }
 
 function formatTime(date: Date): string {

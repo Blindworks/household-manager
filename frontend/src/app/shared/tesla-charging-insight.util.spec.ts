@@ -19,14 +19,15 @@ describe('buildTeslaChargingInsight', () => {
     expect(buildTeslaChargingInsight(status({ chargingState: 'Stopped', pluggedIn: true }), now)).toBeNull();
   });
 
-  it('shows the running charge with battery, power, energy and expected end', () => {
+  it('shows the running charge with battery level and expected end only', () => {
     const insight = buildTeslaChargingInsight(status({
       chargingState: 'Charging', batteryLevel: 62, chargeLimit: 80, chargerPowerKw: 11,
       minutesToFullCharge: 92, charge: { energyAddedKwh: 12.34 }
     }), now);
     expect(insight?.title).toBe('Tesla lädt');
     expect(insight?.tone).toBe('primary');
-    expect(insight?.text).toBe('62 % → 80 % · 11 kW · +12,3 kWh · fertig ca. 11:30 Uhr');
+    expect(insight?.progress).toEqual({ percent: 62, finishTime: '11:30 Uhr' });
+    expect(insight?.text).toBe('');
     expect(insight?.link).toBe('/tesla');
   });
 
@@ -41,7 +42,8 @@ describe('buildTeslaChargingInsight', () => {
     }), now);
     expect(insight?.title).toBe('Tesla fertig geladen');
     expect(insight?.tone).toBe('secondary');
-    expect(insight?.text).toBe('Akku 80 % · +20 kWh · bereit zum Abstecken');
+    expect(insight?.progress?.percent).toBe(80);
+    expect(insight?.text).toBe('Bereit zum Abstecken');
   });
 
   it('drops the finished card once unplugged', () => {
@@ -52,6 +54,11 @@ describe('buildTeslaChargingInsight', () => {
     const insight = buildTeslaChargingInsight(status({
       chargingState: 'Charging', batteryLevel: 50, measuredAt: '2026-12-19T09:30:00'
     }), now);
-    expect(insight?.text).toBe('Akku 50 % · Stand 09:30 Uhr');
+    expect(insight?.text).toBe('Stand 09:30 Uhr');
+    expect(insight?.progress).toEqual({ percent: 50, finishTime: undefined });
+  });
+
+  it('shows no percentage while the battery level is unknown', () => {
+    expect(buildTeslaChargingInsight(status({ chargingState: 'Charging' }), now)?.progress).toBeUndefined();
   });
 });
