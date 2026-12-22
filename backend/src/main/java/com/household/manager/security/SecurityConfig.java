@@ -150,7 +150,7 @@ public class SecurityConfig {
                         // Maschinen-Endpunkte: beliebiger gueltiger Service-Token
                         .requestMatchers(HttpMethod.POST,
                                 "/v1/vision/recognitions", "/v1/vision/heartbeat",
-                                "/v1/blink/motion").hasAuthority(SERVICE_AUTHORITY)
+                                "/v1/blink/motion", "/v1/blink/ring").hasAuthority(SERVICE_AUTHORITY)
                         .requestMatchers(HttpMethod.GET, "/v1/vision/embeddings").hasAuthority(SERVICE_AUTHORITY)
                         .requestMatchers("/v1/tablet-presence/**").hasAuthority(SERVICE_AUTHORITY)
                         // Bluetooth-Thermometer: Sammelmeldung des Wandtablets (Muster tablet-presence)

@@ -1,0 +1,14 @@
+@if (ring(); as current) {
+  <div class="doorbell__backdrop" role="dialog" aria-modal="true" aria-labelledby="doorbell-title">
+    <section class="doorbell">
+      <header class="doorbell__head">
+        <span class="material-symbols-outlined" aria-hidden="true">doorbell</span>
+        <h2 id="doorbell-title" class="doorbell__title">Es hat geklingelt</h2>
+        <button type="button" class="doorbell__close" (click)="close()">Schließen</button>
+      </header>
+      @for (id of [current.ringId]; track id) {
+        <app-doorbell-video [cameraId]="current.cameraId!"></app-doorbell-video>
+      }
+    </section>
+  </div>
+}

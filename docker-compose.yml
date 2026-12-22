@@ -165,6 +165,8 @@ services:
       BACKEND_URL: http://backend:8080
       API_TOKEN: ${VISION_API_TOKEN:-}
       BLINK_CAMERA_NAME: ${BLINK_CAMERA_NAME:-}
+      # Google push key of the Blink app; without it doorbell presses are not detected.
+      BLINK_FCM_API_KEY: ${BLINK_FCM_API_KEY:-}
       CONFIDENCE_THRESHOLD: ${VISION_CONFIDENCE_THRESHOLD:-0.5}
       POLL_SECONDS: "10"
     volumes:

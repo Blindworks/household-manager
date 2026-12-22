@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from './components/header/header.component';
 import { ViewModeService } from './services/view-mode.service';
+import { DoorbellOverlayComponent } from './components/doorbell-overlay/doorbell-overlay.component';
 import { MeterReadingReminderComponent } from './components/meter-reading-reminder/meter-reading-reminder.component';
 
 /**
@@ -11,7 +12,7 @@ import { MeterReadingReminderComponent } from './components/meter-reading-remind
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, MeterReadingReminderComponent],
+  imports: [RouterOutlet, HeaderComponent, MeterReadingReminderComponent, DoorbellOverlayComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

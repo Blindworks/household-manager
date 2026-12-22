@@ -25,6 +25,16 @@ DOORBELL_TYPE = "doorbell"
 SNAPSHOT_POLL_SECONDS = 2
 SNAPSHOT_MAX_POLLS = 12
 
+# Waiting times between attempts to restore the stored session (about 1.8 hours in total).
+RESTORE_RETRY_DELAYS_SECONDS = (60, 120, 300, 900, 1800, 3600)
+
+# What the push registration tells Blink about this "phone" (see app/doorbell/push.py).
+PUSH_CLIENT = {
+    "app_version": "60.0 (29834864)",
+    "os_version": "Android 14",
+    "client_name": "Household Manager",
+}
+
 # Clips analysed per poll of the face recognition (see fetch_new_clips).
 MAX_CLIPS_PER_POLL = 5
 
@@ -114,28 +124,66 @@ class BlinkClient:
         return self._pending_2fa
 
     async def try_restore_session(self) -> bool:
-        """Beim Start: gespeicherte Session laden, falls vorhanden."""
-        if not self._creds.exists():
+        """Logs in with the stored session, if there is one.
+
+        Works on local objects and only publishes them once start() succeeded, so a
+        manual login that begins meanwhile is never overwritten.
+        """
+        if self._blink is not None or not self._creds.exists():
             return False
+        session = ClientSession()
+        restored = False
         try:
-            self._session = ClientSession()
-            self._blink = Blink(session=self._session)
-            self._blink.auth = Auth(json.loads(self._creds.read_text(encoding="utf-8")),
-                                    no_prompt=True, session=self._session)
-            if not await self._blink.start():
-                log.warning("Gespeicherte Blink-Session ist nicht mehr gueltig")
-                await self.close()
+            data = json.loads(self._creds.read_text(encoding="utf-8"))
+            stored_refresh_token = data.get("refresh_token")
+            blink = Blink(session=session)
+            blink.auth = Auth(data, no_prompt=True, session=session, callback=self._save_session)
+            try:
+                started = await blink.start()
+            finally:
+                # start() refreshes the tokens first and may still fail afterwards. The stored
+                # refresh token can already be used up by then, so keep the new one either way.
+                if self._blink is None:
+                    if not blink.auth.refresh_token:
+                        blink.auth.refresh_token = stored_refresh_token
+                    if blink.auth.refresh_token != stored_refresh_token:
+                        self._write_session(blink.auth)
+            if self._blink is not None:
                 return False
+            if not started:
+                log.warning("Stored Blink session could not be restored")
+                return False
+            self._blink, self._session = blink, session
             self._pending_2fa = False
+            self._save_session()
+            restored = True
             return True
         except BlinkTwoFARequiredError:
             log.warning("Gespeicherte Blink-Session verlangt erneute 2FA-Anmeldung")
-            await self.close()
             return False
         except Exception as ex:
             log.warning("Blink-Session-Restore fehlgeschlagen: %s", ex)
-            await self.close()
             return False
+        finally:
+            if not restored:
+                await session.close()
+
+    async def restore_session_with_retries(self) -> None:
+        """Restores the stored session and retries for a while: right after a deploy or a
+        power cut the network may not be up yet, and blinkpy reports that exactly like an
+        expired session. Bounded, so a dead session does not hammer Blink's login."""
+        for delay in (*RESTORE_RETRY_DELAYS_SECONDS, None):
+            if await self.try_restore_session():
+                # Make visible WHICH camera is evaluated - a silent wrong choice looks
+                # just like "nothing happens".
+                log.info("Ausgewertete Tuerkamera: %r", self.camera_name())
+                return
+            if self._blink is not None or not self._creds.exists():
+                return
+            if delay is None:
+                log.warning("Giving up on the stored Blink session - a new login is needed")
+                return
+            await asyncio.sleep(delay)
 
     async def login(self, username: str, password: str) -> None:
         """Start des Logins. blinkpy signalisiert 2FA per BlinkTwoFARequiredError
@@ -144,7 +192,8 @@ class BlinkClient:
         self._session = ClientSession()
         self._blink = Blink(session=self._session)
         self._blink.auth = Auth({"username": username, "password": password},
-                                no_prompt=True, session=self._session)
+                                no_prompt=True, session=self._session,
+                                callback=self._save_session)
         try:
             started = await self._blink.start()
         except BlinkTwoFARequiredError:
@@ -395,14 +444,70 @@ class BlinkClient:
                 })
         return snapshot
 
+    def doorbells(self) -> list[dict]:
+        """All doorbell cameras of the account; empty while not logged in."""
+        if not self.logged_in:
+            return []
+        return [{"cameraId": str(cam.camera_id), "name": name}
+                for sync in self._blink.sync.values()
+                for name, cam in sync.cameras.items()
+                if getattr(cam, "camera_type", "") == DOORBELL_TYPE]
+
+    def push_client_id(self) -> str | None:
+        """Blink's id of this login; push messages go to one login, not to the account."""
+        client_id = self._blink.auth.client_id if self.logged_in else None
+        return str(client_id) if client_id else None
+
+    async def register_push_token(self, token: str) -> None:
+        """Attaches a push token to the current Blink login, as the phone app does."""
+        client_id = self.push_client_id()
+        if client_id is None:
+            raise RuntimeError("Blink gave no client id for this login")
+        await self._post_as_client(f"/clients/{client_id}/update",
+                                   {**PUSH_CLIENT, "notification_key": token}, client_id)
+
+    async def acknowledge_push(self, transaction_id: str) -> None:
+        client_id = self.push_client_id()
+        if client_id is not None:
+            await self._post_as_client(
+                "/api/v2/notification",
+                {"transaction_id": transaction_id, "status": "RECEIVED"}, client_id)
+
+    async def _post_as_client(self, path: str, body: dict, client_id: str) -> None:
+        blink = self._require_login()
+        response = await blink.auth.query(
+            url=f"{blink.urls.base_url}{path}", data=json.dumps(body), reqtype="post",
+            headers={**blink.auth.header, "Client-Id": client_id}, json_resp=False)
+        if response is None or response.status >= 300:
+            status = "no answer" if response is None else f"HTTP {response.status}"
+            raise RuntimeError(f"Blink rejected {path.rsplit('/', 1)[-1]}: {status}")
+
+    async def open_livestream(self, camera_id: str):
+        """Asks Blink for a live view (blinkpy's BlinkLiveStream, not yet connected)."""
+        _, _, cam, _ = self._require_camera(camera_id)
+        try:
+            return await cam.init_livestream()
+        except (KeyError, TypeError) as ex:
+            # Without a "server" in the answer Blink refused, e.g. because the camera is busy.
+            raise RuntimeError("Blink did not offer a live view") from ex
+
     def _save_session(self) -> None:
-        """Persistiert die Session OHNE Zugangsdaten (siehe SECRET_KEYS)."""
-        if self._blink is None:
+        """Persists the active session. Also blinkpy's callback after every token refresh:
+        without it a restart would start with an outdated refresh token."""
+        if self._blink is None or self._pending_2fa:
             return
-        attributes = self._blink.auth.login_attributes
-        safe = {k: v for k, v in attributes.items() if k not in SECRET_KEYS}
+        try:
+            self._write_session(self._blink.auth)
+        except OSError as ex:
+            log.warning("Blink session could not be saved: %s", ex)
+
+    def _write_session(self, auth) -> None:
+        """Writes the session WITHOUT credentials (see SECRET_KEYS), atomically."""
+        safe = {k: v for k, v in auth.login_attributes.items() if k not in SECRET_KEYS}
         self._creds.parent.mkdir(parents=True, exist_ok=True)
-        self._creds.write_text(json.dumps(safe), encoding="utf-8")
+        temp = self._creds.with_suffix(".tmp")
+        temp.write_text(json.dumps(safe), encoding="utf-8")
+        temp.replace(self._creds)
 
     async def close(self) -> None:
         self._blink = None

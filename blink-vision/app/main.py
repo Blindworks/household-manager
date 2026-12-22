@@ -11,6 +11,8 @@ from app import backend_client, config
 from app.analyzer import FaceAnalyzer
 from app.blink_client import BlinkClient
 from app.cameras import build_router as build_camera_router
+from app.doorbell.live import LiveView, build_router as build_live_router
+from app.doorbell.push import DoorbellPush
 from app.persons import PersonStore
 from app.poller import Poller
 
@@ -20,6 +22,7 @@ log = logging.getLogger(__name__)
 BACKEND_RETRY_SECONDS = 5
 
 blink = BlinkClient(config.DATA_DIR, config.CAMERA_NAME)
+doorbell = DoorbellPush(blink, config.DATA_DIR, config.BLINK_FCM_API_KEY, backend_client.post_ring)
 persons = PersonStore()
 analyzer: FaceAnalyzer | None = None
 poller: Poller | None = None
@@ -60,24 +63,28 @@ async def _run_sidecar() -> None:
     buffalo_s (~124 MB) und wuerde den Serverstart - und damit jeden
     Container-Healthcheck auf /health - minutenlang blockieren."""
     global analyzer, poller
-    await blink.try_restore_session()
-    if blink.logged_in:
-        # Sichtbar machen, WELCHE Kamera ausgewertet wird - eine stille Fehlauswahl
-        # sieht sonst genauso aus wie "es passiert einfach nichts".
-        log.info("Ausgewertete Tuerkamera: %r", blink.camera_name())
-    analyzer = await asyncio.to_thread(FaceAnalyzer)
-    poller = Poller(blink, analyzer, persons)
-    await _load_persons_from_backend()
-    await poller.run_forever()
+    restore = asyncio.create_task(blink.restore_session_with_retries())
+    try:
+        analyzer = await asyncio.to_thread(FaceAnalyzer)
+        poller = Poller(blink, analyzer, persons)
+        await _load_persons_from_backend()
+        await poller.run_forever()
+    finally:
+        restore.cancel()
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    task = asyncio.create_task(_supervised_sidecar())
+    # The doorbell runs on its own: neither the model download nor a slow clip
+    # may delay the moment somebody rings.
+    tasks = [asyncio.create_task(_supervised_sidecar()),
+             asyncio.create_task(doorbell.run_forever())]
     yield
-    task.cancel()
-    with suppress(asyncio.CancelledError):
-        await task
+    for task in tasks:
+        task.cancel()
+    for task in tasks:
+        with suppress(asyncio.CancelledError):
+            await task
     await blink.close()
 
 
@@ -96,6 +103,7 @@ app = FastAPI(title="blink-vision", lifespan=lifespan)
 
 # Kamera-Dashboard: eigene Datei, damit main.py der Gesichtserkennungs-Pfad bleibt.
 app.include_router(build_camera_router(blink))
+app.include_router(build_live_router(LiveView(blink, config.LIVE_MAX_SECONDS)))
 
 
 def _require_analyzer() -> FaceAnalyzer:
@@ -119,6 +127,7 @@ async def status():
         "cameraName": blink.camera_name(),
         "analyzerReady": analyzer is not None,
         "lastPollAt": poller.last_poll_at if poller else None,
+        "doorbell": doorbell.status(),
     }
 
 

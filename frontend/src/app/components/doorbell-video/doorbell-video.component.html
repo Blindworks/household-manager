@@ -1,0 +1,18 @@
+<div class="doorbell-video">
+  <video #video class="doorbell-video__media" [class.doorbell-video__media--hidden]="!live()"
+         autoplay playsinline (playing)="onPlaying()" (ended)="onStopped()" (error)="onStopped()"></video>
+  @if (!live()) {
+    @if (stillUrl(); as url) {
+      <img class="doorbell-video__media" [src]="url" alt="Standbild der Türkamera" (error)="hideStill()">
+    }
+    <p class="doorbell-video__note" role="status">
+      <span class="doorbell-video__spinner" aria-hidden="true"></span>
+      Live-Bild wird aufgebaut …
+      @if (stillUrl()) {
+        <small>{{ stillIsFresh() ? 'Gezeigt wird ein eben aufgenommenes Standbild.' : 'Gezeigt wird das letzte gespeicherte Bild.' }}</small>
+      }
+    </p>
+  } @else {
+    <span class="doorbell-video__live">Live</span>
+  }
+</div>
