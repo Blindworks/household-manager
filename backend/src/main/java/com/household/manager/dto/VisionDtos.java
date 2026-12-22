@@ -29,7 +29,7 @@ public final class VisionDtos {
 
     /** Webhook payload of the sidecar; recordedAt = recording time of the clip. */
     public record RecognitionWebhook(List<WebhookPerson> persons, Integer unknownFaces, String thumbnailBase64,
-                                     Instant recordedAt) {}
+                                     String imageBase64, Instant recordedAt) {}
 
     public record WebhookPerson(Long personId, String name, BigDecimal confidence) {}
 

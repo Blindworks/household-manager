@@ -117,4 +117,52 @@ describe('VisionComponent', () => {
     expect(el.textContent).toContain('Personen konnten nicht geladen werden.');
     expect(el.querySelector('.vision__error')).toBeFalsy();
   });
+
+  const recognition = {
+    id: 7, recognizedAt: '2026-12-21T16:10:12', personId: null, personName: null,
+    confidence: null, unknownFaces: 1, thumbnailBase64: 'AAAA'
+  };
+
+  function openImage(): HTMLElement {
+    flushInitialRequests(true);
+    fixture.componentInstance.recognitions = [recognition];
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    (el.querySelector('.vision__thumb') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    return el;
+  }
+
+  it('opens the large picture in a dialog and closes it again', () => {
+    const el = openImage();
+    expect(el.querySelector('.vision__dialog img')?.getAttribute('src')).toBe('/api/v1/vision/recognitions/7/image');
+    expect(el.querySelector('.vision__dialog')?.textContent).toContain('21.12.2026 16:10');
+
+    (el.querySelector('.vision__dialog-close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('.vision__dialog')).toBeNull();
+  });
+
+  it('shows the small picture when there is no large one', () => {
+    const el = openImage();
+    fixture.componentInstance.showThumbnailInstead();
+    fixture.detectChanges();
+    expect(el.querySelector('.vision__dialog img')?.getAttribute('src')).toBe('data:image/jpeg;base64,AAAA');
+    expect(el.querySelector('.vision__dialog')?.textContent).toContain('nur das kleine Bild');
+  });
+
+  it('refreshes the recognitions while the page stays open', () => {
+    jasmine.clock().install();
+    try {
+      flushInitialRequests(true);
+      jasmine.clock().tick(60_000);
+      httpMock.expectOne('/api/v1/vision/status');
+      httpMock.expectOne(r => r.url.startsWith('/api/v1/vision/recognitions')).flush([recognition]);
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('21.12.2026 16:10');
+    } finally {
+      fixture.destroy();
+      jasmine.clock().uninstall();
+    }
+  });
 });

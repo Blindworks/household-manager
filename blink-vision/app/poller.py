@@ -49,9 +49,9 @@ class Poller:
         self._analyzer = analyzer
         self._persons = person_store
         Path(config.DATA_DIR).mkdir(parents=True, exist_ok=True)
-        # "-v2": the first start after the switch to recording times analyses the clips
-        # still on the stick once more, which rebuilds the history with correct times.
-        self._dedupe = ClipDedupe(os.path.join(config.DATA_DIR, "processed-clips-v2.json"))
+        # "-v3": the first start with full-size pictures analyses the clips still on the
+        # stick once more. The backend adds the picture to the row of the same recording.
+        self._dedupe = ClipDedupe(os.path.join(config.DATA_DIR, "processed-clips-v3.json"))
         self._cooldown = Cooldown(config.COOLDOWN_SECONDS)
         # sink ist das backend_client-Modul selbst (hat post_motion) — im Test ersetzbar.
         self._motion = MotionWatcher(blink_client, backend_client)
@@ -107,7 +107,7 @@ class Poller:
                 Path(path).unlink(missing_ok=True)
 
     async def _process_clip(self, path: str, recorded_at: datetime.datetime):
-        embeddings, thumbnail = await asyncio.to_thread(self._analyzer.analyze_clip, path)
+        embeddings, thumbnail, image = await asyncio.to_thread(self._analyzer.analyze_clip, path)
         if not embeddings:
             return
         matched: dict[int, dict] = {}
@@ -127,4 +127,4 @@ class Poller:
         persons = [p for p in matched.values() if self._cooldown.allow(str(p["personId"]), recorded_at.timestamp())]
         if not persons and unknown == 0:
             return
-        await backend_client.post_recognition(persons, unknown, thumbnail, recorded_at)
+        await backend_client.post_recognition(persons, unknown, thumbnail, image, recorded_at)

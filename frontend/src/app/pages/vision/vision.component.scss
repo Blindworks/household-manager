@@ -71,5 +71,51 @@
     img { max-width: 100px; border-radius: 4px; }
   }
 
+  // The admin scope in styles.scss styles every button, hence the element in the selector.
+  button.vision__thumb {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    cursor: zoom-in;
+
+    img { display: block; }
+  }
+
+  &__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200; // above the header menus (1100)
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, .7);
+  }
+
+  &__dialog {
+    max-width: 100%;
+    padding: 1rem;
+    border-radius: 8px;
+    background: #fff;
+
+    img {
+      display: block;
+      width: min(1280px, 100%);
+      max-height: calc(100vh - 10rem);
+      object-fit: contain;
+    }
+  }
+
+  &__dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .75rem;
+  }
+
   &__hint { color: #888; font-size: .9rem; }
 }

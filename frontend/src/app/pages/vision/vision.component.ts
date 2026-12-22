@@ -1,9 +1,12 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { VisionService } from '../../services/vision.service';
 import { VisionPerson, VisionPhoto, VisionRecognition, VisionStatus } from '../../models/vision.model';
+
+/** The page often stays open; without a refresh it keeps showing the state it was opened with. */
+const REFRESH_MS = 60_000;
 
 /** Seite "Gesichtserkennung": Blink-Status, Personenverwaltung, Erkennungshistorie (Anmeldung unter Admin → Konten). */
 @Component({
@@ -13,7 +16,7 @@ import { VisionPerson, VisionPhoto, VisionRecognition, VisionStatus } from '../.
   templateUrl: './vision.component.html',
   styleUrl: './vision.component.scss'
 })
-export class VisionComponent implements OnInit {
+export class VisionComponent implements OnInit, OnDestroy {
   private readonly visionService = inject(VisionService);
 
   status: VisionStatus | null = null;
@@ -31,10 +34,43 @@ export class VisionComponent implements OnInit {
   personsLoadError = '';
   recognitionsLoadError = '';
 
+  openedRecognition: VisionRecognition | null = null;
+  openedImageUrl = '';
+  largeImageMissing = false;
+
+  private refreshTimer?: ReturnType<typeof setInterval>;
+
   ngOnInit(): void {
     this.reloadStatus();
     this.reloadPersons();
     this.reloadRecognitions();
+    this.refreshTimer = setInterval(() => {
+      this.reloadStatus();
+      this.reloadRecognitions();
+    }, REFRESH_MS);
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.refreshTimer);
+  }
+
+  openImage(recognition: VisionRecognition): void {
+    this.openedRecognition = recognition;
+    this.openedImageUrl = this.visionService.recognitionImageUrl(recognition.id);
+    this.largeImageMissing = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeImage(): void {
+    this.openedRecognition = null;
+  }
+
+  /** Clips no longer on the stick have no large picture. */
+  showThumbnailInstead(): void {
+    if (this.openedRecognition && !this.largeImageMissing) {
+      this.largeImageMissing = true;
+      this.openedImageUrl = `data:image/jpeg;base64,${this.openedRecognition.thumbnailBase64}`;
+    }
   }
 
   reloadStatus(): void {

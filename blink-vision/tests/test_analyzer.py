@@ -94,10 +94,11 @@ def test_broken_image_bytes_yield_no_embeddings():
 def test_unreadable_clip_yields_no_embeddings_and_no_thumbnail(tmp_path):
     analyzer = analyzer_with(StubFaceModel())
 
-    embeddings, thumbnail = analyzer.analyze_clip(str(tmp_path / "gibt-es-nicht.mp4"))
+    embeddings, thumbnail, image = analyzer.analyze_clip(str(tmp_path / "gibt-es-nicht.mp4"))
 
     assert embeddings == []
     assert thumbnail is None
+    assert image is None
 
 
 def test_short_clip_keeps_the_minimum_frame_distance(tmp_path):
@@ -122,20 +123,23 @@ def test_clip_without_faces_yields_no_thumbnail(tmp_path):
     clip = write_clip(tmp_path / "leer.avi", frames=30)
     analyzer = analyzer_with(StubFaceModel())
 
-    embeddings, thumbnail = analyzer.analyze_clip(clip)
+    embeddings, thumbnail, image = analyzer.analyze_clip(clip)
 
     assert embeddings == []
     assert thumbnail is None
+    assert image is None
 
 
 def test_thumbnail_comes_from_the_frame_with_most_faces(tmp_path):
     clip = write_clip(tmp_path / "gesichter.avi", frames=30)
     analyzer = analyzer_with(StubFaceModel(faces_per_call=[1, 0, 2, 0, 0, 0]))
 
-    embeddings, thumbnail = analyzer.analyze_clip(clip)
+    embeddings, thumbnail, image = analyzer.analyze_clip(clip)
 
     assert len(embeddings) == 3
     assert thumbnail is not None
+    full = cv2.imdecode(np.frombuffer(image, np.uint8), cv2.IMREAD_COLOR)
+    assert full.shape[:2] == (48, 64)  # original size, not scaled
 
 
 def test_target_indices_span_the_whole_clip():
