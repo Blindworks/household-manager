@@ -1,0 +1,49 @@
+<div class="admin-doorbell">
+  <h1>Türklingel</h1>
+  <p class="admin-doorbell__hint">
+    Klingelt jemand an der Blink-Türklingel, öffnet sich am Wandtablet über jeder Ansicht ein
+    Dialog mit dem Live-Bild. Für Flows gibt es das Ereignis <code>event.blink_&lt;Kamera&gt;_ring</code>.
+  </p>
+
+  <section class="admin-doorbell__status">
+    <h2>Klingel-Erkennung</h2>
+    @if (status(); as current) {
+      <p><strong>{{ stateLabel(current.state) }}</strong></p>
+      @if (current.error) {
+        <p class="admin-doorbell__hint">{{ current.error }}</p>
+      }
+      <p>Zuletzt geklingelt:
+        {{ current.lastRingAt ? (current.lastRingAt | date:'dd.MM. HH:mm') : 'seit dem Start nicht' }}</p>
+    }
+    @if (statusFailed()) {
+      <p class="admin-doorbell__message--error" role="alert">Der Kamera-Dienst antwortet nicht.</p>
+    }
+    <button type="button" class="ghost" (click)="loadStatus()">Status neu laden</button>
+  </section>
+
+  @if (loadError()) {
+    <div class="admin-doorbell__error" role="alert">{{ loadError() }}</div>
+  }
+
+  @if (settings(); as s) {
+    <form class="admin-doorbell__form" (ngSubmit)="save()">
+      <label class="admin-doorbell__check">
+        <input type="checkbox" name="enabled" [(ngModel)]="s.enabled">
+        <span>Dialog am Wandtablet zeigen</span>
+      </label>
+      <label class="admin-doorbell__field">
+        <span>Anzeigedauer (Sekunden)</span>
+        <input type="number" name="displaySeconds" [(ngModel)]="s.displaySeconds" min="15" max="300">
+      </label>
+      <div class="admin-doorbell__actions">
+        <button type="submit" [disabled]="busy()">Speichern</button>
+        <button type="button" class="ghost" [disabled]="busy()" (click)="test()">Dialog testen</button>
+        @if (message()) {
+          <span class="admin-doorbell__message" [class.admin-doorbell__message--error]="messageIsError()">
+            {{ message() }}
+          </span>
+        }
+      </div>
+    </form>
+  }
+</div>

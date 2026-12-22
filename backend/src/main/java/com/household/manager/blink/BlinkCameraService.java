@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.io.InputStream;
 import java.util.List;
 
 /**
@@ -57,6 +58,11 @@ public class BlinkCameraService {
 
     public byte[] snapshot(String cameraId) {
         return client.snapshot(cameraId);
+    }
+
+    /** Live video; the caller closes the stream. */
+    public InputStream live(String cameraId) {
+        return client.live(cameraId);
     }
 
     public byte[] thumbnail(String cameraId) {

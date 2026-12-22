@@ -11,5 +11,9 @@ MOTION_POLL_SECONDS = int(os.environ.get("MOTION_POLL_SECONDS", "30"))
 HEARTBEAT_SECONDS = int(os.environ.get("HEARTBEAT_SECONDS", "60"))
 CONFIDENCE_THRESHOLD = float(os.environ.get("CONFIDENCE_THRESHOLD", "0.5"))
 COOLDOWN_SECONDS = int(os.environ.get("COOLDOWN_SECONDS", "120"))
+# API key for Google's push service (FCM). Without it doorbell presses are not detected.
+BLINK_FCM_API_KEY = os.environ.get("BLINK_FCM_API_KEY", "").strip()
+# Longest live view per request: every second costs battery of the doorbell.
+LIVE_MAX_SECONDS = int(os.environ.get("LIVE_MAX_SECONDS", "60"))
 DATA_DIR = os.environ.get("DATA_DIR", "./data")
 PORT = int(os.environ.get("PORT", "8090"))
