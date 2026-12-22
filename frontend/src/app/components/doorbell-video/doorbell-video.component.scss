@@ -1,0 +1,61 @@
+.doorbell-video {
+  position: relative;
+  height: min(75vh, 60rem);
+  background: #000000;
+}
+
+.doorbell-video__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+
+  &--hidden {
+    visibility: hidden;
+  }
+}
+
+.doorbell-video__note {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 1.1rem;
+
+  small {
+    color: #c9d1d9;
+  }
+}
+
+.doorbell-video__spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: doorbell-spin 1s linear infinite;
+}
+
+.doorbell-video__live {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  background: #d92d20;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+@keyframes doorbell-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

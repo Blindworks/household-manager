@@ -6,6 +6,8 @@ import com.household.manager.vision.VisionProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -15,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * HTTP-Client fuer die Kamera-Endpunkte des blink-vision-Sidecars.
@@ -61,6 +64,9 @@ public class BlinkSidecarClient {
     /** Clip-Metadaten aus dem Local-Storage-Manifest. */
     public record SidecarClip(String clipId, String createdAt, Long sizeBytes) {}
 
+    /** Whether the sidecar hears doorbell presses; {@code state} is the sidecar's own word for it. */
+    public record DoorbellStatus(String state, String error, String lastRingAt) {}
+
     /**
      * @param force true erzwingt einen frischen Abruf beim Sidecar (Query-Parameter
      *              {@code ?force=true}). Noetig, weil blinkpys {@code async_arm()} den
@@ -105,6 +111,20 @@ public class BlinkSidecarClient {
         return sendBytes("GET", "/cameras/" + encode(cameraId) + "/clips/" + encode(clipId));
     }
 
+    public DoorbellStatus doorbellStatus() {
+        return parseDoorbellStatus(getJson("/status"));
+    }
+
+    /**
+     * Live video as fragmented MP4, unbuffered. The caller must close the stream: that is what
+     * ends the live view at the camera.
+     */
+    public InputStream live(String cameraId) {
+        HttpResponse<InputStream> response = send("GET", "/cameras/" + encode(cameraId) + "/live",
+                HttpResponse.BodyHandlers.ofInputStream(), BlinkSidecarClient::readAndClose);
+        return response.body();
+    }
+
     /** Pfad fuer den Kamera-Abruf; eigene, testbare Methode statt Inline-String-Bau in listCameras. */
     static String camerasPath(boolean force) {
         return force ? "/cameras?force=true" : "/cameras";
@@ -125,6 +145,13 @@ public class BlinkSidecarClient {
                     node.path("syncArmed").asBoolean(false)));
         }
         return cameras;
+    }
+
+    /** A sidecar older than the backend reports no doorbell at all. */
+    static DoorbellStatus parseDoorbellStatus(JsonNode root) {
+        JsonNode node = root.path("doorbell");
+        return new DoorbellStatus(node.path("state").asString("unknown"),
+                node.path("error").asString(null), node.path("lastRingAt").asString(null));
     }
 
     static List<SidecarClip> parseClips(JsonNode root) {
@@ -158,6 +185,12 @@ public class BlinkSidecarClient {
     }
 
     private byte[] sendBytes(String method, String path) {
+        return send(method, path, HttpResponse.BodyHandlers.ofByteArray(), Function.identity()).body();
+    }
+
+    /** @param errorBody reads (and releases) the body of a failed request */
+    private <T> HttpResponse<T> send(String method, String path, HttpResponse.BodyHandler<T> handler,
+                                     Function<T, byte[]> errorBody) {
         String url = properties.getSidecarBaseUrl() + path;
         try {
             HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(url)).timeout(TIMEOUT);
@@ -166,8 +199,11 @@ public class BlinkSidecarClient {
             } else {
                 req.method(method, HttpRequest.BodyPublishers.noBody());
             }
-            HttpResponse<byte[]> response =
-                    httpClient.send(req.build(), HttpResponse.BodyHandlers.ofByteArray());
+            HttpResponse<T> response = httpClient.send(req.build(), handler);
+            if (response.statusCode() / 100 == 2) {
+                return response;
+            }
+            byte[] error = errorBody.apply(response.body());
             if (response.statusCode() == 409) {
                 // Wird vom bestehenden IllegalStateException-Handler zu 400 -
                 // NIE 401, sonst wirft der Auth-Interceptor aus der Haushalts-Session.
@@ -177,11 +213,8 @@ public class BlinkSidecarClient {
             if (response.statusCode() == 404) {
                 throw new IllegalArgumentException("Kamera oder Clip nicht gefunden.");
             }
-            if (response.statusCode() / 100 != 2) {
-                throw new BlinkException("blink-vision " + path + " HTTP " + response.statusCode()
-                        + ": " + extractError(response.body()));
-            }
-            return response.body();
+            throw new BlinkException("blink-vision " + path + " HTTP " + response.statusCode()
+                    + ": " + extractError(error));
         } catch (IllegalStateException | IllegalArgumentException | BlinkException ex) {
             throw ex;
         } catch (java.net.ConnectException ex) {
@@ -192,6 +225,14 @@ public class BlinkSidecarClient {
             throw new BlinkException("Blink-Kommunikation unterbrochen.", ex);
         } catch (Exception ex) {
             throw new BlinkException("Blink-Kommunikation fehlgeschlagen: " + path, ex);
+        }
+    }
+
+    private static byte[] readAndClose(InputStream body) {
+        try (body) {
+            return body.readAllBytes();
+        } catch (IOException ex) {
+            return new byte[0];
         }
     }
 

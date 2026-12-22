@@ -28,6 +28,14 @@ SNAPSHOT_MAX_POLLS = 12
 RESTORE_RETRY_DELAYS_SECONDS = (60, 120, 300, 900, 1800, 3600)
 
 
+# What the push registration tells Blink about this "phone" (see app/doorbell/push.py).
+PUSH_CLIENT = {
+    "app_version": "60.0 (29834864)",
+    "os_version": "Android 14",
+    "client_name": "Household Manager",
+}
+
+
 class BlinkLoginError(RuntimeError):
     """Login/2FA von der Blink-Cloud abgelehnt."""
 
@@ -421,6 +429,53 @@ class BlinkClient:
                     "createdAt": item.created_at.isoformat(),
                 })
         return snapshot
+
+    def doorbells(self) -> list[dict]:
+        """All doorbell cameras of the account; empty while not logged in."""
+        if not self.logged_in:
+            return []
+        return [{"cameraId": str(cam.camera_id), "name": name}
+                for sync in self._blink.sync.values()
+                for name, cam in sync.cameras.items()
+                if getattr(cam, "camera_type", "") == DOORBELL_TYPE]
+
+    def push_client_id(self) -> str | None:
+        """Blink's id of this login; push messages go to one login, not to the account."""
+        client_id = self._blink.auth.client_id if self.logged_in else None
+        return str(client_id) if client_id else None
+
+    async def register_push_token(self, token: str) -> None:
+        """Attaches a push token to the current Blink login, as the phone app does."""
+        client_id = self.push_client_id()
+        if client_id is None:
+            raise RuntimeError("Blink gave no client id for this login")
+        await self._post_as_client(f"/clients/{client_id}/update",
+                                   {**PUSH_CLIENT, "notification_key": token}, client_id)
+
+    async def acknowledge_push(self, transaction_id: str) -> None:
+        client_id = self.push_client_id()
+        if client_id is not None:
+            await self._post_as_client(
+                "/api/v2/notification",
+                {"transaction_id": transaction_id, "status": "RECEIVED"}, client_id)
+
+    async def _post_as_client(self, path: str, body: dict, client_id: str) -> None:
+        blink = self._require_login()
+        response = await blink.auth.query(
+            url=f"{blink.urls.base_url}{path}", data=json.dumps(body), reqtype="post",
+            headers={**blink.auth.header, "Client-Id": client_id}, json_resp=False)
+        if response is None or response.status >= 300:
+            status = "no answer" if response is None else f"HTTP {response.status}"
+            raise RuntimeError(f"Blink rejected {path.rsplit('/', 1)[-1]}: {status}")
+
+    async def open_livestream(self, camera_id: str):
+        """Asks Blink for a live view (blinkpy's BlinkLiveStream, not yet connected)."""
+        _, _, cam, _ = self._require_camera(camera_id)
+        try:
+            return await cam.init_livestream()
+        except (KeyError, TypeError) as ex:
+            # Without a "server" in the answer Blink refused, e.g. because the camera is busy.
+            raise RuntimeError("Blink did not offer a live view") from ex
 
     def _save_session(self) -> None:
         """Persists the active session. Also blinkpy's callback after every token refresh:

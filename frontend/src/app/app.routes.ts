@@ -309,6 +309,13 @@ export const routes: Routes = [
     title: 'Zählerstände - Household Manager'
   },
   {
+    path: 'admin/doorbell',
+    loadComponent: () => import('./pages/admin-doorbell/admin-doorbell.component')
+      .then(m => m.AdminDoorbellComponent),
+    canActivate: [adminGuard],
+    title: 'Türklingel - Household Manager'
+  },
+  {
     path: 'admin/washer-dryer',
     loadComponent: () => import('./pages/admin-washer-dryer/admin-washer-dryer.component')
       .then(m => m.AdminWasherDryerComponent),

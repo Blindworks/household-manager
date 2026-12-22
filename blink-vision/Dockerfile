@@ -6,8 +6,9 @@ WORKDIR /app
 # Requires: ... opencv-python), deshalb wird libGL.so.1 gebraucht - der Hinweis
 # "headless braucht kein libgl" traegt hier nicht. libglib2.0-0 fuer OpenCV,
 # libgomp1 fuer die OpenMP-Threads von onnxruntime.
+# ffmpeg repackages the live video of the doorbell for the browser.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libgl1 libglib2.0-0 libgomp1 \
+        libgl1 libglib2.0-0 libgomp1 ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

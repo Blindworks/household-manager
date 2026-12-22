@@ -1780,6 +1780,37 @@ class SecurityRulesTest {
                 .andExpect(status().isNotFound());
     }
 
+    /** Only the sidecar reports a press; the wall tablet reads the ring and the live video. */
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminSessionMayNotReportARing() throws Exception {
+        mockMvc.perform(post("/v1/blink/ring").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = SecurityConfig.SERVICE_AUTHORITY)
+    void serviceTokenMayReportARing() throws Exception {
+        mockMvc.perform(post("/v1/blink/ring").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void kioskMayReadRingAndLiveVideo() throws Exception {
+        mockMvc.perform(get("/v1/blink/ring")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/v1/blink/cameras/123/live")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void memberMayNotOpenDoorbellSettings() throws Exception {
+        mockMvc.perform(get("/v1/admin/doorbell/settings")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/v1/admin/doorbell/test").with(csrf())).andExpect(status().isForbidden());
+    }
+
     /**
      * Die Zeitfenster der Modus-Schnellzugriffe sind ADMIN-only, auch lesend: das Wandtablet
      * braucht die Konfiguration nie — es bekommt die faelligen Helfer fertig ueber

@@ -58,6 +58,13 @@ async def post_motion(events: list[dict]) -> None:
         response.raise_for_status()
 
 
+async def post_ring(ring: dict) -> None:
+    """Reports one press of the doorbell button. Raises on failure (the caller retries)."""
+    async with httpx.AsyncClient(timeout=10, headers=_headers()) as client:
+        response = await client.post(blink_url("/ring"), json=ring)
+        response.raise_for_status()
+
+
 async def fetch_embeddings() -> list[dict]:
     async with httpx.AsyncClient(timeout=30, headers=_headers()) as client:
         response = await client.get(url("/embeddings"))
