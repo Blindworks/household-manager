@@ -16,9 +16,13 @@ log = logging.getLogger(__name__)
 
 
 class ClipDedupe:
-    """Merkt sich verarbeitete Clip-IDs (Datei im Datenverzeichnis, begrenzte Groesse)."""
+    """Remembers processed clip ids (file in the data directory, bounded size).
 
-    def __init__(self, state_file: str, max_ids: int = 200):
+    max_ids must stay far above the number of clips on the USB stick: with the
+    former limit of 200 every clip beyond it dropped out of the memory again and
+    the whole stick was analysed and stored over and over (446,000 rows by 2026-12)."""
+
+    def __init__(self, state_file: str, max_ids: int = 20000):
         self._file = Path(state_file)
         self._max_ids = max_ids
         self._ids: list[str] = []
@@ -45,7 +49,9 @@ class Poller:
         self._analyzer = analyzer
         self._persons = person_store
         Path(config.DATA_DIR).mkdir(parents=True, exist_ok=True)
-        self._dedupe = ClipDedupe(os.path.join(config.DATA_DIR, "processed-clips.json"))
+        # "-v2": the first start after the switch to recording times analyses the clips
+        # still on the stick once more, which rebuilds the history with correct times.
+        self._dedupe = ClipDedupe(os.path.join(config.DATA_DIR, "processed-clips-v2.json"))
         self._cooldown = Cooldown(config.COOLDOWN_SECONDS)
         # sink ist das backend_client-Modul selbst (hat post_motion) — im Test ersetzbar.
         self._motion = MotionWatcher(blink_client, backend_client)
@@ -87,9 +93,9 @@ class Poller:
     async def _poll_once(self):
         clips = await self._blink.fetch_new_clips(self._dedupe.is_new, config.DATA_DIR)
         self.last_poll_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
-        for clip_id, path in clips:
+        for clip_id, path, recorded_at in clips:
             try:
-                await self._process_clip(path)
+                await self._process_clip(path, recorded_at)
             except Exception as ex:
                 log.warning("Clip %s uebersprungen: %s", clip_id, ex)
             finally:
@@ -100,7 +106,7 @@ class Poller:
                 self._dedupe.mark_processed(clip_id)
                 Path(path).unlink(missing_ok=True)
 
-    async def _process_clip(self, path: str):
+    async def _process_clip(self, path: str, recorded_at: datetime.datetime):
         embeddings, thumbnail = await asyncio.to_thread(self._analyzer.analyze_clip, path)
         if not embeddings:
             return
@@ -118,7 +124,7 @@ class Poller:
                         "name": match.name,
                         "confidence": round(match.confidence, 4),
                     }
-        persons = [p for p in matched.values() if self._cooldown.allow(str(p["personId"]))]
+        persons = [p for p in matched.values() if self._cooldown.allow(str(p["personId"]), recorded_at.timestamp())]
         if not persons and unknown == 0:
             return
-        await backend_client.post_recognition(persons, unknown, thumbnail)
+        await backend_client.post_recognition(persons, unknown, thumbnail, recorded_at)

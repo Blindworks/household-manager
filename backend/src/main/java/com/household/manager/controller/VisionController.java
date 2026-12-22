@@ -132,7 +132,8 @@ public class VisionController {
         byte[] thumbnail = webhook.thumbnailBase64() == null
                 ? null : Base64.getDecoder().decode(webhook.thumbnailBase64());
         recognitionService.processRecognition(new VisionRecognitionService.RecognitionReport(
-                persons, Optional.ofNullable(webhook.unknownFaces()).orElse(0), thumbnail));
+                persons, Optional.ofNullable(webhook.unknownFaces()).orElse(0), thumbnail,
+                webhook.recordedAt()));
     }
 
     @PostMapping("/heartbeat")

@@ -1,5 +1,6 @@
 """HTTP-Client Richtung Spring-Backend (Webhook, Heartbeat, Embedding-Pull)."""
 import base64
+import datetime
 import logging
 
 import httpx
@@ -33,11 +34,13 @@ def _headers() -> dict:
     return {"X-API-Token": config.API_TOKEN} if config.API_TOKEN else {}
 
 
-async def post_recognition(persons: list[dict], unknown_faces: int, thumbnail: bytes | None) -> None:
+async def post_recognition(persons: list[dict], unknown_faces: int, thumbnail: bytes | None,
+                           recorded_at: datetime.datetime) -> None:
     payload = {
         "persons": persons,
         "unknownFaces": unknown_faces,
         "thumbnailBase64": base64.b64encode(thumbnail).decode() if thumbnail else None,
+        "recordedAt": recorded_at.isoformat(),
     }
     async with httpx.AsyncClient(timeout=30, headers=_headers()) as client:
         response = await client.post(url("/recognitions"), json=payload)

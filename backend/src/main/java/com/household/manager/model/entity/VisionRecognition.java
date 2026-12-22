@@ -20,6 +20,7 @@ public class VisionRecognition {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Recording time of the clip in household time, not the time of the analysis. */
     @Column(name = "recognized_at", nullable = false)
     private LocalDateTime recognizedAt;
 

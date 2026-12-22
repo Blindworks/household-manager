@@ -1,7 +1,7 @@
 """Kamera-Dashboard: Mapping, Lookup und die Dashboard-Methoden des BlinkClient
 (ohne echte Blink-Cloud). Fakes per SimpleNamespace/Miniklassen."""
 import asyncio
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -526,8 +526,8 @@ def test_fetch_new_clips_returns_only_new_clips_of_the_door_camera(tmp_path):
     results = asyncio.run(_door_client(blink).fetch_new_clips(lambda _: True, str(tmp_path)))
 
     # Neueste zuerst, Garten-Clip bleibt aussen vor.
-    assert [clip_id for clip_id, _ in results] == ["3", "1"]
-    assert all(Path(path).exists() for _, path in results)
+    assert [clip_id for clip_id, _, _ in results] == ["3", "1"]
+    assert all(Path(path).exists() for _, path, _ in results)
 
 
 def test_fetch_new_clips_respects_the_dedupe_callback(tmp_path):
@@ -538,7 +538,7 @@ def test_fetch_new_clips_respects_the_dedupe_callback(tmp_path):
     results = asyncio.run(
         _door_client(blink).fetch_new_clips(lambda clip_id: clip_id not in seen, str(tmp_path)))
 
-    assert [clip_id for clip_id, _ in results] == ["2"]
+    assert [clip_id for clip_id, _, _ in results] == ["2"]
 
 
 def test_fetch_new_clips_looks_across_all_sync_modules(tmp_path):
@@ -553,7 +553,7 @@ def test_fetch_new_clips_looks_across_all_sync_modules(tmp_path):
 
     results = asyncio.run(_door_client(blink).fetch_new_clips(lambda _: True, str(tmp_path)))
 
-    assert sorted(clip_id for clip_id, _ in results) == ["1", "2"]
+    assert sorted(clip_id for clip_id, _, _ in results) == ["1", "2"]
 
 
 def test_fetch_new_clips_skips_a_failed_download_instead_of_raising(tmp_path):
@@ -562,7 +562,23 @@ def test_fetch_new_clips_skips_a_failed_download_instead_of_raising(tmp_path):
 
     results = asyncio.run(_door_client(blink).fetch_new_clips(lambda _: True, str(tmp_path)))
 
-    assert [clip_id for clip_id, _ in results] == ["2"]
+    assert [clip_id for clip_id, _, _ in results] == ["2"]
+
+
+def test_fetch_new_clips_returns_the_recording_time_with_a_zone(tmp_path):
+    blink = _single_sync_blink(manifest=[_FakeItem(1, "Haustuer", minute=7)])
+
+    results = asyncio.run(_door_client(blink).fetch_new_clips(lambda _: True, str(tmp_path)))
+
+    assert results[0][2] == datetime(2026, 8, 27, 14, 7, tzinfo=timezone.utc)
+
+
+def test_fetch_new_clips_limits_a_backlog_to_the_newest_clips(tmp_path):
+    blink = _single_sync_blink(manifest=[_FakeItem(i, "Haustuer", minute=i) for i in range(1, 21)])
+
+    results = asyncio.run(_door_client(blink).fetch_new_clips(lambda _: True, str(tmp_path)))
+
+    assert [clip_id for clip_id, _, _ in results] == ["20", "19", "18", "17", "16"]
 
 
 def test_fetch_new_clips_without_local_storage_returns_nothing(tmp_path):

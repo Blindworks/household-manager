@@ -1,6 +1,7 @@
 package com.household.manager.dto;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -26,8 +27,9 @@ public final class VisionDtos {
     public record StatusResponse(boolean sidecarReachable, boolean loggedIn, boolean cameraFound,
                                  String cameraName, String lastPollAt) {}
 
-    /** Webhook-Payload des Sidecars. */
-    public record RecognitionWebhook(List<WebhookPerson> persons, Integer unknownFaces, String thumbnailBase64) {}
+    /** Webhook payload of the sidecar; recordedAt = recording time of the clip. */
+    public record RecognitionWebhook(List<WebhookPerson> persons, Integer unknownFaces, String thumbnailBase64,
+                                     Instant recordedAt) {}
 
     public record WebhookPerson(Long personId, String name, BigDecimal confidence) {}
 
