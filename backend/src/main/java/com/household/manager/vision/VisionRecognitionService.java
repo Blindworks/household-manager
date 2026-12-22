@@ -39,8 +39,12 @@ public class VisionRecognitionService {
     static final String STATE_UNKNOWN = "unknown";
     static final String STATE_UNAVAILABLE = "unavailable";
 
-    /** Erkennungs-Meldung des Sidecars. */
-    public record RecognitionReport(List<RecognizedPerson> persons, int unknownFaces, byte[] thumbnail) {}
+    /** A clip older than this only goes into the history: nobody is at the door any more. */
+    static final Duration MAX_EVENT_AGE = Duration.ofMinutes(5);
+
+    /** Recognition reported by the sidecar; recordedAt = recording time of the clip, null = now. */
+    public record RecognitionReport(List<RecognizedPerson> persons, int unknownFaces, byte[] thumbnail,
+                                    Instant recordedAt) {}
 
     /** Eine erkannte Person mit Konfidenz (0..1). */
     public record RecognizedPerson(Long personId, String name, BigDecimal confidence) {}
@@ -74,7 +78,13 @@ public class VisionRecognitionService {
     public void processRecognition(RecognitionReport report) {
         heartbeat();
         RecognizedPerson best = bestPerson(report);
-        persistSafely(report, best);
+        Instant recordedAt = report.recordedAt() == null ? clock.instant() : report.recordedAt();
+        persistSafely(report, best, recordedAt);
+        // An event can unlock the door (auto-unlock flow), so a clip fetched late must not fire one.
+        if (recordedAt.isBefore(clock.instant().minus(MAX_EVENT_AGE))) {
+            log.info("Recognition from {} is too old for an event, stored in the history only", recordedAt);
+            return;
+        }
         fireEventSafely(report, best);
     }
 
@@ -109,10 +119,10 @@ public class VisionRecognitionService {
         return repository.findAllByOrderByRecognizedAtDesc(PageRequest.of(0, limit));
     }
 
-    private void persistSafely(RecognitionReport report, RecognizedPerson best) {
+    private void persistSafely(RecognitionReport report, RecognizedPerson best, Instant recordedAt) {
         try {
             repository.save(VisionRecognition.builder()
-                    .recognizedAt(LocalDateTime.now(clock))
+                    .recognizedAt(LocalDateTime.ofInstant(recordedAt, clock.getZone()))
                     .personId(best == null ? null : best.personId())
                     .personName(best == null ? null : best.name())
                     .confidence(best == null ? null : best.confidence())

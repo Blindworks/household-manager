@@ -1,6 +1,7 @@
 """Duenner Wrapper um blinkpy: Login (2FA), Kamera-Auswahl, neue Local-Storage-Clips.
 Alle blinkpy-Spezifika leben HIER - verifiziert gegen blinkpy 0.25.9 (siehe BLINKPY-API.md)."""
 import asyncio
+import datetime
 import json
 import logging
 from pathlib import Path
@@ -27,13 +28,15 @@ SNAPSHOT_MAX_POLLS = 12
 # Waiting times between attempts to restore the stored session (about 1.8 hours in total).
 RESTORE_RETRY_DELAYS_SECONDS = (60, 120, 300, 900, 1800, 3600)
 
-
 # What the push registration tells Blink about this "phone" (see app/doorbell/push.py).
 PUSH_CLIENT = {
     "app_version": "60.0 (29834864)",
     "os_version": "Android 14",
     "client_name": "Household Manager",
 }
+
+# Clips analysed per poll of the face recognition (see fetch_new_clips).
+MAX_CLIPS_PER_POLL = 5
 
 
 class BlinkLoginError(RuntimeError):
@@ -64,6 +67,12 @@ def _camera_summary(name: str, cam, sync_name: str, sync_armed: bool) -> dict:
         "syncName": sync_name,
         "syncArmed": bool(sync_armed),
     }
+
+
+def _recorded_at(item) -> datetime.datetime:
+    """Recording time of a clip, always with a zone (Blink reports UTC)."""
+    created = item.created_at
+    return created if created.tzinfo else created.replace(tzinfo=datetime.timezone.utc)
 
 
 def _clip_summary(item) -> dict:
@@ -258,10 +267,13 @@ class BlinkClient:
                 return name
         return None
 
-    async def fetch_new_clips(self, is_new, download_dir: str) -> list[tuple[str, str]]:
-        """Liefert [(clip_id, lokaler_pfad)] fuer alle neuen Clips der Zielkamera,
-        neueste zuerst. is_new: Callable[[str], bool] - Dedupe-Check des Aufrufers."""
-        results: list[tuple[str, str]] = []
+    async def fetch_new_clips(self, is_new, download_dir: str) -> list[tuple[str, str, datetime.datetime]]:
+        """Returns [(clip_id, local_path, recorded_at)] for new clips of the door camera,
+        newest first. is_new: Callable[[str], bool] - dedupe check of the caller.
+
+        At most MAX_CLIPS_PER_POLL per call: a backlog is worked off in small
+        batches, so a clip recorded meanwhile is still analysed right away."""
+        results: list[tuple[str, str, datetime.datetime]] = []
         if self._blink is None:
             return results
         camera = self.camera_name()
@@ -285,7 +297,9 @@ class BlinkClient:
                 if not await item.download_video(self._blink, path):
                     log.warning("Clip %s konnte nicht heruntergeladen werden", clip_id)
                     continue
-                results.append((clip_id, path))
+                results.append((clip_id, path, _recorded_at(item)))
+                if len(results) >= MAX_CLIPS_PER_POLL:
+                    return results
         return results
 
     # ==================== Kamera-Dashboard ====================

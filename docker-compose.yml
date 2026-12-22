@@ -171,6 +171,10 @@ services:
       POLL_SECONDS: "10"
     volumes:
       - blink_vision_data:/data
+    # Recreated after the backend: a clip reported to the old backend during a
+    # deploy would be lost.
+    depends_on:
+      - backend
     # Bewusst KEIN Port-Mapping: der Sidecar hat keine Authentifizierung und
     # nimmt unter /auth/login die Amazon-Zugangsdaten entgegen. Das Backend
     # erreicht ihn ueber app_net; zum Debuggen bei Bedarf temporaer

@@ -258,5 +258,6 @@
     <include file="db/changelog/changes/20261207-0152-add-charging-favorite-address.xml"/>
     <include file="db/changelog/changes/20261219-0153-create-fuel-price-day.xml"/>
     <include file="db/changelog/changes/20261220-0154-add-thermostat-group-name.xml"/>
+    <include file="db/changelog/changes/20261222-0155-clear-vision-recognition.xml"/>
 
 </databaseChangeLog>

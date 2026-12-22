@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -67,11 +68,12 @@ class VisionRecognitionServiceTest {
 
         service.processRecognition(new VisionRecognitionService.RecognitionReport(
                 List.of(new VisionRecognitionService.RecognizedPerson(1L, "Benedikt", new BigDecimal("0.7234"))),
-                0, new byte[]{9}));
+                0, new byte[]{9}, start.minusSeconds(20)));
 
         ArgumentCaptor<VisionRecognition> saved = ArgumentCaptor.forClass(VisionRecognition.class);
         verify(repository).save(saved.capture());
         assertThat(saved.getValue().getPersonName()).isEqualTo("Benedikt");
+        assertThat(saved.getValue().getRecognizedAt()).isEqualTo(LocalDateTime.of(2026, 7, 22, 11, 59, 40));
 
         ArgumentCaptor<EntityStateUpdate> update = ArgumentCaptor.forClass(EntityStateUpdate.class);
         verify(entityStateService).reportEvent(update.capture());
@@ -86,7 +88,7 @@ class VisionRecognitionServiceTest {
     void unknownOnlyRecognitionFiresUnknownEvent() {
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        service.processRecognition(new VisionRecognitionService.RecognitionReport(List.of(), 2, null));
+        service.processRecognition(new VisionRecognitionService.RecognitionReport(List.of(), 2, null, null));
 
         ArgumentCaptor<EntityStateUpdate> update = ArgumentCaptor.forClass(EntityStateUpdate.class);
         verify(entityStateService).reportEvent(update.capture());
@@ -95,12 +97,24 @@ class VisionRecognitionServiceTest {
     }
 
     @Test
+    void oldClipIsStoredWithItsRecordingTimeButFiresNoEvent() {
+        service.processRecognition(new VisionRecognitionService.RecognitionReport(
+                List.of(new VisionRecognitionService.RecognizedPerson(1L, "Benedikt", new BigDecimal("0.7"))),
+                0, null, Instant.parse("2026-07-20T06:15:00Z")));
+
+        ArgumentCaptor<VisionRecognition> saved = ArgumentCaptor.forClass(VisionRecognition.class);
+        verify(repository).save(saved.capture());
+        assertThat(saved.getValue().getRecognizedAt()).isEqualTo(LocalDateTime.of(2026, 7, 20, 8, 15));
+        verify(entityStateService, never()).reportEvent(any());
+    }
+
+    @Test
     void persistFailureStillFiresEvent() {
         when(repository.save(any())).thenThrow(new RuntimeException("DB weg"));
 
         service.processRecognition(new VisionRecognitionService.RecognitionReport(
                 List.of(new VisionRecognitionService.RecognizedPerson(1L, "Benedikt", new BigDecimal("0.7"))),
-                0, null));
+                0, null, null));
 
         verify(entityStateService).reportEvent(any());
     }

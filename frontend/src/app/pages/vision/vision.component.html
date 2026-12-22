@@ -8,7 +8,7 @@
     <ng-container *ngIf="status; else statusUnavailable">
       <p *ngIf="status.loggedIn" class="vision__status vision__status--ok">
         Angemeldet — Kamera: {{ status.cameraName ?? 'keine gefunden' }}
-        <span *ngIf="status.lastPollAt">(letzter Abruf: {{ status.lastPollAt | date:'short' }})</span>
+        <span *ngIf="status.lastPollAt">(letzter Abruf: {{ status.lastPollAt | date:'dd.MM.yyyy HH:mm' }})</span>
       </p>
       <p *ngIf="!status.loggedIn" class="vision__login-hint">
         Nicht bei Blink angemeldet. Die Anmeldung erfolgt unter
@@ -67,10 +67,10 @@
     <p class="vision__status vision__status--error" *ngIf="recognitionsLoadError">{{ recognitionsLoadError }}</p>
     <table class="vision__recognitions" *ngIf="recognitions.length; else noRecognitions">
       <tr>
-        <th>Zeitpunkt</th><th>Person</th><th>Konfidenz</th><th>Unbekannte</th><th>Bild</th>
+        <th>Aufgenommen</th><th>Person</th><th>Konfidenz</th><th>Unbekannte</th><th>Bild</th>
       </tr>
       <tr *ngFor="let r of recognitions">
-        <td>{{ r.recognizedAt | date:'short' }}</td>
+        <td>{{ r.recognizedAt | date:'dd.MM.yyyy HH:mm' }}</td>
         <td>{{ r.personName ?? 'Unbekannt' }}</td>
         <td>{{ r.confidence !== null ? (r.confidence | percent:'1.0-1') : '—' }}</td>
         <td>{{ r.unknownFaces }}</td>
