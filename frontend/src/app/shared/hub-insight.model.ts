@@ -1,3 +1,11 @@
+/** A percentage a hub card shows at a glance, with the expected end next to it. */
+export interface HubInsightProgress {
+  /** 0 to 100. */
+  readonly percent: number;
+  /** Clock time of the expected end ("11:19 Uhr"); missing when unknown. */
+  readonly finishTime?: string;
+}
+
 /**
  * Ein fertiger Hinweis fuer den Intelligence Hub. Strukturgleich zum dortigen
  * `IntelligenceItem`: Das Dashboard rendert die Meldung selbst, weil die Styles der
@@ -9,6 +17,8 @@ export interface HubInsight {
   readonly tone: 'primary' | 'secondary' | 'muted' | 'tertiary' | 'error';
   readonly title: string;
   readonly text: string;
+  /** Shown as a large percentage with a bar; `text` then only carries an optional extra note. */
+  readonly progress?: HubInsightProgress;
   /**
    * Entity-ID eines manuellen Helfers, den ein Antippen der Karte ausschaltet.
    * Nur Karten mit diesem Feld sind antippbar; alle uebrigen Hub-Karten sind
