@@ -89,7 +89,7 @@ import { NukiService } from '../../services/nuki.service';
 import { LaundryService } from '../../services/laundry.service';
 import { LaundryState } from '../../models/laundry.model';
 import { buildLaundryInsight, loadHiddenDryingSession, saveHiddenDryingSession } from '../../shared/laundry-insight.util';
-import { NukiLock, NukiLockActionType } from '../../models/nuki.model';
+import { NukiLock } from '../../models/nuki.model';
 import { PowerConsumerService } from '../../services/power-consumer.service';
 import { PowerConsumer, PowerHistory, PowerRange } from '../../models/power-consumer.model';
 import { TractiveService } from '../../services/tractive.service';
@@ -250,7 +250,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /** Mindestdauer der Ladeanzeige im Hub-Kopf, damit ein Neuladen sichtbar ist. */
   static readonly HUB_RELOAD_MIN_INDICATOR_MS = 800;
   private static readonly DAY_MS = 86400000;
-  /** Aktualisierungsintervall der Türschloss-Kachel (30 s). */
+  /** Refresh interval of the door lock battery card in the hub (30 s). */
   private static readonly NUKI_REFRESH_MS = 30000;
   /** Aktualisierungsintervall der Tuer-offen-Hinweise im Hub (30 s). */
   private static readonly DOOR_REFRESH_MS = 30000;
@@ -454,39 +454,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
   /** Erreichbarkeits-Polling nach dem Reboot (lädt die Seite neu). */
   private rebootPollSubscription?: Subscription;
 
-  /** Nuki-Schlösser für die Türschloss-Kachel. */
-  nukiLocks: NukiLock[] = [];
-  /** True, solange noch keine Nuki-Antwort vorliegt (unterscheidet "lädt" von "keine Schlösser"). */
-  nukiLoading = true;
-  nukiError: string | null = null;
-  /** Smartlock-IDs mit laufender Aktion (verhindert Doppelklicks). */
-  readonly pendingNukiIds = new Set<number>();
-  /** Zu bestätigende Aktion (Entsperren/Tür öffnen); null = kein Dialog offen. */
-  nukiConfirm: { lock: NukiLock; action: NukiLockActionType } | null = null;
-  /**
-   * True, solange die Türschloss-Kachel ausgefahren ist. Sie steht standardmäßig
-   * zusammengeschrumpft (nur Symbol), fährt per Klick aus und klappt danach von
-   * selbst wieder zu. Kein Timer beim Start: ein offener setTimeout aus ngOnInit
-   * würde jeden fakeAsync-Test des Dashboards mit "timer still in the queue" brechen.
-   */
-  nukiExpanded = false;
-
   /**
    * True, wenn die Modus-Leiste ausgeklappt ist. Bewusst nur im Speicher und
-   * eingeklappt startend - wie nukiExpanded: die Leiste soll auf dem Wandtablet
+   * eingeklappt startend: die Leiste soll auf dem Wandtablet
    * im Ruhezustand nur zeigen, WAS laeuft, nicht alle Schaltflaechen.
    */
   modesExpanded = false;
   private modesCollapseTimer: ReturnType<typeof setTimeout> | null = null;
   /** Wartezeit, bis eine ausgefahrene Fusszeilen-Kachel von selbst wieder zuklappt. */
   private static readonly CARD_COLLAPSE_DELAY_MS = 6000;
-  private nukiCollapseTimer: ReturnType<typeof setTimeout> | null = null;
 
   /**
    * True, solange die Toni-Kachel ausgefahren ist. Sie fasst Hund und Vorraete
-   * zusammen und verhaelt sich wie die Tuerschloss-Kachel: zusammengeschrumpft
-   * nur das Symbol, per Klick aus, danach von selbst wieder zu. Kein Timer beim
-   * Start - siehe nukiExpanded.
+   * zusammen: zusammengeschrumpft nur das Symbol, per Klick aus, danach von
+   * selbst wieder zu. No timer at startup: an open setTimeout from ngOnInit
+   * would break every fakeAsync dashboard test.
    */
   toniExpanded = false;
   private toniCollapseTimer: ReturnType<typeof setTimeout> | null = null;
@@ -552,7 +534,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.clearNukiCollapseTimer();
     this.clearToniCollapseTimer();
     this.clearModesCollapseTimer();
     this.clockSubscription?.unsubscribe();
@@ -584,7 +565,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.teslaChargingSubscription?.unsubscribe();
     this.rebootPollSubscription?.unsubscribe();
     this.hubReloadSubscription?.unsubscribe();
-    this.clearNukiCollapseTimer();
     this.clearToniCollapseTimer();
     this.closeFlowDialog();
     this.energyLiveService.disconnect();
@@ -638,7 +618,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.closeConfirmDialog();
     this.closeConsumerDialog();
     this.closeModeCheckDialog();
-    this.nukiConfirm = null;
     this.rebootConfirm = false;
   }
 
@@ -788,7 +767,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       : `Modi anzeigen, aktiv: ${active.map(mode => mode.displayName).join(', ')}`;
   }
 
-  /** Klappt die Modus-Leiste auf oder zu (Muster toggleNukiCard). */
+  /** Klappt die Modus-Leiste auf oder zu (Muster toggleToniCard). */
   toggleModesBar(): void {
     this.modesExpanded = !this.modesExpanded;
     if (this.modesExpanded) {
@@ -1332,35 +1311,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return `${Math.round(consumer.powerWatts).toLocaleString('de-DE')} W`;
   }
 
-  /**
-   * Klappt die Türschloss-Kachel auf oder zu. Ausgefahren läuft ein Timer, der sie
-   * wieder zusammenklappt; zugeklappt gibt es nichts zu warten.
-   */
-  toggleNukiCard(): void {
-    this.nukiExpanded = !this.nukiExpanded;
-    if (this.nukiExpanded) {
-      this.scheduleNukiCollapse();
-    } else {
-      this.clearNukiCollapseTimer();
-    }
-  }
-
-  /** Startet die Wartezeit bis zum automatischen Zusammenklappen neu. */
-  private scheduleNukiCollapse(): void {
-    this.clearNukiCollapseTimer();
-    this.nukiCollapseTimer = setTimeout(() => {
-      this.nukiCollapseTimer = null;
-      this.nukiExpanded = false;
-    }, DashboardComponent.CARD_COLLAPSE_DELAY_MS);
-  }
-
-  private clearNukiCollapseTimer(): void {
-    if (this.nukiCollapseTimer !== null) {
-      clearTimeout(this.nukiCollapseTimer);
-      this.nukiCollapseTimer = null;
-    }
-  }
-
   /** True, sobald es etwas zu zeigen gibt; sonst entfaellt die Toni-Kachel ganz. */
   get hasToniCard(): boolean {
     return this.petsWithVerdict.length > 0 || this.petSupplies.length > 0;
@@ -1375,7 +1325,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return worstPetSupplyTone(this.petSupplies);
   }
 
-  /** Klappt die Toni-Kachel auf oder zu (Gegenstueck zu toggleNukiCard). */
+  /** Klappt die Toni-Kachel auf oder zu. */
   toggleToniCard(): void {
     this.toniExpanded = !this.toniExpanded;
     if (this.toniExpanded) {
@@ -1398,90 +1348,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       clearTimeout(this.toniCollapseTimer);
       this.toniCollapseTimer = null;
     }
-  }
-
-  /**
-   * Verriegeln läuft ohne Rückfrage; Entsperren/Tür öffnen erst nach Bestätigung.
-   */
-  onNukiAction(lock: NukiLock, action: NukiLockActionType): void {
-    // Wer gerade schaltet, soll das Ergebnis noch sehen: Wartezeit neu starten.
-    if (this.nukiExpanded) {
-      this.scheduleNukiCollapse();
-    }
-    if (this.pendingNukiIds.has(lock.smartlockId)) {
-      return;
-    }
-    if (action === 'LOCK') {
-      this.executeNukiAction(lock, action);
-    } else {
-      this.nukiConfirm = { lock, action };
-    }
-  }
-
-  confirmNukiAction(): void {
-    if (!this.nukiConfirm) {
-      return;
-    }
-    const { lock, action } = this.nukiConfirm;
-    this.nukiConfirm = null;
-    this.executeNukiAction(lock, action);
-  }
-
-  cancelNukiAction(): void {
-    this.nukiConfirm = null;
-  }
-
-  /** Anzeigetext des Schlosszustands. */
-  nukiStateLabel(lock: NukiLock): string {
-    switch (lock.state) {
-      case 'locked':
-        return 'Verriegelt';
-      case 'unlocked':
-        return 'Aufgesperrt';
-      case 'unlatched':
-        return 'Tür geöffnet';
-      case 'locking':
-        return 'Verriegelt…';
-      case 'unlocking':
-        return 'Sperrt auf…';
-      case 'unlatching':
-        return 'Öffnet…';
-      case 'jammed':
-        return 'Blockiert!';
-      case 'uncalibrated':
-        return 'Nicht kalibriert';
-      case 'unavailable':
-        return 'Nicht erreichbar';
-      default:
-        return 'Unbekannt';
-    }
-  }
-
-  /** Material-Symbol zum Schlosszustand. */
-  nukiStateIcon(lock: NukiLock): string {
-    switch (lock.state) {
-      case 'locked':
-        return 'lock';
-      case 'jammed':
-        return 'lock_reset';
-      case 'unavailable':
-        return 'lock_clock';
-      default:
-        return 'lock_open';
-    }
-  }
-
-  /** True, wenn Aktionen für dieses Schloss möglich sind. */
-  nukiActionable(lock: NukiLock): boolean {
-    return lock.state !== 'unavailable' && !this.pendingNukiIds.has(lock.smartlockId);
-  }
-
-  /** Beschriftung der zu bestätigenden Aktion im Dialog. */
-  get nukiConfirmLabel(): string {
-    if (!this.nukiConfirm) {
-      return '';
-    }
-    return this.nukiConfirm.action === 'UNLATCH' ? 'Tür öffnen' : 'Aufsperren';
   }
 
   /** Uhrzeit im Format HH:MM (24h). */
@@ -2247,23 +2113,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return next.getTime() - now.getTime();
   }
 
+  /** Keeps the lock battery card in the hub up to date; a failed read keeps the last card. */
   private startNukiRefresh(): void {
     this.nukiSubscription = interval(DashboardComponent.NUKI_REFRESH_MS)
       .pipe(
         startWith(0),
-        // Ladefehler behalten die zuletzt bekannten Schlösser (null = kein Update).
         switchMap(() => this.nukiService.getLocks().pipe(catchError(() => of<NukiLock[] | null>(null))))
       )
       .subscribe(locks => {
-        this.nukiLoading = false;
         if (locks) {
-          this.applyNukiLocks(locks);
-          this.nukiError = null;
-        } else if (this.nukiLocks.length === 0) {
-          this.nukiError = 'Schloss nicht erreichbar.';
-        } else {
-          // Alte Schlossdaten bleiben sichtbar, aber als evtl. veraltet gekennzeichnet.
-          this.nukiError = 'Verbindung unterbrochen – Anzeige evtl. veraltet.';
+          this.lockBatteryInsight = buildLockBatteryInsight(locks);
+          this.rebuildInsights();
         }
       });
   }
@@ -2721,36 +2581,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   walkDistance(walk: TractiveWalk): string {
     return formatWalkDistance(walk);
-  }
-
-  private executeNukiAction(lock: NukiLock, action: NukiLockActionType): void {
-    this.pendingNukiIds.add(lock.smartlockId);
-    this.nukiError = null;
-    this.nukiService.sendAction(lock.smartlockId, action).subscribe({
-      next: () => {
-        this.pendingNukiIds.delete(lock.smartlockId);
-        this.refreshNukiLocks();
-      },
-      error: () => {
-        this.pendingNukiIds.delete(lock.smartlockId);
-        this.nukiError = `${lock.name}: Aktion fehlgeschlagen.`;
-      }
-    });
-  }
-
-  private refreshNukiLocks(): void {
-    this.nukiService.getLocks().pipe(catchError(() => of<NukiLock[]>([]))).subscribe(locks => {
-      if (locks.length > 0) {
-        this.applyNukiLocks(locks);
-      }
-    });
-  }
-
-  /** Uebernimmt die Schloesser und haelt die Akku-Karte im Hub dazu aktuell. */
-  private applyNukiLocks(locks: NukiLock[]): void {
-    this.nukiLocks = locks;
-    this.lockBatteryInsight = buildLockBatteryInsight(locks);
-    this.rebuildInsights();
   }
 
   private loadTopSwitches(): void {
