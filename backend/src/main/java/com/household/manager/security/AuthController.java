@@ -2,6 +2,7 @@ package com.household.manager.security;
 
 import com.household.manager.audit.AuditActor;
 import com.household.manager.audit.AuditService;
+import com.household.manager.exception.TooManyRequestsException;
 import com.household.manager.security.dto.ChangePasswordRequest;
 import com.household.manager.security.dto.CurrentUserResponse;
 import com.household.manager.security.dto.LoginRequest;
@@ -38,10 +39,17 @@ public class AuthController {
     private final AuditService auditService;
     private final AppUserService appUserService;
     private final AppUserDetailsService appUserDetailsService;
+    private final LoginThrottle loginThrottle;
 
     @PostMapping("/login")
     public CurrentUserResponse login(@Valid @RequestBody LoginRequest loginRequest,
                                      HttpServletRequest request, HttpServletResponse response) {
+        try {
+            loginThrottle.checkAllowed(loginRequest.username(), request);
+        } catch (TooManyRequestsException ex) {
+            auditService.record(AuditActor.user(loginRequest.username()), "auth.login-blocked", null);
+            throw ex;
+        }
         try {
             Authentication authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(
@@ -56,9 +64,11 @@ public class AuthController {
             SecurityContextHolder.setContext(context);
             securityContextRepository.saveContext(context, request, response);
             rememberMeServices.loginSuccess(request, response, authentication);
+            loginThrottle.recordSuccess(loginRequest.username(), request);
             auditService.record(AuditActor.user(authentication.getName()), "auth.login", null);
             return respond(authentication);
         } catch (AuthenticationException ex) {
+            loginThrottle.recordFailure(loginRequest.username(), request);
             auditService.record(AuditActor.user(loginRequest.username()), "auth.login-failed", null);
             throw ex;
         }

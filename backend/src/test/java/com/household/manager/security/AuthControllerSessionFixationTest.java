@@ -67,7 +67,7 @@ class AuthControllerSessionFixationTest {
 
         AuthController controller = new AuthController(
                 authenticationManager, securityContextRepository, rememberMeServices, auditService,
-                appUserService, appUserDetailsService);
+                appUserService, appUserDetailsService, new LoginThrottle(java.time.Clock.systemUTC()));
 
         MockHttpServletRequest request = new MockHttpServletRequest();
         String sessionIdBeforeLogin = request.getSession().getId();

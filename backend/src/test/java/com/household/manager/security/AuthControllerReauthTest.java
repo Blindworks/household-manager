@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class AuthControllerReauthTest {
 
-    private final AuthController controller = new AuthController(null, null, null, null, null, null);
+    private final AuthController controller = new AuthController(null, null, null, null, null, null, null);
 
     @Test
     void reauthClearsStaleAppButKeepsCookies() {

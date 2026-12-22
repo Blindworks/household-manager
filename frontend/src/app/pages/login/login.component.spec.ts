@@ -107,4 +107,19 @@ describe('LoginComponent', () => {
     httpMock.expectOne('/api/v1/auth/me').flush('', { status: 401, statusText: 'Unauthorized' });
     expect(fixture.componentInstance.cloudflareSignInNeeded).toBeFalse();
   });
+
+  it('zeigt nach zu vielen Fehlversuchen die Sperrmeldung des Servers', () => {
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    httpMock.expectOne('/api/v1/auth/me').flush('', { status: 401, statusText: 'Unauthorized' });
+    const component = fixture.componentInstance;
+    component.username = 'sabine';
+    component.password = 'x';
+    component.submit();
+    httpMock.expectOne('/api/v1/auth/login').flush(
+      { message: 'Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen.' },
+      { status: 429, statusText: 'Too Many Requests' });
+    expect(component.errorMessage).toBe('Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen.');
+    expect(component.cloudflareSignInNeeded).toBeFalse();
+  });
 });

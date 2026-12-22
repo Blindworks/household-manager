@@ -70,7 +70,7 @@ class AuthControllerPasswordChangeTest {
         rememberMeServices.setCookieName("HM_REMEMBER");
         AuthController controller = new AuthController(
                 authenticationManager, securityContextRepository, rememberMeServices, auditService,
-                appUserService, appUserDetailsService);
+                appUserService, appUserDetailsService, new LoginThrottle(java.time.Clock.systemUTC()));
 
         // Ausgangslage: Session-Principal traegt noch das Pflichtwechsel-Flag
         Authentication staleAuth = UsernamePasswordAuthenticationToken.authenticated(
