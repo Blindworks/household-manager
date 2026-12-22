@@ -177,6 +177,7 @@ export const NAV_ENTRIES: NavEntry[] = [
       { path: '/admin/groceries', label: 'Supermärkte', section: 'Integrationen' },
       { path: '/admin/blaulicht', label: 'Blaulicht', section: 'Integrationen' },
       { path: '/admin/doorbell', label: 'Türklingel', section: 'Integrationen' },
+      { path: '/admin/door-keys', label: 'Haustür per NFC', section: 'Integrationen' },
       { path: '/admin/house-devices', label: 'Geräteplätze', section: 'Haus & Dashboard' },
       { path: '/admin/washer-dryer', label: 'Waschmaschine/Trockner', section: 'Haus & Dashboard' },
       { path: '/admin/meter-readings', label: 'Zählerstände', section: 'Haus & Dashboard' },

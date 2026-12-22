@@ -260,5 +260,6 @@
     <include file="db/changelog/changes/20261220-0154-add-thermostat-group-name.xml"/>
     <include file="db/changelog/changes/20261222-0155-clear-vision-recognition.xml"/>
     <include file="db/changelog/changes/20261222-0156-create-vision-recognition-image.xml"/>
+    <include file="db/changelog/changes/20261222-0157-create-door-key.xml"/>
 
 </databaseChangeLog>
