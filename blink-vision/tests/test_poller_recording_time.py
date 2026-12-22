@@ -18,7 +18,7 @@ class _Blink:
 
 class _Analyzer:
     def analyze_clip(self, path):
-        return [[1.0, 0.0]], b"jpg"
+        return [[1.0, 0.0]], b"jpg", b"large"
 
 
 class _Persons:
@@ -53,6 +53,7 @@ def test_recording_time_is_sent_with_the_recognition(tmp_path, monkeypatch):
     asyncio.run(Poller(_Blink(tmp_path / "clip.mp4"), _Analyzer(), _Persons())._poll_once())
 
     assert [payload["recordedAt"] for payload in sent] == ["2026-12-21T23:14:08+00:00"]
+    assert [payload["imageBase64"] for payload in sent] == ["bGFyZ2U="]
 
 
 def test_dedupe_remembers_far_more_clips_than_the_stick_holds(tmp_path):

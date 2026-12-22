@@ -64,6 +64,10 @@ export class VisionService {
       .pipe(catchError(this.handleError));
   }
 
+  recognitionImageUrl(id: number): string {
+    return `${this.baseUrl}/recognitions/${id}/image`;
+  }
+
   private handleError(error: HttpErrorResponse): Observable<never> {
     console.error('Vision-API-Fehler:', error);
     const message = error.error?.message || 'Fehler bei der Gesichtserkennungs-Anfrage.';

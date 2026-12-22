@@ -6,7 +6,10 @@ import com.household.manager.vision.VisionRecognitionService;
 import com.household.manager.vision.VisionSidecarClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -94,6 +97,17 @@ public class VisionController {
                 .toList();
     }
 
+    /** Full-size picture; 404 for rows from before the pictures were stored. */
+    @GetMapping("/recognitions/{id}/image")
+    public ResponseEntity<byte[]> getRecognitionImage(@PathVariable Long id) {
+        return recognitionService.getImage(id)
+                .map(image -> ResponseEntity.ok()
+                        .contentType(MediaType.IMAGE_JPEG)
+                        .cacheControl(CacheControl.noStore())
+                        .body(image))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/status")
     public StatusResponse getStatus() {
         try {
@@ -129,11 +143,13 @@ public class VisionController {
                                 p.personId(), p.name(),
                                 p.confidence() == null ? BigDecimal.ZERO : p.confidence()))
                         .toList();
-        byte[] thumbnail = webhook.thumbnailBase64() == null
-                ? null : Base64.getDecoder().decode(webhook.thumbnailBase64());
         recognitionService.processRecognition(new VisionRecognitionService.RecognitionReport(
-                persons, Optional.ofNullable(webhook.unknownFaces()).orElse(0), thumbnail,
-                webhook.recordedAt()));
+                persons, Optional.ofNullable(webhook.unknownFaces()).orElse(0),
+                decode(webhook.thumbnailBase64()), decode(webhook.imageBase64()), webhook.recordedAt()));
+    }
+
+    private static byte[] decode(String base64) {
+        return base64 == null ? null : Base64.getDecoder().decode(base64);
     }
 
     @PostMapping("/heartbeat")

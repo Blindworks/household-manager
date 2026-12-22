@@ -35,11 +35,12 @@ def _headers() -> dict:
 
 
 async def post_recognition(persons: list[dict], unknown_faces: int, thumbnail: bytes | None,
-                           recorded_at: datetime.datetime) -> None:
+                           image: bytes | None, recorded_at: datetime.datetime) -> None:
     payload = {
         "persons": persons,
         "unknownFaces": unknown_faces,
         "thumbnailBase64": base64.b64encode(thumbnail).decode() if thumbnail else None,
+        "imageBase64": base64.b64encode(image).decode() if image else None,
         "recordedAt": recorded_at.isoformat(),
     }
     async with httpx.AsyncClient(timeout=30, headers=_headers()) as client:

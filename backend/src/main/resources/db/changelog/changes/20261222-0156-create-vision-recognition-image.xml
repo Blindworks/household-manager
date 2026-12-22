@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261222-0156-create-vision-recognition-image" author="benedikt">
+        <comment>Full-size picture per recognition, loaded only when it is opened</comment>
+        <createTable tableName="vision_recognition_image">
+            <column name="recognition_id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"
+                             foreignKeyName="fk_vision_recognition_image"
+                             references="vision_recognition(id)" deleteCascade="true"/>
+            </column>
+            <column name="image" type="MEDIUMBLOB">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

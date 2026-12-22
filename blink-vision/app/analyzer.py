@@ -12,6 +12,7 @@ log = logging.getLogger(__name__)
 FRAME_STEP = 5       # Mindestabstand zwischen zwei analysierten Frames
 MAX_FRAMES = 12      # Obergrenze pro Clip
 THUMB_WIDTH = 320
+IMAGE_QUALITY = 85   # full-size picture for the dialog
 
 
 class FaceAnalyzer:
@@ -40,9 +41,9 @@ class FaceAnalyzer:
             return []
         return [f.normed_embedding for f in self._detect(img)]
 
-    def analyze_clip(self, clip_path: str) -> tuple[list[np.ndarray], bytes | None]:
-        """Alle Gesichts-Embeddings ueber ausgewaehlte Frames eines Clips
-        plus JPEG-Thumbnail des Frames mit den meisten Gesichtern."""
+    def analyze_clip(self, clip_path: str) -> tuple[list[np.ndarray], bytes | None, bytes | None]:
+        """All face embeddings of the selected frames of a clip, plus the frame with
+        the most faces as a small thumbnail and as a full-size JPEG."""
         embeddings: list[np.ndarray] = []
         best_frame = None
         best_face_count = 0
@@ -56,7 +57,7 @@ class FaceAnalyzer:
                     best_frame = frame
         finally:
             capture.release()
-        return embeddings, _to_thumbnail(best_frame)
+        return embeddings, _to_thumbnail(best_frame), _to_full_image(best_frame)
 
 
 def target_frame_indices(total_frames: int) -> list[int]:
@@ -113,4 +114,11 @@ def _to_thumbnail(frame) -> bytes | None:
     height = int(frame.shape[0] * THUMB_WIDTH / frame.shape[1])
     resized = cv2.resize(frame, (THUMB_WIDTH, height))
     ok, buffer = cv2.imencode(".jpg", resized, [cv2.IMWRITE_JPEG_QUALITY, 80])
+    return buffer.tobytes() if ok else None
+
+
+def _to_full_image(frame) -> bytes | None:
+    if frame is None:
+        return None
+    ok, buffer = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, IMAGE_QUALITY])
     return buffer.tobytes() if ok else None
