@@ -46,12 +46,12 @@
   --btn-height: 40px;
   --btn-padding: 4px 24px;
   --btn-font: 500 14px/20px 'Universal Sans Text', -apple-system, Arial, sans-serif;
-  // Inhaltshoehe der aufgeklappten Footer-Kacheln (Tuerschloss, Toni, Modi):
+  // Inhaltshoehe der aufgeklappten Footer-Kacheln (Toni, Modi):
   // ein Knopf plus Abstand und Fuellstandsbalken der Vorrats-Items. Alle drei
   // Kacheln stellen ihren Inhalt darauf, damit sie nebeneinander gleich hoch
   // stehen - vorher waren es 65, 77 und 93 px.
   --footer-content-height: calc(var(--btn-height) + 8px);
-  // Eingeklappte Footer-Kacheln (Tuerschloss, Toni, Modi) sehen aus wie die
+  // Eingeklappte Footer-Kacheln (Toni, Modi) sehen aus wie die
   // Ansichtsknoepfe darueber: gleiche Hoehe (--btn-height, der 1-px-Rand kommt
   // bei beiden obendrauf), dasselbe 20-px-Symbol, dieselbe Beschriftung und
   // dasselbe seitliche Polster.
@@ -385,9 +385,8 @@
   }
 }
 
-// Status-Icon im Kreis (46px), Nachfolger der 16px-Initiale. 20px ist die
-// Groesse, die `.lumina__lock-btn` fuer sein fast gleich grosses 44px-Rund
-// verwendet - ein Material Symbol braucht bei gleicher gefuehlter Groesse
+// Status-Icon im Kreis (46px), Nachfolger der 16px-Initiale. 20px, denn
+// ein Material Symbol braucht bei gleicher gefuehlter Groesse
 // etwas mehr Platz als eine Buchstaben-Initiale. Die Farbe kommt vom Elternteil
 // (`.lumina__presence-circle--on/--off/--neutral`), das Icon selbst setzt keine.
 .lumina__presence-icon {
@@ -1199,36 +1198,8 @@
   }
 }
 
-// Nur die Tuerschloss-Kachel klappt zusammen: Der Abstand zum Symbol steckt
-// im einklappbaren Bereich, sonst bliebe eingeklappt ein leerer Spalt stehen.
-.lumina__lock-card {
-  // Eingeklappt bleibt nur das Symbol stehen: quadratisches Feld ohne Abstand
-  // daneben, sonst sitzt es sichtbar aus der Mitte der runden Kachel.
-  gap: 0;
-  padding: var(--collapsed-card-padding);
-  cursor: pointer;
-  transition:
-    padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    gap 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-
-  .lumina__secured-icon {
-    width: var(--btn-icon-size);
-    height: var(--btn-icon-size);
-
-    // Ohne feste Zeilenhoehe macht die Standardzeilenhoehe der Symbolschrift
-    // das Feld hoeher als breit – die eingeklappte Kachel waere ein Ei.
-    .material-symbols-outlined {
-      line-height: 1;
-    }
-  }
-
-  &.lumina__secured--expanded {
-    gap: 16px;
-    padding: 12px 24px;
-  }
-}
-
-// Die Toni-Kachel klappt genauso: eingeklappt nur das Pfoten-Symbol.
+// Die Toni-Kachel klappt zusammen: eingeklappt nur das Pfoten-Symbol, ohne
+// Abstand daneben (der steckt im einklappbaren Bereich).
 .lumina__toni-card {
   gap: 0;
   padding: var(--collapsed-card-padding);
@@ -1241,8 +1212,8 @@
     width: var(--btn-icon-size);
     height: var(--btn-icon-size);
 
-    // Ohne feste Zeilenhoehe waere die eingeklappte Kachel ein Ei, siehe
-    // dieselbe Begruendung bei .lumina__lock-card.
+    // Ohne feste Zeilenhoehe macht die Standardzeilenhoehe der Symbolschrift
+    // das Feld hoeher als breit – die eingeklappte Kachel waere ein Ei.
     .material-symbols-outlined {
       line-height: 1;
     }
@@ -1291,14 +1262,14 @@
 }
 
 // Die einzelnen Bereiche INNERHALB der Toni-Kachel (Hund, je ein Vorrat).
-// Sie sind fuer sich klickbar - wie die drei Knoepfe der Tuerschloss-Kachel -
+// Sie sind fuer sich klickbar
 // und tragen deshalb keinen eigenen Kartenhintergrund, nur einen Hover.
 .lumina__toni-item {
   display: flex;
   align-items: center;
   gap: 16px;
   // Kein vertikales Polster: die Hoehe kommt aus dem gemeinsamen Token, sonst
-  // stuende die Toni-Kachel hoeher als Tuerschloss- und Modus-Kachel.
+  // stuende die Toni-Kachel hoeher als die Modus-Kachel.
   min-height: var(--footer-content-height);
   padding: 0 12px;
   border-radius: var(--radius-lg);
@@ -1462,10 +1433,6 @@
   color: rgba(var(--on-surface-variant-rgb), 0.7);
 }
 
-.lumina__secured--open .lumina__secured-icon {
-  color: var(--btn-warn-fg);
-}
-
 .lumina__lock-info {
   min-width: 0;
   flex: 1;
@@ -1564,68 +1531,6 @@
   }
 }
 
-.lumina__lock-battery-warn {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 8px;
-  color: var(--btn-danger-bg);
-
-  .material-symbols-outlined {
-    font-size: 14px;
-  }
-}
-
-.lumina__lock-error {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: var(--btn-danger-bg);
-}
-
-.lumina__lock-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: 8px;
-}
-
-// Die Hoehe haengt am Textblock, nicht an den Knoepfen: ohne gefundenes
-// Schloss gibt es keine Knoepfe, und die Kachel bliebe sonst kuerzer als
-// Toni- und Modus-Kachel daneben.
-.lumina__lock-card .lumina__lock-info {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: var(--footer-content-height);
-}
-
-.lumina__lock-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--btn-height);
-  height: var(--btn-height);
-  border: 1px solid var(--btn-border);
-  border-radius: var(--radius-btn);
-  background: #ffffff;
-  color: var(--btn-fg);
-  cursor: pointer;
-  transition: background 0.2s ease;
-
-  &:hover:not(:disabled) {
-    background: var(--btn-bg);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  .material-symbols-outlined {
-    font-size: 20px;
-  }
-}
-
 .lumina__modes-area {
   display: flex;
   flex-direction: column;
@@ -1654,7 +1559,7 @@
   overflow-x: auto;
 }
 
-// Die Modus-Leiste klappt wie die Tuerschloss- und die Toni-Kachel: Polster
+// Die Modus-Leiste klappt wie die Toni-Kachel: Polster
 // und Abstand wandern mit, das Ein- und Ausfahren erledigen die geteilten
 // Klassen .lumina__lock-collapsible und -inner (gleiche Technik, gleiche
 // Dauer). Eingeklappt bleibt nur die Symbolgruppe stehen.
@@ -2135,7 +2040,6 @@
     opacity: 1;
   }
 
-  .lumina__lock-card,
   .lumina__toni-card,
   .lumina__toni-item,
   .lumina__lock-collapsible,

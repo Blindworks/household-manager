@@ -1279,7 +1279,7 @@ describe('DashboardComponent (Reboot-Button)', () => {
   }));
 });
 
-describe('DashboardComponent (Nuki-Tuerschloss)', () => {
+describe('DashboardComponent (Schlossakku im Hub)', () => {
   let nukiServiceSpy: jasmine.SpyObj<NukiService>;
 
   const lock = (overrides: Partial<NukiLock> = {}): NukiLock => ({
@@ -1293,9 +1293,8 @@ describe('DashboardComponent (Nuki-Tuerschloss)', () => {
   });
 
   beforeEach(async () => {
-    nukiServiceSpy = jasmine.createSpyObj('NukiService', ['getLocks', 'sendAction']);
+    nukiServiceSpy = jasmine.createSpyObj('NukiService', ['getLocks']);
     nukiServiceSpy.getLocks.and.returnValue(of([lock()]));
-    nukiServiceSpy.sendAction.and.returnValue(of(void 0));
 
     const switchSpy = jasmine.createSpyObj('SwitchService', ['getSwitches', 'toggle']);
     switchSpy.getSwitches.and.returnValue(of([]));
@@ -1329,86 +1328,12 @@ describe('DashboardComponent (Nuki-Tuerschloss)', () => {
     }).compileComponents();
   });
 
-  it('LOCK schaltet sofort, ohne den Bestaetigungsdialog zu oeffnen', fakeAsync(() => {
+  it('shows no door lock tile in the footer', fakeAsync(() => {
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
-    const target = lock();
 
-    fixture.componentInstance.onNukiAction(target, 'LOCK');
-    tick();
-
-    expect(nukiServiceSpy.sendAction).toHaveBeenCalledWith(1, 'LOCK');
-    expect(fixture.componentInstance.nukiConfirm).toBeNull();
-
-    discardPeriodicTasks();
-  }));
-
-  it('UNLOCK oeffnet den Bestaetigungsdialog, statt sofort zu schalten', fakeAsync(() => {
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-    const target = lock();
-
-    fixture.componentInstance.onNukiAction(target, 'UNLOCK');
-
-    expect(nukiServiceSpy.sendAction).not.toHaveBeenCalled();
-    expect(fixture.componentInstance.nukiConfirm).toEqual({ lock: target, action: 'UNLOCK' });
-
-    discardPeriodicTasks();
-  }));
-
-  it('UNLATCH oeffnet den Bestaetigungsdialog, statt sofort zu schalten', fakeAsync(() => {
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-    const target = lock();
-
-    fixture.componentInstance.onNukiAction(target, 'UNLATCH');
-
-    expect(nukiServiceSpy.sendAction).not.toHaveBeenCalled();
-    expect(fixture.componentInstance.nukiConfirm).toEqual({ lock: target, action: 'UNLATCH' });
-
-    discardPeriodicTasks();
-  }));
-
-  it('confirmNukiAction fuehrt die gemerkte Aktion aus und schliesst den Dialog', fakeAsync(() => {
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-    const target = lock();
-    fixture.componentInstance.onNukiAction(target, 'UNLOCK');
-
-    fixture.componentInstance.confirmNukiAction();
-    tick();
-
-    expect(nukiServiceSpy.sendAction).toHaveBeenCalledWith(1, 'UNLOCK');
-    expect(fixture.componentInstance.nukiConfirm).toBeNull();
-
-    discardPeriodicTasks();
-  }));
-
-  it('cancelNukiAction schliesst den Dialog, ohne zu schalten', fakeAsync(() => {
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-    const target = lock();
-    fixture.componentInstance.onNukiAction(target, 'UNLOCK');
-
-    fixture.componentInstance.cancelNukiAction();
-
-    expect(nukiServiceSpy.sendAction).not.toHaveBeenCalled();
-    expect(fixture.componentInstance.nukiConfirm).toBeNull();
-
-    discardPeriodicTasks();
-  }));
-
-  it('ignoriert onNukiAction, solange fuer das Schloss schon eine Aktion laeuft', fakeAsync(() => {
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-    const target = lock();
-    fixture.componentInstance.pendingNukiIds.add(target.smartlockId);
-
-    fixture.componentInstance.onNukiAction(target, 'LOCK');
-    tick();
-
-    expect(nukiServiceSpy.sendAction).not.toHaveBeenCalled();
-    expect(fixture.componentInstance.nukiConfirm).toBeNull();
+    const labels = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.lumina__card-label'));
+    expect(labels.map(label => label.textContent?.trim())).not.toContain('Tür');
 
     discardPeriodicTasks();
   }));
@@ -1427,84 +1352,16 @@ describe('DashboardComponent (Nuki-Tuerschloss)', () => {
     discardPeriodicTasks();
   }));
 
-  it('markiert veraltete Daten bei einem Pollfehler, statt sie stillschweigend stehen zu lassen', fakeAsync(() => {
+  it('keeps the battery card when a later read fails', fakeAsync(() => {
+    nukiServiceSpy.getLocks.and.returnValue(of([lock({ batteryCharge: 25 })]));
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
-    expect(fixture.componentInstance.nukiLocks.length).toBe(1);
 
     nukiServiceSpy.getLocks.and.returnValue(throwError(() => new Error('kaputt')));
     tick(30000);
 
-    expect(fixture.componentInstance.nukiLocks.length).toBe(1);
-    expect(fixture.componentInstance.nukiError).toBe('Verbindung unterbrochen – Anzeige evtl. veraltet.');
+    expect(fixture.componentInstance.insights.some(i => i.title === 'Türschloss')).toBeTrue();
 
-    discardPeriodicTasks();
-  }));
-
-  it('startet zusammengeschrumpft und faehrt beim Klick auf die Kachel aus', fakeAsync(() => {
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-    const card: HTMLElement = fixture.nativeElement.querySelector('.lumina__lock-card');
-
-    expect(fixture.componentInstance.nukiExpanded).toBeFalse();
-    expect(card.classList).not.toContain('lumina__secured--expanded');
-
-    card.click();
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.nukiExpanded).toBeTrue();
-    expect(card.classList).toContain('lumina__secured--expanded');
-
-    tick(6000);
-    discardPeriodicTasks();
-  }));
-
-  it('klappt die ausgefahrene Kachel nach der Wartezeit von selbst wieder zu', fakeAsync(() => {
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-
-    fixture.componentInstance.toggleNukiCard();
-    tick(5999);
-    expect(fixture.componentInstance.nukiExpanded).toBeTrue();
-
-    tick(1);
-    expect(fixture.componentInstance.nukiExpanded).toBeFalse();
-
-    discardPeriodicTasks();
-  }));
-
-  it('haelt die Kachel nach einer Schaltaktion weiter offen, statt mitten im Ergebnis zuzuklappen', fakeAsync(() => {
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-
-    fixture.componentInstance.toggleNukiCard();
-    tick(5000);
-    fixture.componentInstance.onNukiAction(lock(), 'LOCK');
-    tick(5000);
-
-    expect(fixture.componentInstance.nukiExpanded).toBeTrue();
-
-    tick(1000);
-    expect(fixture.componentInstance.nukiExpanded).toBeFalse();
-
-    discardPeriodicTasks();
-  }));
-
-  it('klick auf einen Schalt-Knopf klappt die Kachel nicht zu', fakeAsync(() => {
-    const fixture = TestBed.createComponent(DashboardComponent);
-    fixture.detectChanges();
-    fixture.componentInstance.toggleNukiCard();
-    fixture.detectChanges();
-
-    const lockButton: HTMLElement = fixture.nativeElement.querySelector('.lumina__lock-btn');
-    lockButton.click();
-    tick();
-    fixture.detectChanges();
-
-    expect(nukiServiceSpy.sendAction).toHaveBeenCalledWith(1, 'LOCK');
-    expect(fixture.componentInstance.nukiExpanded).toBeTrue();
-
-    tick(6000);
     discardPeriodicTasks();
   }));
 });
@@ -3409,7 +3266,7 @@ describe('DashboardComponent (Vorrats-Dialog)', () => {
 });
 
 /**
- * Die drei Footer-Kacheln (Tuerschloss, Toni, Modi) stehen aufgeklappt
+ * Die beiden Footer-Kacheln (Toni, Modi) stehen aufgeklappt
  * nebeneinander und muessen gleich hoch sein; ihr Inhalt darf waehrend der
  * Klapp-Animation nicht neu umbrechen. Beides sind reine Stylefragen, deshalb
  * misst die Suite gerenderte Geometrie statt Komponentenzustand. Die
@@ -3418,15 +3275,6 @@ describe('DashboardComponent (Vorrats-Dialog)', () => {
  */
 describe('DashboardComponent (Footer-Kacheln: Hoehe und Klappen)', () => {
   let noTransitions: HTMLStyleElement;
-
-  const lock = (): NukiLock => ({
-    smartlockId: 1,
-    name: 'Haustür',
-    state: 'locked',
-    doorState: 'off',
-    batteryCharge: 90,
-    batteryCritical: false
-  });
 
   const mode = (name: string): ModeEntity => ({
     entityId: `input_boolean.manual_${name.toLowerCase()}`,
@@ -3452,9 +3300,6 @@ describe('DashboardComponent (Footer-Kacheln: Hoehe und Klappen)', () => {
     noTransitions = document.createElement('style');
     noTransitions.textContent = '* { transition: none !important; }';
     document.head.appendChild(noTransitions);
-
-    const nukiSpy = jasmine.createSpyObj('NukiService', ['getLocks', 'sendAction']);
-    nukiSpy.getLocks.and.returnValue(of([lock()]));
 
     const modeSpy = jasmine.createSpyObj('ModeService', ['getModes', 'toggle']);
     modeSpy.getModes.and.returnValue(of([mode('Abwesend'), mode('Toni allein'), mode('Nachtmodus'), mode('Bewegungssensoren')]));
@@ -3484,7 +3329,6 @@ describe('DashboardComponent (Footer-Kacheln: Hoehe und Klappen)', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: NukiService, useValue: nukiSpy },
         { provide: ModeService, useValue: modeSpy },
         { provide: PetSupplyService, useValue: petSupplySpy },
         { provide: SwitchService, useValue: switchSpy },
@@ -3499,10 +3343,10 @@ describe('DashboardComponent (Footer-Kacheln: Hoehe und Klappen)', () => {
   afterEach(() => noTransitions.remove());
   afterAll(() => localStorage.removeItem('household-manager-view-mode'));
 
-  const CARDS = ['.lumina__lock-card', '.lumina__toni-card', '.lumina__modes-card'];
+  const CARDS = ['.lumina__toni-card', '.lumina__modes-card'];
 
   /**
-   * Dashboard mit allen drei Footer-Kacheln aufgeklappt. Karmas Fenster ist
+   * Dashboard mit beiden Footer-Kacheln aufgeklappt. Karmas Fenster ist
    * 749 px breit, also im Handy-Umbruch; der Host wird deshalb breiter gezogen
    * als das Fenster, damit der Footer (ein Container, siehe SCSS) die
    * Tablet-Regeln bekommt, in denen der Klapp-Inhalt nicht schrumpfen darf.
@@ -3511,7 +3355,6 @@ describe('DashboardComponent (Footer-Kacheln: Hoehe und Klappen)', () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     (fixture.nativeElement as HTMLElement).style.width = '1400px';
     fixture.detectChanges();
-    fixture.componentInstance.toggleNukiCard();
     fixture.componentInstance.toggleToniCard();
     fixture.componentInstance.toggleModesBar();
     fixture.detectChanges();
@@ -3542,10 +3385,9 @@ describe('DashboardComponent (Footer-Kacheln: Hoehe und Klappen)', () => {
     fixture.detectChanges();
     const labels = () => cards(fixture).map(card => card.querySelector('.lumina__card-label') as HTMLElement);
 
-    expect(labels().map(label => label.textContent?.trim())).toEqual(['Tür', 'Toni', 'Modi']);
+    expect(labels().map(label => label.textContent?.trim())).toEqual(['Toni', 'Modi']);
     labels().forEach(label => expect(getComputedStyle(label).display).not.toBe('none'));
 
-    fixture.componentInstance.toggleNukiCard();
     fixture.componentInstance.toggleToniCard();
     fixture.componentInstance.toggleModesBar();
     fixture.detectChanges();
@@ -3555,7 +3397,7 @@ describe('DashboardComponent (Footer-Kacheln: Hoehe und Klappen)', () => {
     discardPeriodicTasks();
   }));
 
-  it('stehen aufgeklappt alle drei gleich hoch', fakeAsync(() => {
+  it('stehen aufgeklappt beide gleich hoch', fakeAsync(() => {
     const fixture = expandedFixture();
 
     const heights = cards(fixture).map(card => Math.round(card.getBoundingClientRect().height));
@@ -3569,7 +3411,7 @@ describe('DashboardComponent (Footer-Kacheln: Hoehe und Klappen)', () => {
 
     for (const card of cards(fixture)) {
       const collapsible = card.querySelector('.lumina__lock-collapsible') as HTMLElement;
-      const children = Array.from(card.querySelectorAll('.lumina__mode, .lumina__toni-item, .lumina__lock-btn'));
+      const children = Array.from(card.querySelectorAll('.lumina__mode, .lumina__toni-item'));
       expect(children.length).withContext(card.className).toBeGreaterThan(1);
 
       // Eine Zwischenbreite der Animation einfrieren und pruefen, dass nichts

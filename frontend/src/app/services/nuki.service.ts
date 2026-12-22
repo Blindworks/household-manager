@@ -4,7 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { NukiLock, NukiLockActionType } from '../models/nuki.model';
 
-/** REST-Service für die Nuki-Schlösser (Türschloss-Kachel). */
+/** REST-Service für die Nuki-Schlösser (Akku-Karte im Hub, Haustür im 3D-Haus). */
 @Injectable({ providedIn: 'root' })
 export class NukiService {
   private readonly http = inject(HttpClient);
