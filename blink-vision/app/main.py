@@ -47,14 +47,13 @@ async def _run_sidecar() -> None:
         persons.replace(await backend_client.fetch_embeddings())
     except Exception as ex:
         log.warning("Embeddings vom Backend nicht ladbar (kommt per Push): %s", ex)
-    await blink.try_restore_session()
-    if blink.logged_in:
-        # Sichtbar machen, WELCHE Kamera ausgewertet wird - eine stille Fehlauswahl
-        # sieht sonst genauso aus wie "es passiert einfach nichts".
-        log.info("Ausgewertete Tuerkamera: %r", blink.camera_name())
-    analyzer = await asyncio.to_thread(FaceAnalyzer)
-    poller = Poller(blink, analyzer, persons)
-    await poller.run_forever()
+    restore = asyncio.create_task(blink.restore_session_with_retries())
+    try:
+        analyzer = await asyncio.to_thread(FaceAnalyzer)
+        poller = Poller(blink, analyzer, persons)
+        await poller.run_forever()
+    finally:
+        restore.cancel()
 
 
 @asynccontextmanager

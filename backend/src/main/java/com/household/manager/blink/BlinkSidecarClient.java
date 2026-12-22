@@ -172,7 +172,7 @@ public class BlinkSidecarClient {
                 // Wird vom bestehenden IllegalStateException-Handler zu 400 -
                 // NIE 401, sonst wirft der Auth-Interceptor aus der Haushalts-Session.
                 throw new IllegalStateException("Nicht bei Blink angemeldet - "
-                        + "Anmeldung auf der Seite Gesichtserkennung nachholen.");
+                        + "Anmeldung unter Admin → Konten nachholen.");
             }
             if (response.statusCode() == 404) {
                 throw new IllegalArgumentException("Kamera oder Clip nicht gefunden.");
