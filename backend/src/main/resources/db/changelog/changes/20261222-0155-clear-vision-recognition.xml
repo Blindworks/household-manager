@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="20261222-0155-clear-vision-recognition" author="benedikt">
+        <comment>The rows carry the time of the analysis instead of the recording and are mostly repeats of the same
+            clips. The sidecar fills the table again from the clips on the stick. Persons and photos stay.</comment>
+        <sql>TRUNCATE TABLE vision_recognition</sql>
+        <rollback/>
+    </changeSet>
+
+</databaseChangeLog>

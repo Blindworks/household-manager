@@ -17,6 +17,8 @@ from app.poller import Poller
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
 
+BACKEND_RETRY_SECONDS = 5
+
 blink = BlinkClient(config.DATA_DIR, config.CAMERA_NAME)
 persons = PersonStore()
 analyzer: FaceAnalyzer | None = None
@@ -36,6 +38,21 @@ class EmbeddingRequest(BaseModel):
     imageBase64: str  # noqa: N815 - Feldname ist Teil des Backend-Vertrags
 
 
+async def _load_persons_from_backend() -> None:
+    """Waits until the backend answers and takes over its persons.
+
+    A clip counts as processed after one attempt. Without this wait, every clip
+    analysed while the backend is still starting (each deploy) would be lost, or
+    stored as "unknown" because no person is known yet."""
+    while True:
+        try:
+            persons.replace(await backend_client.fetch_embeddings())
+            return
+        except Exception as ex:
+            log.warning("Backend not ready, clips are analysed later: %s", ex)
+            await asyncio.sleep(BACKEND_RETRY_SECONDS)
+
+
 async def _run_sidecar() -> None:
     """Hintergrund-Start: laedt Personen und Modell und pollt danach dauerhaft.
 
@@ -43,10 +60,6 @@ async def _run_sidecar() -> None:
     buffalo_s (~124 MB) und wuerde den Serverstart - und damit jeden
     Container-Healthcheck auf /health - minutenlang blockieren."""
     global analyzer, poller
-    try:
-        persons.replace(await backend_client.fetch_embeddings())
-    except Exception as ex:
-        log.warning("Embeddings vom Backend nicht ladbar (kommt per Push): %s", ex)
     await blink.try_restore_session()
     if blink.logged_in:
         # Sichtbar machen, WELCHE Kamera ausgewertet wird - eine stille Fehlauswahl
@@ -54,6 +67,7 @@ async def _run_sidecar() -> None:
         log.info("Ausgewertete Tuerkamera: %r", blink.camera_name())
     analyzer = await asyncio.to_thread(FaceAnalyzer)
     poller = Poller(blink, analyzer, persons)
+    await _load_persons_from_backend()
     await poller.run_forever()
 
 
