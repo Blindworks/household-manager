@@ -47,6 +47,10 @@ class BlinkNotLoggedInError(RuntimeError):
     """Aktion verlangt eine aktive Blink-Anmeldung."""
 
 
+def _is_client_number(client_id: str) -> bool:
+    return client_id.isascii() and client_id.isdecimal() and int(client_id) > 0
+
+
 def _camera_summary(name: str, cam, sync_name: str, sync_armed: bool) -> dict:
     """Reines Mapping BlinkCamera -> API-Dict (testbar ohne Cloud).
 
@@ -112,6 +116,8 @@ class BlinkClient:
         self._creds = Path(data_dir) / "blink-session.json"
         self._camera_name = camera_name
         self._session: ClientSession | None = None
+        # (id as reported by blinkpy, number behind it)
+        self._client_number: tuple[str, str] | None = None
         self._blink: Blink | None = None
         self._pending_2fa = False
 
@@ -454,24 +460,47 @@ class BlinkClient:
                 if getattr(cam, "camera_type", "") == DOORBELL_TYPE]
 
     def push_client_id(self) -> str | None:
-        """Blink's id of this login; push messages go to one login, not to the account."""
+        """Blink's id of this login; push messages go to one login, not to the account.
+        European accounts report a hardware UUID here, see _numeric_client_id."""
         client_id = self._blink.auth.client_id if self.logged_in else None
         return str(client_id) if client_id else None
 
     async def register_push_token(self, token: str) -> None:
         """Attaches a push token to the current Blink login, as the phone app does."""
-        client_id = self.push_client_id()
-        if client_id is None:
-            raise RuntimeError("Blink gave no client id for this login")
+        client_id = await self._numeric_client_id()
         await self._post_as_client(f"/clients/{client_id}/update",
                                    {**PUSH_CLIENT, "notification_key": token}, client_id)
 
     async def acknowledge_push(self, transaction_id: str) -> None:
-        client_id = self.push_client_id()
-        if client_id is not None:
-            await self._post_as_client(
-                "/api/v2/notification",
-                {"transaction_id": transaction_id, "status": "RECEIVED"}, client_id)
+        await self._post_as_client(
+            "/api/v2/notification",
+            {"transaction_id": transaction_id, "status": "RECEIVED"},
+            await self._numeric_client_id())
+
+    async def _numeric_client_id(self) -> str:
+        """The number Blink knows this login by. On European accounts the Client-Id header,
+        which blinkpy keeps, is a hardware UUID and /clients/{uuid}/update answers 404;
+        the account info carries the number."""
+        blink = self._require_login()
+        reported = self.push_client_id()
+        if reported is None:
+            raise RuntimeError("Blink gave no client id for this login")
+        if _is_client_number(reported):
+            return reported
+        if self._client_number is not None and self._client_number[0] == reported:
+            return self._client_number[1]
+        response = await blink.auth.query(
+            url=f"{blink.urls.base_url}/api/v2/users/info",
+            headers=dict(blink.auth.header), reqtype="get", json_resp=False)
+        if response is None or response.status != 200:
+            status = "no answer" if response is None else f"HTTP {response.status}"
+            raise RuntimeError(f"Blink rejected users/info: {status}")
+        info = await response.json(content_type=None)
+        number = str(info.get("client_id", ""))
+        if str(info.get("account_id")) != str(blink.account_id) or not _is_client_number(number):
+            raise RuntimeError("Blink's account info has no client id for this login")
+        self._client_number = (reported, number)
+        return number
 
     async def _post_as_client(self, path: str, body: dict, client_id: str) -> None:
         blink = self._require_login()
