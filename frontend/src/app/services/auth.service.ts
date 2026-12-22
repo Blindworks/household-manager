@@ -95,6 +95,9 @@ export class AuthService {
     if (error.status === 401) {
       return new Error('Benutzername oder Passwort falsch.');
     }
+    if (error.status === 429) {
+      return new Error(error.error?.message ?? 'Zu viele Fehlversuche. Bitte später erneut versuchen.');
+    }
     return new Error(`Anmeldung fehlgeschlagen (HTTP ${error.status}).`);
   }
 
