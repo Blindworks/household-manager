@@ -26,5 +26,6 @@ public class TabletPresenceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void reportPresence(@PathVariable String tabletId, @RequestBody TabletPresenceRequest request) {
         tabletPresenceService.reportPresence(tabletId, request.present());
+        tabletPresenceService.reportBattery(tabletId, request.batteryPercent(), request.charging());
     }
 }

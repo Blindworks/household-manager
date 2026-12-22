@@ -13,11 +13,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 @ExtendWith(MockitoExtension.class)
@@ -134,5 +136,38 @@ class TabletPresenceServiceTest {
         service.reportPresence("wandtablet", true);
 
         assertEquals("on", lastReportedUpdate(3).state());
+    }
+
+    @Test
+    void batteryIsMirroredAsPercentSensor() {
+        service.reportBattery("wandtablet", 57, true);
+
+        EntityStateUpdate update = lastReportedUpdate(1);
+        assertEquals("sensor.tablet_wandtablet_battery", update.entityId());
+        assertEquals("57", update.state());
+        assertEquals(Map.of("unit", "%", "charging", true), update.attributes());
+    }
+
+    @Test
+    void missingOrImplausibleBatteryReportsNothing() {
+        service.reportBattery("wandtablet", null, null);
+        service.reportBattery("wandtablet", -1, true);
+        service.reportBattery("wandtablet", 101, true);
+
+        verifyNoInteractions(entityStateService);
+    }
+
+    @Test
+    void staleTabletMarksBatteryUnavailableAndKeepsAttributes() {
+        service.reportPresence("wandtablet", true);
+        service.reportBattery("wandtablet", 57, false);
+        clock.advanceSeconds(181);
+
+        service.markStaleTabletsUnavailable();
+
+        EntityStateUpdate update = lastReportedUpdate(4);
+        assertEquals("sensor.tablet_wandtablet_battery", update.entityId());
+        assertEquals("unavailable", update.state());
+        assertEquals(Map.of("unit", "%", "charging", false), update.attributes());
     }
 }

@@ -92,7 +92,7 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
         webView = findViewById(R.id.webview)
         val overlay = findViewById<View>(R.id.overlay)
         displayController = DisplayController(this, overlay)
-        reporter = PresenceReporter(settings, scope)
+        reporter = PresenceReporter(settings, scope, BatteryReader(applicationContext)::read)
 
         // Android darf das Gerät nie selbst sperren — hell/dunkel entscheidet die App
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

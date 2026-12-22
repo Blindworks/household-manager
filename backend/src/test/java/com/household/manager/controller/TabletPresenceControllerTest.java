@@ -19,8 +19,9 @@ class TabletPresenceControllerTest {
     void delegatesPresenceReportToService() {
         TabletPresenceController controller = new TabletPresenceController(tabletPresenceService);
 
-        controller.reportPresence("wandtablet", new TabletPresenceRequest(true));
+        controller.reportPresence("wandtablet", new TabletPresenceRequest(true, 57, false));
 
         verify(tabletPresenceService).reportPresence("wandtablet", true);
+        verify(tabletPresenceService).reportBattery("wandtablet", 57, false);
     }
 }

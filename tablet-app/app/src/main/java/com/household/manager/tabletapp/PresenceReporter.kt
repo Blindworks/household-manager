@@ -16,10 +16,12 @@ import java.util.concurrent.TimeUnit
  * Meldet Präsenz-Wechsel an das Household-Manager-Backend im LAN und sendet
  * zusätzlich einen periodischen Heartbeat mit dem letzten Zustand. Fehler
  * werden nur geloggt — die Display-Logik funktioniert vollständig offline.
+ * Every report also carries the battery level when Android knows it.
  */
 class PresenceReporter(
     private val settings: AppSettings,
     private val scope: CoroutineScope,
+    private val battery: () -> BatteryStatus?,
     private val heartbeatIntervalMs: Long = 60_000
 ) {
 
@@ -48,7 +50,7 @@ class PresenceReporter(
 
     private fun post(present: Boolean) {
         val url = "${settings.backendBaseUrl}/v1/tablet-presence/${settings.tabletId}"
-        val body = """{"present":$present}""".toRequestBody("application/json".toMediaType())
+        val body = buildPayload(present, readBattery()).toRequestBody("application/json".toMediaType())
         val builder = Request.Builder().url(url).post(body)
         if (settings.apiToken.isNotBlank()) {
             builder.addHeader("X-API-Token", settings.apiToken)
@@ -64,7 +66,19 @@ class PresenceReporter(
         }
     }
 
-    private companion object {
-        const val TAG = "PresenceReporter"
+    /** A battery problem must never suppress the presence report. */
+    private fun readBattery(): BatteryStatus? = try {
+        battery()
+    } catch (ex: Exception) {
+        Log.w(TAG, "Battery level not readable: ${ex.message}")
+        null
+    }
+
+    companion object {
+        private const val TAG = "PresenceReporter"
+
+        fun buildPayload(present: Boolean, battery: BatteryStatus?): String =
+            if (battery == null) """{"present":$present}"""
+            else """{"present":$present,"batteryPercent":${battery.percent},"charging":${battery.charging}}"""
     }
 }
