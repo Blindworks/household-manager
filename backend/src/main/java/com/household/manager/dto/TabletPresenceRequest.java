@@ -1,5 +1,8 @@
 package com.household.manager.dto;
 
-/** Präsenz-Meldung der Wandtablet-App. */
-public record TabletPresenceRequest(boolean present) {
+/**
+ * Presence report of the wall tablet app. The battery fields are optional: app versions before
+ * the battery report do not send them, and Android may not know the level.
+ */
+public record TabletPresenceRequest(boolean present, Integer batteryPercent, Boolean charging) {
 }

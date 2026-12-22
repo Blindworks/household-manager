@@ -7,6 +7,10 @@ Overlay + Helligkeit 0). Präsenz-Wechsel werden an
 `POST <backend>/v1/tablet-presence/{tabletId}` gemeldet und stehen im
 Entity-State-Layer als `binary_sensor.tablet_<id>_presence` für Flows bereit.
 
+Each report also carries the battery level and whether the tablet is on external power;
+the backend mirrors it as `sensor.tablet_<id>_battery` (percent), e.g. for a flow that
+switches the charger's plug.
+
 ## Build
 
 Voraussetzungen: JDK 17+, Android SDK (Pfad in `local.properties`:
