@@ -105,4 +105,22 @@ describe('TeslaComponent', () => {
     const map = fixture.nativeElement.querySelector('app-tesla-map') as HTMLElement;
     expect(map.hidden).toBeTrue();
   });
+
+  function headPosition(key: string, cardWidth: number): string {
+    const card = fixture.nativeElement.querySelector(`[data-section="${key}"]`) as HTMLElement;
+    card.style.width = `${cardWidth}px`;
+    const head = card.querySelector('.tesla-page__body-inner > * > :first-child > [class$="__head"]') as HTMLElement;
+    return getComputedStyle(head).position;
+  }
+
+  it('moves header controls into the title row only when the card is wide enough for them', () => {
+    header('battery').click();
+    header('vehicle-views').click();
+    fixture.detectChanges();
+
+    expect(headPosition('battery', 526)).toBe('static');
+    expect(headPosition('battery', 632)).toBe('absolute');
+    expect(headPosition('vehicle-views', 632)).withContext('half-width card').toBe('static');
+    expect(headPosition('vehicle-views', 1000)).toBe('absolute');
+  });
 });
