@@ -1,11 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SwitchEntity } from '../../models/switch.model';
+import { SwitchLook, switchLook } from '../../shared/switch-look.util';
 import { TILE_VISIBILITY_OPTIONS, TileVisibility } from '../../models/entity-state.model';
 
 /**
  * Praesentationale Liste von Schalter-Zeilen (Icon, Name, Zustand) im
- * Knopf-Stil der Modus-Leiste: grau = aus, blau = an.
+ * Karten-Stil: flach und grau = aus, erhabene Karte mit farbigem Symbol = an
+ * (Lampen gelb, uebrige Geraete blau).
  * Haelt keinen Zustand und ruft keine Services auf: Kachel und Dialog reichen
  * die Daten herein und behandeln das `toggled`-Ereignis.
  */
@@ -48,6 +50,10 @@ export class SwitchListComponent {
 
   onTileVisibilityChange(entity: SwitchEntity, value: string): void {
     this.tileVisibilityChanged.emit({ entity, visibility: value as TileVisibility });
+  }
+
+  look(entity: SwitchEntity): SwitchLook {
+    return switchLook(entity);
   }
 
   isOn(entity: SwitchEntity): boolean {
