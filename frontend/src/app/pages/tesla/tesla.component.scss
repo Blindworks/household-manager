@@ -64,6 +64,8 @@ $title-row: 56px;
 
 .tesla-page__section {
   position: relative;
+  // Title rows depend on the card's width, not the window's: from 1100 px on two cards share a row.
+  container-type: inline-size;
   border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   background: var(--card-bg);
@@ -130,6 +132,24 @@ $title-row: 56px;
   }
 }
 
+// Header controls in the title row, left of the chevron. Taken out of the flow, so they must fit
+// into one line next to the title; narrower cards keep them in a row of their own below the title.
+@mixin controls-in-title-row {
+  position: absolute;
+  top: 0;
+  right: 3.25rem;
+  max-width: calc(100% - 15rem);
+  min-height: $title-row;
+  justify-content: flex-end;
+}
+
+@mixin controls-below-title {
+  position: static;
+  max-width: none;
+  min-height: 0;
+  justify-content: space-between;
+}
+
 // The feature card itself: no second frame, no second title, no gap under the title row.
 :host ::ng-deep .tesla-page__body-inner > * > :first-child {
   padding-top: 0;
@@ -144,14 +164,22 @@ $title-row: 56px;
       display: none;
     }
 
-    // Wide enough: the remaining header controls sit in the title row, left of the chevron.
-    @media (min-width: 640px) {
-      position: absolute;
-      top: 0;
-      right: 3.25rem;
-      max-width: calc(100% - 15rem);
-      min-height: $title-row;
-      justify-content: flex-end;
+    @container (min-width: 610px) {
+      @include controls-in-title-row;
+    }
+  }
+
+  // These need more room than the other cards: four filter chips ...
+  > .tesla-commands__head {
+    @container (max-width: 679.98px) {
+      @include controls-below-title;
+    }
+  }
+
+  // ... and a long title with three tabs and the time stamp.
+  > .tesla-vehicle-views__head {
+    @container (max-width: 859.98px) {
+      @include controls-below-title;
     }
   }
 }
