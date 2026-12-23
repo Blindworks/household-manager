@@ -47,8 +47,15 @@ export function formatPrice(value: number | undefined): string {
     minimumFractionDigits: 2, maximumFractionDigits: 3 })} €/kWh`;
 }
 
-/** Price shown next to a bucket, with where the home price comes from. */
+/**
+ * Price shown next to a bucket, with where the home price comes from. Away from home the charging favorites
+ * carry their own prices, so the average actually paid is shown there once every session has a price.
+ */
 export function bucketPrice(bucket: TeslaCostBucket, forecast: TeslaCostForecast): string {
+  if (bucket.kind !== 'HOME' && bucket.cost !== undefined && !bucket.priceMissing && bucket.gridKwh > 0) {
+    return `Ø ${(bucket.cost / bucket.gridKwh).toLocaleString('de-DE', {
+      minimumFractionDigits: 2, maximumFractionDigits: 2 })} €/kWh`;
+  }
   switch (bucket.kind) {
     case 'HOME':
       return forecast.homePriceSource === 'UTILITY'
@@ -144,18 +151,38 @@ function formatQuoteTime(iso: string): string {
 export interface ComparisonPeriod {
   key: 'DRIVEN' | 'MONTH' | 'YEAR' | 'FIVE_YEARS';
   label: string;
-  /** Suffix in the savings line: "pro Monat", "in 5 Jahren". */
-  per: string;
-  /** Whole euros for long periods. */
-  digits: number;
+  /** Caption below the cost; the driven period names its kilometres instead. */
+  caption: string;
 }
 
 export const COMPARISON_PERIODS: readonly ComparisonPeriod[] = [
-  { key: 'DRIVEN', label: 'Gefahren', per: 'auf den gefahrenen Kilometern', digits: 2 },
-  { key: 'MONTH', label: 'Monat', per: 'pro Monat', digits: 2 },
-  { key: 'YEAR', label: 'Jahr', per: 'pro Jahr', digits: 0 },
-  { key: 'FIVE_YEARS', label: '5 Jahre', per: 'in 5 Jahren', digits: 0 }
+  { key: 'DRIVEN', label: 'Gefahren', caption: '' },
+  { key: 'MONTH', label: 'Monat', caption: 'Laden pro Monat' },
+  { key: 'YEAR', label: 'Jahr', caption: 'Laden pro Jahr' },
+  { key: 'FIVE_YEARS', label: '5 Jahre', caption: 'Laden in 5 Jahren' }
 ];
+
+/** Charging cost of the period; undefined when it cannot be forecast yet. */
+export function periodCost(forecast: TeslaCostForecast, period: ComparisonPeriod): number | undefined {
+  switch (period.key) {
+    case 'DRIVEN':
+      return forecast.cost;
+    case 'MONTH':
+      return forecast.perMonth;
+    case 'YEAR':
+      return forecast.perYear;
+    case 'FIVE_YEARS':
+      return forecast.perFiveYears;
+  }
+}
+
+/** Caption below the big cost figure: "Laden für 1.017 km", "Laden pro Monat". */
+export function costCaption(forecast: TeslaCostForecast, period: ComparisonPeriod): string {
+  if (period.key !== 'DRIVEN') {
+    return period.caption;
+  }
+  return forecast.distanceKm > 0 ? `Laden für ${formatKm(forecast.distanceKm)}` : 'Laden bisher';
+}
 
 /** Values of the two comparison bars; widths in percent of the larger cost. */
 export interface ComparisonBars {
@@ -175,10 +202,11 @@ export function comparisonBars(forecast: TeslaCostForecast, period: ComparisonPe
   if (!c) {
     return null;
   }
-  const [tesla, combustion] = period.key === 'DRIVEN' ? [forecast.cost, c.combustionCost]
-    : period.key === 'MONTH' ? [forecast.perMonth, c.perMonth]
-    : period.key === 'YEAR' ? [forecast.perYear, c.perYear]
-      : [forecast.perFiveYears, c.perFiveYears];
+  const tesla = periodCost(forecast, period);
+  const combustion = period.key === 'DRIVEN' ? c.combustionCost
+    : period.key === 'MONTH' ? c.perMonth
+    : period.key === 'YEAR' ? c.perYear
+      : c.perFiveYears;
   if (tesla === undefined || combustion === undefined) {
     return null;
   }
@@ -231,4 +259,19 @@ export function drivenLine(forecast: TeslaCostForecast): string | null {
   }
   const liters = Math.round(forecast.distanceKm * c.litersPer100Km / 100);
   return `${base} · ${c.car} hätte ca. ${liters.toLocaleString('de-DE')} l E10 gebraucht`;
+}
+
+/** Everything behind the figures, one sentence each, shown under "Details". */
+export function costFacts(forecast: TeslaCostForecast): string[] {
+  const c = forecast.comparison;
+  return [
+    drivenLine(forecast),
+    forecast.costPer100Km === undefined ? null : `${formatEuro(forecast.costPer100Km)} pro 100 km.`,
+    `${formatKwh(forecast.gridKwh)} aus dem Netz, ${formatKwh(forecast.energyAddedKwh)} in die Batterie `
+      + `(Ladeverluste ${forecast.acLossPercent} % bei AC, ${forecast.dcLossPercent} % bei DC).`,
+    c ? consumptionLine(c.car, c.litersPer100Km, c.consumptionDefault) : null,
+    c ? fuelPriceLine(c.fuelPriceSource, c.fuelPricePerLiter, c.fuelPriceAt, c.fuelStations) : null,
+    c && forecast.priceMissing ? 'Ladungen ohne Preis fehlen in den Ladekosten – die Ersparnis ist dann zu hoch.' : null,
+    basisNote(forecast)
+  ].filter((fact): fact is string => !!fact);
 }

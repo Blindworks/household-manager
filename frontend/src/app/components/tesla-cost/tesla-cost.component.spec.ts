@@ -32,8 +32,7 @@ describe('TeslaCostComponent', () => {
   it('shows the forecast, buckets and notes', () => {
     create(full);
     const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('83,65');
-    expect(text).toContain('1.004');
+    expect(text).toContain('Laden für 900 km');
     expect(text).toContain('Zuhause');
     expect(text).toContain('69 %');
     expect(fixture.nativeElement.querySelectorAll('.tesla-cost__segment').length).toBe(2);
@@ -49,29 +48,36 @@ describe('TeslaCostComponent', () => {
       fuelPriceSource: 'E10_LIVE', fuelPriceAt: '2026-12-18T08:30:00', fuelStations: 12, combustionCost: 101.7,
       perMonth: 254.25, perYear: 3051, perFiveYears: 15255, savingsPerMonth: 170.6, savingsPerYear: 2047,
       savingsPerFiveYears: 10236 } });
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Tesla gegen Mercedes A-Klasse mit E10');
-    expect(text).toContain('900 km in 12 Tagen gefahren · Mercedes A-Klasse hätte ca. 59 l E10 gebraucht');
-    expect(text).toContain('101,70');
-    expect(text).toContain('68,70');
-    expect(text).toContain('gespart auf den gefahrenen Kilometern');
+    const hero = () => fixture.nativeElement.querySelector('.tesla-cost__hero').textContent as string;
+    const bars = () => fixture.nativeElement.querySelector('.tesla-cost__bars').textContent as string;
+    const details = fixture.nativeElement.querySelector('.tesla-cost__details') as HTMLDetailsElement;
+    expect(hero()).toMatch(/33\s€.*Laden für 900 km.*69\s€.*gespart/);
+    expect(bars()).toMatch(/Tesla.*33\s€.*Mercedes A-Klasse.*102\s€/);
+    expect(details.open).toBeFalse();
+    expect(details.textContent).toContain('900 km in 12 Tagen gefahren · Mercedes A-Klasse hätte ca. 59 l E10 gebraucht');
+    expect(details.textContent).toContain('Mercedes A-Klasse: 6,5 l/100 km.');
+    expect(details.textContent).toContain('E10 aktuell 1,739 €/l');
     const periods = fixture.nativeElement.querySelectorAll('.tesla-cost__period') as NodeListOf<HTMLButtonElement>;
     periods[2].click();
     fixture.detectChanges();
-    const yearText = fixture.nativeElement.textContent as string;
-    expect(yearText).toContain('3.051');
-    expect(yearText).toContain('2.047');
-    expect(yearText).toContain('gespart pro Jahr');
-    expect(yearText).toContain('67 % günstiger');
-    expect(yearText).not.toContain('Tagen gefahren ·');
+    expect(hero()).toMatch(/1\.004\s€.*Laden pro Jahr.*2\.047\s€.*gespart/);
+    expect(bars()).toMatch(/3\.051\s€/);
     periods[1].click();
     fixture.detectChanges();
-    const monthText = fixture.nativeElement.textContent as string;
-    expect(monthText).toContain('254,25');
-    expect(monthText).toContain('170,60');
-    expect(monthText).toContain('gespart pro Monat');
-    expect(text).toContain('Mercedes A-Klasse: 6,5 l/100 km.');
-    expect(text).toContain('E10 aktuell 1,739 €/l');
+    expect(hero()).toMatch(/84\s€.*Laden pro Monat.*171\s€.*gespart/);
+  });
+
+  it('keeps a missing price visible outside the details', () => {
+    create(full);
+    expect(fixture.nativeElement.querySelector('.tesla-cost__warning').textContent).toContain('Supercharger');
+  });
+
+  it('says when the Tesla is dearer', () => {
+    create({ ...full, comparison: { car: 'A-Klasse', consumptionDefault: false, fuelPriceSource: 'E10_LIVE',
+      combustionCost: 20 } });
+    const savings = fixture.nativeElement.querySelector('.tesla-cost__savings') as HTMLElement;
+    expect(savings.textContent).toMatch(/13\s€.*teurer/);
+    expect(savings.classList).toContain('tesla-cost__savings--loss');
   });
 
   it('reloads with the chosen range', () => {

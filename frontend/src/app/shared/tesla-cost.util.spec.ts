@@ -1,4 +1,4 @@
-import { COMPARISON_PERIODS, bucketShares, comparisonBars, drivenLine } from './tesla-cost.util';
+import { COMPARISON_PERIODS, bucketPrice, bucketShares, comparisonBars, drivenLine } from './tesla-cost.util';
 import { TeslaCostForecast } from '../models/tesla-cost.model';
 
 describe('tesla-cost.util', () => {
@@ -55,5 +55,11 @@ describe('tesla-cost.util', () => {
     const shares = bucketShares(base);
     expect(shares.map(s => s.percent)).toEqual([75, 25]);
     expect(shares[1].label).toBe('Unterwegs');
+  });
+
+  it('shows the average paid away from home, the set price only when a session has none', () => {
+    const other = { kind: 'OTHER' as const, sessions: 9, energyAddedKwh: 220.4, gridKwh: 243.8, cost: 88.76, priceMissing: false };
+    expect(bucketPrice(other, base)).toBe('Ø 0,36 €/kWh');
+    expect(bucketPrice({ ...other, priceMissing: true }, base)).toBe('kein Preis');
   });
 });
