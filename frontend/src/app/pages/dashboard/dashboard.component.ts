@@ -322,6 +322,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   /** Meistgenutzte Schalter fuer die Kachel. */
   topSwitches: SwitchEntity[] = [];
+
+  /** Switched-on entries of the switch tile, shown next to its title. */
+  get activeTopSwitchCount(): number {
+    return this.topSwitches.filter(item => item.state === 'on').length;
+  }
+
   /** Alle Schalter; nur geladen, solange der Schalter-Dialog offen ist. */
   allSwitches: SwitchEntity[] = [];
   /** True, wenn der Schalter-Dialog geoeffnet ist. */

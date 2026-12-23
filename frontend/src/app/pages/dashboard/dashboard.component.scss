@@ -498,10 +498,27 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    // Ohne Ueberschrift stoesst die erste Schalterzeile sonst direkt ans Icon.
-    padding-top: 12px;
+    // Side and bottom room for the shadow of the raised cards (the body scrolls).
+    margin: 0 -8px -8px;
+    padding: 8px 8px 12px;
     min-height: 0;
     overflow: hidden;
+  }
+}
+
+// Explicit colour: the global h2 rule would win otherwise.
+.lumina__switch-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--on-surface);
+
+  small {
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--on-surface-variant);
   }
 }
 

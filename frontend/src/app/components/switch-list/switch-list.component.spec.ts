@@ -128,6 +128,16 @@ describe('SwitchListComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.switch-list__power')).toBeNull();
   });
 
+  it('kennzeichnet lampen und zeigt ein passendes symbol', () => {
+    const fixture = render([entity({ displayName: 'Stehlampe' }), entity({ entityId: 'switch.x', displayName: 'Fernseher' })]);
+
+    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('.switch-list__row');
+    expect(rows[0].classList).toContain('switch-list__row--lamp');
+    expect(rows[0].querySelector('.switch-list__icon')?.textContent).toBe('floor_lamp');
+    expect(rows[1].classList).not.toContain('switch-list__row--lamp');
+    expect(rows[1].querySelector('.switch-list__icon')?.textContent).toBe('tv');
+  });
+
   it('zeigt ohne freigabe keine kachel-auswahl', () => {
     const fixture = render([entity()]);
 

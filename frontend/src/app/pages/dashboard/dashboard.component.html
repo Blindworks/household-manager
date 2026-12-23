@@ -137,9 +137,10 @@
           style="--delay: 0.2s"
         >
           <div class="lumina__room-top">
-            <div class="lumina__room-icon">
-              <span class="material-symbols-outlined">toggle_on</span>
-            </div>
+            <h2 class="lumina__switch-title">
+              Schalter
+              <small *ngIf="topSwitches.length > 0">{{ activeTopSwitchCount }} von {{ topSwitches.length }} an</small>
+            </h2>
             <button
               type="button"
               class="lumina__switch-all"

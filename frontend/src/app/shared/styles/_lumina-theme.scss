@@ -74,6 +74,12 @@
   --heat-warm-rgb: 255, 154, 77;
   --heat-cool: #6fa8ff;
   --heat-cool-rgb: 111, 168, 255;
+
+  // Schalter-Karten: erhabene Karte (an) und Lampen-Symbol
+  --switch-on-bg: #25282f;
+  --switch-on-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --lamp: #ffc861;
+  --lamp-glow: rgba(255, 190, 70, 0.2);
 }
 
 @mixin light-tokens {
@@ -122,4 +128,9 @@
   --heat-warm-rgb: 217, 86, 11;
   --heat-cool: #2f5fd0;
   --heat-cool-rgb: 47, 95, 208;
+
+  --switch-on-bg: #ffffff;
+  --switch-on-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 5px 14px rgba(15, 23, 42, 0.09);
+  --lamp: #a86200;
+  --lamp-glow: #ffe7b3;
 }

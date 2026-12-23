@@ -1,23 +1,23 @@
-// Schalterzeilen im Knopf-Stil der Modus-Leiste (Tesla-Styleguide): flacher,
-// heller Knopf mit 1 px Rand und 4 px Ecken, eingeschaltet Tesla-Blau mit
-// weisser Schrift. Die ganze Karte ist das Klickziel.
+@use '../../shared/styles/lumina-theme';
+
+// Switch cards: a switched-off card lies flat and grey, a switched-on card is
+// raised and carries a coloured icon (lamps warm yellow, other devices blue).
+// The whole card is the click target.
 //
-// Die --btn-*-Token kommen aus .lumina (dashboard.component.scss); Custom
-// Properties erben trotz Stil-Kapselung. Die Fallbacks halten die Liste auch
-// ausserhalb des Dashboards im selben Aussehen.
+// The colours come from the lumina tokens of the .lumina root (custom
+// properties inherit through the style encapsulation), so the cards follow the
+// light and dark design.
 .switch-list {
-  --switch-bg: var(--btn-bg, #f4f4f4);
-  --switch-bg-hover: #ffffff;
-  --switch-fg: var(--btn-fg, #393c41);
-  --switch-fg-muted: var(--btn-fg-muted, rgba(57, 60, 65, 0.72));
-  --switch-border: var(--btn-border, #d0d1d2);
-  --switch-selected-bg: var(--btn-selected-bg, #3e6ae1);
-  --switch-selected-fg: var(--btn-selected-fg, #ffffff);
-  --switch-radius: var(--radius-btn, 4px);
+  --switch-radius: 14px;
 
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+}
+
+// The dialogs are white in both designs, so their cards always use the light tokens.
+.switch-list--dialog {
+  @include lumina-theme.light-tokens;
 }
 
 // Three columns (dashboard tile): the cards share the width instead of
@@ -25,7 +25,7 @@
 .switch-list--grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 
   // Phones: three cards per row would cut the names short.
   @media (max-width: 600px) {
@@ -39,20 +39,19 @@
   gap: 12px;
   width: 100%;
   min-width: 0;
-  min-height: 52px;
-  padding: 6px 16px;
-  border: 1px solid var(--switch-border);
+  min-height: 56px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid transparent;
   border-radius: var(--switch-radius);
-  background: var(--switch-bg);
-  color: var(--switch-fg);
+  background: rgba(var(--tint-rgb), 0.045);
+  color: var(--on-surface);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  box-shadow: none;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover:not(:disabled) {
-    background: var(--switch-bg-hover);
+    border-color: var(--card-border-hover);
   }
 
   &:active:not(:disabled) {
@@ -75,63 +74,87 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(var(--tint-rgb), 0.06);
+  color: var(--on-surface-variant);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .switch-list__icon {
-  font-size: 20px;
+  font-size: 21px;
 }
 
 .switch-list__text {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
   min-width: 0;
 }
 
 .switch-list__name {
-  font: var(--btn-font, 500 14px/20px 'Universal Sans Text', -apple-system, Arial, sans-serif);
-  letter-spacing: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--on-surface-variant);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.switch-list__meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
+.switch-list__state {
   font-size: 12px;
   line-height: 16px;
-  color: var(--switch-fg-muted);
+  color: rgba(var(--on-surface-variant-rgb), 0.85);
   white-space: nowrap;
-  overflow: hidden;
 }
 
 .switch-list__power {
+  flex: none;
+  font-size: 13px;
   font-weight: 600;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
 
-  &::before {
-    content: '·';
-    margin-right: 6px;
-    font-weight: 400;
+.switch-list__row--on {
+  background: var(--switch-on-bg);
+  border-color: var(--card-border);
+  box-shadow: var(--switch-on-shadow);
+
+  .switch-list__name {
+    color: var(--on-surface);
+  }
+
+  .switch-list__icon-wrap {
+    background: rgba(var(--primary-rgb), 0.15);
+    color: var(--primary);
+  }
+
+  &.switch-list__row--lamp .switch-list__icon-wrap {
+    background: var(--lamp-glow);
+    color: var(--lamp);
   }
 }
 
-// Eingeschaltet: Tesla-Blau, wie .lumina__mode--active
-.switch-list__row--on {
-  background: var(--switch-selected-bg);
-  border-color: var(--switch-selected-bg);
-  color: var(--switch-selected-fg);
+// Phone tile: two narrow columns, so the wattage moves down to the state line
+// and leaves the full width to the name.
+@media (max-width: 600px) {
+  .switch-list--grid {
+    .switch-list__row {
+      position: relative;
+      gap: 10px;
+      padding-right: 10px;
+    }
 
-  &:hover:not(:disabled) {
-    background: var(--switch-selected-bg);
-  }
-
-  .switch-list__meta {
-    color: var(--switch-selected-fg);
-    opacity: 0.85;
+    .switch-list__power {
+      position: absolute;
+      right: 12px;
+      bottom: 9px;
+      font-size: 12px;
+      line-height: 16px;
+    }
   }
 }
 
@@ -149,14 +172,14 @@
   justify-content: flex-end;
   gap: 8px;
   font-size: 12px;
-  color: var(--switch-fg-muted);
+  color: var(--on-surface-variant);
 
   select {
     font: inherit;
     padding: 2px 6px;
-    border: 1px solid var(--switch-border);
-    border-radius: var(--switch-radius);
-    background: var(--switch-bg);
-    color: var(--switch-fg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: var(--surface-solid);
+    color: var(--on-surface);
   }
 }
