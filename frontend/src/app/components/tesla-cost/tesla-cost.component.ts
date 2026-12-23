@@ -1,22 +1,23 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, EMPTY, catchError, combineLatest, interval, startWith, switchMap } from 'rxjs';
 import { TeslaCostService } from '../../services/tesla-cost.service';
 import { TeslaCostForecast } from '../../models/tesla-cost.model';
 import {
-  BucketShare, COMPARISON_PERIODS, COST_RANGES, ComparisonBars, ComparisonPeriod, CostRange, basisNote, bucketPrice,
-  bucketShares, comparisonBars, consumptionLine, drivenLine, costHint, formatEuro, formatKm, formatKwh, formatPercent,
-  fuelPriceLine, missingPriceNote
+  BucketShare, COMPARISON_PERIODS, COST_RANGES, ComparisonBars, ComparisonPeriod, CostRange, bucketPrice, bucketShares,
+  comparisonBars, costCaption, costFacts, costHint, formatEuro, formatKwh, formatPercent, missingPriceNote, periodCost
 } from '../../shared/tesla-cost.util';
 
 /**
  * Charging cost forecast of the Tesla (page /tesla): cost of the recorded charges of the last 30 or 90
- * days, split into home / Supercharger / on the road, scaled to a month, a year and five years. Reloads
- * every 10 min, a failed reload keeps the last values. Colours only via lumina tokens.
+ * days, scaled to a month, a year and five years. Only the cost, the savings and two comparison bars are
+ * visible; where the car was charged and how it is calculated sit behind "Details". Reloads every 10 min, a failed reload keeps the last values. Colours only via lumina tokens.
  */
 @Component({
   selector: 'app-tesla-cost',
   standalone: true,
+  imports: [NgTemplateOutlet],
   templateUrl: './tesla-cost.component.html',
   styleUrls: ['../tesla-consumption/tesla-consumption.component.scss', './tesla-cost.component.scss']
 })
@@ -30,16 +31,13 @@ export class TeslaCostComponent implements OnInit {
   readonly ranges = COST_RANGES;
   readonly euro = formatEuro;
   readonly kwh = formatKwh;
-  readonly km = formatKm;
   readonly percent = formatPercent;
   readonly periods = COMPARISON_PERIODS;
   readonly price = bucketPrice;
-  readonly consumption = consumptionLine;
-  readonly fuelPrice = fuelPriceLine;
 
   forecast: TeslaCostForecast | null = null;
   error: string | null = null;
-  /** Period of the comparison bars, a view filter only. */
+  /** Period of all visible figures, a view filter only. */
   period: ComparisonPeriod = COMPARISON_PERIODS[0];
 
   get range(): CostRange {
@@ -54,9 +52,16 @@ export class TeslaCostComponent implements OnInit {
     return this.forecast ? comparisonBars(this.forecast, this.period) : null;
   }
 
-  /** Kilometres driven in the window, the basis of the "Gefahren" comparison. */
-  get driven(): string | null {
-    return this.forecast ? drivenLine(this.forecast) : null;
+  get cost(): number | undefined {
+    return this.forecast ? periodCost(this.forecast, this.period) : undefined;
+  }
+
+  get caption(): string {
+    return this.forecast ? costCaption(this.forecast, this.period) : '';
+  }
+
+  get missingPrice(): string | null {
+    return this.forecast ? missingPriceNote(this.forecast) : null;
   }
 
   get shares(): BucketShare[] {
@@ -67,11 +72,8 @@ export class TeslaCostComponent implements OnInit {
     return this.shares.map(s => `${s.label} ${formatPercent(s.percent)}`).join(', ');
   }
 
-  get notes(): string[] {
-    if (!this.forecast) {
-      return [];
-    }
-    return [basisNote(this.forecast), missingPriceNote(this.forecast)].filter((n): n is string => !!n);
+  get facts(): string[] {
+    return this.forecast ? costFacts(this.forecast) : [];
   }
 
   ngOnInit(): void {
