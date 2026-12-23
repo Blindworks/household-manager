@@ -31,7 +31,7 @@ class PresenceStateMachineTest {
     fun `motion wakes display from off`() {
         val m = machine()
         m.tick(timeoutMs)
-        assertEquals(DisplayState.ON, m.onMotion(timeoutMs + 1))
+        assertEquals(DisplayState.ON, m.onMotion(timeoutMs + PresenceStateMachine.DEFAULT_SETTLE_MS))
     }
 
     @Test
@@ -54,5 +54,20 @@ class PresenceStateMachineTest {
         val m = machine()
         m.tick(timeoutMs)
         assertEquals(DisplayState.OFF, m.onFace(timeoutMs + 1))
+    }
+
+    @Test
+    fun `motion right after switching off does not wake the display`() {
+        val m = machine()
+        m.tick(timeoutMs)
+        assertEquals(DisplayState.OFF, m.onMotion(timeoutMs + 300))
+        assertEquals(DisplayState.OFF, m.onMotion(timeoutMs + PresenceStateMachine.DEFAULT_SETTLE_MS - 1))
+    }
+
+    @Test
+    fun `touch wakes the display right after switching off`() {
+        val m = machine()
+        m.tick(timeoutMs)
+        assertEquals(DisplayState.ON, m.onTouch(timeoutMs + 1))
     }
 }

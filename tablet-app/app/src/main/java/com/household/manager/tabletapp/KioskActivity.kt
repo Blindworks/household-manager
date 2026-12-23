@@ -98,7 +98,7 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         setupWebView()
-        overlay.setOnClickListener { onMotion() }
+        overlay.setOnClickListener { onTouch() }
         findViewById<View>(R.id.settings_corner).setOnLongClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
             true
@@ -154,6 +154,10 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
         runOnUiThread {
             stateMachine?.let { applyDisplayState(it.onMotion(SystemClock.elapsedRealtime())) }
         }
+    }
+
+    private fun onTouch() {
+        stateMachine?.let { applyDisplayState(it.onTouch(SystemClock.elapsedRealtime())) }
     }
 
     override fun onFace() {
