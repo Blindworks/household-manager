@@ -1,14 +1,14 @@
 package com.household.manager.controller;
 
 import com.household.manager.dto.TabletPresenceRequest;
+import com.household.manager.tablet.TabletNightService;
+import com.household.manager.tablet.TabletNightStatus;
 import com.household.manager.tablet.TabletPresenceService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -21,11 +21,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class TabletPresenceController {
 
     private final TabletPresenceService tabletPresenceService;
+    private final TabletNightService tabletNightService;
 
+    /** The answer tells the app whether motion may wake the display. */
     @PostMapping("/{tabletId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reportPresence(@PathVariable String tabletId, @RequestBody TabletPresenceRequest request) {
+    public TabletNightStatus reportPresence(@PathVariable String tabletId, @RequestBody TabletPresenceRequest request) {
         tabletPresenceService.reportPresence(tabletId, request.present());
         tabletPresenceService.reportBattery(tabletId, request.batteryPercent(), request.charging());
+        return tabletNightService.status();
     }
 }

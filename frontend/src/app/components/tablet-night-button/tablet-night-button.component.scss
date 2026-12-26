@@ -1,0 +1,34 @@
+// Same flat button as the modes of the dashboard, whose encapsulated styles do not reach here.
+:host {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tablet-night {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--btn-height);
+  padding: var(--btn-padding);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-btn);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: var(--btn-font);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+
+  .material-symbols-outlined {
+    font-size: 20px;
+  }
+
+  &__error {
+    color: var(--danger);
+    font-size: 12px;
+  }
+}

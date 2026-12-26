@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.webkit.CookieManager
@@ -38,7 +39,8 @@ import kotlinx.coroutines.cancel
 /**
  * Vollbild-Kiosk: zeigt das Dashboard im WebView und steuert das Display über
  * die Präsenzerkennung. Fail-safe: ohne Kamera(-Berechtigung) oder bei
- * Kamerafehlern bleibt das Display dauerhaft an.
+ * Kamerafehlern bleibt das Display dauerhaft an. During night rest ([NightRest]) only a touch
+ * wakes the display, dimmed, and it goes dark again after the timeout — also without camera.
  */
 class KioskActivity : AppCompatActivity(), PresenceListener {
 
@@ -59,6 +61,8 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
 
     /** Fail-safe: bei Kameraproblemen wird die Abschalt-Logik deaktiviert. */
     private var cameraFailed = false
+
+    private var nightRest = NightRest.OFF
 
     private val cameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -92,7 +96,12 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
         webView = findViewById(R.id.webview)
         val overlay = findViewById<View>(R.id.overlay)
         displayController = DisplayController(this, overlay)
-        reporter = PresenceReporter(settings, scope, BatteryReader(applicationContext)::read)
+        reporter = PresenceReporter(
+            settings,
+            scope,
+            BatteryReader(applicationContext)::read,
+            onNightRest = { rest -> runOnUiThread { applyNightRest(rest) } }
+        )
 
         // Android darf das Gerät nie selbst sperren — hell/dunkel entscheidet die App
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -119,7 +128,7 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
         stateMachine = PresenceStateMachine(
             settings.displayTimeoutSeconds * 1000L,
             SystemClock.elapsedRealtime()
-        )
+        ).also { it.nightRest = nightRest.active }
         applyDisplayState(DisplayState.ON)
         if (cameraStarted && settings.motionPixelThreshold != startedMotionThreshold) {
             startPresenceDetection()
@@ -143,7 +152,7 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
 
     private val tickRunnable = object : Runnable {
         override fun run() {
-            if (!cameraFailed) {
+            if (!cameraFailed || nightRest.active) {
                 stateMachine?.let { applyDisplayState(it.tick(SystemClock.elapsedRealtime())) }
             }
             handler.postDelayed(this, 1_000)
@@ -160,6 +169,33 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
         stateMachine?.let { applyDisplayState(it.onTouch(SystemClock.elapsedRealtime())) }
     }
 
+    /**
+     * Using the dashboard keeps the display awake. A touch on the dark display is left to the
+     * overlay, otherwise the waking tap would also press whatever lies underneath.
+     */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (lastAppliedState == DisplayState.ON) {
+            onTouch()
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    private fun applyNightRest(rest: NightRest) {
+        if (rest == nightRest) {
+            return
+        }
+        nightRest = rest
+        stateMachine?.nightRest = rest.active
+        if (lastAppliedState == DisplayState.ON) {
+            displayController.turnOn(displayBrightness())
+        } else if (cameraFailed && !rest.active) {
+            // Without the camera nothing else would wake the display after the night
+            onTouch()
+        }
+    }
+
+    private fun displayBrightness(): Float? = if (nightRest.active) nightRest.brightness else null
+
     override fun onFace() {
         runOnUiThread {
             stateMachine?.let { applyDisplayState(it.onFace(SystemClock.elapsedRealtime())) }
@@ -173,7 +209,7 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
         lastAppliedState = state
         when (state) {
             DisplayState.ON -> {
-                displayController.turnOn()
+                displayController.turnOn(displayBrightness())
                 reporter.reportPresence(true)
             }
             DisplayState.OFF -> {
@@ -199,7 +235,9 @@ class KioskActivity : AppCompatActivity(), PresenceListener {
             Log.w(TAG, "Kamera nicht nutzbar — Display bleibt dauerhaft an (Fail-safe): $reason")
         }
         cameraFailed = true
-        applyDisplayState(DisplayState.ON)
+        if (!nightRest.active) {
+            applyDisplayState(DisplayState.ON)
+        }
     }
 
     private fun requestBluetoothOrStart() {

@@ -1,0 +1,11 @@
+@if (status(); as current) {
+  @if (current.active || current.paused) {
+    <button type="button" class="tablet-night" [disabled]="busy()" (click)="toggle()">
+      <span class="material-symbols-outlined" aria-hidden="true">{{ current.paused ? 'bedtime' : 'bedtime_off' }}</span>
+      <span>{{ current.paused ? 'Nachtruhe wieder an' : 'Nachtruhe heute aufheben' }}</span>
+    </button>
+    @if (failed()) {
+      <span class="tablet-night__error" role="alert">Hat nicht geklappt.</span>
+    }
+  }
+}

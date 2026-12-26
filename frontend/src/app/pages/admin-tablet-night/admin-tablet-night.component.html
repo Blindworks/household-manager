@@ -1,0 +1,41 @@
+<div class="admin-tablet-night">
+  <h1>Tablet-Nachtruhe</h1>
+  <p class="admin-tablet-night__hint">
+    In dieser Zeit schaltet Bewegung das Wandtablet nicht ein. Antippen weckt es, dann gedimmt.
+    Ein Knopf auf dem Dashboard des Tablets hebt die Nachtruhe bis zum Ende der Nacht auf.
+    Nötig ist die Tablet-App ab Version 1.3.
+  </p>
+
+  @if (loadError()) {
+    <div class="admin-tablet-night__error" role="alert">{{ loadError() }}</div>
+  }
+
+  @if (settings(); as s) {
+    <form class="admin-tablet-night__form" (ngSubmit)="save()">
+      <label class="admin-tablet-night__check">
+        <input type="checkbox" name="enabled" [(ngModel)]="s.enabled">
+        <span>Nachtruhe jeden Abend</span>
+      </label>
+      <label class="admin-tablet-night__field">
+        <span>Beginn</span>
+        <input type="time" name="from" [(ngModel)]="s.from" required>
+      </label>
+      <label class="admin-tablet-night__field">
+        <span>Ende</span>
+        <input type="time" name="to" [(ngModel)]="s.to" required>
+      </label>
+      <label class="admin-tablet-night__field">
+        <span>Helligkeit nach dem Antippen (%)</span>
+        <input type="number" name="brightnessPercent" [(ngModel)]="s.brightnessPercent" min="1" max="100" required>
+      </label>
+      <div class="admin-tablet-night__actions">
+        <button type="submit" [disabled]="busy()">Speichern</button>
+        @if (message()) {
+          <span class="admin-tablet-night__message" [class.admin-tablet-night__message--error]="messageIsError()">
+            {{ message() }}
+          </span>
+        }
+      </div>
+    </form>
+  }
+</div>

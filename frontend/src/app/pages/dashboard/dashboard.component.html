@@ -475,6 +475,7 @@
             <span class="lumina__mode-label">{{ mode.displayName }}</span>
           </button>
         </div>
+        <app-tablet-night-button *ngIf="viewMode.showWallTabletOverlays()" />
       </div>
       <p *ngIf="modeError" class="lumina__mode-error">{{ modeError }}</p>
     </div>

@@ -11,8 +11,8 @@ android {
         applicationId = "com.household.manager.tabletapp"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     compileOptions {
@@ -35,4 +35,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     testImplementation("junit:junit:4.13.2")
+    // Android's own org.json is only a stub in unit tests
+    testImplementation("org.json:json:20240303")
 }

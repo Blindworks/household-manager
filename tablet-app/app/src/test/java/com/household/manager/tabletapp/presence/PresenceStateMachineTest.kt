@@ -70,4 +70,34 @@ class PresenceStateMachineTest {
         m.tick(timeoutMs)
         assertEquals(DisplayState.ON, m.onTouch(timeoutMs + 1))
     }
+
+    @Test
+    fun `motion and face do not wake the display during night rest`() {
+        val m = machine()
+        m.nightRest = true
+        m.tick(timeoutMs)
+        assertEquals(DisplayState.OFF, m.onMotion(timeoutMs * 2))
+        assertEquals(DisplayState.OFF, m.onFace(timeoutMs * 2))
+    }
+
+    @Test
+    fun `touch wakes the display during night rest and motion does not keep it awake`() {
+        val m = machine()
+        m.nightRest = true
+        m.tick(timeoutMs)
+        assertEquals(DisplayState.ON, m.onTouch(100_000))
+        m.onMotion(150_000)
+        m.onFace(150_000)
+        assertEquals(DisplayState.ON, m.tick(100_000 + timeoutMs - 1))
+        assertEquals(DisplayState.OFF, m.tick(100_000 + timeoutMs))
+    }
+
+    @Test
+    fun `motion wakes the display again after the night rest`() {
+        val m = machine()
+        m.nightRest = true
+        m.tick(timeoutMs)
+        m.nightRest = false
+        assertEquals(DisplayState.ON, m.onMotion(timeoutMs * 2))
+    }
 }
