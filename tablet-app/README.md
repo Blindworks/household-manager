@@ -39,6 +39,10 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`
 - Tippen auf das dunkle Display weckt es immer.
 - Motion is ignored for 3 seconds after the display goes dark: the camera sees the
   darkening itself as motion and would switch the display on again (since 1.2).
+- Night rest (since 1.3): the backend's answer to a presence report says whether it applies
+  (Admin → Tablet-Nachtruhe). Motion and faces are then ignored, only a touch wakes the display,
+  dimmed, and it goes dark again after the usual timeout. Without connection the last known
+  state stays.
 - Backend nicht erreichbar → Display-Logik läuft lokal weiter, Meldungen
   werden beim nächsten Wechsel/Heartbeat erneut versucht.
 - Bleibt der Heartbeat aus, setzt das Backend die Entität nach ~3 Minuten

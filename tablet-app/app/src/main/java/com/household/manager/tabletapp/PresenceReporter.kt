@@ -16,13 +16,17 @@ import java.util.concurrent.TimeUnit
  * Meldet Präsenz-Wechsel an das Household-Manager-Backend im LAN und sendet
  * zusätzlich einen periodischen Heartbeat mit dem letzten Zustand. Fehler
  * werden nur geloggt — die Display-Logik funktioniert vollständig offline.
- * Every report also carries the battery level when Android knows it.
+ * Every report also carries the battery level when Android knows it. The answer says whether
+ * night rest applies ([onNightRest], called on a background thread); without a usable answer the
+ * last known state stays.
  */
 class PresenceReporter(
     private val settings: AppSettings,
     private val scope: CoroutineScope,
     private val battery: () -> BatteryStatus?,
-    private val heartbeatIntervalMs: Long = 60_000
+    private val onNightRest: (NightRest) -> Unit,
+    private val heartbeatIntervalMs: Long = 60_000,
+    private val nightHeartbeatIntervalMs: Long = 5_000
 ) {
 
     private val client = OkHttpClient.Builder()
@@ -34,6 +38,9 @@ class PresenceReporter(
     @Volatile
     private var lastPresent: Boolean? = null
 
+    @Volatile
+    private var nightRestActive = false
+
     fun reportPresence(present: Boolean) {
         lastPresent = present
         scope.launch(Dispatchers.IO) { post(present) }
@@ -41,12 +48,21 @@ class PresenceReporter(
 
     fun startHeartbeat() {
         scope.launch(Dispatchers.IO) {
+            var waitedMs = 0L
             while (isActive) {
-                delay(heartbeatIntervalMs)
-                lastPresent?.let { post(it) }
+                delay(nightHeartbeatIntervalMs)
+                waitedMs += nightHeartbeatIntervalMs
+                if (waitedMs >= currentIntervalMs()) {
+                    waitedMs = 0
+                    lastPresent?.let { post(it) }
+                }
             }
         }
     }
+
+    /** Somebody looking at the tablet at night may lift the night rest, that must arrive quickly. */
+    private fun currentIntervalMs(): Long =
+        if (nightRestActive && lastPresent == true) nightHeartbeatIntervalMs else heartbeatIntervalMs
 
     private fun post(present: Boolean) {
         val url = "${settings.backendBaseUrl}/v1/tablet-presence/${settings.tabletId}"
@@ -59,6 +75,11 @@ class PresenceReporter(
             client.newCall(builder.build()).execute().use { response ->
                 if (!response.isSuccessful) {
                     Log.w(TAG, "Backend antwortete mit ${response.code} auf $url")
+                    return
+                }
+                NightRest.parse(response.body?.string().orEmpty())?.let {
+                    nightRestActive = it.active
+                    onNightRest(it)
                 }
             }
         } catch (ex: Exception) {

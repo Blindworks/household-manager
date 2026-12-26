@@ -29,6 +29,7 @@ import {
   buildSensorDetail
 } from '../../shared/temperature-comfort.util';
 import { EnergyFlowComponent } from '../../components/energy-flow/energy-flow.component';
+import { TabletNightButtonComponent } from '../../components/tablet-night-button/tablet-night-button.component';
 import { LaundryPromptComponent } from '../../components/laundry-prompt/laundry-prompt.component';
 import { DogModeScreenComponent } from '../../components/dog-mode-screen/dog-mode-screen.component';
 import {
@@ -134,7 +135,7 @@ echarts.use([LineChart, BarChart, GridComponent, TooltipComponent, LegendCompone
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, EnergyFlowComponent, SwitchListComponent, NgxEchartsDirective, DogModeScreenComponent, LaundryPromptComponent, BlaulichtDialogComponent],
+  imports: [CommonModule, RouterLink, FormsModule, EnergyFlowComponent, SwitchListComponent, NgxEchartsDirective, DogModeScreenComponent, LaundryPromptComponent, BlaulichtDialogComponent, TabletNightButtonComponent],
   providers: [provideEchartsCore({ echarts })],
   templateUrl: './dashboard.component.html',
   // Zweite Datei fuer den Vorrats-Dialog: das anyComponentStyle-Budget gilt pro

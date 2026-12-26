@@ -293,6 +293,8 @@ public class SecurityConfig {
                                 "/v1/modes/*/toggle", "/v1/nuki/locks/*/actions",
                                 "/v1/auth/password", "/v1/tractive/pets/refresh",
                                 "/v1/system/reboot", "/v1/network/speedtest",
+                                // Lifts/restores the night rest of the wall tablet's own display
+                                "/v1/tablet-night/pause", "/v1/tablet-night/resume",
                                 "/v1/blink/cameras/*/snapshot",
                                 "/v1/blink/cameras/*/arm", "/v1/blink/cameras/*/disarm",
                                 "/v1/blink/system/*/arm", "/v1/blink/system/*/disarm",

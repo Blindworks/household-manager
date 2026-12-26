@@ -11,9 +11,10 @@ import android.view.WindowManager
  */
 class DisplayController(private val activity: Activity, private val overlay: View) {
 
-    fun turnOn() {
+    /** [brightness] 0..1, null = the brightness set in Android. */
+    fun turnOn(brightness: Float?) {
         overlay.visibility = View.GONE
-        setBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
+        setBrightness(brightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
     }
 
     fun turnOff() {

@@ -179,6 +179,7 @@ export const NAV_ENTRIES: NavEntry[] = [
       { path: '/admin/doorbell', label: 'Türklingel', section: 'Integrationen' },
       { path: '/admin/door-keys', label: 'Haustür per NFC', section: 'Integrationen' },
       { path: '/admin/house-devices', label: 'Geräteplätze', section: 'Haus & Dashboard' },
+      { path: '/admin/tablet-night', label: 'Tablet-Nachtruhe', section: 'Haus & Dashboard' },
       { path: '/admin/washer-dryer', label: 'Waschmaschine/Trockner', section: 'Haus & Dashboard' },
       { path: '/admin/meter-readings', label: 'Zählerstände', section: 'Haus & Dashboard' },
       { path: '/admin/mode-quick-access', label: 'Modus-Schnellzugriff', section: 'Haus & Dashboard' },

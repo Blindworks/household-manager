@@ -19,6 +19,7 @@ import com.household.manager.calendar.CalendarEventController;
 import com.household.manager.calendar.CalendarEventService;
 import com.household.manager.controller.SmartDeviceController;
 import com.household.manager.controller.SwitchController;
+import com.household.manager.controller.TabletNightController;
 import com.household.manager.controller.TabletPresenceController;
 import com.household.manager.dto.SmartDeviceResponse;
 import com.household.manager.entitystate.SwitchCommandService;
@@ -40,6 +41,7 @@ import com.household.manager.repository.ZigbeeMeasurementRepository;
 import com.household.manager.service.SmartDeviceService;
 import com.household.manager.system.SystemController;
 import com.household.manager.system.SystemRebootService;
+import com.household.manager.tablet.TabletNightService;
 import com.household.manager.tablet.TabletPresenceService;
 import com.household.manager.zigbee.controller.ZigbeeController;
 import com.household.manager.zigbee.controller.ZigbeeManagementController;
@@ -97,7 +99,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(controllers = {com.household.manager.doorkey.DoorOpenController.class,
         com.household.manager.doorkey.DoorKeyAdminController.class, SwitchController.class, CalendarEventController.class,
-        CalendarCategoryController.class, NukiController.class, TabletPresenceController.class,
+        CalendarCategoryController.class, NukiController.class, TabletPresenceController.class, TabletNightController.class,
         HouseholdUserController.class, SystemController.class, PetSupplyController.class,
         PushController.class, SmartDeviceController.class, ZigbeeController.class,
         ZigbeeManagementController.class, AgentController.class, BleSensorController.class,
@@ -184,6 +186,8 @@ class SecurityRulesTest {
     private NukiLockService nukiLockService;
     @MockitoBean
     private TabletPresenceService tabletPresenceService;
+    @MockitoBean
+    private TabletNightService tabletNightService;
     @MockitoBean
     private BleSensorIngestService bleSensorIngestService;
     @MockitoBean
@@ -484,7 +488,24 @@ class SecurityRulesTest {
         mockMvc.perform(post("/v1/tablet-presence/wandtablet")
                         .header("X-API-Token", "hm_ok")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"present\":true}"))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
+    void kioskMayReadAndPauseTheTabletNight() throws Exception {
+        mockMvc.perform(get("/v1/tablet-night")).andExpect(status().isOk());
+        mockMvc.perform(post("/v1/tablet-night/pause").with(csrf())).andExpect(status().isOk());
+        mockMvc.perform(post("/v1/tablet-night/resume").with(csrf())).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "MEMBER")
+    void memberMayNotOpenTabletNightSettings() throws Exception {
+        mockMvc.perform(get("/v1/admin/tablet-night/settings")).andExpect(status().isForbidden());
+        mockMvc.perform(put("/v1/admin/tablet-night/settings").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
     }
 
     @Test

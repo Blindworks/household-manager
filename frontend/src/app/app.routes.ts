@@ -322,6 +322,13 @@ export const routes: Routes = [
     title: 'Türklingel - Household Manager'
   },
   {
+    path: 'admin/tablet-night',
+    loadComponent: () => import('./pages/admin-tablet-night/admin-tablet-night.component')
+      .then(m => m.AdminTabletNightComponent),
+    canActivate: [adminGuard],
+    title: 'Tablet-Nachtruhe - Household Manager'
+  },
+  {
     path: 'admin/washer-dryer',
     loadComponent: () => import('./pages/admin-washer-dryer/admin-washer-dryer.component')
       .then(m => m.AdminWasherDryerComponent),
