@@ -1,0 +1,45 @@
+<section class="wash-counter">
+  <h2>Trommelreinigung</h2>
+  <p class="wash-counter__hint">
+    Jeder fertige Waschgang wird gezählt. Ist die eingestellte Anzahl erreicht, erscheint eine Karte
+    im Dashboard und es kommt eine Nachricht aufs Handy. LG empfiehlt die Reinigung nach 20,
+    Samsung nach 40 Waschgängen, Bosch etwa alle 3 Monate.
+  </p>
+
+  @if (count(); as current) {
+    <p>
+      <strong>{{ current.washesSinceCleaning }} von {{ current.threshold }} Waschgängen</strong>
+      · insgesamt {{ current.totalWashes }} gezählt
+      @if (current.lastCleanedAt) { · zuletzt gereinigt am {{ current.lastCleanedAt | date:'dd.MM.yyyy' }} }
+    </p>
+  }
+
+  @if (form(); as f) {
+    <form class="wash-counter__form" (ngSubmit)="save()">
+      <div class="wash-counter__grid">
+        <label class="wash-counter__field">
+          <span>Reinigung nach (Waschgängen)</span>
+          <input type="number" name="threshold" [(ngModel)]="f.threshold" min="5" max="200">
+        </label>
+        <label class="wash-counter__field">
+          <span>Waschgänge seit der Reinigung</span>
+          <input type="number" name="washesSinceCleaning" [(ngModel)]="f.washesSinceCleaning" min="0" max="10000">
+        </label>
+      </div>
+      <label class="wash-counter__check">
+        <input type="checkbox" name="pushEnabled" [(ngModel)]="f.pushEnabled">
+        <span>Nachricht aufs Handy</span>
+      </label>
+      <div class="wash-counter__actions">
+        <button type="submit" [disabled]="busy()">Speichern</button>
+        <button type="button" class="ghost" [disabled]="busy()" (click)="markCleaned()">Trommel gereinigt</button>
+      </div>
+    </form>
+  }
+
+  @if (message()) {
+    <p class="wash-counter__message" [class.wash-counter__message--error]="messageIsError()" role="status">
+      {{ message() }}
+    </p>
+  }
+</section>

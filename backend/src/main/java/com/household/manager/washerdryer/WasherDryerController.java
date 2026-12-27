@@ -18,6 +18,7 @@ public class WasherDryerController {
 
     private final WasherDryerSettingsService settingsService;
     private final WasherDryerDetector detector;
+    private final WashCounterService washCounterService;
 
     @GetMapping("/settings")
     public WasherDryerSettings getSettings() {
@@ -32,5 +33,10 @@ public class WasherDryerController {
     @GetMapping("/status")
     public WasherDryerStatusDto getStatus() {
         return WasherDryerStatusDto.from(detector.current());
+    }
+
+    @PutMapping("/wash-count")
+    public WashCount updateWashCount(@RequestBody WashCountUpdateRequest request) {
+        return washCounterService.update(request);
     }
 }

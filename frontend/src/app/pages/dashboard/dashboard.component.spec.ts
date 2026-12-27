@@ -3815,6 +3815,27 @@ describe('DashboardComponent (Waesche im Intelligence Hub)', () => {
     discardPeriodicTasks();
   }));
 
+  it('drum cleaning card resets the wash counter on tap and disappears', fakeAsync(() => {
+    const washCount = (state: string, cleaningDue: boolean) =>
+      ({ entityId: 'sensor.washer_wash_count', state, attributes: { cleaningDue } }) as unknown as EntityState;
+    const entitySpy = TestBed.inject(EntityStateService) as jasmine.SpyObj<EntityStateService>;
+    let current = washCount('30', true);
+    entitySpy.getEntities.and.callFake((_domain, source) => of(source === 'WASHER_DRYER' ? [current] : []));
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    const card = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.lumina__insight'))
+      .find(c => (c.textContent ?? '').includes('Trommelreinigung fällig'))!;
+    expect(card.getAttribute('role')).toBe('button');
+
+    card.click();
+    current = washCount('0', false);
+    TestBed.inject(HttpTestingController).expectOne('/api/v1/washer/drum-cleaned').flush({});
+    fixture.detectChanges();
+
+    expect(insightTexts(fixture)).not.toContain('Trommelreinigung');
+    discardPeriodicTasks();
+  }));
+
   it('behaeltBeiFehlerDenLetztenStand', fakeAsync(() => {
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();

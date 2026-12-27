@@ -2283,6 +2283,14 @@ class SecurityRulesTest {
 
     @Test
     @WithMockUser(roles = "KIOSK")
+    void kioskMayReadWashCountAndConfirmDrumCleaningButNotChangeSettings() throws Exception {
+        mockMvc.perform(get("/v1/washer/wash-count")).andExpect(status().isNotFound());
+        mockMvc.perform(post("/v1/washer/drum-cleaned").with(csrf())).andExpect(status().isNotFound());
+        mockMvc.perform(put("/v1/admin/washer-dryer/wash-count").with(csrf())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "KIOSK")
     void kioskDarfWaescheZustandLesen() throws Exception {
         mockMvc.perform(get("/v1/laundry/state")).andExpect(status().isNotFound());
     }

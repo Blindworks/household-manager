@@ -303,6 +303,8 @@ public class SecurityConfig {
                                 "/v1/charging/refresh",
                                 // Fragen am Wandtablet (Spec Waeschetrocknung): aufgehaengt/trocken/abgenommen.
                                 "/v1/laundry/answers/*", "/v1/laundry/removed",
+                                // Hub card "Trommelreinigung fällig" on the wall tablet: tap = done
+                                "/v1/washer/drum-cleaned",
                                 // Sammelaktion der Heizung; der Schutz ist der Bestaetigungsdialog
                                 // der Tablet-Ansicht, keine serverseitige Sperre (Spec Heizungssteuerung).
                                 "/v1/thermostats/bulk")

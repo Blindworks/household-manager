@@ -32,6 +32,7 @@ public class WasherDryerDetector {
     private final EntityStateService entityStateService;
     private final EntityStateResponseMapper responseMapper;
     private final WasherDryerEntityReporter reporter;
+    private final WashCounterService washCounter;
     private final SystemJobMonitor jobMonitor;
     private final Clock clock;
 
@@ -40,11 +41,12 @@ public class WasherDryerDetector {
 
     public WasherDryerDetector(WasherDryerSettingsService settingsService, EntityStateService entityStateService,
                                EntityStateResponseMapper responseMapper, WasherDryerEntityReporter reporter,
-                               SystemJobMonitor jobMonitor, Clock clock) {
+                               WashCounterService washCounter, SystemJobMonitor jobMonitor, Clock clock) {
         this.settingsService = settingsService;
         this.entityStateService = entityStateService;
         this.responseMapper = responseMapper;
         this.reporter = reporter;
+        this.washCounter = washCounter;
         this.jobMonitor = jobMonitor;
         this.clock = clock;
     }
@@ -72,9 +74,14 @@ public class WasherDryerDetector {
         WasherDryerState next = WasherDryerClassifier.step(state, readWatts(settings.powerEntityId(), now), now, settings);
         boolean changed = next.mode() != state.mode() || !Objects.equals(next.lastFinished(), state.lastFinished())
                 || !Objects.equals(next.lastFinishedAt(), state.lastFinishedAt());
+        WasherDryerState previous = state;
         state = next;
+        washCounter.onDetectionStep(previous, next);
         if (changed || !reported) {
             reporter.report(next, settings.powerEntityId());
+            if (!reported) {
+                washCounter.reportCurrent();
+            }
             reported = true;
         }
     }

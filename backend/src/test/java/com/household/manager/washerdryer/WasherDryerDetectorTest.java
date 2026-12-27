@@ -33,10 +33,11 @@ class WasherDryerDetectorTest {
     private final EntityStateService entities = mock(EntityStateService.class);
     private final EntityStateResponseMapper mapper = mock(EntityStateResponseMapper.class);
     private final WasherDryerEntityReporter reporter = mock(WasherDryerEntityReporter.class);
+    private final WashCounterService washCounter = mock(WashCounterService.class);
     private final SystemJobMonitor jobMonitor = mock(SystemJobMonitor.class);
     private final Clock clock = Clock.fixed(NOW.atZone(ZONE).toInstant(), ZONE);
     private final WasherDryerDetector detector =
-            new WasherDryerDetector(settingsService, entities, mapper, reporter, jobMonitor, clock);
+            new WasherDryerDetector(settingsService, entities, mapper, reporter, washCounter, jobMonitor, clock);
 
     @Test
     void dryerReadingIsReportedAsDryer() {
@@ -95,6 +96,8 @@ class WasherDryerDetectorTest {
         assertThat(captor.getValue().mode()).isEqualTo(MachineMode.WASHER);
         assertThat(captor.getValue().runningSince()).isEqualTo(LocalDateTime.of(2026, 12, 2, 8, 35));
         assertThat(captor.getValue().lastFinished()).isEqualTo(MachineMode.DRYER);
+        verify(washCounter).onDetectionStep(any(), eq(captor.getValue()));
+        verify(washCounter).reportCurrent();
     }
 
     @Test

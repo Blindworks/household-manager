@@ -8,6 +8,7 @@ import { WasherDryerService } from '../../services/washer-dryer.service';
 import { PowerConsumerService } from '../../services/power-consumer.service';
 import { PowerConsumer } from '../../models/power-consumer.model';
 import { WasherDryerSettings, WasherDryerStatus } from '../../models/washer-dryer.model';
+import { WashCounterSettingsComponent } from './wash-counter-settings/wash-counter-settings.component';
 import { washerDryerModeLabel } from '../../shared/washer-dryer.util';
 
 /**
@@ -17,7 +18,7 @@ import { washerDryerModeLabel } from '../../shared/washer-dryer.util';
 @Component({
   selector: 'app-admin-washer-dryer',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, WashCounterSettingsComponent],
   templateUrl: './admin-washer-dryer.component.html',
   styleUrl: './admin-washer-dryer.component.scss'
 })
