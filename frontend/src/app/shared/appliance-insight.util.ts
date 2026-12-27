@@ -12,6 +12,8 @@ interface ApplianceHelper {
   readonly powerEntityId?: string;
   /** The washer plug also powers the dryer: title and icon follow the washer/dryer detection. */
   readonly sharedWithDryer?: boolean;
+  /** The icon turns while this machine runs (never while the plug runs the dryer). */
+  readonly spinsWhileRunning?: boolean;
 }
 
 const DRYER_ICON = 'dry_cleaning';
@@ -57,7 +59,8 @@ const RUNNING_HELPERS: ReadonlyArray<ApplianceHelper> = [
     title: 'Waschmaschine läuft',
     icon: 'local_laundry_service',
     powerEntityId: 'sensor.meross_2112156531504590863548e1e9817420_power',
-    sharedWithDryer: true
+    sharedWithDryer: true,
+    spinsWhileRunning: true
   },
   {
     entityId: 'input_boolean.manual_spuelmaschine_laeuft',
@@ -150,6 +153,7 @@ export function buildApplianceInsights(entities: EntityState[], nowMs: number): 
     const display = displayFor(appliance, entities, true);
     insights.push({
       icon: display.icon,
+      iconSpinning: !!appliance.spinsWhileRunning && display.icon === appliance.icon,
       tone: offline ? 'tertiary' : 'secondary',
       title: display.title,
       text,

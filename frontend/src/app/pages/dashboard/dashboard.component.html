@@ -202,7 +202,10 @@
             (keydown.enter)="activateInsight(item)"
             (keydown.space)="$event.preventDefault(); activateInsight(item)"
           >
-            <span class="material-symbols-outlined lumina__insight-icon">{{ item.icon }}</span>
+            <span
+              class="material-symbols-outlined lumina__insight-icon"
+              [class.lumina__insight-icon--spinning]="item.iconSpinning"
+            >{{ item.icon }}</span>
             <div [class.lumina__insight-body--progress]="!!item.progress">
               <p class="lumina__insight-title">{{ item.title }}</p>
               <ng-container *ngIf="item.progress as progress">

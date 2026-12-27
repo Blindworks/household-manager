@@ -14,6 +14,8 @@ export interface HubInsightProgress {
  */
 export interface HubInsight {
   readonly icon: string;
+  /** The icon turns continuously, e.g. while the washing machine runs. */
+  readonly iconSpinning?: boolean;
   readonly tone: 'primary' | 'secondary' | 'muted' | 'tertiary' | 'error';
   readonly title: string;
   readonly text: string;
