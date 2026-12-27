@@ -18,3 +18,20 @@ export interface WasherDryerStatus {
   lastFinished: 'washer' | 'dryer' | null;
   lastFinishedAt: string | null;
 }
+
+/** Wash counter with the drum cleaning reminder. */
+export interface WashCount {
+  washesSinceCleaning: number;
+  totalWashes: number;
+  /** Washes after which the drum cleaning is due. */
+  threshold: number;
+  pushEnabled: boolean;
+  lastCleanedAt: string | null;
+}
+
+/** Without `washesSinceCleaning` the backend keeps its current count. */
+export interface WashCountUpdate {
+  threshold: number;
+  pushEnabled: boolean;
+  washesSinceCleaning?: number;
+}

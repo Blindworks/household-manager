@@ -1,0 +1,44 @@
+.wash-counter {
+  max-width: 720px;
+  margin-top: var(--spacing-xl, 2rem);
+
+  &__hint {
+    margin-bottom: var(--spacing-md);
+    color: var(--color-gray);
+    font-size: 0.9rem;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__check,
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+  }
+
+  &__message {
+    margin-top: var(--spacing-sm);
+    color: var(--color-success, #16a34a);
+
+    &--error {
+      color: var(--color-error);
+    }
+  }
+}

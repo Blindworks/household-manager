@@ -57,6 +57,8 @@ import {
 } from '../../shared/balcony-cold-insight.util';
 import { buildApplianceInsights, checkApplianceRun } from '../../shared/appliance-insight.util';
 import { buildReminderInsights } from '../../shared/reminder-insight.util';
+import { buildDrumCleaningInsight } from '../../shared/wash-count-insight.util';
+import { WasherDryerService } from '../../services/washer-dryer.service';
 import { buildAccountLoginInsights } from '../../shared/account-login-insight.util';
 import { EntityStateService } from '../../services/entity-state.service';
 import { EntityState, SWITCH_TILE_KEY, TileVisibility } from '../../models/entity-state.model';
@@ -158,6 +160,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private readonly calendarService = inject(CalendarService);
   private readonly nukiService = inject(NukiService);
   private readonly laundryService = inject(LaundryService);
+  private readonly washerDryerService = inject(WasherDryerService);
   private readonly powerConsumerService = inject(PowerConsumerService);
   private readonly tractiveService = inject(TractiveService);
   private readonly zigbeeService = inject(ZigbeeService);
@@ -1782,6 +1785,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.groceryDialogOpen = true;
     } else if (item.tapAction === 'blaulicht') {
       this.blaulichtDialogOpen = true;
+    } else if (item.tapAction === 'drum-cleaned') {
+      this.markDrumCleaned();
     }
   }
 
@@ -1807,6 +1812,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     switch (item.tapAction) {
       case 'laundry-hide': return item.title + ' ausblenden';
       case 'laundry-removed': return item.title + ' als abgenommen markieren';
+      case 'drum-cleaned': return item.title + ' als erledigt markieren';
       case 'grocery-deals':
       case 'blaulicht': return item.title + ' anzeigen';
       default: return null;
@@ -1850,6 +1856,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   groceryValidity(item: GrocerySummaryItem): string {
     return item.deal ? formatValidity(item.deal.validFrom, item.deal.validTo) : '';
+  }
+
+  /** The drum cleaning program was run: reset the counter and refresh the cards. */
+  private markDrumCleaned(): void {
+    this.washerDryerService.markDrumCleaned()
+      .pipe(switchMap(() => this.loadApplianceInsights()))
+      .subscribe({ error: () => { /* The card stays, a later tap tries again. */ } });
   }
 
   /**
@@ -1981,9 +1994,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private refreshApplianceInsights(): void {
     const now = Date.now();
+    const drumCleaning = buildDrumCleaningInsight(this.washerDryerEntities);
     this.applianceInsights = [
       ...buildApplianceInsights([...this.applianceEntities, ...this.appliancePowerSensors, ...this.washerDryerEntities], now),
-      ...buildReminderInsights(this.applianceEntities, now)
+      ...buildReminderInsights(this.applianceEntities, now),
+      ...(drumCleaning ? [drumCleaning] : [])
     ];
     this.rebuildInsights();
   }
