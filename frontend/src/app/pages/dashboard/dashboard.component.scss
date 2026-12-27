@@ -855,6 +855,11 @@
 .lumina__insight-icon {
   font-size: 20px;
   line-height: 1;
+
+  &--spinning {
+    flex: none;
+    animation: lumina-hub-spin 3s linear infinite;
+  }
 }
 
 // Sichtbarer Hinweis, dass diese Karte sich wegtippen laesst. Die Karte selbst
@@ -2049,7 +2054,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lumina__fade,
-  .lumina__ring-svg {
+  .lumina__ring-svg,
+  .lumina__insight-icon--spinning {
     animation: none;
   }
 

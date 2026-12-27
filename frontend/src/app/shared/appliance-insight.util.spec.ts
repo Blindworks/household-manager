@@ -274,6 +274,17 @@ describe('buildApplianceInsights — washer/dryer detection', () => {
       .toBe('Waschmaschine fertig');
   });
 
+  it('spins the icon only while the washing machine runs', () => {
+    const spinning = (...entities: EntityState[]) => !!buildApplianceInsights(entities, NOW_MS)[0].iconSpinning;
+    const washerRunning = helper('input_boolean.manual_waschmaschine_laeuft', { state: 'on' });
+
+    expect(spinning(washerRunning)).toBeTrue();
+    expect(spinning(washerRunning, detection('washer'))).toBeTrue();
+    expect(spinning(washerRunning, detection('dryer'))).toBeFalse();
+    expect(spinning(helper('input_boolean.manual_waschmaschine_fertig', { state: 'on' }))).toBeFalse();
+    expect(spinning(helper('input_boolean.manual_spuelmaschine_laeuft', { state: 'on' }))).toBeFalse();
+  });
+
   it('never retitles the dishwasher', () => {
     const insights = buildApplianceInsights(
       [helper('input_boolean.manual_spuelmaschine_laeuft', { state: 'on' }), detection('dryer')], NOW_MS);
