@@ -268,6 +268,14 @@ app-laundry-prompt {
     -webkit-overflow-scrolling: touch;
   }
 
+  // With the website header the document scrolls, not .lumina. As a scroll
+  // container that never scrolls it would keep the view row from sticking to
+  // the screen; clip cuts off sideways without becoming one.
+  :host-context(.app-layout:not(.app-layout--tablet)) .lumina {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
   .lumina__body {
     flex: 0 0 auto;
     order: 1;
@@ -345,7 +353,8 @@ app-laundry-prompt {
     z-index: 2;
     flex-direction: row;
     gap: 4px;
-    margin: 0 -14px;
+    // auto: a page shorter than the screen keeps the row at the bottom, too.
+    margin: auto -14px 0;
     padding: 10px 14px 14px;
     overflow: visible;
     background: var(--surface-solid);
