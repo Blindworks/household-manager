@@ -1831,6 +1831,14 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  // With the website header the document scrolls, not .lumina. As a scroll
+  // container that never scrolls it would keep the view row from sticking to
+  // the screen; clip cuts off sideways without becoming one.
+  :host-context(.app-layout:not(.app-layout--tablet)) .lumina {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
   // Oben rechts neben der Uhrzeit statt in einer eigenen Zeile (absolut
   // positioniert, kostet also keine Hoehe).
   .lumina__view-toggle {
@@ -1936,7 +1944,12 @@
   // On the phone the rail becomes one icon row stuck to the bottom edge (same
   // as in the tablet shell): the body comes first, the toggle goes back to the
   // top right corner of .lumina.
+  //
+  // Frame and body keep their natural height: a sticky element never leaves
+  // its parent, and with the shrunken frame (one screen high) the row scrolled
+  // away together with the first screen and lay in the middle of the cards.
   .lumina__frame {
+    flex: 1 0 auto;
     flex-direction: column;
   }
 
@@ -1950,6 +1963,7 @@
   }
 
   .lumina__body {
+    flex: 1 0 auto;
     order: 1;
   }
 
