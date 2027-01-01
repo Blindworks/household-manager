@@ -42,4 +42,14 @@ public record ThermostatDto(
                 reading.batteryLow(), entry.lastUpdated(), thermostat.getRoomSensorId(),
                 thermostat.getRoomTarget(), thermostat.getGroupName());
     }
+
+    /**
+     * The target a person chose: the room target while the room regulation is in effect, otherwise
+     * the target at the radiator. Counterpart of {@code userTarget} in the frontend.
+     */
+    public Double userTarget() {
+        boolean regulated = roomSensorId != null && roomTarget != null && mode == ThermostatMode.MANUAL
+                && targetTemp != null && targetTemp > ThermostatService.OFF_TARGET_TEMP;
+        return regulated ? roomTarget : targetTemp;
+    }
 }
